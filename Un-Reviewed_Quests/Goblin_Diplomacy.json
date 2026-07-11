@@ -95,182 +95,210 @@
     {
       "number": 2,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        }
-      ],
-      "text": "Search the crate up the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16561,
-          "name": "Large crate",
-          "coords": [2955, 3498, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            }
+          ],
+          "text": "Search the crate up the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16561,
+              "name": "Large crate",
+              "coords": [2955, 3498, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 3,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate in the west of Goblin Village for goblin mail.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16560,
-          "name": "Large crate",
-          "coords": [2951, 3508, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate in the west of Goblin Village for goblin mail.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16560,
+              "name": "Large crate",
+              "coords": [2951, 3508, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 4,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        },
-        {
-          "varbit": "GOBDIP_CRATE2_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate north of the generals' hut in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16559,
-          "name": "Large crate",
-          "coords": [2959, 3514, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            },
+            {
+              "varbit": "GOBDIP_CRATE2_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate north of the generals' hut in Goblin Village.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16559,
+              "name": "Large crate",
+              "coords": [2959, 3514, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 5,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        },
-        {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Go back down the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16556,
-          "name": "Ladder",
-          "coords": [2954, 3497, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            },
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Go back down the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16556,
+              "name": "Ladder",
+              "coords": [2954, 3497, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 6,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "has": 288,
-              "quantity": 3
-            },
-            {
-              "all": [
+              "any": [
                 {
-                  "varbit": "GOBDIP_CRATE3_SEARCHED",
-                  "eq": 1
+                  "has": 288,
+                  "quantity": 3
                 },
                 {
-                  "varbit": "GOBDIP_CRATE2_SEARCHED",
-                  "eq": 1
-                },
-                {
-                  "varbit": "GOBDIP_CRATE1_SEARCHED",
-                  "eq": 1
+                  "all": [
+                    {
+                      "varbit": "GOBDIP_CRATE3_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE2_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE1_SEARCHED",
+                      "eq": 1
+                    }
+                  ]
                 }
               ]
             }
+          ],
+          "text": "Use the blue dye on one of the goblin mail.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1767,
+              "name": "Blue dye"
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
           ]
-        }
-      ],
-      "text": "Use the blue dye on one of the goblin mail.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1767,
-          "name": "Blue dye"
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
         }
       ]
     },
     {
       "number": 7,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "has": 288
-        },
-        {
-          "has": 287
-        }
-      ],
-      "text": "Use the orange dye on one of the goblin mail.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1769,
-          "name": "Orange dye"
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
+          "when": [
+            {
+              "has": 288
+            },
+            {
+              "has": 287
+            }
+          ],
+          "text": "Use the orange dye on one of the goblin mail.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1769,
+              "name": "Orange dye"
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
+          ]
         }
       ]
     },
     {
       "number": 8,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "has": 288
-        },
-        {
-          "has": 287
-        },
-        {
-          "has": 286
+          "when": [
+            {
+              "has": 288
+            },
+            {
+              "has": 287
+            },
+            {
+              "has": 286
+            }
+          ],
+          "text": "Talk to one of the Goblin Generals in Goblin Village.",
+          "dialogue": ["So how is life for the goblins?", "Wouldn't you prefer peace?", "Do you want me to pick an armour colour for you?"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 4493,
+              "name": "General Bentnoze",
+              "coords": [2958, 3512, 0]
+            },
+            {
+              "kind": "item",
+              "id": 286,
+              "name": "Orange goblin mail"
+            }
+          ]
         }
-      ],
-      "text": "Talk to one of the Goblin Generals in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 4493,
-          "name": "General Bentnoze",
-          "coords": [2958, 3512, 0]
-        },
-        {
-          "kind": "item",
-          "id": 286,
-          "name": "Orange goblin mail"
-        }
-      ],
-      "dialogue": ["So how is life for the goblins?", "Wouldn't you prefer peace?", "Do you want me to pick an armour colour for you?"]
+      ]
     },
     {
       "number": 9,
@@ -288,179 +316,207 @@
     {
       "number": 10,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        }
-      ],
-      "text": "Search the crate up the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16561,
-          "name": "Large crate",
-          "coords": [2955, 3498, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            }
+          ],
+          "text": "Search the crate up the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16561,
+              "name": "Large crate",
+              "coords": [2955, 3498, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 11,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate in the west of Goblin Village for goblin mail.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16560,
-          "name": "Large crate",
-          "coords": [2951, 3508, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate in the west of Goblin Village for goblin mail.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16560,
+              "name": "Large crate",
+              "coords": [2951, 3508, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 12,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        },
-        {
-          "varbit": "GOBDIP_CRATE2_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate north of the generals' hut in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16559,
-          "name": "Large crate",
-          "coords": [2959, 3514, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            },
+            {
+              "varbit": "GOBDIP_CRATE2_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate north of the generals' hut in Goblin Village.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16559,
+              "name": "Large crate",
+              "coords": [2959, 3514, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 13,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        },
-        {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Go back down the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16556,
-          "name": "Ladder",
-          "coords": [2954, 3497, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            },
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Go back down the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16556,
+              "name": "Ladder",
+              "coords": [2954, 3497, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 14,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "has": 288,
-              "quantity": 3
-            },
-            {
-              "all": [
+              "any": [
                 {
-                  "varbit": "GOBDIP_CRATE3_SEARCHED",
-                  "eq": 1
+                  "has": 288,
+                  "quantity": 3
                 },
                 {
-                  "varbit": "GOBDIP_CRATE2_SEARCHED",
-                  "eq": 1
-                },
-                {
-                  "varbit": "GOBDIP_CRATE1_SEARCHED",
-                  "eq": 1
+                  "all": [
+                    {
+                      "varbit": "GOBDIP_CRATE3_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE2_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE1_SEARCHED",
+                      "eq": 1
+                    }
+                  ]
                 }
               ]
             }
+          ],
+          "text": "Use the blue dye on one of the goblin mail.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1767,
+              "name": "Blue dye"
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
           ]
-        }
-      ],
-      "text": "Use the blue dye on one of the goblin mail.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1767,
-          "name": "Blue dye"
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
         }
       ]
     },
     {
       "number": 15,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "has": 288
-        },
-        {
-          "has": 287
-        }
-      ],
-      "text": "Use the orange dye on one of the goblin mail.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1769,
-          "name": "Orange dye"
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
+          "when": [
+            {
+              "has": 288
+            },
+            {
+              "has": 287
+            }
+          ],
+          "text": "Use the orange dye on one of the goblin mail.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1769,
+              "name": "Orange dye"
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
+          ]
         }
       ]
     },
     {
       "number": 16,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "has": 288
-        },
-        {
-          "has": 287
-        },
-        {
-          "has": 286
-        }
-      ],
-      "text": "Talk to one of the Goblin Generals in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 4493,
-          "name": "General Bentnoze",
-          "coords": [2958, 3512, 0]
-        },
-        {
-          "kind": "item",
-          "id": 286,
-          "name": "Orange goblin mail"
+          "when": [
+            {
+              "has": 288
+            },
+            {
+              "has": 287
+            },
+            {
+              "has": 286
+            }
+          ],
+          "text": "Talk to one of the Goblin Generals in Goblin Village.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 4493,
+              "name": "General Bentnoze",
+              "coords": [2958, 3512, 0]
+            },
+            {
+              "kind": "item",
+              "id": 286,
+              "name": "Orange goblin mail"
+            }
+          ]
         }
       ]
     },
@@ -480,151 +536,175 @@
     {
       "number": 18,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        }
-      ],
-      "text": "Search the crate up the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16561,
-          "name": "Large crate",
-          "coords": [2955, 3498, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            }
+          ],
+          "text": "Search the crate up the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16561,
+              "name": "Large crate",
+              "coords": [2955, 3498, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 19,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate in the west of Goblin Village for goblin mail.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16560,
-          "name": "Large crate",
-          "coords": [2951, 3508, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate in the west of Goblin Village for goblin mail.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16560,
+              "name": "Large crate",
+              "coords": [2951, 3508, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 20,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        },
-        {
-          "varbit": "GOBDIP_CRATE2_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate north of the generals' hut in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16559,
-          "name": "Large crate",
-          "coords": [2959, 3514, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            },
+            {
+              "varbit": "GOBDIP_CRATE2_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate north of the generals' hut in Goblin Village.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16559,
+              "name": "Large crate",
+              "coords": [2959, 3514, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 21,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        },
-        {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Go back down the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16556,
-          "name": "Ladder",
-          "coords": [2954, 3497, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            },
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Go back down the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16556,
+              "name": "Ladder",
+              "coords": [2954, 3497, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 22,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "has": 288,
-              "quantity": 2
-            },
-            {
-              "all": [
+              "any": [
                 {
-                  "varbit": "GOBDIP_CRATE3_SEARCHED",
-                  "eq": 1
+                  "has": 288,
+                  "quantity": 2
                 },
                 {
-                  "varbit": "GOBDIP_CRATE2_SEARCHED",
-                  "eq": 1
-                },
-                {
-                  "varbit": "GOBDIP_CRATE1_SEARCHED",
-                  "eq": 1
+                  "all": [
+                    {
+                      "varbit": "GOBDIP_CRATE3_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE2_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE1_SEARCHED",
+                      "eq": 1
+                    }
+                  ]
                 }
               ]
             }
+          ],
+          "text": "Use the blue dye on one of the goblin mail.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1767,
+              "name": "Blue dye"
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
           ]
-        }
-      ],
-      "text": "Use the blue dye on one of the goblin mail.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1767,
-          "name": "Blue dye"
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
         }
       ]
     },
     {
       "number": 23,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "has": 287
+          "when": [
+            {
+              "has": 287
+            }
+          ],
+          "text": "Talk to one of the Goblin Generals in Goblin Village again.",
+          "dialogue": ["What about a different colour?", "[Accept Quest]"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 4493,
+              "name": "General Bentnoze",
+              "coords": [2958, 3512, 0]
+            },
+            {
+              "kind": "item",
+              "id": 287,
+              "name": "Blue goblin mail"
+            }
+          ]
         }
-      ],
-      "text": "Talk to one of the Goblin Generals in Goblin Village again.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 4493,
-          "name": "General Bentnoze",
-          "coords": [2958, 3512, 0]
-        },
-        {
-          "kind": "item",
-          "id": 287,
-          "name": "Blue goblin mail"
-        }
-      ],
-      "dialogue": ["What about a different colour?", "[Accept Quest]"]
+      ]
     },
     {
       "number": 24,
@@ -642,128 +722,148 @@
     {
       "number": 25,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        }
-      ],
-      "text": "Search the crate up the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16561,
-          "name": "Large crate",
-          "coords": [2955, 3498, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            }
+          ],
+          "text": "Search the crate up the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16561,
+              "name": "Large crate",
+              "coords": [2955, 3498, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 26,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate in the west of Goblin Village for goblin mail.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16560,
-          "name": "Large crate",
-          "coords": [2951, 3508, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate in the west of Goblin Village for goblin mail.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16560,
+              "name": "Large crate",
+              "coords": [2951, 3508, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 27,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        },
-        {
-          "varbit": "GOBDIP_CRATE2_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Search the crate north of the generals' hut in Goblin Village.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16559,
-          "name": "Large crate",
-          "coords": [2959, 3514, 0]
+          "when": [
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            },
+            {
+              "varbit": "GOBDIP_CRATE2_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Search the crate north of the generals' hut in Goblin Village.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16559,
+              "name": "Large crate",
+              "coords": [2959, 3514, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 28,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "box": [2952, 3495, 2959, 3498, 2]
-        },
-        {
-          "varbit": "GOBDIP_CRATE3_SEARCHED",
-          "eq": 1
-        }
-      ],
-      "text": "Go back down the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 16556,
-          "name": "Ladder",
-          "coords": [2954, 3497, 2]
+          "when": [
+            {
+              "box": [2952, 3495, 2959, 3498, 2]
+            },
+            {
+              "varbit": "GOBDIP_CRATE3_SEARCHED",
+              "eq": 1
+            }
+          ],
+          "text": "Go back down the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 16556,
+              "name": "Ladder",
+              "coords": [2954, 3497, 2]
+            }
+          ]
         }
       ]
     },
     {
       "number": 29,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "has": 288
-            },
-            {
-              "all": [
+              "any": [
                 {
-                  "varbit": "GOBDIP_CRATE3_SEARCHED",
-                  "eq": 1
+                  "has": 288
                 },
                 {
-                  "varbit": "GOBDIP_CRATE2_SEARCHED",
-                  "eq": 1
-                },
-                {
-                  "varbit": "GOBDIP_CRATE1_SEARCHED",
-                  "eq": 1
+                  "all": [
+                    {
+                      "varbit": "GOBDIP_CRATE3_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE2_SEARCHED",
+                      "eq": 1
+                    },
+                    {
+                      "varbit": "GOBDIP_CRATE1_SEARCHED",
+                      "eq": 1
+                    }
+                  ]
                 }
               ]
             }
+          ],
+          "text": "Talk to one of the Goblin Generals in Goblin Village once more.",
+          "dialogue": ["So how is life for the goblins?", "Yes, Wartface looks fat", "I have some brown armour here."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 4493,
+              "name": "General Bentnoze",
+              "coords": [2958, 3512, 0]
+            },
+            {
+              "kind": "item",
+              "id": 288,
+              "name": "Goblin mail"
+            }
           ]
         }
-      ],
-      "text": "Talk to one of the Goblin Generals in Goblin Village once more.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 4493,
-          "name": "General Bentnoze",
-          "coords": [2958, 3512, 0]
-        },
-        {
-          "kind": "item",
-          "id": 288,
-          "name": "Goblin mail"
-        }
-      ],
-      "dialogue": ["So how is life for the goblins?", "Yes, Wartface looks fat", "I have some brown armour here."]
+      ]
     }
   ]
 }

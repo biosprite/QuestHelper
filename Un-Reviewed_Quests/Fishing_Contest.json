@@ -133,120 +133,140 @@
     {
       "number": 3,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "not": {
-            "has": 307
-          }
-        },
-        {
-          "has": 25
+          "when": [
+            {
+              "not": {
+                "has": 307
+              }
+            },
+            {
+              "has": 25
+            }
+          ],
+          "text": "Speak to Grandpa Jack to buy a fishing rod. Teleport there with a combat bracelet, or leave McGrubor's Woods via the northern entrance.",
+          "dialogue": ["Can I buy one of your fishing rods?", "Very fair, I'll buy that rod!"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 230,
+              "name": "Grandpa Jack",
+              "coords": [2649, 3451, 0]
+            }
+          ]
         }
-      ],
-      "text": "Speak to Grandpa Jack to buy a fishing rod. Teleport there with a combat bracelet, or leave McGrubor's Woods via the northern entrance.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 230,
-          "name": "Grandpa Jack",
-          "coords": [2649, 3451, 0]
-        }
-      ],
-      "dialogue": ["Can I buy one of your fishing rods?", "Very fair, I'll buy that rod!"]
+      ]
     },
     {
       "number": 4,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "has": 307
-        }
-      ],
-      "text": "Enter Hemenster through the gate using your fishing pass.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 48,
-          "name": "Gate",
-          "coords": [2642, 3441, 0]
+          "when": [
+            {
+              "has": 307
+            }
+          ],
+          "text": "Enter Hemenster through the gate using your fishing pass.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 48,
+              "name": "Gate",
+              "coords": [2642, 3441, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 5,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "not": {
-            "has": 25
-          }
-        }
-      ],
-      "text": "Gather a Red Vine Worm in McGrubor's Woods. Enter via the northern entrance, then use your spade on the red vines.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2990,
-          "name": "Red vine",
-          "coords": [2631, 3496, 0]
-        },
-        {
-          "kind": "item",
-          "id": 952,
-          "name": "Spade"
+          "when": [
+            {
+              "not": {
+                "has": 25
+              }
+            }
+          ],
+          "text": "Gather a Red Vine Worm in McGrubor's Woods. Enter via the northern entrance, then use your spade on the red vines.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2990,
+              "name": "Red vine",
+              "coords": [2631, 3496, 0]
+            },
+            {
+              "kind": "item",
+              "id": 952,
+              "name": "Spade"
+            }
+          ]
         }
       ]
     },
     {
       "number": 6,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "not": {
-            "varbit": 2051,
-            "eq": 1
-          }
-        },
-        {
-          "not": {
-            "has": 1550
-          }
-        }
-      ],
-      "text": "Pick up the garlic from the table in Seers' Village. If it is missing it respawns roughly every 30 seconds.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25930,
-          "name": "Table",
-          "coords": [2714, 3478, 0]
+          "when": [
+            {
+              "not": {
+                "varbit": 2051,
+                "eq": 1
+              }
+            },
+            {
+              "not": {
+                "has": 1550
+              }
+            }
+          ],
+          "text": "Pick up the garlic from the table in Seers' Village. If it is missing it respawns roughly every 30 seconds.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25930,
+              "name": "Table",
+              "coords": [2714, 3478, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 7,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2631, 3434, 2642, 3445, 0]
-        },
-        {
-          "has": 307
-        },
-        {
-          "has": 25
+          "when": [
+            {
+              "box": [2631, 3434, 2642, 3445, 0]
+            },
+            {
+              "has": 307
+            },
+            {
+              "has": 25
+            }
+          ],
+          "text": "With your fishing rod and Red Vine Worm, speak to Bonzo on the contest grounds to enter the competition.",
+          "dialogue": ["Pay 5 coins or fish at a fishing spot to start the contest"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 225,
+              "name": "Bonzo",
+              "coords": [2641, 3437, 0]
+            }
+          ]
         }
-      ],
-      "text": "With your fishing rod and Red Vine Worm, speak to Bonzo on the contest grounds to enter the competition.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 225,
-          "name": "Bonzo",
-          "coords": [2641, 3437, 0]
-        }
-      ],
-      "dialogue": ["Pay 5 coins or fish at a fishing spot to start the contest"]
+      ]
     },
     {
       "number": 8,
@@ -292,26 +312,30 @@
     {
       "number": 10,
       "trackerValue": 3,
-      "when": [
+      "rules": [
         {
-          "has": 338
+          "when": [
+            {
+              "has": 338
+            }
+          ],
+          "text": "Speak to Bonzo again with your Raw giant carp to hand in the winning fish.",
+          "dialogue": ["Give the carp to Bonzo"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 225,
+              "name": "Bonzo",
+              "coords": [2641, 3437, 0]
+            },
+            {
+              "kind": "item",
+              "id": 338,
+              "name": "Raw giant carp"
+            }
+          ]
         }
-      ],
-      "text": "Speak to Bonzo again with your Raw giant carp to hand in the winning fish.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 225,
-          "name": "Bonzo",
-          "coords": [2641, 3437, 0]
-        },
-        {
-          "kind": "item",
-          "id": 338,
-          "name": "Raw giant carp"
-        }
-      ],
-      "dialogue": ["Give the carp to Bonzo"]
+      ]
     },
     {
       "number": 11,

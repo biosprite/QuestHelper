@@ -195,99 +195,115 @@
     {
       "number": 6,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        }
-      ],
-      "text": "Search only the marked chests in the dungeon. Unmarked chests contain monsters and may poison you.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25385,
-          "name": "Chest"
+          "when": [
+            {
+              "box": [2295, 9340, 2370, 9410, 0]
+            }
+          ],
+          "text": "Search only the marked chests in the dungeon. Unmarked chests contain monsters and may poison you.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25385,
+              "name": "Chest"
+            }
+          ]
         }
       ]
     },
     {
       "number": 7,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        },
-        {
-          "any": [
+          "when": [
             {
-              "has": 601
+              "box": [2295, 9340, 2370, 9410, 0]
             },
             {
-              "varbit": "OBSERVATORY_GATELOCK",
-              "eq": 1
+              "any": [
+                {
+                  "has": 601
+                },
+                {
+                  "varbit": "OBSERVATORY_GATELOCK",
+                  "eq": 1
+                }
+              ]
+            }
+          ],
+          "text": "Deal with the sleeping guard to the north, either killing him or luring him onto the marked tile, then search the goblin stove.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 6122,
+              "name": "Goblin guard",
+              "coords": [2327, 9394, 0]
+            },
+            {
+              "kind": "object",
+              "id": 25442,
+              "name": "Stove",
+              "coords": [2327, 9389, 0]
             }
           ]
-        }
-      ],
-      "text": "Deal with the sleeping guard to the north, either killing him or luring him onto the marked tile, then search the goblin stove.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 6122,
-          "name": "Goblin guard",
-          "coords": [2327, 9394, 0]
-        },
-        {
-          "kind": "object",
-          "id": 25442,
-          "name": "Stove",
-          "coords": [2327, 9389, 0]
         }
       ]
     },
     {
       "number": 8,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "varbit": "OBSERVATORY_MOULD_PRES",
-          "eq": 1
+          "when": [
+            {
+              "varbit": "OBSERVATORY_MOULD_PRES",
+              "eq": 1
+            }
+          ],
+          "text": "Give the professor the lens mould. If you don't have it, check your bank.",
+          "dialogue": ["Talk about the Observatory Quest."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 488,
+              "name": "Observatory professor",
+              "coords": [2442, 3186, 0]
+            },
+            {
+              "kind": "item",
+              "id": 602,
+              "name": "Lens mould"
+            }
+          ]
         }
-      ],
-      "text": "Give the professor the lens mould. If you don't have it, check your bank.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 488,
-          "name": "Observatory professor",
-          "coords": [2442, 3186, 0]
-        },
-        {
-          "kind": "item",
-          "id": 602,
-          "name": "Lens mould"
-        }
-      ],
-      "dialogue": ["Talk about the Observatory Quest."]
+      ]
     },
     {
       "number": 9,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        },
-        {
-          "varbit": "OBSERVATORY_MOULD_PRES",
-          "eq": 1
-        }
-      ],
-      "text": "Climb the stairs back to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25429,
-          "name": "Staircase",
-          "coords": [2355, 9396, 0]
+          "when": [
+            {
+              "box": [2295, 9340, 2370, 9410, 0]
+            },
+            {
+              "varbit": "OBSERVATORY_MOULD_PRES",
+              "eq": 1
+            }
+          ],
+          "text": "Climb the stairs back to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25429,
+              "name": "Staircase",
+              "coords": [2355, 9396, 0]
+            }
+          ]
         }
       ]
     },
@@ -307,104 +323,120 @@
     {
       "number": 11,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        },
-        {
-          "varbit": "OBSERVATORY_GATELOCK",
-          "eq": 1
-        }
-      ],
-      "text": "Deal with the sleeping guard to the north, either killing him or luring him onto the marked tile, then search the goblin stove.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 6122,
-          "name": "Goblin guard",
-          "coords": [2327, 9394, 0]
-        },
-        {
-          "kind": "object",
-          "id": 25442,
-          "name": "Stove",
-          "coords": [2327, 9389, 0]
+          "when": [
+            {
+              "box": [2295, 9340, 2370, 9410, 0]
+            },
+            {
+              "varbit": "OBSERVATORY_GATELOCK",
+              "eq": 1
+            }
+          ],
+          "text": "Deal with the sleeping guard to the north, either killing him or luring him onto the marked tile, then search the goblin stove.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 6122,
+              "name": "Goblin guard",
+              "coords": [2327, 9394, 0]
+            },
+            {
+              "kind": "object",
+              "id": 25442,
+              "name": "Stove",
+              "coords": [2327, 9389, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 12,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "varbit": "OBSERVATORY_MOULD_PRES",
-          "eq": 1
-        }
-      ],
-      "text": "Use the molten glass on the mould.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 1775,
-          "name": "Molten glass"
-        },
-        {
-          "kind": "item",
-          "id": 602,
-          "name": "Lens mould"
+          "when": [
+            {
+              "varbit": "OBSERVATORY_MOULD_PRES",
+              "eq": 1
+            }
+          ],
+          "text": "Use the molten glass on the mould.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 1775,
+              "name": "Molten glass"
+            },
+            {
+              "kind": "item",
+              "id": 602,
+              "name": "Lens mould"
+            }
+          ]
         }
       ]
     },
     {
       "number": 13,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        },
-        {
-          "varbit": "OBSERVATORY_MOULD_PRES",
-          "eq": 1
-        }
-      ],
-      "text": "Climb the stairs back to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25429,
-          "name": "Staircase",
-          "coords": [2355, 9396, 0]
+          "when": [
+            {
+              "box": [2295, 9340, 2370, 9410, 0]
+            },
+            {
+              "varbit": "OBSERVATORY_MOULD_PRES",
+              "eq": 1
+            }
+          ],
+          "text": "Climb the stairs back to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25429,
+              "name": "Staircase",
+              "coords": [2355, 9396, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 14,
       "trackerValue": 5,
-      "when": [
+      "rules": [
         {
-          "has": 603
+          "when": [
+            {
+              "has": 603
+            }
+          ],
+          "text": "Give the professor the lens mould and lens.",
+          "dialogue": ["Talk about the Observatory quest."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 488,
+              "name": "Observatory professor",
+              "coords": [2442, 3186, 0]
+            },
+            {
+              "kind": "item",
+              "id": 602,
+              "name": "Lens mould"
+            },
+            {
+              "kind": "item",
+              "id": 603,
+              "name": "Observatory lens"
+            }
+          ]
         }
-      ],
-      "text": "Give the professor the lens mould and lens.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 488,
-          "name": "Observatory professor",
-          "coords": [2442, 3186, 0]
-        },
-        {
-          "kind": "item",
-          "id": 602,
-          "name": "Lens mould"
-        },
-        {
-          "kind": "item",
-          "id": 603,
-          "name": "Observatory lens"
-        }
-      ],
-      "dialogue": ["Talk about the Observatory quest."]
+      ]
     },
     {
       "number": 15,
@@ -422,98 +454,118 @@
     {
       "number": 16,
       "trackerValue": 6,
-      "when": [
+      "rules": [
         {
-          "box": [2295, 9340, 2370, 9410, 0]
-        }
-      ],
-      "text": "Follow the dungeon around anti-clockwise to a staircase, then climb it.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25429,
-          "name": "Staircase",
-          "coords": [2335, 9352, 0]
+          "when": [
+            {
+              "box": [2295, 9340, 2370, 9410, 0]
+            }
+          ],
+          "text": "Follow the dungeon around anti-clockwise to a staircase, then climb it.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25429,
+              "name": "Staircase",
+              "coords": [2335, 9352, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 17,
       "trackerValue": 6,
-      "when": [
+      "rules": [
         {
-          "box": [2433, 3154, 2448, 3169, 0]
-        }
-      ],
-      "text": "Climb up the stairs in the observatory.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25431,
-          "name": "Staircase",
-          "coords": [2444, 3160, 0]
+          "when": [
+            {
+              "box": [2433, 3154, 2448, 3169, 0]
+            }
+          ],
+          "text": "Climb up the stairs in the observatory.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25431,
+              "name": "Staircase",
+              "coords": [2444, 3160, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 18,
       "trackerValue": 6,
-      "when": [
+      "rules": [
         {
-          "box": [2433, 3154, 2448, 3169, 1]
-        }
-      ],
-      "text": "Use the telescope.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 25591,
-          "name": "Telescope",
-          "coords": [2441, 3162, 1]
+          "when": [
+            {
+              "box": [2433, 3154, 2448, 3169, 1]
+            }
+          ],
+          "text": "Use the telescope.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 25591,
+              "name": "Telescope",
+              "coords": [2441, 3162, 1]
+            }
+          ]
         }
       ]
     },
     {
       "number": 19,
       "trackerValue": 6,
-      "when": [
+      "rules": [
         {
-          "varbit": "CUTSCENE_STATUS",
-          "eq": 1
-        },
-        {
-          "any": [
+          "when": [
             {
-              "box": [2433, 3154, 2448, 3169, 0]
+              "varbit": "CUTSCENE_STATUS",
+              "eq": 1
             },
             {
-              "box": [2433, 3154, 2448, 3169, 1]
+              "any": [
+                {
+                  "box": [2433, 3154, 2448, 3169, 0]
+                },
+                {
+                  "box": [2433, 3154, 2448, 3169, 1]
+                }
+              ]
             }
-          ]
+          ],
+          "text": "Watch the cutscene.",
+          "highlights": []
         }
-      ],
-      "text": "Watch the cutscene.",
-      "highlights": []
+      ]
     },
     {
       "number": 20,
       "trackerValue": 6,
-      "when": [
+      "rules": [
         {
-          "varbit": "OBSERVATORY_SCOPELOOKED",
-          "eq": 1
-        },
-        {
-          "box": [2433, 3154, 2448, 3169, 1]
-        }
-      ],
-      "text": "Tell the professor which constellation you observed through the telescope.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 488,
-          "name": "Observatory professor",
-          "coords": [2440, 3159, 1]
+          "when": [
+            {
+              "varbit": "OBSERVATORY_SCOPELOOKED",
+              "eq": 1
+            },
+            {
+              "box": [2433, 3154, 2448, 3169, 1]
+            }
+          ],
+          "text": "Tell the professor which constellation you observed through the telescope.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 488,
+              "name": "Observatory professor",
+              "coords": [2440, 3159, 1]
+            }
+          ]
         }
       ]
     }

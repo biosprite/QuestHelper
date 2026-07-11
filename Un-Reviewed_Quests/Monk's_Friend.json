@@ -104,57 +104,69 @@
     {
       "number": 3,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "box": [2559, 9597, 2582, 9623, 0]
-        }
-      ],
-      "text": "Pick up the child's blanket in the room to the south.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 90,
-          "name": "Child's blanket",
-          "coords": [2570, 9604, 0]
+          "when": [
+            {
+              "box": [2559, 9597, 2582, 9623, 0]
+            }
+          ],
+          "text": "Pick up the child's blanket in the room to the south.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 90,
+              "name": "Child's blanket",
+              "coords": [2570, 9604, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 4,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "has": 90
-        }
-      ],
-      "text": "Bring the blanket back to Brother Omad in the monastery.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 279,
-          "name": "Brother Omad",
-          "coords": [2607, 3211, 0]
+          "when": [
+            {
+              "has": 90
+            }
+          ],
+          "text": "Bring the blanket back to Brother Omad in the monastery.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 279,
+              "name": "Brother Omad",
+              "coords": [2607, 3211, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 5,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "box": [2559, 9597, 2582, 9623, 0]
-        },
-        {
-          "has": 90
-        }
-      ],
-      "text": "Go back up the ladder.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 1755,
-          "name": "Ladder",
-          "coords": [2561, 9622, 0]
+          "when": [
+            {
+              "box": [2559, 9597, 2582, 9623, 0]
+            },
+            {
+              "has": 90
+            }
+          ],
+          "text": "Go back up the ladder.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 1755,
+              "name": "Ladder",
+              "coords": [2561, 9622, 0]
+            }
+          ]
         }
       ]
     },

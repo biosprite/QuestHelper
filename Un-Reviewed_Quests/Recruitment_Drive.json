@@ -94,39 +94,47 @@
     {
       "number": 2,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "box": [2954, 3335, 2966, 3343, 1]
-        }
-      ],
-      "text": "Climb the next staircase.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 11729,
-          "name": "Staircase",
-          "coords": [2960, 3336, 1]
+          "when": [
+            {
+              "box": [2954, 3335, 2966, 3343, 1]
+            }
+          ],
+          "text": "Climb the next staircase.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 11729,
+              "name": "Staircase",
+              "coords": [2960, 3336, 1]
+            }
+          ]
         }
       ]
     },
     {
       "number": 3,
       "trackerValue": 0,
-      "when": [
+      "rules": [
         {
-          "box": [2955, 3334, 2964, 3342, 2]
+          "when": [
+            {
+              "box": [2955, 3334, 2964, 3342, 2]
+            }
+          ],
+          "text": "Talk to Sir Amik Varze.",
+          "dialogue": ["I seek a quest!", "[Accept Quest]"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 608,
+              "name": "Sir Amik Varze",
+              "coords": [2960, 3339, 2]
+            }
+          ]
         }
-      ],
-      "text": "Talk to Sir Amik Varze.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 608,
-          "name": "Sir Amik Varze",
-          "coords": [2960, 3339, 2]
-        }
-      ],
-      "dialogue": ["I seek a quest!", "[Accept Quest]"]
+      ]
     },
     {
       "number": 4,
@@ -145,126 +153,154 @@
     {
       "number": 5,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2453, 4958, 2466, 4970, 0]
-        }
-      ],
-      "text": "Sir Kuam Ferentse's room: defeat the combat challenger with no weapons or armour, then leave.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 2285,
-          "name": "Combat challenger",
-          "coords": [2459, 4964, 0]
+          "when": [
+            {
+              "box": [2453, 4958, 2466, 4970, 0]
+            }
+          ],
+          "text": "Sir Kuam Ferentse's room: defeat the combat challenger with no weapons or armour, then leave.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 2285,
+              "name": "Combat challenger",
+              "coords": [2459, 4964, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 6,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2469, 4968, 2492, 4980, 0]
-        }
-      ],
-      "text": "Sir Spishyus' room: follow the recipe on the chemical shelves to cast a key mould and make a key that opens the door.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7333,
-          "name": "Chemical shelves",
-          "coords": [2475, 4968, 0]
+          "when": [
+            {
+              "box": [2469, 4968, 2492, 4980, 0]
+            }
+          ],
+          "text": "Sir Spishyus' room: follow the recipe on the chemical shelves to cast a key mould and make a key that opens the door.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7333,
+              "name": "Chemical shelves",
+              "coords": [2475, 4968, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 7,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2445, 4974, 2461, 4987, 0]
-        }
-      ],
-      "text": "The Lady's room: memorise the coloured statue sequence, then reproduce it on the table to open the door.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7303,
-          "name": "Statue",
-          "coords": [2451, 4980, 0]
+          "when": [
+            {
+              "box": [2445, 4974, 2461, 4987, 0]
+            }
+          ],
+          "text": "The Lady's room: memorise the coloured statue sequence, then reproduce it on the table to open the door.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7303,
+              "name": "Statue",
+              "coords": [2451, 4980, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 8,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2438, 4952, 2448, 4962, 0]
-        }
-      ],
-      "text": "Sir Ren Itchood's room: solve his anagram to answer the riddle and open the door.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7323,
-          "name": "Exit door",
-          "coords": [2443, 4952, 0]
+          "when": [
+            {
+              "box": [2438, 4952, 2448, 4962, 0]
+            }
+          ],
+          "text": "Sir Ren Itchood's room: solve his anagram to answer the riddle and open the door.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7323,
+              "name": "Exit door",
+              "coords": [2443, 4952, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 9,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2446, 4934, 2457, 4946, 0]
-        }
-      ],
-      "text": "Ms Hynn Terprett's room: read the book, then answer her logic questions correctly.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7327,
-          "name": "Bookshelf",
-          "coords": [2451, 4934, 0]
+          "when": [
+            {
+              "box": [2446, 4934, 2457, 4946, 0]
+            }
+          ],
+          "text": "Ms Hynn Terprett's room: read the book, then answer her logic questions correctly.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7327,
+              "name": "Bookshelf",
+              "coords": [2451, 4934, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 10,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2471, 4954, 2481, 4960, 0]
-        }
-      ],
-      "text": "Sir Tinley's room: do NOT move. Stand still until he lets you pass — moving fails the test.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7317,
-          "name": "Exit door",
-          "coords": [2476, 4954, 0]
+          "when": [
+            {
+              "box": [2471, 4954, 2481, 4960, 0]
+            }
+          ],
+          "text": "Sir Tinley's room: do NOT move. Stand still until he lets you pass — moving fails the test.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7317,
+              "name": "Exit door",
+              "coords": [2476, 4954, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 11,
       "trackerValue": 1,
-      "when": [
+      "rules": [
         {
-          "box": [2466, 4936, 2480, 4947, 0]
-        }
-      ],
-      "text": "Miss Cheevers' room: cross to the exit following the safe path, avoiding the trapped tiles.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 7274,
-          "name": "Exit door",
-          "coords": [2473, 4936, 0]
+          "when": [
+            {
+              "box": [2466, 4936, 2480, 4947, 0]
+            }
+          ],
+          "text": "Miss Cheevers' room: cross to the exit following the safe path, avoiding the trapped tiles.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 7274,
+              "name": "Exit door",
+              "coords": [2473, 4936, 0]
+            }
+          ]
         }
       ]
     }

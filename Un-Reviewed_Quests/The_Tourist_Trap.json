@@ -195,50 +195,58 @@
     {
       "number": 4,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            }
+          ],
+          "text": "Talk to the Male Slave in the east to trade your desert robes for slave robes.",
+          "dialogue": ["I've just arrived.", "Oh yes, that sounds interesting.", "What's that then?", "I can try to undo them for you.", "It's funny you should say that...", "Yeah, okay, let's give it a go.", "Yes, I'll trade."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 825,
+              "name": "Male Slave",
+              "coords": [3302, 3027, 0]
+            }
+          ]
         }
-      ],
-      "text": "Talk to the Male Slave in the east to trade your desert robes for slave robes.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 825,
-          "name": "Male Slave",
-          "coords": [3302, 3027, 0]
-        }
-      ],
-      "dialogue": ["I've just arrived.", "Oh yes, that sounds interesting.", "What's that then?", "I can try to undo them for you.", "It's funny you should say that...", "Yeah, okay, let's give it a go.", "Yes, I'll trade."]
+      ]
     },
     {
       "number": 5,
       "trackerValue": 4,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -258,68 +266,80 @@
     {
       "number": 7,
       "trackerValue": 8,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        }
-      ],
-      "text": "Equip the slave clothes and enter the mine door in the north-east of the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2675,
-          "name": "Mine door",
-          "coords": [3301, 3036, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            }
+          ],
+          "text": "Equip the slave clothes and enter the mine door in the north-east of the camp.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2675,
+              "name": "Mine door",
+              "coords": [3301, 3036, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 8,
       "trackerValue": 8,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            }
+          ],
+          "text": "Follow the cave around and talk to the guard guarding the deeper cave.",
+          "dialogue": ["I'd like to mine in a different area.", "Yes sir, you're quite right sir.", "Yes sir, we understand each other perfectly."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 5000,
+              "name": "Guard",
+              "coords": [3278, 9415, 0]
+            }
+          ]
         }
-      ],
-      "text": "Follow the cave around and talk to the guard guarding the deeper cave.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 5000,
-          "name": "Guard",
-          "coords": [3278, 9415, 0]
-        }
-      ],
-      "dialogue": ["I'd like to mine in a different area.", "Yes sir, you're quite right sir.", "Yes sir, we understand each other perfectly."]
+      ]
     },
     {
       "number": 9,
       "trackerValue": 8,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -340,67 +360,79 @@
     {
       "number": 11,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
-        }
-      ],
-      "text": "Return to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2690,
-          "name": "Mine exit",
-          "coords": [3278, 9426, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            }
+          ],
+          "text": "Return to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2690,
+              "name": "Mine exit",
+              "coords": [3278, 9426, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 12,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        }
-      ],
-      "text": "Unequip the slave clothes and leave the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2673,
-          "name": "Gate",
-          "coords": [3273, 3029, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            }
+          ],
+          "text": "Unequip the slave clothes and leave the camp.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2673,
+              "name": "Gate",
+              "coords": [3273, 3029, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 13,
       "trackerValue": 10,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -420,147 +452,175 @@
     {
       "number": 15,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
-        }
-      ],
-      "text": "Return to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2690,
-          "name": "Mine exit",
-          "coords": [3278, 9426, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            }
+          ],
+          "text": "Return to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2690,
+              "name": "Mine exit",
+              "coords": [3278, 9426, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 16,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        }
-      ],
-      "text": "Climb up the ladder in the building in the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 18903,
-          "name": "Ladder",
-          "coords": [3290, 3036, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            }
+          ],
+          "text": "Climb up the ladder in the building in the camp.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 18903,
+              "name": "Ladder",
+              "coords": [3290, 3036, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 17,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "box": [3284, 3031, 3293, 3037, 1]
-        }
-      ],
-      "text": "Search the south-west bookcase.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2678,
-          "name": "Bookcase",
-          "coords": [3284, 3033, 1]
+          "when": [
+            {
+              "box": [3284, 3031, 3293, 3037, 1]
+            }
+          ],
+          "text": "Search the south-west bookcase.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2678,
+              "name": "Bookcase",
+              "coords": [3284, 3033, 1]
+            }
+          ]
         }
       ]
     },
     {
       "number": 18,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "box": [3284, 3031, 3293, 3037, 1]
-        },
-        {
-          "dialog": "several books on the subject of sailing"
+          "when": [
+            {
+              "box": [3284, 3031, 3293, 3037, 1]
+            },
+            {
+              "dialog": "several books on the subject of sailing"
+            }
+          ],
+          "text": "Talk to Captain Siad about sailing to distract him.",
+          "dialogue": ["I wanted to have a chat?", "You seem to have a lot of books!", "So, you're interested in sailing?", "I could tell by the cut of your jib."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 831,
+              "name": "Captain Siad",
+              "coords": [3292, 3032, 1]
+            }
+          ]
         }
-      ],
-      "text": "Talk to Captain Siad about sailing to distract him.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 831,
-          "name": "Captain Siad",
-          "coords": [3292, 3032, 1]
-        }
-      ],
-      "dialogue": ["I wanted to have a chat?", "You seem to have a lot of books!", "So, you're interested in sailing?", "I could tell by the cut of your jib."]
+      ]
     },
     {
       "number": 19,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "box": [3284, 3031, 3293, 3037, 1]
-        },
-        {
-          "dialog": "looks quite distracted"
-        }
-      ],
-      "text": "Search the chest for the technical plans.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2677,
-          "name": "Chest",
-          "coords": [3292, 3033, 1]
+          "when": [
+            {
+              "box": [3284, 3031, 3293, 3037, 1]
+            },
+            {
+              "dialog": "looks quite distracted"
+            }
+          ],
+          "text": "Search the chest for the technical plans.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2677,
+              "name": "Chest",
+              "coords": [3292, 3033, 1]
+            }
+          ]
         }
       ]
     },
     {
       "number": 20,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "has": 1850
+          "when": [
+            {
+              "has": 1850
+            }
+          ],
+          "text": "Return to Al Shabim in the Bedabin Camp with the technical plans.",
+          "dialogue": ["Yes, I'm very interested.", "Yes, I'm kind of curious."],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 832,
+              "name": "Al Shabim",
+              "coords": [3171, 3028, 0]
+            }
+          ]
         }
-      ],
-      "text": "Return to Al Shabim in the Bedabin Camp with the technical plans.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 832,
-          "name": "Al Shabim",
-          "coords": [3171, 3028, 0]
-        }
-      ],
-      "dialogue": ["Yes, I'm very interested.", "Yes, I'm kind of curious."]
+      ]
     },
     {
       "number": 21,
       "trackerValue": 11,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -580,66 +640,78 @@
     {
       "number": 23,
       "trackerValue": 13,
-      "when": [
+      "rules": [
         {
-          "has": 1853
-        }
-      ],
-      "text": "Add 10 feathers to the prototype dart tip.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 314,
-          "name": "Feather"
+          "when": [
+            {
+              "has": 1853
+            }
+          ],
+          "text": "Add 10 feathers to the prototype dart tip.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 314,
+              "name": "Feather"
+            }
+          ]
         }
       ]
     },
     {
       "number": 24,
       "trackerValue": 13,
-      "when": [
+      "rules": [
         {
-          "has": 1849
-        }
-      ],
-      "text": "Bring the prototype dart to Al Shabim.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 832,
-          "name": "Al Shabim",
-          "coords": [3171, 3028, 0]
+          "when": [
+            {
+              "has": 1849
+            }
+          ],
+          "text": "Bring the prototype dart to Al Shabim.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 832,
+              "name": "Al Shabim",
+              "coords": [3171, 3028, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 25,
       "trackerValue": 13,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -659,67 +731,79 @@
     {
       "number": 27,
       "trackerValue": 16,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        }
-      ],
-      "text": "Equip the slave clothes and enter the mine door.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2675,
-          "name": "Mine door",
-          "coords": [3301, 3036, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            }
+          ],
+          "text": "Equip the slave clothes and enter the mine door.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2675,
+              "name": "Mine door",
+              "coords": [3301, 3036, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 28,
       "trackerValue": 16,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
-        }
-      ],
-      "text": "Talk to the guard guarding the deeper cave.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 5000,
-          "name": "Guard",
-          "coords": [3278, 9415, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            }
+          ],
+          "text": "Talk to the guard guarding the deeper cave.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 5000,
+              "name": "Guard",
+              "coords": [3278, 9415, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 29,
       "trackerValue": 16,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },
@@ -739,412 +823,484 @@
     {
       "number": 31,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
-        }
-      ],
-      "text": "Enter the deeper mines.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2698,
-          "name": "Cave",
-          "coords": [3281, 9414, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            }
+          ],
+          "text": "Enter the deeper mines.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2698,
+              "name": "Cave",
+              "coords": [3281, 9414, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 32,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3282, 9408, 3326, 9470, 0]
-        }
-      ],
-      "text": "Search the barrel next to the mine cart for an empty barrel.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 1841,
-          "name": "Barrel",
-          "coords": [3303, 9418, 0]
+          "when": [
+            {
+              "box": [3282, 9408, 3326, 9470, 0]
+            }
+          ],
+          "text": "Search the barrel next to the mine cart for an empty barrel.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 1841,
+              "name": "Barrel",
+              "coords": [3303, 9418, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 33,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "has": 1842
-        }
-      ],
-      "text": "Bring Ana to Irena south of the Shantay Pass.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 835,
-          "name": "Irena",
-          "coords": [3304, 3112, 0]
+          "when": [
+            {
+              "has": 1842
+            }
+          ],
+          "text": "Bring Ana to Irena south of the Shantay Pass.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 835,
+              "name": "Irena",
+              "coords": [3304, 3112, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 34,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3283, 9427, 3292, 9454, 0]
+          "when": [
+            {
+              "box": [3283, 9427, 3292, 9454, 0]
+            }
+          ],
+          "text": "Mine 15 rocks to be able to leave.",
+          "highlights": []
         }
-      ],
-      "text": "Mine 15 rocks to be able to leave.",
-      "highlights": []
+      ]
     },
     {
       "number": 35,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3283, 9409, 3314, 9427, 0]
-        },
-        {
-          "has": 1841
-        }
-      ],
-      "text": "Search the mine cart to ride it to the next room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2684,
-          "name": "Mine cart",
-          "coords": [3303, 9417, 0]
+          "when": [
+            {
+              "box": [3283, 9409, 3314, 9427, 0]
+            },
+            {
+              "has": 1841
+            }
+          ],
+          "text": "Search the mine cart to ride it to the next room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2684,
+              "name": "Mine cart",
+              "coords": [3303, 9417, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 36,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3315, 9416, 3326, 9470, 0]
+              "any": [
+                {
+                  "box": [3315, 9416, 3326, 9470, 0]
+                },
+                {
+                  "box": [3293, 9429, 3314, 9470, 0]
+                }
+              ]
             },
             {
-              "box": [3293, 9429, 3314, 9470, 0]
+              "has": 1841
+            }
+          ],
+          "text": "Follow the path west then north to find Ana, and use the barrel on her.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 822,
+              "name": "Ana",
+              "coords": [3297, 9464, 0]
             }
           ]
-        },
-        {
-          "has": 1841
-        }
-      ],
-      "text": "Follow the path west then north to find Ana, and use the barrel on her.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 822,
-          "name": "Ana",
-          "coords": [3297, 9464, 0]
         }
       ]
     },
     {
       "number": 37,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3315, 9416, 3326, 9470, 0]
+              "any": [
+                {
+                  "box": [3315, 9416, 3326, 9470, 0]
+                },
+                {
+                  "box": [3293, 9429, 3314, 9470, 0]
+                }
+              ]
             },
             {
-              "box": [3293, 9429, 3314, 9470, 0]
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            }
+          ],
+          "text": "Return in the mine cart you came in on.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2684,
+              "name": "Mine cart",
+              "coords": [3318, 9430, 0]
             }
           ]
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        }
-      ],
-      "text": "Return in the mine cart you came in on.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2684,
-          "name": "Mine cart",
-          "coords": [3318, 9430, 0]
         }
       ]
     },
     {
       "number": 38,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3315, 9416, 3326, 9470, 0]
+              "any": [
+                {
+                  "box": [3315, 9416, 3326, 9470, 0]
+                },
+                {
+                  "box": [3293, 9429, 3314, 9470, 0]
+                }
+              ]
             },
             {
-              "box": [3293, 9429, 3314, 9470, 0]
+              "has": 1842
+            }
+          ],
+          "text": "Use Ana on the mine cart you came in on.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2684,
+              "name": "Mine cart",
+              "coords": [3318, 9430, 0]
             }
           ]
-        },
-        {
-          "has": 1842
-        }
-      ],
-      "text": "Use Ana on the mine cart you came in on.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2684,
-          "name": "Mine cart",
-          "coords": [3318, 9430, 0]
         }
       ]
     },
     {
       "number": 39,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3283, 9409, 3314, 9427, 0]
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        }
-      ],
-      "text": "Search the barrel next to the mine cart for Ana.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 1841,
-          "name": "Barrel",
-          "coords": [3303, 9418, 0]
+          "when": [
+            {
+              "box": [3283, 9409, 3314, 9427, 0]
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            }
+          ],
+          "text": "Search the barrel next to the mine cart for Ana.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 1841,
+              "name": "Barrel",
+              "coords": [3303, 9418, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 40,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3283, 9409, 3314, 9427, 0]
-        },
-        {
-          "var": 2501,
-          "gte": 22
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        }
-      ],
-      "text": "Return to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2698,
-          "name": "Cave",
-          "coords": [3283, 9415, 0]
+          "when": [
+            {
+              "box": [3283, 9409, 3314, 9427, 0]
+            },
+            {
+              "var": 2501,
+              "gte": 22
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            }
+          ],
+          "text": "Return to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2698,
+              "name": "Cave",
+              "coords": [3283, 9415, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 41,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3283, 9409, 3314, 9427, 0]
-        },
-        {
-          "has": 1842
-        }
-      ],
-      "text": "Use the winch bucket to send Ana to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 18951,
-          "name": "Winch bucket",
-          "coords": [3292, 9423, 0]
+          "when": [
+            {
+              "box": [3283, 9409, 3314, 9427, 0]
+            },
+            {
+              "has": 1842
+            }
+          ],
+          "text": "Use the winch bucket to send Ana to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 18951,
+              "name": "Winch bucket",
+              "coords": [3292, 9423, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 42,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3266, 9410, 3282, 9466, 0]
-        },
-        {
-          "var": 2501,
-          "gte": 22
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        }
-      ],
-      "text": "Return to the surface.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2690,
-          "name": "Mine exit",
-          "coords": [3278, 9426, 0]
+          "when": [
+            {
+              "box": [3266, 9410, 3282, 9466, 0]
+            },
+            {
+              "var": 2501,
+              "gte": 22
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            }
+          ],
+          "text": "Return to the surface.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2690,
+              "name": "Mine exit",
+              "coords": [3278, 9426, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 43,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        },
-        {
-          "var": 2501,
-          "gte": 22
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        }
-      ],
-      "text": "Operate the winch in the south-west of the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 18888,
-          "name": "Winch",
-          "coords": [3279, 3018, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            },
+            {
+              "var": 2501,
+              "gte": 22
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            }
+          ],
+          "text": "Operate the winch in the south-west of the camp.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 18888,
+              "name": "Winch",
+              "coords": [3279, 3018, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 44,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_STATE",
-          "eq": 1
-        },
-        {
-          "varbit": "TOURTRAP_QIP_ANA_WINCHSIDE_BARREL",
-          "eq": 1
-        }
-      ],
-      "text": "Search the barrel west of the winch for Ana. If it is empty, operate the winch again.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 18963,
-          "name": "Barrel",
-          "coords": [3278, 3017, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_STATE",
+              "eq": 1
+            },
+            {
+              "varbit": "TOURTRAP_QIP_ANA_WINCHSIDE_BARREL",
+              "eq": 1
+            }
+          ],
+          "text": "Search the barrel west of the winch for Ana. If it is empty, operate the winch again.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 18963,
+              "name": "Barrel",
+              "coords": [3278, 3017, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 45,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        },
-        {
-          "has": 1842
-        }
-      ],
-      "text": "Use Ana on the flatback cart in the middle of the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2682,
-          "name": "Flatback cart",
-          "coords": [3288, 3024, 0]
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            },
+            {
+              "has": 1842
+            }
+          ],
+          "text": "Use Ana on the flatback cart in the middle of the camp.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 2682,
+              "name": "Flatback cart",
+              "coords": [3288, 3024, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 46,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "box": [3274, 3014, 3305, 3037, 0]
-        },
-        {
-          "varbit": "TOURTRAP_QIP_FLATBACK_CART_ANA",
-          "eq": 1
+          "when": [
+            {
+              "box": [3274, 3014, 3305, 3037, 0]
+            },
+            {
+              "varbit": "TOURTRAP_QIP_FLATBACK_CART_ANA",
+              "eq": 1
+            }
+          ],
+          "text": "Talk to the Mine Cart Driver to escape, then search the wooden cart.",
+          "dialogue": ["Nice cart.", "One wagon wheel says to the other, 'I'll see you around'.", "'One good turn deserves another'", "Fired... no, shot perhaps!", "In for a penny in for a pound.", "Well, you see, it's like this...", "Prison riot in ten minutes, get your cart out of here!", "You can't leave me here, I'll get killed!"],
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 841,
+              "name": "Mine Cart Driver",
+              "coords": [3287, 3021, 0]
+            }
+          ]
         }
-      ],
-      "text": "Talk to the Mine Cart Driver to escape, then search the wooden cart.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 841,
-          "name": "Mine Cart Driver",
-          "coords": [3287, 3021, 0]
-        }
-      ],
-      "dialogue": ["Nice cart.", "One wagon wheel says to the other, 'I'll see you around'.", "'One good turn deserves another'", "Fired... no, shot perhaps!", "In for a penny in for a pound.", "Well, you see, it's like this...", "Prison riot in ten minutes, get your cart out of here!", "You can't leave me here, I'll get killed!"]
+      ]
     },
     {
       "number": 47,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "varbit": "TOURTRAP_ANA_VISIBLE_SHANTY_PASS",
-          "eq": 1
-        }
-      ],
-      "text": "Talk to Ana outside the Shantay Pass.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 822,
-          "name": "Ana",
-          "coords": [3302, 3110, 0]
+          "when": [
+            {
+              "varbit": "TOURTRAP_ANA_VISIBLE_SHANTY_PASS",
+              "eq": 1
+            }
+          ],
+          "text": "Talk to Ana outside the Shantay Pass.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 822,
+              "name": "Ana",
+              "coords": [3302, 3110, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 48,
       "trackerValue": 17,
-      "when": [
+      "rules": [
         {
-          "any": [
+          "when": [
             {
-              "box": [3284, 3031, 3287, 3037, 0]
-            },
+              "any": [
+                {
+                  "box": [3284, 3031, 3287, 3037, 0]
+                },
+                {
+                  "box": [3282, 3032, 3283, 3037, 0]
+                },
+                {
+                  "box": [3279, 3037, 3281, 3038, 0]
+                },
+                {
+                  "box": [3273, 3035, 3278, 3039, 0]
+                }
+              ]
+            }
+          ],
+          "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
+          "highlights": [
             {
-              "box": [3282, 3032, 3283, 3037, 0]
-            },
-            {
-              "box": [3279, 3037, 3281, 3038, 0]
-            },
-            {
-              "box": [3273, 3035, 3278, 3039, 0]
+              "kind": "object",
+              "id": 2679,
+              "name": "Cell window",
+              "coords": [3283, 3034, 0]
             }
           ]
-        }
-      ],
-      "text": "Escape the jail: bend the cell window, then climb the rocks and cliffs back down to the camp.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 2679,
-          "name": "Cell window",
-          "coords": [3283, 3034, 0]
         }
       ]
     },

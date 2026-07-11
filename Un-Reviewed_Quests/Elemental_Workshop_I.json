@@ -144,544 +144,640 @@
     },
     {
       "number": 2,
-      "when": [
+      "rules": [
         {
-          "has": 2886
-        }
-      ],
-      "text": "Read the battered book.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 2886,
-          "name": "Battered book"
+          "when": [
+            {
+              "has": 2886
+            }
+          ],
+          "text": "Read the battered book.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 2886,
+              "name": "Battered book"
+            }
+          ]
         }
       ]
     },
     {
       "number": 3,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [1, 1],
-          "eq": 1
-        }
-      ],
-      "text": "Search the bookcase in Seers' Village for another book.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26113,
-          "name": "Bookcase",
-          "coords": [2716, 3482, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [1, 1],
+              "eq": 1
+            }
+          ],
+          "text": "Search the bookcase in Seers' Village for another book.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26113,
+              "name": "Bookcase",
+              "coords": [2716, 3482, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 4,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [1, 1],
-          "eq": 1
-        },
-        {
-          "has": 2886
-        }
-      ],
-      "text": "Use a knife on the battered book to slash it open.",
-      "highlights": [
-        {
-          "kind": "item",
-          "id": 946,
-          "name": "Knife"
+          "when": [
+            {
+              "var": 2675,
+              "bits": [1, 1],
+              "eq": 1
+            },
+            {
+              "has": 2886
+            }
+          ],
+          "text": "Use a knife on the battered book to slash it open.",
+          "highlights": [
+            {
+              "kind": "item",
+              "id": 946,
+              "name": "Knife"
+            }
+          ]
         }
       ]
     },
     {
       "number": 5,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [1, 1],
-          "eq": 1
-        },
-        {
-          "has": 9715
-        }
-      ],
-      "text": "Open the odd wall north of the bookcase.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [1, 1],
+              "eq": 1
+            },
+            {
+              "has": 9715
+            }
+          ],
+          "text": "Open the odd wall north of the bookcase.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 6,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [1, 1],
-          "eq": 1
-        },
-        {
-          "box": [2709, 3496, 2711, 3498, 0]
-        }
-      ],
-      "text": "Climb down the staircase.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3415,
-          "name": "Spiral staircase",
-          "coords": [2711, 3498, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [1, 1],
+              "eq": 1
+            },
+            {
+              "box": [2709, 3496, 2711, 3498, 0]
+            }
+          ],
+          "text": "Climb down the staircase.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3415,
+              "name": "Spiral staircase",
+              "coords": [2711, 3498, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 7,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [15, 15],
-          "eq": 1
-        }
-      ],
-      "text": "Open the odd wall and climb down to the workshop.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [15, 15],
+              "eq": 1
+            }
+          ],
+          "text": "Open the odd wall and climb down to the workshop.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 8,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [15, 15],
-          "eq": 1
-        },
-        {
-          "box": [2709, 3496, 2711, 3498, 0]
-        }
-      ],
-      "text": "Climb down the staircase.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3415,
-          "name": "Spiral staircase",
-          "coords": [2711, 3498, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [15, 15],
+              "eq": 1
+            },
+            {
+              "box": [2709, 3496, 2711, 3498, 0]
+            }
+          ],
+          "text": "Climb down the staircase.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3415,
+              "name": "Spiral staircase",
+              "coords": [2711, 3498, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 9,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [15, 15],
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Turn the marked water control in the north room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3403,
-          "name": "Water control",
-          "coords": [2726, 9908, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [15, 15],
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Turn the marked water control in the north room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3403,
+              "name": "Water control",
+              "coords": [2726, 9908, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 10,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [15, 15],
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        },
-        {
-          "varbit": "ELEMENTAL_WORKSHOP_GATE2",
-          "eq": 1
-        }
-      ],
-      "text": "Turn the other marked water control in the north room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3404,
-          "name": "Water control",
-          "coords": [2713, 9908, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [15, 15],
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            },
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_GATE2",
+              "eq": 1
+            }
+          ],
+          "text": "Turn the other marked water control in the north room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3404,
+              "name": "Water control",
+              "coords": [2713, 9908, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 11,
-      "when": [
+      "rules": [
         {
-          "var": 2675,
-          "bits": [15, 15],
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        },
-        {
-          "varbit": "ELEMENTAL_WORKSHOP_GATE2",
-          "eq": 1
-        },
-        {
-          "varbit": "ELEMENTAL_WORKSHOP_GATE1",
-          "eq": 1
-        }
-      ],
-      "text": "Pull the lever in the north room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3406,
-          "name": "Lever",
-          "coords": [2722, 9906, 0]
+          "when": [
+            {
+              "var": 2675,
+              "bits": [15, 15],
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            },
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_GATE2",
+              "eq": 1
+            },
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_GATE1",
+              "eq": 1
+            }
+          ],
+          "text": "Pull the lever in the north room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3406,
+              "name": "Lever",
+              "coords": [2722, 9906, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 12,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
-          "eq": 1
-        }
-      ],
-      "text": "Open the odd wall and climb down to the workshop.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
+              "eq": 1
+            }
+          ],
+          "text": "Open the odd wall and climb down to the workshop.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 13,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Search the stacked crates in the west room for a needle.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3395,
-          "name": "Crates",
-          "coords": [2700, 9887, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Search the stacked crates in the west room for a needle.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3395,
+              "name": "Crates",
+              "coords": [2700, 9887, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 14,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
-          "eq": 1
-        },
-        {
-          "has": 1733
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Search the marked crate for some leather.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3394,
-          "name": "Crate",
-          "coords": [2717, 9894, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
+              "eq": 1
+            },
+            {
+              "has": 1733
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Search the marked crate for some leather.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3394,
+              "name": "Crate",
+              "coords": [2717, 9894, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 15,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
-          "eq": 1
-        },
-        {
-          "has": 1733
-        },
-        {
-          "any": [
+          "when": [
             {
-              "varbit": "ELEMENTAL_WORKSHOP_LEATHER",
+              "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
               "eq": 1
             },
             {
-              "has": 1741
+              "has": 1733
+            },
+            {
+              "any": [
+                {
+                  "varbit": "ELEMENTAL_WORKSHOP_LEATHER",
+                  "eq": 1
+                },
+                {
+                  "has": 1741
+                }
+              ]
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Repair the bellows in the east room with the needle, thread and leather.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3407,
+              "name": "Bellows",
+              "coords": [2735, 9884, 0]
             }
           ]
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Repair the bellows in the east room with the needle, thread and leather.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3407,
-          "name": "Bellows",
-          "coords": [2735, 9884, 0]
         }
       ]
     },
     {
       "number": 16,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
-          "eq": 1
-        },
-        {
-          "has": 1733
-        },
-        {
-          "any": [
+          "when": [
             {
-              "varbit": "ELEMENTAL_WORKSHOP_LEATHER",
+              "varbit": "ELEMENTAL_WORKSHOP_SWITCH",
               "eq": 1
             },
             {
-              "has": 1741
+              "has": 1733
+            },
+            {
+              "any": [
+                {
+                  "varbit": "ELEMENTAL_WORKSHOP_LEATHER",
+                  "eq": 1
+                },
+                {
+                  "has": 1741
+                }
+              ]
+            },
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_BELLOWS",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Pull the lever next to the bellows in the east room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3409,
+              "name": "Lever",
+              "coords": [2734, 9887, 0]
             }
           ]
-        },
-        {
-          "varbit": "ELEMENTAL_WORKSHOP_BELLOWS",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Pull the lever next to the bellows in the east room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3409,
-          "name": "Lever",
-          "coords": [2734, 9887, 0]
         }
       ]
     },
     {
       "number": 17,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
-          "eq": 1
-        }
-      ],
-      "text": "Open the odd wall and climb down to the workshop.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
+              "eq": 1
+            }
+          ],
+          "text": "Open the odd wall and climb down to the workshop.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 18,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Search the boxes in the north-east of the central room for a stone bowl.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3397,
-          "name": "Boxes",
-          "coords": [2724, 9894, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Search the boxes in the north-east of the central room for a stone bowl.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3397,
+              "name": "Boxes",
+              "coords": [2724, 9894, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 19,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        },
-        {
-          "has": 2888
-        }
-      ],
-      "text": "Use the stone bowl on the lava trough in the south room.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 18520,
-          "name": "Lava trough",
-          "coords": [2717, 9871, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            },
+            {
+              "has": 2888
+            }
+          ],
+          "text": "Use the stone bowl on the lava trough in the south room.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 18520,
+              "name": "Lava trough",
+              "coords": [2717, 9871, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 20,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        },
-        {
-          "has": 2889
-        }
-      ],
-      "text": "Use the lava-filled bowl on the furnace.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3410,
-          "name": "Furnace",
-          "coords": [2726, 9875, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_BELLOWS_SWITCH",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            },
+            {
+              "has": 2889
+            }
+          ],
+          "text": "Use the lava-filled bowl on the furnace.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3410,
+              "name": "Furnace",
+              "coords": [2726, 9875, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 21,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_FIRE",
-          "eq": 1
-        }
-      ],
-      "text": "Open the odd wall and climb down to the workshop.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_FIRE",
+              "eq": 1
+            }
+          ],
+          "text": "Open the odd wall and climb down to the workshop.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 22,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_FIRE",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Mine an elemental rock in the west room, kill the earth elemental, and pick up the elemental ore.",
-      "highlights": [
-        {
-          "kind": "npc",
-          "id": 4911,
-          "name": "Elemental rock",
-          "coords": [2703, 9894, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_FIRE",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Mine an elemental rock in the west room, kill the earth elemental, and pick up the elemental ore.",
+          "highlights": [
+            {
+              "kind": "npc",
+              "id": 4911,
+              "name": "Elemental rock",
+              "coords": [2703, 9894, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 23,
-      "when": [
+      "rules": [
         {
-          "varbit": "ELEMENTAL_WORKSHOP_FIRE",
-          "eq": 1
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        },
-        {
-          "has": 2892
-        }
-      ],
-      "text": "Use the elemental ore and 4 coal on the furnace in the south room to forge an elemental bar.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3410,
-          "name": "Furnace",
-          "coords": [2726, 9875, 0]
+          "when": [
+            {
+              "varbit": "ELEMENTAL_WORKSHOP_FIRE",
+              "eq": 1
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            },
+            {
+              "has": 2892
+            }
+          ],
+          "text": "Use the elemental ore and 4 coal on the furnace in the south room to forge an elemental bar.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3410,
+              "name": "Furnace",
+              "coords": [2726, 9875, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 24,
-      "when": [
+      "rules": [
         {
-          "has": 2893
-        }
-      ],
-      "text": "Open the odd wall and climb down to the workshop.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 26115,
-          "name": "Odd wall",
-          "coords": [2709, 3495, 0]
+          "when": [
+            {
+              "has": 2893
+            }
+          ],
+          "text": "Open the odd wall and climb down to the workshop.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 26115,
+              "name": "Odd wall",
+              "coords": [2709, 3495, 0]
+            }
+          ]
         }
       ]
     },
     {
       "number": 25,
-      "when": [
+      "rules": [
         {
-          "has": 2893
-        },
-        {
-          "box": [2682, 9862, 2747, 9927, 0]
-        }
-      ],
-      "text": "Use the elemental bar on a workbench to smith the elemental shield.",
-      "highlights": [
-        {
-          "kind": "object",
-          "id": 3402,
-          "name": "Workbench",
-          "coords": [2717, 9888, 0]
+          "when": [
+            {
+              "has": 2893
+            },
+            {
+              "box": [2682, 9862, 2747, 9927, 0]
+            }
+          ],
+          "text": "Use the elemental bar on a workbench to smith the elemental shield.",
+          "highlights": [
+            {
+              "kind": "object",
+              "id": 3402,
+              "name": "Workbench",
+              "coords": [2717, 9888, 0]
+            }
+          ]
         }
       ]
     }
