@@ -1,0 +1,10 @@
+{
+    "name": "Quest Helper",
+    "version": "0.1.0",
+    "dependencies": [],
+    "requiredPermissions": [],
+    "optionalPermissions": [],
+    "urls": {
+        "wiki": "https://runescape.wiki/"
+    }
+}
