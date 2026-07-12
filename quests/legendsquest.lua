@@ -6,14 +6,14 @@ return {
   tracker = { start = 0, var = "LEGENDSQUEST" },
   requirements = {
     other = {
-      { text = "(QuestPointRequirement — unsupported)" }
+      { text = "(QuestPointRequirement — unsupported)" },
     },
     quests = {
       { title = "Family Crest" },
       { title = "Heroes Quest" },
       { title = "Shilo Village" },
       { title = "Underground Pass" },
-      { title = "Waterfall Quest" }
+      { title = "Waterfall Quest" },
     },
     skills = {
       { boostable = true, level = 50, skill = "Agility" },
@@ -25,20 +25,43 @@ return {
       { boostable = true, level = 50, skill = "Smithing" },
       { boostable = true, level = 50, skill = "Strength" },
       { boostable = true, level = 50, skill = "Thieving" },
-      { boostable = true, level = 50, skill = "Woodcutting" }
-    }
+      { boostable = true, level = 50, skill = "Woodcutting" },
+    },
   },
   itemsRequired = {
     { id = 714, name = "Radimus notes" },
     { id = 973, name = "Charcoal" },
     { id = 970, name = "Papyrus", quantity = 3 },
-    { id = 975, name = "A machete" },
+    {
+      name = "A machete",
+      oneOf = {
+        { id = 975, name = "Machete" },
+        { id = 6313, name = "Opal machete" },
+        { id = 6315, name = "Jade machete" },
+        { id = 6317, name = "Red topaz machete" },
+      },
+    },
     { name = "Rune or Dragon axe" },
     { id = 2357, name = "Gold bar", quantity = 2 },
     { id = 2347, name = "Hammer" },
     { id = 954, name = "Rope" },
     { id = 1523, name = "Lockpick (multiple in case they break)" },
-    { name = "Any pickaxe" },
+    {
+      name = "Any pickaxe",
+      oneOf = {
+        { id = 1265, name = "Bronze pickaxe" },
+        { id = 1267, name = "Iron pickaxe" },
+        { id = 45467, name = "Steel pickaxe" },
+        { id = 45494, name = "Mithril pickaxe" },
+        { id = 45521, name = "Adamant pickaxe" },
+        { id = 45548, name = "Rune pickaxe" },
+        { id = 15259, name = "Dragon pickaxe" },
+        { id = 32646, name = "Crystal pickaxe" },
+        { id = 29522, name = "Imcando pickaxe" },
+        { id = 14107, name = "Sacred clay pickaxe" },
+        { id = 14099, name = "Volatile clay pickaxe" },
+      },
+    },
     { id = 227, name = "Vial of water" },
     { name = "Ardrigal" },
     { id = 1526, name = "Snake weed" },
@@ -55,36 +78,81 @@ return {
     { id = 563, name = "Law rune", quantity = 2 },
     { id = 567, name = "Unpowered orb" },
     { name = "Runes for any charge orb spell you have the level to cast" },
-    { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+    { id = -1, name = "Combat gear, food and potions", quantity = -1 },
   },
   enemies = {
     { name = "Nezikchened (level 187) 3 times" },
     { name = "Ranalph Devere (level 92)" },
     { name = "Irvig Senay (level 100)" },
-    { name = "San Tojalon (level 106)" }
+    { name = "San Tojalon (level 106)" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "4 Quest Points", "4 x 30,000 experience in four skills of your choice (limited to Attack, Defence, Strength, Hitpoints, Prayer, Magic, Woodcutting, Crafting, Smithing, Herblore, Agility or Thieving", "Ability to wield the dragon sq shield", "Ability to charge your Skills necklace or Combat bracelet at the Legends' Guild", "Access to the Kharazi Jungle" }
+    other = {
+      "4 Quest Points",
+      "4 x 30,000 experience in four skills of your choice (limited to Attack, Defence, Strength, Hitpoints, Prayer, Magic, Woodcutting, Crafting, Smithing, Herblore, Agility or Thieving",
+      "Ability to wield the dragon sq shield",
+      "Ability to charge your Skills necklace or Combat bracelet at the Legends' Guild",
+      "Access to the Kharazi Jungle",
+    },
   },
   sections = {
     {
       requirements = {
-        { name = "Fairy ring BLR, or Ardougne Teleport then run north-east" }
+        { name = "Fairy ring BLR, or Ardougne Teleport then run north-east" },
       },
       steps = { "talkToGuard", "talkToRadimus" },
-      name = "Starting off"
+      name = "Starting off",
     },
     {
       requirements = {
         { id = 970, name = "Papyrus", quantity = 3 },
         { id = 973, name = "Charcoal" },
         { name = "Radimus notes" },
-        { name = "Any axe" },
-        { name = "A machete" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { id = 566, name = "Soul rune" },
         { id = 558, name = "Mind rune" },
         { id = 557, name = "Earth rune" },
@@ -95,24 +163,64 @@ return {
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
       recommended = {
-        { id = 995,
-          name = "Fairy ring CKR then run south, or take Hajedy's cart from Brimhaven to Shilo Village for 200 coins (by Brimhaven teleport or Amulet of Glory [2])"
-        }
+        {
+          id = 995,
+          name = "Fairy ring CKR then run south, or take Hajedy's cart from Brimhaven to Shilo Village for 200 coins (by Brimhaven teleport or Amulet of Glory [2])",
+        },
       },
       steps = { "enterJungle", "sketchWest", "sketchMiddle", "sketchEast", "useNotes" },
-      name = "Mapping Kharazi"
+      name = "Mapping Kharazi",
     },
     {
       requirements = {
         { name = "Radimus notes" },
         { id = 716, name = "Bullroarer" },
-        { name = "Any axe" },
-        { name = "A machete" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { id = 566, name = "Soul rune" },
         { id = 558, name = "Mind rune" },
         { id = 557, name = "Earth rune" },
@@ -123,7 +231,7 @@ return {
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
       steps = {
         "enterJungleWithRoarer",
@@ -133,18 +241,57 @@ return {
         "investigateFireWall",
         "leaveCave",
         "spinBullAgain",
-        "talkToGujuoAgain"
+        "talkToGujuoAgain",
       },
-      name = "Contacting the locals"
+      name = "Contacting the locals",
     },
     {
       requirements = {
         { name = "Radimus notes" },
         { id = 716, name = "Bullroarer" },
-        { name = "Any axe" },
-        { name = "A machete" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { id = 566, name = "Soul rune" },
         { id = 558, name = "Mind rune" },
         { id = 557, name = "Earth rune" },
@@ -155,7 +302,7 @@ return {
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
       steps = {
         "enterMossyRockAgain",
@@ -167,25 +314,64 @@ return {
         "useMind",
         "useEarth",
         "useLaw",
-        "useLaw2"
+        "useLaw2",
       },
-      name = "Unlocking the caves"
+      name = "Unlocking the caves",
     },
     {
       requirements = {
         { name = "Radimus notes" },
         { id = 716, name = "Bullroarer" },
-        { name = "Any axe" },
-        { name = "A machete" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { id = 1609, name = "Opal" },
         { id = 1611, name = "Jade" },
         { id = 1613, name = "Red topaz" },
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
       steps = {
         "useSapphire",
@@ -195,9 +381,9 @@ return {
         "useJade",
         "useEmerald",
         "useOpal",
-        "pickUpBook"
+        "pickUpBook",
       },
-      name = "Getting a binding book"
+      name = "Getting a binding book",
     },
     {
       requirements = {
@@ -205,16 +391,40 @@ return {
         { id = 716, name = "Bullroarer" },
         { id = 2357, name = "Gold bar", quantity = 2 },
         { id = 2347, name = "Hammer" },
-        { name = "Any axe" },
-        { name = "A machete" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { id = 730, name = "Binding book" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
       recommended = {
         { id = 143, name = "Prayer potions for blessing the gold bowl" },
         {
-          name = "Fairy ring CKR then run south, or take Hajedy's cart from Brimhaven to Shilo Village for 200 coins (by Brimhaven teleport or Amulet of Glory [2])"
-        }
+          name = "Fairy ring CKR then run south, or take Hajedy's cart from Brimhaven to Shilo Village for 200 coins (by Brimhaven teleport or Amulet of Glory [2])",
+        },
       },
       steps = {
         "makeBowl",
@@ -227,21 +437,52 @@ return {
         "useBowlOnFireWall",
         "useBindingBookOnUngadulu",
         "fightNezikchenedInFire",
-        "talkToUngadulu"
+        "talkToUngadulu",
       },
-      name = "Freeing Ungadulu"
+      name = "Freeing Ungadulu",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
-        { name = "Any axe" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" },
+          },
+        },
         { id = 726, name = "Golden bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = 716, name = "Bullroarer" }
+        { id = 716, name = "Bullroarer" },
       },
-      steps = { "useBowlOnSeeds", "leaveCaveWithSeed", "useMacheteOnReedsAgain", "useReedOnPoolAgain", "spinBullAfterSeeds", "talkToGujuoAfterSeeds" },
-      name = "Attempted planting"
+      steps = {
+        "useBowlOnSeeds",
+        "leaveCaveWithSeed",
+        "useMacheteOnReedsAgain",
+        "useReedOnPoolAgain",
+        "spinBullAfterSeeds",
+        "talkToGujuoAfterSeeds",
+      },
+      name = "Attempted planting",
     },
     {
       requirements = {
@@ -249,16 +490,39 @@ return {
         { name = "Ardrigal" },
         { id = 1526, name = "Snake weed" },
         { id = 227, name = "Vial of water" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { name = "Runes for any charge orb spell you have the level to cast" },
         { id = 567, name = "Unpowered orb" },
         { id = 954, name = "Rope" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
       steps = {
         "addArdrigal",
@@ -270,54 +534,130 @@ return {
         "searchMarkedWallToSource",
         "useSpellOnDoor",
         "useRopeOnWinch",
-        "drinkBraveryPotionAndClimbDown"
+        "drinkBraveryPotionAndClimbDown",
       },
-      name = "To the source"
+      name = "To the source",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { name = "Runes for any charge orb spell you have the level to cast" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      steps = { "useCrystalsOnFurnace", "useHeartOnRock", "useHeartOnRecess", "pushBoulder", "talkToEchned", "pickUpHat" },
-      name = "Unlocking the source"
+      steps = {
+        "useCrystalsOnFurnace",
+        "useHeartOnRock",
+        "useHeartOnRecess",
+        "pushBoulder",
+        "talkToEchned",
+        "pickUpHat",
+      },
+      name = "Unlocking the source",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { name = "Runes for any charge orb spell you have the level to cast" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
       steps = { "killViyeldi", "pushBoulderAgain", "giveDaggerToEchned" },
-      name = "Option 1: Kill"
+      name = "Option 1: Kill",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { name = "Runes for any charge orb spell you have the level to cast" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
       steps = {
         "enterMossyRockHolyForce",
@@ -328,34 +668,70 @@ return {
         "searchMarkedWallHolyForce",
         "useSpellOnDoorHolyForce",
         "climbDownWinchHolyForce",
-        "pushBoulderWithForce"
+        "pushBoulderWithForce",
       },
-      name = "Option 2: Save"
+      name = "Option 2: Save",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 1523, name = "Lockpick (multiple in case they break)" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" },
+          },
+        },
         { name = "Runes for any charge orb spell you have the level to cast" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      steps = { "fightNezikchenedAtSource", "pushBoulderAfterFight", "useBowlOnSacredWater", "returnToSurface" },
-      name = "The water"
+      steps = {
+        "fightNezikchenedAtSource",
+        "pushBoulderAfterFight",
+        "useBowlOnSacredWater",
+        "returnToSurface",
+      },
+      name = "The water",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
       steps = {
         "enterJungleToPlant",
@@ -366,29 +742,50 @@ return {
         "useAxe",
         "useAxeAgain",
         "craftTree",
-        "pickUpTotem"
+        "pickUpTotem",
       },
-      name = "Making a totem"
+      name = "Making a totem",
     },
     {
       requirements = {
         { name = "Radimus notes" },
-        { name = "A machete" },
+        {
+          name = "A machete",
+          oneOf = {
+            { id = 975, name = "Machete" },
+            { id = 6313, name = "Opal machete" },
+            { id = 6315, name = "Jade machete" },
+            { id = 6317, name = "Red topaz machete" },
+          },
+        },
         { name = "Rune or Dragon axe" },
         { id = 749, name = "Yommi totem" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      steps = { "useTotemOnTotem", "killSan", "killIrvig", "killRanalph", "defeatDemon", "useTotemOnTotemAgain" },
-      name = "Placing the totem"
+      steps = {
+        "useTotemOnTotem",
+        "killSan",
+        "killIrvig",
+        "killRanalph",
+        "defeatDemon",
+        "useTotemOnTotemAgain",
+      },
+      name = "Placing the totem",
     },
     {
       requirements = {
         { id = 750, name = "Gilded totem" },
-        { name = "Radimus notes" }
+        { name = "Radimus notes" },
       },
-      steps = { "summonGujou", "talkToGujouForTotem", "returnToRadimus", "talkToRadimusInGuild", "talkToRadimusInGuildAgain" },
-      name = "Finishing off"
-    }
+      steps = {
+        "summonGujou",
+        "talkToGujouForTotem",
+        "returnToRadimus",
+        "talkToRadimusInGuild",
+        "talkToRadimusInGuildAgain",
+      },
+      name = "Finishing off",
+    },
   },
   shared = {
     blessBowl = {
@@ -403,14 +800,14 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 { has = { 722, 726 } },
-                { has = 727 }
-              }
-            }
-          }
+                { has = 727 },
+              },
+            },
+          },
         },
         {
           id = "useMacheteOnReeds",
@@ -422,13 +819,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { has = { 722, 726 } }
-              }
-            }
-          }
+                { has = { 722, 726 } },
+              },
+            },
+          },
         },
         {
           id = "talkToGujuoWithBowl",
@@ -440,14 +837,14 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 { has = 721 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullToBless",
@@ -459,94 +856,94 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { has = 721 }
-              }
-            }
-          }
+                { has = 721 },
+              },
+            },
+          },
         },
         {
           id = "enterJungleWithBowl",
           when = {
-            { has = 721 }
-          }
+            { has = 721 },
+          },
         },
-        { id = "makeBowl", when = {} }
-      }
+        { id = "makeBowl", when = {} },
+      },
     },
     enterGate2 = {
       rules = {
         {
           id = "enterGate2Boulder1",
           when = {
-            { box = { 2807, 9329, 2811, 9331, 0 } }
-          }
+            { box = { 2807, 9329, 2811, 9331, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder2",
           when = {
-            { box = { 2807, 9325, 2811, 9328, 0 } }
-          }
+            { box = { 2807, 9325, 2811, 9328, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder3",
           when = {
-            { box = { 2807, 9321, 2811, 9324, 0 } }
-          }
+            { box = { 2807, 9321, 2811, 9324, 0 } },
+          },
         },
-        { id = "enterGate2Door", when = {} }
+        { id = "enterGate2Door", when = {} },
       },
-      text = "Smash through the boulders and enter the gate at the end of the corridor."
+      text = "Smash through the boulders and enter the gate at the end of the corridor.",
     },
     enterGate2HolyForce = {
       rules = {
         {
           id = "enterGate2Boulder1",
           when = {
-            { box = { 2807, 9329, 2811, 9331, 0 } }
-          }
+            { box = { 2807, 9329, 2811, 9331, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder2",
           when = {
-            { box = { 2807, 9325, 2811, 9328, 0 } }
-          }
+            { box = { 2807, 9325, 2811, 9328, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder3",
           when = {
-            { box = { 2807, 9321, 2811, 9324, 0 } }
-          }
+            { box = { 2807, 9321, 2811, 9324, 0 } },
+          },
         },
-        { id = "enterGate2Door", when = {} }
+        { id = "enterGate2Door", when = {} },
       },
-      text = "Smash through the boulders and enter the gate at the end of the corridor."
+      text = "Smash through the boulders and enter the gate at the end of the corridor.",
     },
     enterGate2ToSource = {
       rules = {
         {
           id = "enterGate2Boulder1",
           when = {
-            { box = { 2807, 9329, 2811, 9331, 0 } }
-          }
+            { box = { 2807, 9329, 2811, 9331, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder2",
           when = {
-            { box = { 2807, 9325, 2811, 9328, 0 } }
-          }
+            { box = { 2807, 9325, 2811, 9328, 0 } },
+          },
         },
         {
           id = "enterGate2Boulder3",
           when = {
-            { box = { 2807, 9321, 2811, 9324, 0 } }
-          }
+            { box = { 2807, 9321, 2811, 9324, 0 } },
+          },
         },
-        { id = "enterGate2Door", when = {} }
+        { id = "enterGate2Door", when = {} },
       },
-      text = "Smash through the boulders and enter the gate at the end of the corridor."
+      text = "Smash through the boulders and enter the gate at the end of the corridor.",
     },
     gemPuzzle = {
       rules = {
@@ -555,20 +952,20 @@ return {
           when = {
             {
               all = {
-                { npc = 730 }
-              }
-            }
-          }
+                { npc = 730 },
+              },
+            },
+          },
         },
         {
           id = "waitForBook",
           when = {
             {
               all = {
-                { dialog = "You feel a powerful force picking you up...." }
-              }
-            }
-          }
+                { dialog = "You feel a powerful force picking you up...." },
+              },
+            },
+          },
         },
         {
           id = "useOpal",
@@ -577,43 +974,43 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1601 }
+                    { npc = 1601 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1603 }
+                    { npc = 1603 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1613 }
+                    { npc = 1613 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1611 }
+                    { npc = 1611 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1605 }
+                    { npc = 1605 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useEmerald",
@@ -622,37 +1019,37 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1601 }
+                    { npc = 1601 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1603 }
+                    { npc = 1603 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1613 }
+                    { npc = 1613 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1611 }
+                    { npc = 1611 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useJade",
@@ -661,31 +1058,31 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1601 }
+                    { npc = 1601 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1603 }
+                    { npc = 1603 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1613 }
+                    { npc = 1613 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useTopaz",
@@ -694,25 +1091,25 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1601 }
+                    { npc = 1601 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1603 }
+                    { npc = 1603 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useRuby",
@@ -721,19 +1118,19 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   all = {
-                    { npc = 1601 }
+                    { npc = 1601 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useDiamond",
@@ -742,16 +1139,16 @@ return {
               all = {
                 {
                   all = {
-                    { npc = 1607 }
+                    { npc = 1607 },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
-        { id = "useSapphire", when = {} }
-      }
+        { id = "useSapphire", when = {} },
+      },
     },
     killViy = {
       rules = {
@@ -761,10 +1158,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "giveDaggerToEchned",
@@ -772,10 +1169,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { has = 747 }
-              }
-            }
-          }
+                { has = 747 },
+              },
+            },
+          },
         },
         {
           id = "pushBoulderAgain",
@@ -783,22 +1180,22 @@ return {
             {
               all = {
                 { box = { 2369, 4672, 2430, 4736, 0 } },
-                { has = 747 }
-              }
-            }
-          }
+                { has = 747 },
+              },
+            },
+          },
         },
         {
           id = "killViyeldi",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pickUpHat",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -806,10 +1203,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -818,10 +1215,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -830,16 +1227,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -847,10 +1244,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "talkToUngaduluForForce",
@@ -860,13 +1257,13 @@ return {
                 {
                   any = {
                     { box = { 2780, 9317, 2803, 9335, 0 } },
-                    { box = { 2770, 9336, 2797, 9343, 0 } }
-                  }
+                    { box = { 2770, 9336, 2797, 9343, 0 } },
+                  },
                 },
-                { has = 746 }
-              }
-            }
-          }
+                { has = 746 },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -874,13 +1271,13 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
-      }
+        { id = "enterMossyRockForViyeldi", when = {} },
+      },
     },
     runePuzzle = {
       rules = {
@@ -893,13 +1290,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useLaw2",
@@ -910,13 +1307,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useLaw",
@@ -927,13 +1324,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useEarth",
@@ -944,13 +1341,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useMind",
@@ -961,13 +1358,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useSoul",
@@ -978,13 +1375,13 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
                 },
-                { dialog = "You search the wall." }
-              }
-            }
-          }
+                { dialog = "You search the wall." },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWall",
@@ -995,22 +1392,22 @@ return {
                   any = {
                     { box = { 2785, 9276, 2823, 9313, 0 } },
                     { box = { 2779, 9300, 2784, 9313, 0 } },
-                    { box = { 2774, 9307, 2778, 9313, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2774, 9307, 2778, 9313, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2",
           when = {
             {
               all = {
-                { box = { 2807, 9314, 2812, 9331, 0 } }
-              }
-            }
-          }
+                { box = { 2807, 9314, 2812, 9331, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterGate1",
@@ -1020,12 +1417,12 @@ return {
                 {
                   any = {
                     { box = { 2804, 9332, 2812, 9342, 0 } },
-                    { box = { 2799, 9336, 2803, 9341, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2799, 9336, 2803, 9341, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "enterBookcase",
@@ -1035,15 +1432,15 @@ return {
                 {
                   any = {
                     { box = { 2780, 9317, 2803, 9335, 0 } },
-                    { box = { 2770, 9336, 2797, 9343, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2770, 9336, 2797, 9343, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockAgain", when = {} }
-      }
+        { id = "enterMossyRockAgain", when = {} },
+      },
     },
     saveViy = {
       rules = {
@@ -1053,10 +1450,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "pushBoulderAgain",
@@ -1064,22 +1461,22 @@ return {
             {
               all = {
                 { box = { 2369, 4672, 2430, 4736, 0 } },
-                { has = 747 }
-              }
-            }
-          }
+                { has = 747 },
+              },
+            },
+          },
         },
         {
           id = "castForce",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pushBoulderWithForce",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinchHolyForce",
@@ -1087,10 +1484,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoorHolyForce",
@@ -1099,10 +1496,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallHolyForce",
@@ -1111,16 +1508,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2HolyForce",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1HolyForce",
@@ -1128,10 +1525,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseHolyForce",
@@ -1139,312 +1536,316 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockHolyForce", when = {} }
-      }
+        { id = "enterMossyRockHolyForce", when = {} },
+      },
     },
     sketchEast = {
       rules = {
         {
           dialog = { "Start Mapping Kharazi Jungle." },
           highlights = {
-            { coords = { 2910, 2916, 0 }, kind = "tile" }
+            { coords = { 2910, 2916, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
           when = {
-            { box = { 2880, 2880, 2985, 2940, 0 } }
-          }
+            { box = { 2880, 2880, 2985, 2940, 0 } },
+          },
         },
         {
           highlights = {
-            { coords = { 2910, 2916, 0 }, kind = "tile" }
+            { coords = { 2910, 2916, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
-          when = {}
-        }
+          when = {},
+        },
       },
-      text = "Stand in the east of the Kharazi Jungle and right-click complete the Radimus note."
+      text = "Stand in the east of the Kharazi Jungle and right-click complete the Radimus note.",
     },
     sketchMiddle = {
       rules = {
         {
           dialog = { "Start Mapping Kharazi Jungle." },
           highlights = {
-            { coords = { 2862, 2930, 0 }, kind = "tile" }
+            { coords = { 2862, 2930, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
           when = {
-            { box = { 2816, 2880, 2879, 2940, 0 } }
-          }
+            { box = { 2816, 2880, 2879, 2940, 0 } },
+          },
         },
         {
           highlights = {
-            { coords = { 2852, 2915, 0 }, kind = "tile" }
+            { coords = { 2852, 2915, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
-          when = {}
-        }
+          when = {},
+        },
       },
-      text = "Stand in the middle of the Kharazi Jungle and right-click complete the Radimus note."
+      text = "Stand in the middle of the Kharazi Jungle and right-click complete the Radimus note.",
     },
     sketchWest = {
       rules = {
         {
           dialog = { "Start Mapping Kharazi Jungle." },
           highlights = {
-            { coords = { 2791, 2917, 0 }, kind = "tile" }
+            { coords = { 2791, 2917, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
           when = {
-            { box = { 2753, 2880, 2815, 2940, 0 } }
-          }
+            { box = { 2753, 2880, 2815, 2940, 0 } },
+          },
         },
         {
           highlights = {
-            { coords = { 2791, 2917, 0 }, kind = "tile" }
+            { coords = { 2791, 2917, 0 }, kind = "tile" },
           },
           requires = {
             { name = "Radimus notes" },
             { id = 970, name = "Papyrus" },
-            { id = 973, name = "Charcoal" }
+            { id = 973, name = "Charcoal" },
           },
           text = "",
-          when = {}
-        }
+          when = {},
+        },
       },
-      text = "Stand in the west of the Kharazi Jungle and right-click complete the Radimus note."
-    }
+      text = "Stand in the west of the Kharazi Jungle and right-click complete the Radimus note.",
+    },
   },
   stepDefs = {
     addArdrigal = {
       id = "addArdrigal",
       requires = {
         { name = "Ardrigal" },
-        { id = 227, name = "Vial of water" }
+        { id = 227, name = "Vial of water" },
       },
       substeps = {
         { id = "addSnake" },
-        { id = "addArdrigalToSnake" }
+        { id = "addArdrigalToSnake" },
       },
-      text = "Add ardrigal and snake weed to a vial of water to make a bravery potion."
+      text = "Add ardrigal and snake weed to a vial of water to make a bravery potion.",
     },
     addArdrigalToSnake = {
       id = "addArdrigalToSnake",
       requires = {
         { id = 737, name = "Snakeweed mixture" },
-        { name = "Ardrigal" }
+        { name = "Ardrigal" },
       },
-      text = "Add ardrigal to the snakeweed mixture."
+      text = "Add ardrigal to the snakeweed mixture.",
     },
     addSnake = {
       id = "addSnake",
       requires = {
         { id = 738, name = "Ardrigal mixture" },
-        { id = 1526, name = "Snake weed" }
+        { id = 1526, name = "Snake weed" },
       },
-      text = "Add snake weed to the ardigal mixture."
+      text = "Add snake weed to the ardigal mixture.",
     },
     castForce = {
       id = "castForce",
       requires = {
-        { id = 748, name = "Holy force" }
+        { id = 748, name = "Holy force" },
       },
-      text = "Cast holy force."
+      text = "Cast holy force.",
     },
     climbDownWinch = {
       id = "climbDownWinch",
       dialog = { "I'm not scared. Let's go!", "Yes, I'll shimmy down the rope into possible doom." },
       highlights = {
         { coords = { 2761, 9331, 0 }, kind = "object", name = "LG_WINCHDOWN_NOROPE" },
-        { kind = "object", name = "LG_WINCHDOWN_ROPE" }
+        { kind = "object", name = "LG_WINCHDOWN_ROPE" },
       },
-      text = "Climb down the winch."
+      text = "Climb down the winch.",
     },
     climbDownWinchHolyForce = {
       id = "climbDownWinchHolyForce",
       dialog = { "I'm not scared. Let's go!", "Yes, I'll shimmy down the rope into possible doom." },
       highlights = {
         { coords = { 2761, 9331, 0 }, kind = "object", name = "LG_WINCHDOWN_NOROPE" },
-        { kind = "object", name = "LG_WINCHDOWN_ROPE" }
+        { kind = "object", name = "LG_WINCHDOWN_ROPE" },
       },
-      text = "Climb down the winch."
+      text = "Climb down the winch.",
     },
     craftTree = {
       id = "craftTree",
       highlights = {
-        { kind = "object", name = "YOMMITREE_TRIMMED" }
+        { kind = "object", name = "YOMMITREE_TRIMMED" },
       },
       requires = {
-        { name = "Rune or Dragon axe" }
+        { name = "Rune or Dragon axe" },
       },
-      text = "Use your axe once more on the tree."
+      text = "Use your axe once more on the tree.",
     },
     defeatDemon = {
       id = "defeatDemon",
       highlights = {
-        { kind = "npc", name = "NEZIKCHENED" }
+        { kind = "npc", name = "NEZIKCHENED" },
       },
-      text = "Defeat Nezikchened."
+      text = "Defeat Nezikchened.",
     },
     drinkBraveryPotionAndClimbDown = {
       id = "drinkBraveryPotionAndClimbDown",
-      dialog = { "Yes, I'll bravely drink the Bravery Potion.", "Yes, I'll shimmy down the rope into possible doom.", "I'm not scared. Let's go!" },
+      dialog = {
+        "Yes, I'll bravely drink the Bravery Potion.",
+        "Yes, I'll shimmy down the rope into possible doom.",
+        "I'm not scared. Let's go!",
+      },
       highlights = {
         { coords = { 2761, 9331, 0 }, kind = "object", name = "LG_WINCHDOWN_NOROPE" },
-        { kind = "object", name = "LG_WINCHDOWN_ROPE" }
+        { kind = "object", name = "LG_WINCHDOWN_ROPE" },
       },
       requires = {
-        { id = 739, name = "Bravery potion" }
+        { id = 739, name = "Bravery potion" },
       },
       substeps = {
-        { id = "climbDownWinch" }
+        { id = "climbDownWinch" },
       },
-      text = "Drink the bravery potion, then climb down the winch."
+      text = "Drink the bravery potion, then climb down the winch.",
     },
     enterBookcase = {
       id = "enterBookcase",
       dialog = { "Yes please, I love crevices!" },
       highlights = {
-        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" }
+        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" },
       },
-      text = "Search the bookcase and slide past it."
+      text = "Search the bookcase and slide past it.",
     },
     enterBookcaseHolyForce = {
       id = "enterBookcaseHolyForce",
       dialog = { "Yes please, I love crevices!" },
       highlights = {
-        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" }
+        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" },
       },
-      text = "Search the bookcase and slide past it."
+      text = "Search the bookcase and slide past it.",
     },
     enterBookcaseToSource = {
       id = "enterBookcaseToSource",
       dialog = { "Yes please, I love crevices!" },
       highlights = {
-        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" }
+        { coords = { 2796, 9339, 0 }, kind = "object", name = "SHAMAN_BOOKCASE" },
       },
-      text = "Search the bookcase and slide past it."
+      text = "Search the bookcase and slide past it.",
     },
     enterFireAfterFight = {
       id = "enterFireAfterFight",
       highlights = {
-        { coords = { 2790, 9333, 0 }, kind = "object", name = "LQFIREWALL_STRAIGHT" }
+        { coords = { 2790, 9333, 0 }, kind = "object", name = "LQFIREWALL_STRAIGHT" },
       },
-      text = "Touch the wall of fire to pass it."
+      text = "Touch the wall of fire to pass it.",
     },
     enterGate1 = {
       id = "enterGate1",
       highlights = {
-        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" }
+        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" },
       },
       requires = {
-        { id = 1523, name = "Lockpick (multiple in case they break)" }
+        { id = 1523, name = "Lockpick (multiple in case they break)" },
       },
-      text = "Right-click search the gate."
+      text = "Right-click search the gate.",
     },
     enterGate1HolyForce = {
       id = "enterGate1HolyForce",
       highlights = {
-        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" }
+        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" },
       },
       requires = {
-        { id = 1523, name = "Lockpick (multiple in case they break)" }
+        { id = 1523, name = "Lockpick (multiple in case they break)" },
       },
-      text = "Right-click search the gate."
+      text = "Right-click search the gate.",
     },
     enterGate1ToSource = {
       id = "enterGate1ToSource",
       highlights = {
-        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" }
+        { coords = { 2810, 9332, 0 }, kind = "object", name = "LGLOCKPICKGATEBOTTOML" },
       },
       requires = {
-        { id = 1523, name = "Lockpick (multiple in case they break)" }
+        { id = 1523, name = "Lockpick (multiple in case they break)" },
       },
-      text = "Right-click search the gate."
+      text = "Right-click search the gate.",
     },
     enterGate2Boulder1 = {
       id = "enterGate2Boulder1",
       highlights = {
-        { coords = { 2810, 9328, 0 }, kind = "object", name = "MINE_TEST_BOULDER1" }
+        { coords = { 2810, 9328, 0 }, kind = "object", name = "MINE_TEST_BOULDER1" },
       },
       requires = {
-        { name = "Any pickaxe" }
+        { name = "Any pickaxe" },
       },
-      text = ""
+      text = "",
     },
     enterGate2Boulder2 = {
       id = "enterGate2Boulder2",
       highlights = {
-        { coords = { 2810, 9324, 0 }, kind = "object", name = "MINE_TEST_BOULDER2" }
+        { coords = { 2810, 9324, 0 }, kind = "object", name = "MINE_TEST_BOULDER2" },
       },
       requires = {
-        { name = "Any pickaxe" }
+        { name = "Any pickaxe" },
       },
-      text = ""
+      text = "",
     },
     enterGate2Boulder3 = {
       id = "enterGate2Boulder3",
       highlights = {
-        { coords = { 2810, 9320, 0 }, kind = "object", name = "MINE_TEST_BOULDER3" }
+        { coords = { 2810, 9320, 0 }, kind = "object", name = "MINE_TEST_BOULDER3" },
       },
       requires = {
-        { name = "Any pickaxe" }
+        { name = "Any pickaxe" },
       },
-      text = ""
+      text = "",
     },
     enterGate2Door = {
       id = "enterGate2Door",
       dialog = { "Yes, I'm very strong, I'll force them open." },
       highlights = {
-        { coords = { 2810, 9314, 0 }, kind = "object", name = "LGSTRENGTHTRIALGATEL" }
+        { coords = { 2810, 9314, 0 }, kind = "object", name = "LGSTRENGTHTRIALGATEL" },
       },
       requires = {
-        { name = "Any pickaxe" }
+        { name = "Any pickaxe" },
       },
-      text = ""
+      text = "",
     },
     enterJungle = {
       id = "enterJungle",
       highlights = {
-        { coords = { 2791, 2917, 0 }, kind = "tile" }
+        { coords = { 2791, 2917, 0 }, kind = "tile" },
       },
       requires = {
         { name = "Radimus notes" },
         { name = "Any axe" },
         { name = "A machete" },
         { id = 970, name = "Papyrus", quantity = 3 },
-        { id = 973, name = "Charcoal" }
+        { id = 973, name = "Charcoal" },
       },
-      text = "Travel to the Kharazi Jungle in south Karamja. You'll need to cut through some trees and bushes to enter. Bring everything from the section's item requirements."
+      text = "Travel to the Kharazi Jungle in south Karamja. You'll need to cut through some trees and bushes to enter. Bring everything from the section's item requirements.",
     },
     enterJungleAfterSeeds = {
       id = "enterJungleAfterSeeds",
@@ -1461,9 +1862,9 @@ return {
         { id = 567, name = "Unpowered orb" },
         { id = 954, name = "Rope" },
         { id = 722, name = "Blessed gold bowl" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Return to the Kharazi Jungle with your Bullroarer, and be prepared for some fights."
+      text = "Return to the Kharazi Jungle with your Bullroarer, and be prepared for some fights.",
     },
     enterJungleToGoToSource = {
       id = "enterJungleToGoToSource",
@@ -1477,9 +1878,9 @@ return {
         { id = 567, name = "Unpowered orb" },
         { id = 954, name = "Rope" },
         { id = 722, name = "Blessed gold bowl" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Return to the Kharazi Jungle and be prepared for some fights."
+      text = "Return to the Kharazi Jungle and be prepared for some fights.",
     },
     enterJungleToPlant = {
       id = "enterJungleToPlant",
@@ -1489,14 +1890,14 @@ return {
         { name = "A machete" },
         { id = 722, name = "Blessed gold bowl" },
         { id = 735, name = "Yommi tree seeds" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Return to the Kharazi Jungle and be prepared for some fights."
+      text = "Return to the Kharazi Jungle and be prepared for some fights.",
     },
     enterJungleWithBowl = {
       id = "enterJungleWithBowl",
       highlights = {
-        { coords = { 2791, 2917, 0 }, kind = "tile" }
+        { coords = { 2791, 2917, 0 }, kind = "tile" },
       },
       requires = {
         { name = "Radimus notes" },
@@ -1506,9 +1907,9 @@ return {
         { name = "Any axe" },
         { name = "A machete" },
         { id = -1, name = "Combat gear, food and potions", quantity = -1 },
-        { id = 143, name = "Prayer potions for blessing the gold bowl" }
+        { id = 143, name = "Prayer potions for blessing the gold bowl" },
       },
-      text = "Return to the Kharazi Jungle with your gold bowl, and be prepared for a fight."
+      text = "Return to the Kharazi Jungle with your gold bowl, and be prepared for a fight.",
     },
     enterJungleWithRoarer = {
       id = "enterJungleWithRoarer",
@@ -1529,34 +1930,34 @@ return {
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
-      text = "Re-enter the Kharazi Jungle. You'll need to cut through some trees and bushes to enter."
+      text = "Re-enter the Kharazi Jungle. You'll need to cut through some trees and bushes to enter.",
     },
     enterMossyRock = {
       id = "enterMossyRock",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockAfterFight = {
       id = "enterMossyRockAfterFight",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
       requires = {
-        { id = 726, name = "Golden bowl" }
+        { id = 726, name = "Golden bowl" },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockAgain = {
       id = "enterMossyRockAgain",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
       requires = {
         { id = 1523, name = "Lockpick (multiple in case they break)" },
@@ -1571,15 +1972,15 @@ return {
         { id = 1607, name = "Sapphire" },
         { id = 1605, name = "Emerald" },
         { id = 1603, name = "Ruby" },
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockForViyeldi = {
       id = "enterMossyRockForViyeldi",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
       requires = {
         { name = "Rune or Dragon axe" },
@@ -1588,15 +1989,15 @@ return {
         { id = 1523, name = "Lockpick (multiple in case they break)" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockHolyForce = {
       id = "enterMossyRockHolyForce",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
       requires = {
         { id = 746, name = "Dark dagger" },
@@ -1606,108 +2007,108 @@ return {
         { id = 1523, name = "Lockpick (multiple in case they break)" },
         { id = 567, name = "Unpowered orb" },
         { id = 722, name = "Blessed gold bowl" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockToSource = {
       id = "enterMossyRockToSource",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     enterMossyRockWithBowl = {
       id = "enterMossyRockWithBowl",
       dialog = { "Yes, I'll crawl through. I'm very athletic." },
       highlights = {
-        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" }
+        { coords = { 2782, 2937, 0 }, kind = "object", name = "LGSHAMANCAVEROCK1" },
       },
       requires = {
         { id = 726, name = "Golden bowl" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi."
+      text = "Search and then enter the Mossy Rocks in the north west of the Kharazi.",
     },
     fightNezikchenedAtSource = {
       id = "fightNezikchenedAtSource",
       highlights = {
-        { coords = { 2391, 4678, 0 }, kind = "npc", name = "NEZIKCHENED" }
+        { coords = { 2391, 4678, 0 }, kind = "npc", name = "NEZIKCHENED" },
       },
-      text = "Defeat Nezikchened."
+      text = "Defeat Nezikchened.",
     },
     fightNezikchenedInFire = {
       id = "fightNezikchenedInFire",
       highlights = {
-        { coords = { 2793, 9329, 0 }, kind = "npc", name = "NEZIKCHENED" }
+        { coords = { 2793, 9329, 0 }, kind = "npc", name = "NEZIKCHENED" },
       },
-      text = "Fight Nezikchened."
+      text = "Fight Nezikchened.",
     },
     giveDaggerToEchned = {
       id = "giveDaggerToEchned",
       highlights = {
         { coords = { 2385, 4681, 0 }, kind = "npc", name = "ECHNED_ZEKIN" },
-        { id = 747, kind = "item" }
+        { id = 747, kind = "item" },
       },
       substeps = {
-        { id = "castForce" }
+        { id = "castForce" },
       },
-      text = "Use the glowing dagger on Echned Zekin."
+      text = "Use the glowing dagger on Echned Zekin.",
     },
     investigateFireWall = {
       id = "investigateFireWall",
       dialog = { "How can I extinguish the flames?", "Where do I get pure water from?" },
       highlights = {
-        { coords = { 2790, 9333, 0 }, kind = "object", name = "LQFIREWALL_STRAIGHT" }
+        { coords = { 2790, 9333, 0 }, kind = "object", name = "LQFIREWALL_STRAIGHT" },
       },
-      text = "Right-click investigate the fire wall."
+      text = "Right-click investigate the fire wall.",
     },
     killIrvig = {
       id = "killIrvig",
       highlights = {
-        { kind = "npc", name = "IRVIG_SENAY" }
+        { kind = "npc", name = "IRVIG_SENAY" },
       },
-      text = "Kill Irvig."
+      text = "Kill Irvig.",
     },
     killRanalph = {
       id = "killRanalph",
       highlights = {
-        { kind = "npc", name = "RANALPH_DEVERE" }
+        { kind = "npc", name = "RANALPH_DEVERE" },
       },
-      text = "Kill Ranalph."
+      text = "Kill Ranalph.",
     },
     killSan = {
       id = "killSan",
       highlights = {
-        { kind = "npc", name = "SAN_TOJALON" }
+        { kind = "npc", name = "SAN_TOJALON" },
       },
-      text = "Kill San."
+      text = "Kill San.",
     },
     killViyeldi = {
       id = "killViyeldi",
       highlights = {
         { coords = { 2379, 4712, 0 }, kind = "npc", name = "VIYELDI" },
-        { id = 746, kind = "item" }
+        { id = 746, kind = "item" },
       },
       requires = {
-        { id = 746, name = "Dark dagger" }
+        { id = 746, name = "Dark dagger" },
       },
-      text = "Kill Viyeldi."
+      text = "Kill Viyeldi.",
     },
     leaveCave = {
       id = "leaveCave",
       highlights = {
-        { coords = { 2773, 9342, 0 }, kind = "object", name = "SHAMAN_ENTRANCE_CAVER" }
+        { coords = { 2773, 9342, 0 }, kind = "object", name = "SHAMAN_ENTRANCE_CAVER" },
       },
-      text = "Leave the cave back to the surface."
+      text = "Leave the cave back to the surface.",
     },
     leaveCaveWithSeed = {
       id = "leaveCaveWithSeed",
       highlights = {
-        { coords = { 2773, 9342, 0 }, kind = "object", name = "SHAMAN_ENTRANCE_CAVER" }
+        { coords = { 2773, 9342, 0 }, kind = "object", name = "SHAMAN_ENTRANCE_CAVER" },
       },
-      text = "Leave the cave back to the surface."
+      text = "Leave the cave back to the surface.",
     },
     makeBowl = {
       id = "makeBowl",
@@ -1715,644 +2116,684 @@ return {
       requires = {
         { id = 2357, name = "Gold bar", quantity = 2 },
         { id = 720, name = "Sketch" },
-        { id = 2347, name = "Hammer" }
+        { id = 2347, name = "Hammer" },
       },
-      text = "Travel to an anvil and make a gold bowl."
+      text = "Travel to an anvil and make a gold bowl.",
     },
     pickUpBook = {
       id = "pickUpBook",
       requires = {
-        { id = 730, name = "Binding book" }
+        { id = 730, name = "Binding book" },
       },
       substeps = {
-        { id = "waitForBook" }
+        { id = "waitForBook" },
       },
-      text = "Pick up the binding book"
+      text = "Pick up the binding book",
     },
     pickUpHat = {
       id = "pickUpHat",
       dialog = { "Ok, I'll do it." },
       highlights = {
-        { coords = { 2379, 4712, 0 }, kind = "tile" }
+        { coords = { 2379, 4712, 0 }, kind = "tile" },
       },
       requires = {
-        { id = 746, name = "Dark dagger" }
+        { id = 746, name = "Dark dagger" },
       },
       substeps = {
-        { id = "killViyeldi" }
+        { id = "killViyeldi" },
       },
-      text = "If you wish to keep Viyeldi alive, teleport out now, and you'll be guided to get the holy force. Otherwise, attempt to pick up the wizard hat near the rope down and kill Viyeldi with the dark dagger. If he doesn't appear, you'll need to talk to Ungadulu for a holy force spell."
+      text = "If you wish to keep Viyeldi alive, teleport out now, and you'll be guided to get the holy force. Otherwise, attempt to pick up the wizard hat near the rope down and kill Viyeldi with the dark dagger. If he doesn't appear, you'll need to talk to Ungadulu for a holy force spell.",
     },
     pickUpTotem = {
       id = "pickUpTotem",
       highlights = {
-        { kind = "object", name = "YOMMITREE_TOTEM" }
+        { kind = "object", name = "YOMMITREE_TOTEM" },
       },
-      text = "Pick up the totem pole."
+      text = "Pick up the totem pole.",
     },
     plantSeed = {
       id = "plantSeed",
       highlights = {
         { coords = { 2779, 2917, 0 }, kind = "object", name = "FERTILESOIL" },
-        { id = 735, kind = "item" }
+        { id = 735, kind = "item" },
       },
       requires = {
-        { id = 735, name = "Yommi tree seeds" }
+        { id = 735, name = "Yommi tree seeds" },
       },
-      text = "Plant the seeds in fertile soil."
+      text = "Plant the seeds in fertile soil.",
     },
     pushBoulder = {
       id = "pushBoulder",
       highlights = {
-        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" }
+        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" },
       },
-      text = "Enter the south room and attempt to push one of the boulders to the west."
+      text = "Enter the south room and attempt to push one of the boulders to the west.",
     },
     pushBoulderAfterFight = {
       id = "pushBoulderAfterFight",
       highlights = {
-        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" }
+        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" },
       },
-      text = "Push one of the boulders in the south room."
+      text = "Push one of the boulders in the south room.",
     },
     pushBoulderAgain = {
       id = "pushBoulderAgain",
       highlights = {
-        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" }
+        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" },
       },
       requires = {
-        { id = 747, name = "Glowing dagger" }
+        { id = 747, name = "Glowing dagger" },
       },
-      text = "Return to Echned in the south room with the dagger. Be prepared for a fight with Nezikchened again."
+      text = "Return to Echned in the south room with the dagger. Be prepared for a fight with Nezikchened again.",
     },
     pushBoulderWithForce = {
       id = "pushBoulderWithForce",
-      dialog = { "Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks." },
+      dialog = {
+        "Yes, I can think of nothing more exciting!",
+        "Yes, I want to climb over the rocks.",
+      },
       highlights = {
-        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" }
+        { coords = { 2393, 4679, 0 }, kind = "npc", name = "BOULDER_LEGENDS" },
       },
       requires = {
         { id = 748, name = "Holy force" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Return to Echned in the south room with the holy force. Be prepared for a fight with Nezikchened again."
+      text = "Return to Echned in the south room with the holy force. Be prepared for a fight with Nezikchened again.",
     },
     returnToRadimus = {
       id = "returnToRadimus",
       highlights = {
-        { coords = { 2725, 3368, 0 }, kind = "npc", name = "RADIMUS_ERKLE" }
+        { coords = { 2725, 3368, 0 }, kind = "npc", name = "RADIMUS_ERKLE" },
       },
       requires = {
         { id = 750, name = "Gilded totem" },
-        { name = "Radimus notes" }
+        { name = "Radimus notes" },
       },
-      text = "Return to Radimus Erkle inside the Legends' Guild's grounds."
+      text = "Return to Radimus Erkle inside the Legends' Guild's grounds.",
     },
     returnToSurface = {
       id = "returnToSurface",
-      text = "Return to the surface. Teleporting out will evaporate the water but the pool above ground is restored and can be used."
+      text = "Return to the surface. Teleporting out will evaporate the water but the pool above ground is restored and can be used.",
     },
     searchMarkedWall = {
       id = "searchMarkedWall",
-      dialog = { "Investigate the outline of the door.", "Yes, I'll go through!", "Yes, I'll read it." },
-      highlights = {
-        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" }
+      dialog = {
+        "Investigate the outline of the door.",
+        "Yes, I'll go through!",
+        "Yes, I'll read it.",
       },
-      text = "Follow the cave around until you reach a marked wall. Right-click search it. Kill a Deathwing for the Karamja Achievement Diary whilst you're here."
+      highlights = {
+        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
+      },
+      text = "Follow the cave around until you reach a marked wall. Right-click search it. Kill a Deathwing for the Karamja Achievement Diary whilst you're here.",
     },
     searchMarkedWallHolyForce = {
       id = "searchMarkedWallHolyForce",
       dialog = { "Investigate the outline of the door.", "Yes, I'll go through!" },
       highlights = {
-        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" }
+        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
       },
-      text = "Follow the cave around until you reach a marked wall. Use it."
+      text = "Follow the cave around until you reach a marked wall. Use it.",
     },
     searchMarkedWallToSource = {
       id = "searchMarkedWallToSource",
       dialog = { "Investigate the outline of the door.", "Yes, I'll go through!" },
       highlights = {
-        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" }
+        { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
       },
-      text = "Follow the cave around until you reach a marked wall. Use it."
+      text = "Follow the cave around until you reach a marked wall. Use it.",
     },
     spinBull = {
       id = "spinBull",
       requires = {
-        { id = 716, name = "Bullroarer" }
+        { id = 716, name = "Bullroarer" },
       },
-      text = "Swing the bullroarer until Gujuo appears."
+      text = "Swing the bullroarer until Gujuo appears.",
     },
     spinBullAfterSeeds = {
       id = "spinBullAfterSeeds",
       requires = {
-        { id = 716, name = "Bullroarer" }
+        { id = 716, name = "Bullroarer" },
       },
-      text = "Swing the Bullroarer until Gujuo appears."
+      text = "Swing the Bullroarer until Gujuo appears.",
     },
     spinBullAgain = {
       id = "spinBullAgain",
       requires = {
-        { id = 716, name = "Bullroarer" }
+        { id = 716, name = "Bullroarer" },
       },
-      text = "Swing the Bullroarer until Gujuo appears."
+      text = "Swing the Bullroarer until Gujuo appears.",
     },
     spinBullToBless = {
       id = "spinBullToBless",
       requires = {
         { id = 716, name = "Bullroarer" },
-        { id = 721, name = "Gold bowl" }
+        { id = 721, name = "Gold bowl" },
       },
-      text = "Swing the Bullroarer until Gujuo appears."
+      text = "Swing the Bullroarer until Gujuo appears.",
     },
     summonGujou = {
       id = "summonGujou",
       requires = {
-        { id = 716, name = "Bullroarer" }
+        { id = 716, name = "Bullroarer" },
       },
-      text = "Swing the Bullroarer until Gujuo appears."
+      text = "Swing the Bullroarer until Gujuo appears.",
     },
     talkToEchned = {
       id = "talkToEchned",
-      dialog = { "Who's asking?", "Yes, I need it for my quest.", "What can I do about that?", "I'll do what I must to get the water.", "Ok, I'll do it." },
-      highlights = {
-        { coords = { 2385, 4681, 0 }, kind = "npc", name = "ECHNED_ZEKIN" }
+      dialog = {
+        "Who's asking?",
+        "Yes, I need it for my quest.",
+        "What can I do about that?",
+        "I'll do what I must to get the water.",
+        "Ok, I'll do it.",
       },
-      text = "Talk to Echned Zekin."
+      highlights = {
+        { coords = { 2385, 4681, 0 }, kind = "npc", name = "ECHNED_ZEKIN" },
+      },
+      text = "Talk to Echned Zekin.",
     },
     talkToGuard = {
       id = "talkToGuard",
-      dialog = { "Can I speak to someone in charge?", "Can I go on the quest?", "Yes, I'd like to talk to Grand Vizier Erkle." },
-      highlights = {
-        { coords = { 2729, 3348, 0 }, kind = "npc", name = "LEGENDS_GUILD_GUARD1" }
+      dialog = {
+        "Can I speak to someone in charge?",
+        "Can I go on the quest?",
+        "Yes, I'd like to talk to Grand Vizier Erkle.",
       },
-      text = "Talk to one of the guards outside the Legends' Guild."
+      highlights = {
+        { coords = { 2729, 3348, 0 }, kind = "npc", name = "LEGENDS_GUILD_GUARD1" },
+      },
+      text = "Talk to one of the guards outside the Legends' Guild.",
     },
     talkToGujouForTotem = {
       id = "talkToGujouForTotem",
       highlights = {
-        { kind = "npc", name = "GUJUO" }
+        { kind = "npc", name = "GUJUO" },
       },
-      text = "Talk to Gujuo for a gilded totem."
+      text = "Talk to Gujuo for a gilded totem.",
     },
     talkToGujuo = {
       id = "talkToGujuo",
-      dialog = { "I was hoping to attract the attention of a Kharazi tribe member.", "I've been sent by the Legends' Guild.", "Can you get everyone together?", "Is there any way I could help?", "How do we make the totem pole?", "I'll go find Ungadulu." },
-      highlights = {
-        { kind = "npc", name = "GUJUO" }
+      dialog = {
+        "I was hoping to attract the attention of a Kharazi tribe member.",
+        "I've been sent by the Legends' Guild.",
+        "Can you get everyone together?",
+        "Is there any way I could help?",
+        "How do we make the totem pole?",
+        "I'll go find Ungadulu.",
       },
-      text = "Talk to Gujuo."
+      highlights = {
+        { kind = "npc", name = "GUJUO" },
+      },
+      text = "Talk to Gujuo.",
     },
     talkToGujuoAfterSeeds = {
       id = "talkToGujuoAfterSeeds",
-      dialog = { "The water pool has dried up, but I need more water.", "Where's the source of the pure water?" },
-      highlights = {
-        { kind = "npc", name = "GUJUO" }
+      dialog = {
+        "The water pool has dried up, but I need more water.",
+        "Where's the source of the pure water?",
       },
-      text = "Talk to Gujuo about what's happened to the water pool."
+      highlights = {
+        { kind = "npc", name = "GUJUO" },
+      },
+      text = "Talk to Gujuo about what's happened to the water pool.",
     },
     talkToGujuoAgain = {
       id = "talkToGujuoAgain",
-      dialog = { "I need some pure water to douse some magic flames.", "What kind of vessel?", "Where is this sacred pool of yours?" },
-      highlights = {
-        { kind = "npc", name = "GUJUO" }
+      dialog = {
+        "I need some pure water to douse some magic flames.",
+        "What kind of vessel?",
+        "Where is this sacred pool of yours?",
       },
-      text = "Talk to Gujuo about pure water and the vessel needed for it."
+      highlights = {
+        { kind = "npc", name = "GUJUO" },
+      },
+      text = "Talk to Gujuo about pure water and the vessel needed for it.",
     },
     talkToGujuoWithBowl = {
       id = "talkToGujuoWithBowl",
       dialog = { "Yes, I'd like you to bless my gold bowl.", "Yes please!" },
       highlights = {
-        { kind = "npc", name = "GUJUO" }
+        { kind = "npc", name = "GUJUO" },
       },
       requires = {
-        { id = 143, name = "Prayer potions for blessing the gold bowl" }
+        { id = 143, name = "Prayer potions for blessing the gold bowl" },
       },
-      text = "Talk to Gujuo to bless the gold bowl."
+      text = "Talk to Gujuo to bless the gold bowl.",
     },
     talkToRadimus = {
       id = "talkToRadimus",
       dialog = { "Yes actually, what's involved?", "Yes, it sounds great!", "Yes." },
       highlights = {
-        { coords = { 2725, 3368, 0 }, kind = "npc", name = "RADIMUS_ERKLE" }
+        { coords = { 2725, 3368, 0 }, kind = "npc", name = "RADIMUS_ERKLE" },
       },
-      text = "Talk to Radimus Erkle inside the Legends' Guild's grounds."
+      text = "Talk to Radimus Erkle inside the Legends' Guild's grounds.",
     },
     talkToRadimusInGuild = {
       id = "talkToRadimusInGuild",
       dialog = { "Yes, I'll train now." },
       highlights = {
-        { coords = { 2729, 3382, 0 }, kind = "npc", name = "RADIMUS_ERKLE" }
+        { coords = { 2729, 3382, 0 }, kind = "npc", name = "RADIMUS_ERKLE" },
       },
-      text = "Talk to Radimus Erkle inside the Legends' Guild."
+      text = "Talk to Radimus Erkle inside the Legends' Guild.",
     },
     talkToRadimusInGuildAgain = {
       id = "talkToRadimusInGuildAgain",
       highlights = {
-        { coords = { 2729, 3382, 0 }, kind = "npc", name = "RADIMUS_ERKLE" }
+        { coords = { 2729, 3382, 0 }, kind = "npc", name = "RADIMUS_ERKLE" },
       },
-      text = "Talk to Radimus Erkle inside the Legends' Guild once more."
+      text = "Talk to Radimus Erkle inside the Legends' Guild once more.",
     },
     talkToUngadulu = {
       id = "talkToUngadulu",
-      dialog = { "I need to collect some Yommi tree seeds for Gujuo.", "How do I grow the Yommi tree?", "What will you do now?", "Ok, thanks...", "How do I get out of here?" },
+      dialog = {
+        "I need to collect some Yommi tree seeds for Gujuo.",
+        "How do I grow the Yommi tree?",
+        "What will you do now?",
+        "Ok, thanks...",
+        "How do I get out of here?",
+      },
       highlights = {
-        { coords = { 2792, 9328, 0 }, kind = "npc", name = "UNGADULU_GOOD" }
+        { coords = { 2792, 9328, 0 }, kind = "npc", name = "UNGADULU_GOOD" },
       },
       substeps = {
         { id = "enterMossyRockAfterFight" },
-        { id = "enterFireAfterFight" }
+        { id = "enterFireAfterFight" },
       },
-      text = "Right-click talk to Ungadulu."
+      text = "Right-click talk to Ungadulu.",
     },
     talkToUngaduluForForce = {
       id = "talkToUngaduluForForce",
       highlights = {
         { coords = { 2792, 9328, 0 }, kind = "npc", name = "UNGADULU_GOOD" },
-        { id = 746, kind = "item" }
+        { id = 746, kind = "item" },
       },
-      text = "Use the dark dagger on Ungadulu for the holy force."
+      text = "Use the dark dagger on Ungadulu for the holy force.",
     },
     useAxe = {
       id = "useAxe",
       highlights = {
-        { kind = "object", name = "YOMMITREE_ADULT" }
+        { kind = "object", name = "YOMMITREE_ADULT" },
       },
       requires = {
-        { name = "Rune or Dragon axe" }
+        { name = "Rune or Dragon axe" },
       },
-      text = "Use your axe on the adult yommi tree."
+      text = "Use your axe on the adult yommi tree.",
     },
     useAxeAgain = {
       id = "useAxeAgain",
       highlights = {
-        { kind = "object", name = "YOMMITREE_FELLED" }
+        { kind = "object", name = "YOMMITREE_FELLED" },
       },
       requires = {
-        { name = "Rune or Dragon axe" }
+        { name = "Rune or Dragon axe" },
       },
-      text = "Use your axe on the felled yommi tree."
+      text = "Use your axe on the felled yommi tree.",
     },
     useBindingBookOnUngadulu = {
       id = "useBindingBookOnUngadulu",
       highlights = {
         { coords = { 2792, 9328, 0 }, kind = "npc", name = "UNGADULU_GOOD" },
         { kind = "npc", name = "UNGADULU_BAD" },
-        { id = 730, kind = "item" }
+        { id = 730, kind = "item" },
       },
       requires = {
-        { id = 730, name = "Binding book" }
+        { id = 730, name = "Binding book" },
       },
-      text = "Use the binding book on Ungadulu."
+      text = "Use the binding book on Ungadulu.",
     },
     useBowlOnFireWall = {
       id = "useBowlOnFireWall",
       highlights = {
         { coords = { 2790, 9333, 0 }, kind = "object", name = "LQFIREWALL_STRAIGHT" },
-        { id = 726, kind = "item" }
+        { id = 726, kind = "item" },
       },
       requires = {
-        { id = 726, name = "Golden bowl" }
+        { id = 726, name = "Golden bowl" },
       },
-      text = "Use the golden bowl on the wall of fire."
+      text = "Use the golden bowl on the wall of fire.",
     },
     useBowlOnSacredWater = {
       id = "useBowlOnSacredWater",
       highlights = {
         { kind = "object", name = "LGWATERPOOL" },
-        { id = 722, kind = "item" }
+        { id = 722, kind = "item" },
       },
       requires = {
-        { id = 722, name = "Blessed gold bowl" }
+        { id = 722, name = "Blessed gold bowl" },
       },
-      text = "Use the blessed bowl on the sacred water."
+      text = "Use the blessed bowl on the sacred water.",
     },
     useBowlOnSeeds = {
       id = "useBowlOnSeeds",
       requires = {
         { id = 735, name = "Yommi tree seeds" },
-        { id = 726, name = "Golden bowl" }
+        { id = 726, name = "Golden bowl" },
       },
-      text = "Use the blessed bowl of water on the yommi seeds."
+      text = "Use the blessed bowl of water on the yommi seeds.",
     },
     useCrystalsOnFurnace = {
       id = "useCrystalsOnFurnace",
-      dialog = { "Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks." },
+      dialog = {
+        "Yes, I can think of nothing more exciting!",
+        "Yes, I want to climb over the rocks.",
+      },
       highlights = {
-        { coords = { 2427, 4727, 0 }, kind = "object", name = "FURNACE_LEGENDSQUEST" }
+        { coords = { 2427, 4727, 0 }, kind = "object", name = "FURNACE_LEGENDSQUEST" },
       },
       requires = {
         { id = 743, name = "Lump of crystal" },
         { id = 741, name = "Chunk of crystal" },
-        { id = 742, name = "Hunk of crystal" }
+        { id = 742, name = "Hunk of crystal" },
       },
-      text = "Follow the path down, and kill each of the 3 skeletons (Irvig, San, and Ranalph) for crystal pieces. Use them on the furnace in the north east of the area."
+      text = "Follow the path down, and kill each of the 3 skeletons (Irvig, San, and Ranalph) for crystal pieces. Use them on the furnace in the north east of the area.",
     },
     useDiamond = {
       id = "useDiamond",
       highlights = {
         { coords = { 2774, 9287, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1601, kind = "item" }
+        { id = 1601, kind = "item" },
       },
       requires = {
-        { id = 1601, name = "Diamond" }
+        { id = 1601, name = "Diamond" },
       },
-      text = "Use a diamond on the south carved rock. If you have already, search it instead."
+      text = "Use a diamond on the south carved rock. If you have already, search it instead.",
     },
     useEarth = {
       id = "useEarth",
       highlights = {
         { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
-        { id = 557, kind = "item" }
+        { id = 557, kind = "item" },
       },
       requires = {
-        { id = 557, name = "Earth rune" }
+        { id = 557, name = "Earth rune" },
       },
-      text = "Use a Earth Rune on the marked wall."
+      text = "Use a Earth Rune on the marked wall.",
     },
     useEmerald = {
       id = "useEmerald",
       highlights = {
         { coords = { 2757, 9297, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1605, kind = "item" }
+        { id = 1605, kind = "item" },
       },
       requires = {
-        { id = 1605, name = "Emerald" }
+        { id = 1605, name = "Emerald" },
       },
-      text = "Use a emerald on the west carved rock. If you have already, search it instead."
+      text = "Use a emerald on the west carved rock. If you have already, search it instead.",
     },
     useHeartOnRecess = {
       id = "useHeartOnRecess",
       highlights = {
         { coords = { 2422, 4691, 0 }, kind = "object", name = "HEART_RECESS_EMPTY" },
-        { id = 744, kind = "item" }
+        { id = 744, kind = "item" },
       },
       requires = {
-        { id = 744, name = "Heart crystal" }
+        { id = 744, name = "Heart crystal" },
       },
-      text = "Use the heart on the recess next to the barrier to the south."
+      text = "Use the heart on the recess next to the barrier to the south.",
     },
     useHeartOnRock = {
       id = "useHeartOnRock",
       highlights = {
         { coords = { 2411, 4716, 0 }, kind = "object", name = "DRAGONS_EYE_ROCK" },
-        { id = 744, kind = "item" }
+        { id = 744, kind = "item" },
       },
       requires = {
-        { id = 744, name = "Heart crystal" }
+        { id = 744, name = "Heart crystal" },
       },
-      text = "Use the crystal heart on the mossy rock in the centre of the area."
+      text = "Use the crystal heart on the mossy rock in the centre of the area.",
     },
     useJade = {
       id = "useJade",
       highlights = {
         { coords = { 2771, 9303, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1611, kind = "item" }
+        { id = 1611, kind = "item" },
       },
       requires = {
-        { id = 1611, name = "Jade" }
+        { id = 1611, name = "Jade" },
       },
-      text = "Use a jade on the north-east carved rock. If you have already, search it instead."
+      text = "Use a jade on the north-east carved rock. If you have already, search it instead.",
     },
     useLaw = {
       id = "useLaw",
       highlights = {
         { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
-        { id = 563, kind = "item" }
+        { id = 563, kind = "item" },
       },
       requires = {
-        { id = 563, name = "Law rune" }
+        { id = 563, name = "Law rune" },
       },
-      text = "Use a Law Rune on the marked wall."
+      text = "Use a Law Rune on the marked wall.",
     },
     useLaw2 = {
       id = "useLaw2",
       highlights = {
         { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
-        { id = 563, kind = "item" }
+        { id = 563, kind = "item" },
       },
       requires = {
-        { id = 563, name = "Law rune" }
+        { id = 563, name = "Law rune" },
       },
-      text = "Use another Law Rune on the marked wall."
+      text = "Use another Law Rune on the marked wall.",
     },
     useMacheteOnReeds = {
       id = "useMacheteOnReeds",
       highlights = {
-        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" }
+        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" },
       },
       requires = {
-        { name = "A machete" }
+        { name = "A machete" },
       },
-      text = "Use a machete on the tall reeds next the Kharazi's water pool."
+      text = "Use a machete on the tall reeds next the Kharazi's water pool.",
     },
     useMacheteOnReedsAgain = {
       id = "useMacheteOnReedsAgain",
       highlights = {
-        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" }
+        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" },
       },
       requires = {
-        { name = "A machete" }
+        { name = "A machete" },
       },
       substeps = {
-        { id = "enterJungleAfterSeeds" }
+        { id = "enterJungleAfterSeeds" },
       },
-      text = "Use a machete on the tall reeds next the Kharazi's water pool."
+      text = "Use a machete on the tall reeds next the Kharazi's water pool.",
     },
     useMacheteOnReedsEnd = {
       id = "useMacheteOnReedsEnd",
       highlights = {
-        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" }
+        { coords = { 2836, 2916, 0 }, kind = "object", name = "TALL_REEDS" },
       },
       requires = {
         { name = "A machete" },
-        { id = 722, name = "Blessed gold bowl" }
+        { id = 722, name = "Blessed gold bowl" },
       },
-      text = "Use a machete on the tall reeds next the Kharazi's water pool."
+      text = "Use a machete on the tall reeds next the Kharazi's water pool.",
     },
     useMind = {
       id = "useMind",
       highlights = {
         { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
-        { id = 558, kind = "item" }
+        { id = 558, kind = "item" },
       },
       requires = {
-        { id = 558, name = "Mind rune" }
+        { id = 558, name = "Mind rune" },
       },
-      text = "Use a Mind Rune on the marked wall."
+      text = "Use a Mind Rune on the marked wall.",
     },
     useNotes = {
       id = "useNotes",
       dialog = { "Go ahead, make a copy!" },
       highlights = {
         { coords = { 2867, 2942, 0 }, kind = "npc", name = "JUNGLEFORESTER_M" },
-        { kind = "npc", name = "JUNGLEFORESTER_F" }
+        { kind = "npc", name = "JUNGLEFORESTER_F" },
       },
       requires = {
-        { name = "Radimus notes" }
+        { name = "Radimus notes" },
       },
-      text = "Use the Radimus notes on a Jungle Forester outside the Kharazi Jungle. Whilst in the jungle, consider grabbing a Vanilla Pod from a Vanilla plant in the south west of the Kharazi."
+      text = "Use the Radimus notes on a Jungle Forester outside the Kharazi Jungle. Whilst in the jungle, consider grabbing a Vanilla Pod from a Vanilla plant in the south west of the Kharazi.",
     },
     useOpal = {
       id = "useOpal",
       highlights = {
         { coords = { 2764, 9309, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1609, kind = "item" }
+        { id = 1609, kind = "item" },
       },
       requires = {
-        { id = 1609, name = "Opal" }
+        { id = 1609, name = "Opal" },
       },
-      text = "Use an opal on the far west carved rock. If you have already, search it instead."
+      text = "Use an opal on the far west carved rock. If you have already, search it instead.",
     },
     useReedOnPool = {
       id = "useReedOnPool",
       highlights = {
         { coords = { 2838, 2916, 0 }, kind = "object", name = "SACRED_WATER" },
-        { id = 727, kind = "item" }
+        { id = 727, kind = "item" },
       },
       requires = {
         { id = 727, name = "Hollow reed" },
-        { id = 722, name = "Blessed gold bowl" }
+        { id = 722, name = "Blessed gold bowl" },
       },
-      text = "Use the reed on the water pool."
+      text = "Use the reed on the water pool.",
     },
     useReedOnPoolAgain = {
       id = "useReedOnPoolAgain",
       highlights = {
         { coords = { 2838, 2916, 0 }, kind = "object", name = "SACRED_WATER" },
         { kind = "object", name = "SACRED_WATER_POLLUTED" },
-        { id = 727, kind = "item" }
+        { id = 727, kind = "item" },
       },
       requires = {
         { id = 727, name = "Hollow reed" },
-        { id = 722, name = "Blessed gold bowl" }
+        { id = 722, name = "Blessed gold bowl" },
       },
-      text = "Use the reed on the water pool."
+      text = "Use the reed on the water pool.",
     },
     useReedOnPoolEnd = {
       id = "useReedOnPoolEnd",
       highlights = {
         { coords = { 2838, 2916, 0 }, kind = "object", name = "SACRED_WATER" },
-        { id = 727, kind = "item" }
+        { id = 727, kind = "item" },
       },
       requires = {
         { id = 727, name = "Hollow reed" },
-        { id = 722, name = "Blessed gold bowl" }
+        { id = 722, name = "Blessed gold bowl" },
       },
-      text = "Use the reed on the water pool."
+      text = "Use the reed on the water pool.",
     },
     useRopeOnWinch = {
       id = "useRopeOnWinch",
       highlights = {
         { coords = { 2761, 9331, 0 }, kind = "object", name = "LG_WINCHDOWN_NOROPE" },
-        { id = 954, kind = "item" }
+        { id = 954, kind = "item" },
       },
       requires = {
-        { id = 954, name = "Rope" }
+        { id = 954, name = "Rope" },
       },
-      text = "Use a rope on the winch. If you've already done so, search it instead."
+      text = "Use a rope on the winch. If you've already done so, search it instead.",
     },
     useRuby = {
       id = "useRuby",
       highlights = {
         { coords = { 2767, 9289, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1603, kind = "item" }
+        { id = 1603, kind = "item" },
       },
       requires = {
-        { id = 1603, name = "Ruby" }
+        { id = 1603, name = "Ruby" },
       },
-      text = "Use a ruby on the south-west carved rock. If you have already, search it instead."
+      text = "Use a ruby on the south-west carved rock. If you have already, search it instead.",
     },
     useSapphire = {
       id = "useSapphire",
       highlights = {
         { coords = { 2781, 9291, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1607, kind = "item" }
+        { id = 1607, kind = "item" },
       },
       requires = {
-        { id = 1607, name = "Sapphire" }
+        { id = 1607, name = "Sapphire" },
       },
-      text = "Use a sapphire on the south-east carved rock. If you have already, search it instead."
+      text = "Use a sapphire on the south-east carved rock. If you have already, search it instead.",
     },
     useSoul = {
       id = "useSoul",
       highlights = {
         { coords = { 2779, 9305, 0 }, kind = "object", name = "LGANCIENTWALLDOOR" },
-        { id = 566, kind = "item" }
+        { id = 566, kind = "item" },
       },
       requires = {
-        { id = 566, name = "Soul rune" }
+        { id = 566, name = "Soul rune" },
       },
-      text = "Use a Soul Rune on the marked wall."
+      text = "Use a Soul Rune on the marked wall.",
     },
     useSpellOnDoor = {
       id = "useSpellOnDoor",
       highlights = {
-        { coords = { 2763, 9314, 0 }, kind = "object", name = "LGMAGICTRIALGATECLOSED" }
+        { coords = { 2763, 9314, 0 }, kind = "object", name = "LGMAGICTRIALGATECLOSED" },
       },
       requires = {
-        { id = 567, name = "Unpowered orb" }
+        { id = 567, name = "Unpowered orb" },
       },
-      text = "Cast a charge orb spell on the ancient gate."
+      text = "Cast a charge orb spell on the ancient gate.",
     },
     useSpellOnDoorHolyForce = {
       id = "useSpellOnDoorHolyForce",
       highlights = {
-        { coords = { 2763, 9314, 0 }, kind = "object", name = "LGMAGICTRIALGATECLOSED" }
+        { coords = { 2763, 9314, 0 }, kind = "object", name = "LGMAGICTRIALGATECLOSED" },
       },
       requires = {
-        { id = 567, name = "Unpowered orb" }
+        { id = 567, name = "Unpowered orb" },
       },
-      text = "Cast a charge orb spell on the ancient gate."
+      text = "Cast a charge orb spell on the ancient gate.",
     },
     useTopaz = {
       id = "useTopaz",
       highlights = {
         { coords = { 2772, 9295, 0 }, kind = "object", name = "LG_GEMPLACEROCK" },
-        { id = 1613, kind = "item" }
+        { id = 1613, kind = "item" },
       },
       requires = {
-        { id = 1613, name = "Red topaz" }
+        { id = 1613, name = "Red topaz" },
       },
-      text = "Use a topaz on the east carved rock. If you have already, search it instead."
+      text = "Use a topaz on the east carved rock. If you have already, search it instead.",
     },
     useTotemOnTotem = {
       id = "useTotemOnTotem",
       highlights = {
         { coords = { 2852, 2917, 0 }, kind = "object", name = "LG_TOTEM_POLE_EVIL" },
         { kind = "object", name = "LG_ORD_TOTEM_POLE" },
-        { id = 749, kind = "item" }
+        { id = 749, kind = "item" },
       },
       requires = {
         { id = 749, name = "Yommi totem" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again."
+      text = "Put Protect from Melee on, and use the new totem on one of the corrupted totems. If you investigated the totem accidentally, wait for a few seconds before trying again.",
     },
     useTotemOnTotemAgain = {
       id = "useTotemOnTotemAgain",
       highlights = {
         { coords = { 2852, 2917, 0 }, kind = "object", name = "LG_TOTEM_POLE_EVIL" },
         { kind = "object", name = "LG_ORD_TOTEM_POLE" },
-        { id = 749, kind = "item" }
+        { id = 749, kind = "item" },
       },
       requires = {
-        { id = 749, name = "Yommi totem" }
+        { id = 749, name = "Yommi totem" },
       },
-      text = "Use the new totem on one of the corrupted totems."
+      text = "Use the new totem on one of the corrupted totems.",
     },
     useWaterOnTree = {
       id = "useWaterOnTree",
       highlights = {
         { kind = "object", name = "YOMMITREE_SAPLING" },
-        { id = 726, kind = "item" }
+        { id = 726, kind = "item" },
       },
       requires = {
-        { id = 726, name = "Golden bowl" }
+        { id = 726, name = "Golden bowl" },
       },
-      text = "Use the golden bowl on the sapling."
+      text = "Use the golden bowl on the sapling.",
     },
-    waitForBook = { id = "waitForBook", text = "Wait for the binding book to appear." }
+    waitForBook = { id = "waitForBook", text = "Wait for the binding book to appear." },
   },
   steps = {
     {
@@ -2364,14 +2805,14 @@ return {
               any = {
                 { box = { 2726, 3350, 2731, 3382, 0 } },
                 { box = { 2721, 3363, 2725, 3382, 0 } },
-                { box = { 2731, 3363, 2736, 3382, 0 } }
-              }
-            }
-          }
+                { box = { 2731, 3363, 2736, 3382, 0 } },
+              },
+            },
+          },
         },
-        { id = "talkToGuard", when = {} }
+        { id = "talkToGuard", when = {} },
       },
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       rules = {
@@ -2385,8 +2826,8 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 {
                   any = {
@@ -2394,11 +2835,11 @@ return {
                     {
                       all = {
                         { box = { 2753, 2880, 2815, 2940, 0 } },
-                        { widget = { "you have already completed this part of the map." } }
-                      }
-                    }
+                        { widget = { "you have already completed this part of the map." } },
+                      },
+                    },
                   },
-                  once = true
+                  once = true,
                 },
                 {
                   any = {
@@ -2406,15 +2847,15 @@ return {
                     {
                       all = {
                         { box = { 2816, 2880, 2879, 2940, 0 } },
-                        { widget = { "you have already completed this part of the map." } }
-                      }
-                    }
+                        { widget = { "you have already completed this part of the map." } },
+                      },
+                    },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           ["goto"] = "sketchMiddle",
@@ -2426,8 +2867,8 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 {
                   any = {
@@ -2435,15 +2876,15 @@ return {
                     {
                       all = {
                         { box = { 2753, 2880, 2815, 2940, 0 } },
-                        { widget = { "you have already completed this part of the map." } }
-                      }
-                    }
+                        { widget = { "you have already completed this part of the map." } },
+                      },
+                    },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           ["goto"] = "sketchWest",
@@ -2453,14 +2894,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungle", when = {} }
+        { id = "enterJungle", when = {} },
       },
-      trackerValue = 1
+      trackerValue = 1,
     },
     { id = "useNotes", trackerValue = 2 },
     {
@@ -2468,8 +2909,8 @@ return {
         {
           id = "talkToGujuo",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "spinBull",
@@ -2479,22 +2920,22 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 3
+      trackerValue = 3,
     },
     {
       rules = {
         {
           id = "talkToGujuo",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "spinBull",
@@ -2504,14 +2945,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 4
+      trackerValue = 4,
     },
     {
       rules = {
@@ -2525,14 +2966,14 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -2544,13 +2985,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -2560,13 +3001,13 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "investigateFireWall",
@@ -2574,10 +3015,10 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRock",
@@ -2587,14 +3028,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 5
+      trackerValue = 5,
     },
     {
       rules = {
@@ -2608,14 +3049,14 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -2627,13 +3068,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -2643,13 +3084,13 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "investigateFireWall",
@@ -2657,10 +3098,10 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRock",
@@ -2670,14 +3111,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 6
+      trackerValue = 6,
     },
     {
       rules = {
@@ -2691,14 +3132,14 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -2710,13 +3151,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -2726,13 +3167,13 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "investigateFireWall",
@@ -2740,10 +3181,10 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRock",
@@ -2753,14 +3194,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 7
+      trackerValue = 7,
     },
     {
       rules = {
@@ -2773,13 +3214,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBindingBookOnUngadulu",
@@ -2790,13 +3231,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { has = 730 }
-              }
-            }
-          }
+                { has = 730 },
+              },
+            },
+          },
         },
         {
           id = "useBowlOnFireWall",
@@ -2806,14 +3247,14 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRockWithBowl",
@@ -2821,16 +3262,16 @@ return {
             {
               all = {
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           ["goto"] = "blessBowl",
           when = {
-            { has = 730 }
-          }
+            { has = 730 },
+          },
         },
         {
           ["goto"] = "gemPuzzle",
@@ -2839,21 +3280,21 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "runePuzzle",
           when = {
             {
               any = {
-                { has = 720 }
+                { has = 720 },
               },
-              once = true
-            }
-          }
+              once = true,
+            },
+          },
         },
         {
           id = "talkToGujuoAgain",
@@ -2865,13 +3306,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -2883,12 +3324,12 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -2896,14 +3337,14 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 8
+      trackerValue = 8,
     },
     {
       rules = {
@@ -2916,13 +3357,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBindingBookOnUngadulu",
@@ -2933,13 +3374,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { has = 730 }
-              }
-            }
-          }
+                { has = 730 },
+              },
+            },
+          },
         },
         {
           id = "useBowlOnFireWall",
@@ -2949,14 +3390,14 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRockWithBowl",
@@ -2964,16 +3405,16 @@ return {
             {
               all = {
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           ["goto"] = "blessBowl",
           when = {
-            { has = 730 }
-          }
+            { has = 730 },
+          },
         },
         {
           ["goto"] = "gemPuzzle",
@@ -2982,21 +3423,21 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "runePuzzle",
           when = {
             {
               any = {
-                { has = 720 }
+                { has = 720 },
               },
-              once = true
-            }
-          }
+              once = true,
+            },
+          },
         },
         {
           id = "talkToGujuoAgain",
@@ -3008,13 +3449,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -3026,12 +3467,12 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -3039,14 +3480,14 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 9
+      trackerValue = 9,
     },
     {
       rules = {
@@ -3059,13 +3500,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBindingBookOnUngadulu",
@@ -3076,13 +3517,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { has = 730 }
-              }
-            }
-          }
+                { has = 730 },
+              },
+            },
+          },
         },
         {
           id = "useBowlOnFireWall",
@@ -3092,14 +3533,14 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRockWithBowl",
@@ -3107,16 +3548,16 @@ return {
             {
               all = {
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           ["goto"] = "blessBowl",
           when = {
-            { has = 730 }
-          }
+            { has = 730 },
+          },
         },
         {
           ["goto"] = "gemPuzzle",
@@ -3125,21 +3566,21 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "runePuzzle",
           when = {
             {
               any = {
-                { has = 720 }
+                { has = 720 },
               },
-              once = true
-            }
-          }
+              once = true,
+            },
+          },
         },
         {
           id = "talkToGujuoAgain",
@@ -3151,13 +3592,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -3169,12 +3610,12 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -3182,14 +3623,14 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 10
+      trackerValue = 10,
     },
     {
       rules = {
@@ -3202,13 +3643,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBindingBookOnUngadulu",
@@ -3219,13 +3660,13 @@ return {
                   any = {
                     { box = { 2789, 9325, 2796, 9332, 0 } },
                     { box = { 2788, 9328, 2797, 9329, 0 } },
-                    { box = { 2792, 9324, 2793, 9333, 0 } }
-                  }
+                    { box = { 2792, 9324, 2793, 9333, 0 } },
+                  },
                 },
-                { has = 730 }
-              }
-            }
-          }
+                { has = 730 },
+              },
+            },
+          },
         },
         {
           id = "useBowlOnFireWall",
@@ -3235,14 +3676,14 @@ return {
                 {
                   any = {
                     { box = { 2749, 9275, 2817, 9345, 0 } },
-                    { box = { 2369, 4672, 2430, 4736, 0 } }
-                  }
+                    { box = { 2369, 4672, 2430, 4736, 0 } },
+                  },
                 },
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRockWithBowl",
@@ -3250,16 +3691,16 @@ return {
             {
               all = {
                 { has = 730 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           ["goto"] = "blessBowl",
           when = {
-            { has = 730 }
-          }
+            { has = 730 },
+          },
         },
         {
           ["goto"] = "gemPuzzle",
@@ -3268,21 +3709,21 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "runePuzzle",
           when = {
             {
               any = {
-                { has = 720 }
+                { has = 720 },
               },
-              once = true
-            }
-          }
+              once = true,
+            },
+          },
         },
         {
           id = "talkToGujuoAgain",
@@ -3294,13 +3735,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "spinBullAgain",
@@ -3312,12 +3753,12 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "leaveCave",
@@ -3325,22 +3766,22 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleWithRoarer", when = {} }
+        { id = "enterJungleWithRoarer", when = {} },
       },
-      trackerValue = 11
+      trackerValue = 11,
     },
     {
       rules = {
         {
           id = "useBowlOnSeeds",
           when = {
-            { has = 735 }
-          }
+            { has = 735 },
+          },
         },
         {
           id = "talkToUngadulu",
@@ -3349,10 +3790,10 @@ return {
               any = {
                 { box = { 2789, 9325, 2796, 9332, 0 } },
                 { box = { 2788, 9328, 2797, 9329, 0 } },
-                { box = { 2792, 9324, 2793, 9333, 0 } }
-              }
-            }
-          }
+                { box = { 2792, 9324, 2793, 9333, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterFireAfterFight",
@@ -3360,22 +3801,22 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockAfterFight", when = {} }
+        { id = "enterMossyRockAfterFight", when = {} },
       },
-      trackerValue = 12
+      trackerValue = 12,
     },
     {
       rules = {
         {
           id = "useReedOnPool",
           when = {
-            { has = 727 }
-          }
+            { has = 727 },
+          },
         },
         {
           id = "leaveCaveWithSeed",
@@ -3383,22 +3824,22 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "useMacheteOnReedsAgain", when = {} }
+        { id = "useMacheteOnReedsAgain", when = {} },
       },
-      trackerValue = 13
+      trackerValue = 13,
     },
     {
       rules = {
         {
           id = "talkToGujuoAfterSeeds",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "spinBullAfterSeeds",
@@ -3408,14 +3849,14 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleAfterSeeds", when = {} }
+        { id = "enterJungleAfterSeeds", when = {} },
       },
-      trackerValue = 14
+      trackerValue = 14,
     },
     {
       rules = {
@@ -3427,18 +3868,18 @@ return {
                 {
                   any = {
                     { box = { 2754, 9316, 2771, 9340, 0 } },
-                    { box = { 2772, 9316, 2779, 9330, 0 } }
-                  }
+                    { box = { 2772, 9316, 2779, 9330, 0 } },
+                  },
                 },
                 {
                   all = {
-                    { UNSUPPORTED = true }
+                    { UNSUPPORTED = true },
                   },
-                  once = true
-                }
-              }
-            }
-          }
+                  once = true,
+                },
+              },
+            },
+          },
         },
         {
           id = "useRopeOnWinch",
@@ -3446,10 +3887,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3458,10 +3899,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3470,16 +3911,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3487,10 +3928,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3500,13 +3941,13 @@ return {
                 {
                   any = {
                     { box = { 2780, 9317, 2803, 9335, 0 } },
-                    { box = { 2770, 9336, 2797, 9343, 0 } }
-                  }
+                    { box = { 2770, 9336, 2797, 9343, 0 } },
+                  },
                 },
-                { has = 739 }
-              }
-            }
-          }
+                { has = 739 },
+              },
+            },
+          },
         },
         {
           id = "enterMossyRockToSource",
@@ -3518,43 +3959,43 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { has = 739 }
-              }
-            }
-          }
+                { has = 739 },
+              },
+            },
+          },
         },
         {
           id = "enterJungleToGoToSource",
           when = {
-            { has = 739 }
-          }
+            { has = 739 },
+          },
         },
         {
           id = "addArdrigalToSnake",
           when = {
-            { has = 737 }
-          }
+            { has = 737 },
+          },
         },
         {
           id = "addSnake",
           when = {
-            { has = 738 }
-          }
+            { has = 738 },
+          },
         },
-        { id = "addArdrigal", when = {} }
+        { id = "addArdrigal", when = {} },
       },
-      trackerValue = 15
+      trackerValue = 15,
     },
     {
       rules = {
         {
           id = "useCrystalsOnFurnace",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -3562,10 +4003,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3574,10 +4015,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3586,16 +4027,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3603,10 +4044,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3614,14 +4055,14 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
+        { id = "enterMossyRockForViyeldi", when = {} },
       },
-      trackerValue = 16
+      trackerValue = 16,
     },
     {
       rules = {
@@ -3631,16 +4072,16 @@ return {
             {
               all = {
                 { box = { 2369, 4672, 2430, 4736, 0 } },
-                { has = 744 }
-              }
-            }
-          }
+                { has = 744 },
+              },
+            },
+          },
         },
         {
           id = "useHeartOnRock",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -3648,10 +4089,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3660,10 +4101,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3672,16 +4113,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3689,10 +4130,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3700,28 +4141,28 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
+        { id = "enterMossyRockForViyeldi", when = {} },
       },
-      trackerValue = 17
+      trackerValue = 17,
     },
     {
       rules = {
         {
           id = "talkToEchned",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pushBoulder",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -3729,10 +4170,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3741,10 +4182,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3753,16 +4194,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3770,10 +4211,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3781,28 +4222,28 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
+        { id = "enterMossyRockForViyeldi", when = {} },
       },
-      trackerValue = 18
+      trackerValue = 18,
     },
     {
       rules = {
         {
           id = "talkToEchned",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pushBoulder",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -3810,10 +4251,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3822,10 +4263,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3834,16 +4275,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3851,10 +4292,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3862,40 +4303,40 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
+        { id = "enterMossyRockForViyeldi", when = {} },
       },
-      trackerValue = 19
+      trackerValue = 19,
     },
     {
       rules = {
         {
           ["goto"] = "saveViy",
           when = {
-            { has = 748 }
-          }
+            { has = 748 },
+          },
         },
-        { ["goto"] = "killViy", when = {} }
+        { ["goto"] = "killViy", when = {} },
       },
-      trackerValue = 20
+      trackerValue = 20,
     },
     {
       rules = {
         {
           id = "useBowlOnSacredWater",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pushBoulderAfterFight",
           when = {
-            { box = { 2369, 4672, 2430, 4736, 0 } }
-          }
+            { box = { 2369, 4672, 2430, 4736, 0 } },
+          },
         },
         {
           id = "climbDownWinch",
@@ -3903,10 +4344,10 @@ return {
             {
               any = {
                 { box = { 2754, 9316, 2771, 9340, 0 } },
-                { box = { 2772, 9316, 2779, 9330, 0 } }
-              }
-            }
-          }
+                { box = { 2772, 9316, 2779, 9330, 0 } },
+              },
+            },
+          },
         },
         {
           id = "useSpellOnDoor",
@@ -3915,10 +4356,10 @@ return {
               any = {
                 { box = { 2753, 9281, 2785, 9299, 0 } },
                 { box = { 2754, 9300, 2778, 9307, 0 } },
-                { box = { 2754, 9308, 2771, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2754, 9308, 2771, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchMarkedWallToSource",
@@ -3927,16 +4368,16 @@ return {
               any = {
                 { box = { 2785, 9276, 2823, 9313, 0 } },
                 { box = { 2779, 9300, 2784, 9313, 0 } },
-                { box = { 2774, 9307, 2778, 9313, 0 } }
-              }
-            }
-          }
+                { box = { 2774, 9307, 2778, 9313, 0 } },
+              },
+            },
+          },
         },
         {
           ["goto"] = "enterGate2ToSource",
           when = {
-            { box = { 2807, 9314, 2812, 9331, 0 } }
-          }
+            { box = { 2807, 9314, 2812, 9331, 0 } },
+          },
         },
         {
           id = "enterGate1ToSource",
@@ -3944,10 +4385,10 @@ return {
             {
               any = {
                 { box = { 2804, 9332, 2812, 9342, 0 } },
-                { box = { 2799, 9336, 2803, 9341, 0 } }
-              }
-            }
-          }
+                { box = { 2799, 9336, 2803, 9341, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterBookcaseToSource",
@@ -3955,14 +4396,14 @@ return {
             {
               any = {
                 { box = { 2780, 9317, 2803, 9335, 0 } },
-                { box = { 2770, 9336, 2797, 9343, 0 } }
-              }
-            }
-          }
+                { box = { 2770, 9336, 2797, 9343, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterMossyRockForViyeldi", when = {} }
+        { id = "enterMossyRockForViyeldi", when = {} },
       },
-      trackerValue = 22
+      trackerValue = 22,
     },
     {
       rules = {
@@ -3976,13 +4417,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "craftTree",
@@ -3994,13 +4435,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useAxeAgain",
@@ -4012,13 +4453,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useAxe",
@@ -4030,13 +4471,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useWaterOnTree",
@@ -4048,13 +4489,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "plantSeed",
@@ -4066,13 +4507,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { has = 726 }
-              }
-            }
-          }
+                { has = 726 },
+              },
+            },
+          },
         },
         {
           id = "useReedOnPoolEnd",
@@ -4084,13 +4525,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { has = 727 }
-              }
-            }
-          }
+                { has = 727 },
+              },
+            },
+          },
         },
         {
           id = "useMacheteOnReedsEnd",
@@ -4100,10 +4541,10 @@ return {
                 { box = { 2941, 2875, 2985, 2948, 0 } },
                 { box = { 2753, 2873, 2940, 2938, 0 } },
                 { box = { 2801, 2939, 2814, 2939, 0 } },
-                { box = { 2757, 2939, 2784, 2939, 0 } }
-              }
-            }
-          }
+                { box = { 2757, 2939, 2784, 2939, 0 } },
+              },
+            },
+          },
         },
         {
           id = "returnToSurface",
@@ -4111,14 +4552,14 @@ return {
             {
               any = {
                 { box = { 2749, 9275, 2817, 9345, 0 } },
-                { box = { 2369, 4672, 2430, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2369, 4672, 2430, 4736, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterJungleToPlant", when = {} }
+        { id = "enterJungleToPlant", when = {} },
       },
-      trackerValue = 25
+      trackerValue = 25,
     },
     {
       rules = {
@@ -4132,13 +4573,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killIrvig",
@@ -4150,13 +4591,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSan",
@@ -4168,13 +4609,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "defeatDemon",
@@ -4186,17 +4627,17 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
-        { id = "useTotemOnTotem", when = {} }
+        { id = "useTotemOnTotem", when = {} },
       },
-      trackerValue = 30
+      trackerValue = 30,
     },
     {
       rules = {
@@ -4210,13 +4651,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killIrvig",
@@ -4228,13 +4669,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSan",
@@ -4246,13 +4687,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "defeatDemon",
@@ -4264,17 +4705,17 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
-        { id = "useTotemOnTotem", when = {} }
+        { id = "useTotemOnTotem", when = {} },
       },
-      trackerValue = 31
+      trackerValue = 31,
     },
     {
       rules = {
@@ -4288,13 +4729,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killIrvig",
@@ -4306,13 +4747,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSan",
@@ -4324,13 +4765,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "defeatDemon",
@@ -4342,17 +4783,17 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
-        { id = "useTotemOnTotem", when = {} }
+        { id = "useTotemOnTotem", when = {} },
       },
-      trackerValue = 32
+      trackerValue = 32,
     },
     {
       rules = {
@@ -4366,13 +4807,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killIrvig",
@@ -4384,13 +4825,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSan",
@@ -4402,13 +4843,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "defeatDemon",
@@ -4420,17 +4861,17 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
-        { id = "useTotemOnTotem", when = {} }
+        { id = "useTotemOnTotem", when = {} },
       },
-      trackerValue = 33
+      trackerValue = 33,
     },
     {
       rules = {
@@ -4444,13 +4885,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killIrvig",
@@ -4462,13 +4903,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSan",
@@ -4480,13 +4921,13 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "defeatDemon",
@@ -4498,17 +4939,17 @@ return {
                     { box = { 2941, 2875, 2985, 2948, 0 } },
                     { box = { 2753, 2873, 2940, 2938, 0 } },
                     { box = { 2801, 2939, 2814, 2939, 0 } },
-                    { box = { 2757, 2939, 2784, 2939, 0 } }
-                  }
+                    { box = { 2757, 2939, 2784, 2939, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
-        { id = "useTotemOnTotem", when = {} }
+        { id = "useTotemOnTotem", when = {} },
       },
-      trackerValue = 34
+      trackerValue = 34,
     },
     { id = "useTotemOnTotemAgain", trackerValue = 35 },
     {
@@ -4516,42 +4957,42 @@ return {
         {
           id = "returnToRadimus",
           when = {
-            { has = 750 }
-          }
+            { has = 750 },
+          },
         },
         {
           id = "talkToGujouForTotem",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "summonGujou", when = {} }
+        { id = "summonGujou", when = {} },
       },
-      trackerValue = 40
+      trackerValue = 40,
     },
     {
       rules = {
         {
           id = "returnToRadimus",
           when = {
-            { has = 750 }
-          }
+            { has = 750 },
+          },
         },
         {
           id = "talkToGujouForTotem",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "summonGujou", when = {} }
+        { id = "summonGujou", when = {} },
       },
-      trackerValue = 45
+      trackerValue = 45,
     },
     { id = "talkToRadimusInGuild", trackerValue = 50 },
     { id = "talkToRadimusInGuild", trackerValue = 55 },
     { id = "talkToRadimusInGuild", trackerValue = 60 },
     { id = "talkToRadimusInGuild", trackerValue = 65 },
-    { id = "talkToRadimusInGuildAgain", trackerValue = 70 }
+    { id = "talkToRadimusInGuildAgain", trackerValue = 70 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

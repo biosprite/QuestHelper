@@ -21,7 +21,23 @@ return {
     { id = 95, name = "Tarromin potion (unf)", quantity = 2 },
     { id = 5343, name = "Seed dibber" },
     { name = "Watering can with at least 1 use" },
-    { name = "Any axe" },
+    {
+      name = "Any axe",
+      oneOf = {
+        { id = 1351, name = "Bronze hatchet" },
+        { id = 1349, name = "Iron hatchet" },
+        { id = 1353, name = "Steel hatchet" },
+        { id = 1361, name = "Black hatchet" },
+        { id = 1355, name = "Mithril hatchet" },
+        { id = 1357, name = "Adamant hatchet" },
+        { id = 1359, name = "Rune hatchet" },
+        { id = 6739, name = "Dragon hatchet" },
+        { id = 32645, name = "Crystal hatchet" },
+        { id = 14108, name = "Sacred clay hatchet" },
+        { id = 14100, name = "Volatile clay hatchet" },
+        { id = 13661, name = "Inferno adze" }
+      }
+    },
     { id = -1, name = "Combat gear and food", quantity = -1 }
   },
   enemies = {
@@ -85,7 +101,23 @@ return {
         { name = "Food", quantity = -1 },
         { id = 5343, name = "Seed dibber" },
         { name = "Watering can with at least 1 use" },
-        { name = "Any axe" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" }
+          }
+        },
         { id = 11204, name = "Shrink-me-quick" }
       },
       steps = {
