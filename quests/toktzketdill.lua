@@ -15,8 +15,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Adamant pickaxe or better" },
-    { name = "17 blocks of stone" },
+    { id = 45521, name = "Adamant pickaxe or better" },
+    { id = 48071, name = "17 blocks of stone" },
     { id = 8778, name = "14 oak planks" },
     { name = "Runes for water spells and a magic main hand weapon" },
     { name = "Ranged weapon that can shoot 5 tiles+ away" },

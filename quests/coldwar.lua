@@ -18,7 +18,7 @@ return {
     { id = 1539, name = "Steel Nails", quantity = 10 },
     { id = 2347, name = "Hammer" },
     { id = 952, name = "Spade" },
-    { id = 2353, name = "Clockwork or Steel Bar" },
+    { oneOf = { { id = 8792, name = "Clockwork" }, { id = 2353, name = "Steel Bar" } }, name = "Clockwork or Steel Bar" },
     { id = 960, name = "Normal Plank" },
     { id = 950, name = "Silk" },
     { id = 341, name = "Raw Cod" },

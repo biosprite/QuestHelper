@@ -11,7 +11,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "5 Wheat (Can be obtained during the quest)" }
+    { id = 1947, name = "5 Wheat (Can be obtained during the quest)" }
   },
   recommended = {
     items = {

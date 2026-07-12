@@ -4,7 +4,7 @@ return {
   members = false,
   questPoints = 2,
   itemsRequired = {
-    { name = "Cabbage (obtainable during the quest)" }
+    { id = 1965, name = "Cabbage (obtainable during the quest)" }
   },
   recommended = {
     items = {

@@ -14,7 +14,7 @@ return {
   },
   itemsRequired = {
     { id = 952, name = "Spade" },
-    { id = 594, name = "Lit torch or candle" },
+    { oneOf = { { id = 594, name = "Lit torch" }, { id = 55663, name = "candle" } }, name = "Lit torch or candle" },
     { id = 954, name = "Rope" },
     { id = 1794, name = "Bronze wire" },
     { id = 1755, name = "Chisel" },

@@ -24,7 +24,7 @@ return {
   },
   recommended = {
     items = {
-      {
+      { id = 13562,
         name = "Quick method of travelling to Void Knights' Outpost, e.g. Void familiar (with Void scrolls (Call to Arms)), Captain's log, or Explorer's ring 3 or 4."
       },
       {

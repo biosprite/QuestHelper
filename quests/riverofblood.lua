@@ -37,23 +37,23 @@ return {
     { name = "Super restore (3)" },
     { name = "Any weapon that can harm Vampyres (e.g. Blisterwood weaponry)" },
     { id = 45459, name = "3 Steel med helms" },
-    { name = "3 Steel platebodies" },
+    { id = 45462, name = "3 Steel platebodies" },
     { id = 45460, name = "3 Steel platelegs" },
-    { name = "2 Blisterwood sickles" },
-    {
+    { id = 35695, name = "2 Blisterwood sickles" },
+    { id = 21582,
       name = "Blisterwood polearm (Craft another one if you want to use the polearm for combat. This one will be given to an NPC)"
     },
-    { name = "3 Blisterwood logs" },
-    { name = "Wolfbane (obtainable during the quest)" },
-    { name = "Sunspear (obtainable during the quest)" }
+    { id = 21600, name = "3 Blisterwood logs" },
+    { id = 2952, name = "Wolfbane (obtainable during the quest)" },
+    { id = 35710, name = "Sunspear (obtainable during the quest)" }
   },
   recommended = {
     items = {
       { name = "65 Agility for Paterdomus to Morytania shortcut" },
       { name = "100 Combat" },
-      { name = "House Drakan or Darkmeyer outfit" },
-      { name = "Invitation box or Skeletal horror Teleport for easy teleport to Paterdomus" },
-      { name = "Drakan's medallion" },
+      "darkmeyerOutfit",
+      { id = 29742, name = "Invitation box or Skeletal horror Teleport for easy teleport to Paterdomus" },
+      { id = 21576, name = "Drakan's medallion" },
       { id = 4251, name = "Ectophial" },
       { name = "Fang of Mohegan (if owned) for teleport to Nature Grotto" },
       { name = "Food and armour" }

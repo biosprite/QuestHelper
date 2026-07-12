@@ -10,7 +10,7 @@ return {
     }
   },
   itemsRequired = {
-    {
+    { id = 47948,
       name = "Raw arcane apoterrasaur meat (can be bought from the Grand Exchange or another player)"
     }
   },

@@ -29,16 +29,16 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Infernal ashes (obtainable during the quest)" },
-    { name = "Vial (obtainable during the quest)" },
+    { id = 20268, name = "Infernal ashes (obtainable during the quest)" },
+    { id = 229, name = "Vial (obtainable during the quest)" },
     { name = "At least three free spaces in backpack" }
   },
   recommended = {
     items = {
-      { name = "Master archaeologist's outfit or Archaeology journal" },
+      { oneOf = { { id = 49429, name = "Archaeology journal" }, "masterArchaeologyOutfit" }, name = "Master archaeologist's outfit or Archaeology journal" },
       { name = "Activated Fort Forinthry lodestone or Varrock lodestone" },
       { name = "Quick access to fairy rings" },
-      {
+      { id = 39486,
         name = "Memory strand (in currency pouch) or Sixth-Age circuit for a quick teleport to Memorial to Guthix"
       },
       { name = "Enriched pontifex shadow ring for a quick teleport to Senntisten" },

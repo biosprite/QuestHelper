@@ -12,9 +12,9 @@ return {
     }
   },
   itemsRequired = {
-    { name = "1 Watering can (with water, magic watering can from toolbelt works as well)" },
+    { id = 5331, name = "1 Watering can (with water, magic watering can from toolbelt works as well)" },
     { name = "1 Bucket of Compost (or Supercompost)" },
-    { name = "2 Wooden planks (protean planks won't work)" },
+    { id = 19651, name = "2 Wooden planks (protean planks won't work)" },
     { name = "2 nails of any metal (Non-members must use steel nails or lower)" }
   },
   recommended = {

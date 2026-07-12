@@ -10,7 +10,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Full mourners' outfit" },
+    "mournerOutfit",
     { id = 1755, name = "Chisel" },
     { name = "Access to the Death Altar or 50 items asked of you by a dwarf" },
     { id = 954, name = "Rope" }

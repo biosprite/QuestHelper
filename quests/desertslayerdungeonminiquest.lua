@@ -26,7 +26,7 @@ return {
       { name = "50 Magic" },
       { id = 179, name = "Antipoison" },
       { id = 131, name = "Restore potion" },
-      { name = "Poison purge aura" }
+      { id = 20958, name = "Poison purge aura" }
     }
   },
   enemies = {

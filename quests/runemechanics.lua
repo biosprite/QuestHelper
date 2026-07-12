@@ -14,24 +14,22 @@ return {
     }
   },
   itemsRequired = {
-    { name = "5 steam runes (you MUST craft one during the quest; the rest can be bought)" },
-    {
-      name = "1 fire rune or water rune (needed to craft the steam rune; 5 if crafting all 5 steam runes during the quest)"
-    },
+    { id = 4694, name = "5 steam runes (you MUST craft one during the quest; the rest can be bought)" },
+    { oneOf = { { id = 554, name = "fire rune" }, { id = 555, name = "water rune" } }, name = "1 fire rune or water rune (needed to craft the steam rune; 5 if crafting all 5 steam runes during the quest)" },
     {
       name = "Item to access fire altar if bringing water rune, or water altar if bringing fire rune (note that a fire talisman and water talisman are given to you in the quest)"
     },
-    { name = "5 mind runes" },
-    { name = "5 body runes" },
+    { id = 558, name = "5 mind runes" },
+    { id = 559, name = "5 body runes" },
     { id = 1605, name = "2 emeralds" },
-    {
+    { id = 7936,
       name = "21 pure essence (cannot be noted) (A wicked hood charged with an omni-talisman can be used to withdraw pure essence)"
     },
-    { name = "Progress hat (and 5 or more pizazz points at the Mage Training Arena)" }
+    { id = 6885, name = "Progress hat (and 5 or more pizazz points at the Mage Training Arena)" }
   },
   recommended = {
     items = {
-      {
+      { id = 54004,
         name = "Transportation to Mage Training Arena such as a ring of duelling or mystical sand seed"
       }
     }

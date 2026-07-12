@@ -20,10 +20,10 @@ return {
   },
   recommended = {
     items = {
-      { name = "Gadderhammer (recommended if you want a higher vampyric title)" },
+      { id = 7668, name = "Gadderhammer (recommended if you want a higher vampyric title)" },
       { name = "Wolfbane dagger (recommended if you don't want to kill captured citizens)" },
       { name = "Combat equipment and food" },
-      {
+      { id = 1734,
         name = "4 Thread (obtainable during the quest by talking to Vanescula when entering Darkmeyer)"
       }
     }

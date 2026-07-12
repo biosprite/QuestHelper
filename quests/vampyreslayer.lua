@@ -6,7 +6,7 @@ return {
   tracker = { start = 0, var = "VAMPIRE_QUEST" },
   itemsRequired = {
     { id = 2347, name = "Hammer" },
-    { name = "A beer, or 2 coins to buy one" },
+    { id = 1917, name = "A beer, or 2 coins to buy one" },
     { id = -1, name = "Combat gear + food to defeat Count Draynor", quantity = -1 }
   },
   recommended = {

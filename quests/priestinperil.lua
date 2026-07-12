@@ -5,7 +5,7 @@ return {
   questPoints = 0,
   tracker = { start = 0, var = "PRIESTPERIL" },
   itemsRequired = {
-    { name = "Rune or Pure Essence", quantity = 50 },
+    { id = 7936, name = "Rune or Pure Essence", quantity = 50 },
     { id = 1925, name = "Bucket" }
   },
   recommended = {

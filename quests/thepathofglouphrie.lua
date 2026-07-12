@@ -27,7 +27,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Earmuffs or a Slayer helmet" },
+      { oneOf = { { id = 4166, name = "Earmuffs" }, { id = 13263, name = "Slayer helmet" } }, name = "Earmuffs or a Slayer helmet" },
       { id = 2566, name = "Teleport to Castle Wars (Fairy Ring BKP or Ring of Dueling [2])" },
       { name = "Several run restore items", quantity = -1 }
     }

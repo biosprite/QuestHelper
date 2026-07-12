@@ -29,10 +29,10 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Radimus notes" },
+    { id = 714, name = "Radimus notes" },
     { id = 973, name = "Charcoal" },
     { id = 970, name = "Papyrus", quantity = 3 },
-    { name = "A machete" },
+    { id = 975, name = "A machete" },
     { name = "Rune or Dragon axe" },
     { id = 2357, name = "Gold bar", quantity = 2 },
     { id = 2347, name = "Hammer" },
@@ -98,7 +98,7 @@ return {
         { id = 1601, name = "Diamond" }
       },
       recommended = {
-        {
+        { id = 995,
           name = "Fairy ring CKR then run south, or take Hajedy's cart from Brimhaven to Shilo Village for 200 coins (by Brimhaven teleport or Amulet of Glory [2])"
         }
       },

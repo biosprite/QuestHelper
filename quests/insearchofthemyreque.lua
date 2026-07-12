@@ -19,7 +19,7 @@ return {
     { id = 45451, name = "Steel warhammer" },
     { id = 45441, name = "Steel dagger" },
     { id = 1539, name = "Steel nails", quantity = 225 },
-    { name = "10 coins or a Ring of Charos (a)" },
+    { oneOf = { { id = 995, name = "Coins", quantity = 10 }, { id = 4202, name = "Ring of Charos" } }, name = "10 coins or a Ring of Charos (a)" },
     { name = "Charges in a druid pouch", quantity = 5 },
     { id = 2347, name = "Hammer" },
     { id = 960, name = "Plank", quantity = 6 }

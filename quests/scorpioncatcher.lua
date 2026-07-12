@@ -23,7 +23,7 @@ return {
       { id = 14759, name = "Teleport to Falador", quantity = -1 },
       { id = 14763, name = "Teleport to Camelot", quantity = -1 },
       { id = 3867, name = "Games Necklace" },
-      { name = "A charged glory or a combat bracelet" }
+      { id = 11126, name = "A charged glory or a combat bracelet" }
     }
   },
   enemies = {

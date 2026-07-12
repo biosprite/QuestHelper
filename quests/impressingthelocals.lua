@@ -9,7 +9,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "1,000 coins" }
+    { id = 995, name = "1,000 coins" }
   },
   recommended = {
     items = {

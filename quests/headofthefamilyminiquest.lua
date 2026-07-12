@@ -15,7 +15,7 @@ return {
   },
   itemsRequired = {
     { name = "450 chimes" },
-    { name = "5 bamboo" },
+    { id = 37770, name = "5 bamboo" },
     { name = "15 fish oil" }
   },
   enemies = {

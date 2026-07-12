@@ -37,7 +37,7 @@ return {
     { id = 1895, name = "Cake" },
     { id = 3107, name = "Spiked boots" },
     { id = 18788, name = "Climbing boots" },
-    { name = "Facemask (or other face covering)" },
+    { id = 4164, name = "Facemask (or other face covering)" },
     { id = 590, name = "Tinderbox" },
     { name = "Ice gloves/smiths gloves(i)" },
     { id = 1523, name = "Many lockpicks", quantity = -1 }

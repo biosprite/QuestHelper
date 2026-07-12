@@ -15,7 +15,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "30 rumberries" },
+    { id = 38627, name = "30 rumberries" },
     { name = "30 positive energies" },
     { name = "atleast 1 spirit dragon charm" }
   },

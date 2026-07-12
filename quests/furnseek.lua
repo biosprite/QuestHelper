@@ -12,8 +12,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "9 bags of salt (pile of salt can also be used)" },
-    { name = "8 logs (You will not need one for the Rock Crab)" },
+    { id = 4161, name = "9 bags of salt (pile of salt can also be used)" },
+    { id = 1511, name = "8 logs (You will not need one for the Rock Crab)" },
     {
       id = 4156,
       name = "Mirror shield (Mask of Stone/Helm of Petrification/Sunglasses will work too)"

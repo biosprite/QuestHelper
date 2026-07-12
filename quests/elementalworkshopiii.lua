@@ -17,8 +17,8 @@ return {
     {
       name = "12 pieces of coal (can be mined west of Seers' Village, at the coal trucks; these cannot be noted or in an ore box)"
     },
-    { name = "3 elemental ores (can be obtained during the quest)" },
-    {
+    { id = 2892, name = "3 elemental ores (can be obtained during the quest)" },
+    { id = 1761,
       name = "Soft clay (you can mine clay in the mine in the north-western room and use it on the sink in the northern room to soften it, or automatically mine one by wearing a bracelet of clay)"
     }
   },

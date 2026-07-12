@@ -15,7 +15,7 @@ return {
   recommended = {
     items = {
       { name = "105 Combat, with balanced stats" },
-      { name = "Sixth-Age circuit" },
+      { id = 27477, name = "Sixth-Age circuit" },
       { name = "Food" },
       { id = 3030, name = "Super restore potions" },
       { name = "Combat equipment" },

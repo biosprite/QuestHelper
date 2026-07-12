@@ -14,24 +14,24 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ancient Timepiece (if Time Served is not completed)" },
-    { name = "Pontifex signet ring (can be on the tool belt)" }
+    { id = 49872, name = "Ancient Timepiece (if Time Served is not completed)" },
+    { id = 49902, name = "Pontifex signet ring (can be on the tool belt)" }
   },
   recommended = {
     items = {
-      {
+      { id = 4657,
         name = "Ring of Visibility (or ability to permanently see the Shadow Realm, or have powered all eight shadow anchors or the pylon active)"
       },
-      {
+      { id = 49914,
         name = "'Animate Dead' spell scroll (alternatively players can use an 'Animate Dead' spell scroll (loaned) given by Dr Nabanik)"
       },
-      {
+      { id = 49916,
         name = "'Exsanguinate' spell scroll (alternatively players can use an 'Exsanguinate' spell scroll (loaned) given by Dr Nabanik)"
       },
-      {
+      { id = 49918,
         name = "'Incite Fear' spell scroll (alternatively players can use an 'Incite Fear' spell scroll (loaned) given by Dr Nabanik)"
       },
-      {
+      { id = 49920,
         name = "'Smoke Cloud' spell scroll (alternatively players can use a 'Smoke Cloud' spell scroll (loaned) given by Dr Nabanik)"
       }
     }

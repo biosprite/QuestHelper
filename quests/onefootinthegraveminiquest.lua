@@ -23,14 +23,14 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Hand (from the Back to my Roots quest)" },
+    { id = 11763, name = "Hand (from the Back to my Roots quest)" },
     { name = "If lost, you can get a new one as a drop from creatures at the jade vine maze" }
   },
   recommended = {
     items = {
       { name = "Magic armour and runes to cast fire spells." },
       { name = "Food" },
-      { name = "Wicked hood (to teleport to the Nature Altar)" },
+      { id = 22332, name = "Wicked hood (to teleport to the Nature Altar)" },
       { name = "Yanille lodestone unlocked" }
     }
   },

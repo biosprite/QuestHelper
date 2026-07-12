@@ -5,20 +5,20 @@ return {
   questPoints = 1,
   itemsRequired = {
     { name = "20 regular planks" },
-    { name = "88 stone wall segments or 352 limestone or 352 limestone bricks" },
-    { name = "8 wooden frames or 96 regular planks or 96 logs" }
+    { oneOf = { { id = 54460, name = "stone wall segments", quantity = 88 }, { id = 3211, name = "limestone", quantity = 352 }, { id = 3420, name = "limestone bricks", quantity = 352 } }, name = "88 stone wall segments or 352 limestone or 352 limestone bricks" },
+    { oneOf = { { id = 54452, name = "wooden frames", quantity = 8 }, { id = 1511, name = "logs", quantity = 96 } }, name = "8 wooden frames or 96 regular planks or 96 logs" }
   },
   recommended = {
     items = {
       { name = "Skull sceptre for quick access to Barbarian Village" },
       { name = "Quick access to Fort Forinthry:" },
-      { name = "Fort Forinthry Teleports" },
-      { name = "Archaeology teleport or Archaeology journal to Infernal Source Dig Site" },
+      { id = 19480, name = "Fort Forinthry Teleports" },
+      { id = 49935, name = "Archaeology teleport or Archaeology journal to Infernal Source Dig Site" },
       { name = "Balloon transport system to Varrock" },
       { name = "Wicked hood for quick access to Fort Forinthry" },
       { name = "Combat gearToDefeat several armoured zombies" },
       { name = "Activated Varrock lodestone unlocked for quick access to the Blue Moon Inn" },
-      {
+      { id = 1704,
         name = "Amulet of glory or activated Draynor lodestone to teleport to the Draynor Village market"
       }
     }

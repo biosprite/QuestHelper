@@ -32,18 +32,18 @@ return {
     }
   },
   itemsRequired = {
-    { name = "30 white marble (Material Storage works)" },
-    { name = "30 white oak (Material Storage works)" },
-    { name = "5 greater ensouled bars" },
+    { id = 49494, name = "30 white marble (Material Storage works)" },
+    { id = 49464, name = "30 white oak (Material Storage works)" },
+    { id = 55612, name = "5 greater ensouled bars" },
     {
       name = "Ink and candles for two level 75 Necromancy rituals (assuming no glyphs or light sources are present at the Um ritual site): 4 basic ghostly ink, 10 regular ghostly ink, 16 greater ghostly ink, 12 basic ritual candle or better"
     }
   },
   recommended = {
     items = {
-      { name = "Archaeology journal" },
+      { id = 49429, name = "Archaeology journal" },
       { name = "Archaeology equipment" },
-      { name = "Sixth-Age circuit" },
+      { id = 27477, name = "Sixth-Age circuit" },
       { name = "Combat equipment" },
       { name = "Super restore" }
     }

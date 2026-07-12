@@ -8,8 +8,8 @@ return {
   },
   recommended = {
     items = {
-      { name = "Wicked hood" },
-      { name = "Archaeology journal" }
+      { id = 22332, name = "Wicked hood" },
+      { id = 49429, name = "Archaeology journal" }
     }
   },
   rewards = {

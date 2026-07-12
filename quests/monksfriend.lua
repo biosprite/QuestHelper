@@ -10,7 +10,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Ardougne cloak 1 or higher for teleports to the monastery" }
+      { id = 15345, name = "Ardougne cloak 1 or higher for teleports to the monastery" }
     }
   },
   rewards = {

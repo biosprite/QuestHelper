@@ -4,10 +4,10 @@ return {
   members = false,
   questPoints = 1,
   itemsRequired = {
-    { name = "Empty pot" },
-    { name = "Raw potato" },
-    { name = "Raw crayfish" },
-    { name = "Wheat" },
+    { id = 1931, name = "Empty pot" },
+    { id = 1942, name = "Raw potato" },
+    { id = 13435, name = "Raw crayfish" },
+    { id = 1947, name = "Wheat" },
     { id = 313, name = "Fishing bait" }
   },
   rewards = {

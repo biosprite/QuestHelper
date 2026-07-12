@@ -15,7 +15,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Invitation Box" }
+    { id = 29742, name = "Invitation Box" }
   },
   recommended = {
     items = {
@@ -23,11 +23,11 @@ return {
       { name = "2 free inventory slots" },
       { name = "Combat equipment and food" },
       { name = "Easy Ardougne achievements" },
-      { name = "Hoardstalker ring, Dungeoneering cape, or Master archaeologist's outfit" },
-      { name = "Drakan's Medallion or Barrows portal at War's Retreat" },
-      { name = "Portable fairy ring" },
-      { name = "TokKul-Zo or Cape of legends" },
-      { name = "Desert amulet 4 or player-owned house in Pollnivneach or Desert amulet 2" }
+      "masterArchaeologyOutfit",
+      { id = 21576, name = "Drakan's Medallion or Barrows portal at War's Retreat" },
+      { id = 41076, name = "Portable fairy ring" },
+      { id = 1052, name = "TokKul-Zo or Cape of legends" },
+      { oneOf = { { id = 27096, name = "Desert amulet 4" }, { id = 27094, name = "Desert amulet 2" } }, name = "Desert amulet 4 or player-owned house in Pollnivneach or Desert amulet 2" }
     }
   },
   enemies = {

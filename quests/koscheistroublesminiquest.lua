@@ -25,7 +25,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Balmung" }
+    { id = 15403, name = "Balmung" }
   },
   recommended = {
     items = {

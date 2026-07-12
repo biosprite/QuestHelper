@@ -17,7 +17,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Desert Amulet 4" }
+      { id = 27096, name = "Desert Amulet 4" }
     }
   },
   enemies = {

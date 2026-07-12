@@ -6,7 +6,7 @@ return {
   recommended = {
     items = {
       { name = "Combat equipment" },
-      { name = "Wicked hood or Draynor lodestone or Traveller's necklace" },
+      { oneOf = { { id = 22332, name = "Wicked hood" }, { id = 39372, name = "Traveller's necklace" } }, name = "Wicked hood or Draynor lodestone or Traveller's necklace" },
       {
         name = "Archaeology journal, Dig Site pendant, Fort Forinthry Teleport, or Earth Altar teleport using the Wicked Hood"
       },

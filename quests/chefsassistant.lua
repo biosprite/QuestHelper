@@ -15,21 +15,21 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Chef's hat" },
+    { id = 1949, name = "Chef's hat" },
     { id = 1511, name = "Logs" },
     { id = 2353, name = "Steel bar" },
     { id = 1927, name = "Bucket of milk" },
     { id = 1933, name = "Pot of flour" },
-    { name = "Pat of butter" },
+    { id = 6697, name = "Pat of butter" },
     { id = 2130, name = "Pot of cream" },
     { id = 1887, name = "Cake tin" }
   },
   recommended = {
     items = {
       { name = "Teleport option near the Cooks' Guild" },
-      { name = "Explorer's ring 3 or better" },
+      { id = 13562, name = "Explorer's ring 3 or better" },
       { id = 14756, name = "Lumbridge teleport" },
-      { name = "Fort Forinthry Teleport" }
+      { id = 19480, name = "Fort Forinthry Teleport" }
     }
   },
   rewards = {

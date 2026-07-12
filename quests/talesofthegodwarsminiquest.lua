@@ -16,12 +16,12 @@ return {
   recommended = {
     items = {
       { name = "Level 70 in all combat stats" },
-      { name = "Desert amulet 2 or better to teleport to Nardah" },
+      { id = 27094, name = "Desert amulet 2 or better to teleport to Nardah" },
       { name = "Remora's necklace to teleport to Mature Grotworms" },
-      { name = "Tokkul-Zo or Portable fairy ring" },
-      { name = "Drakan's medallion" },
-      { name = "A God wars teleport or Trollheim tablet" },
-      { name = "The Shard of Zaros or any Zamorak-aligned item" },
+      { id = 41076, name = "Tokkul-Zo or Portable fairy ring" },
+      { id = 21576, name = "Drakan's medallion" },
+      { oneOf = { { id = 31665, name = "God wars teleport" }, { id = 20175, name = "Trollheim tablet" } }, name = "A God wars teleport or Trollheim tablet" },
+      { id = 31075, name = "The Shard of Zaros or any Zamorak-aligned item" },
       { name = "War's Blessing 1 for faster access to the Barrows chest" },
       { name = "Combat Equipment" },
       { name = "Food" }

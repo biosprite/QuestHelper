@@ -17,7 +17,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Anti-dragon shield or Anti-fire potion" },
+      { id = 1540, name = "Anti-dragon shield or Anti-fire potion" },
       { name = "Super energy potions" },
       { id = 179, name = "Antipoisons" },
       { name = "One-click teleport (e.g., ectophial or magic tablets)" },

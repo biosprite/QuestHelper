@@ -30,23 +30,23 @@ return {
   },
   itemsRequired = {
     { id = 960, name = "Plank" },
-    { name = "Staff or pole" },
-    { name = "Clean irit" },
+    { oneOf = { { id = 1379, name = "Staff" }, { id = 4494, name = "pole" } }, name = "Staff or pole" },
+    { id = 259, name = "Clean irit" },
     { id = 9085, name = "An empty vial" },
-    { name = "10 Earth runes or a staff which provides earth runes, such as an earth staff." },
-    { name = "Cosmic rune" },
+    { id = 557, name = "10 Earth runes or a staff which provides earth runes, such as an earth staff." },
+    { id = 564, name = "Cosmic rune" },
     { name = "At least 4 free inventory spaces" }
   },
   recommended = {
     items = {
-      {
+      { id = 19477,
         name = "Miscellania teleports or a Ring of Wealth (or its higher-tier variants) for quick teleports to King Vargas."
       },
       { name = "Multiple ways to teleport around the Fremennik Province:" },
       { name = "Activated Fremennik Province lodestone" },
       { id = 51275, name = "Enchanted lyre" },
       { name = "House Teleport runes or a Rellekka tablet with a home in Rellekka" },
-      { name = "A ring of wealth" },
+      { id = 2572, name = "A ring of wealth" },
       {
         name = "Dramen staff/Lunar staff (not necessary if A Fairy Tale III: Battle at Ork's Rift is completed)"
       }

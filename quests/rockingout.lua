@@ -31,12 +31,12 @@ return {
     { name = "Book o' piracy (can be obtained during quest)" },
     { id = 7534, name = "Fishbowl helmet" },
     { id = 7535, name = "Diving apparatus" },
-    {
+    { id = 552,
       name = "Ghostspeak amulet (or cramulet) (unless you have completed the Hard Morytania achievements)"
     },
     { name = "2 rolls of bronze wire" },
-    { name = "Charcoal (can be obtained during quest)" },
-    { name = "20 coins (or more, depending on how you travel to Port Phasmatys)" }
+    { id = 973, name = "Charcoal (can be obtained during quest)" },
+    { id = 995, name = "20 coins (or more, depending on how you travel to Port Phasmatys)" }
   },
   recommended = {
     items = {

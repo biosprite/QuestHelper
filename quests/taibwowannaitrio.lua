@@ -25,11 +25,11 @@ return {
     { id = 2347, name = "Hammer" },
     { id = 303, name = "Small Fishing Net" },
     { id = 233, name = "Pestle And Mortar" },
-    { name = "Iron spear or better (You will lose the spear)" },
+    { id = 1239, name = "Iron spear or better (You will lose the spear)" },
     { name = "Agility Potion (4)" },
     { id = -1, name = "Ranged or Magic equipment to kill a level 3 monkey", quantity = -1 },
     { id = 590, name = "Tinderbox" },
-    { name = "Sliced banana or a knife" },
+    { oneOf = { { id = 3162, name = "Sliced banana" }, { id = 946, name = "knife" } }, name = "Sliced banana or a knife" },
     { id = 1511, name = "Any logs to make a fire" },
     { id = 3142, name = "Raw karambwan" }
   },

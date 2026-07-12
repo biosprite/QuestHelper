@@ -39,17 +39,17 @@ return {
         name = "The higher your Agility, Thieving and Strength levels are above the required levels, the easier and shorter the quest becomes"
       },
       { name = "Some waterskins" },
-      { name = "Rope (for use on an optional agility shortcut)" },
-      { name = "36 bronze bars (used to make the random items asked for in the quest)" },
+      { id = 954, name = "Rope (for use on an optional agility shortcut)" },
+      { id = 2349, name = "36 bronze bars (used to make the random items asked for in the quest)" },
       { name = "Coins for carpet rides" },
       { name = "Ring of charos for cheaper carpet rides" },
       { name = "Desert amulet 2 for unlimited teleports to Nardah." },
       { name = "3-6 logs lightable at your Firemaking level minus 20" },
       { name = "Keris to help damage scabarites and the Giant scarab (level 92)" },
-      { name = "Antipoison or super antipoison" },
+      { id = 17566, name = "Antipoison or super antipoison" },
       { id = 143, name = "Prayer potions" },
       { name = "One-click teleport (such as ectophial)" },
-      { name = "summer pie or Agility Potion, super strength potion" },
+      { id = 7218, name = "summer pie or Agility Potion, super strength potion" },
       { name = "High-healing food like monkfish" }
     }
   },

@@ -19,10 +19,10 @@ return {
   itemsRequired = {
     { name = "Ranged/Magic weapon or spells" },
     { id = 4677, name = "Catspeak amulet" },
-    { name = "Kitten, cat, overgrown cat, hellcat, wily cat, or lazy cat" },
+    { id = 6549, name = "Kitten, cat, overgrown cat, hellcat, wily cat, or lazy cat" },
     { id = 552, name = "Ghostspeak amulet" },
-    { name = "Earmuffs" },
-    { name = "Face mask" }
+    { id = 4166, name = "Earmuffs" },
+    { id = 4164, name = "Face mask" }
   },
   recommended = {
     items = {
@@ -34,7 +34,7 @@ return {
         name = "Player-owned house in Pollnivneach, Pollnivneach Teleport scroll or a few coins for Magic carpet rides"
       },
       { name = "Ring of slaying" },
-      { name = "Rope (if you haven't completed Dealing with Scabaras and have at least 40 Agility)" }
+      { id = 954, name = "Rope (if you haven't completed Dealing with Scabaras and have at least 40 Agility)" }
     }
   },
   enemies = {

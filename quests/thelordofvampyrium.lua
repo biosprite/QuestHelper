@@ -20,12 +20,12 @@ return {
   },
   itemsRequired = {
     { name = "Darkmeyer disguise" },
-    { name = "Blisterwood weaponry or Ivandis flail" }
+    { id = 13117, name = "Blisterwood weaponry or Ivandis flail" }
   },
   recommended = {
     items = {
       { name = "110 Combat" },
-      { name = "Drakan's Medallion" }
+      { id = 21576, name = "Drakan's Medallion" }
     }
   },
   enemies = {

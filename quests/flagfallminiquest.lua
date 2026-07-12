@@ -10,7 +10,7 @@ return {
   },
   itemsRequired = {
     { name = "0 to 1,000+ chimes (for supplies)" },
-    { name = "5 driftwood (obtained during the miniquest)" }
+    { id = 14735, name = "5 driftwood (obtained during the miniquest)" }
   },
   rewards = {
     other = { "500 chimes", "2 Taijitu", "Ability to claim an uncharted isle", "Claim island flag in the Waiko Reward Shop" }

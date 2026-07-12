@@ -25,11 +25,11 @@ return {
     { id = 1929, name = "Bucket of water" },
     { id = 314, name = "Feather" },
     { id = 1984, name = "Rotten apple" },
-    { name = "Toad crunchies (can be Premade t'd crunch)" },
+    { id = 2217, name = "Toad crunchies (can be Premade t'd crunch)" },
     { id = 1513, name = "Magic logs" },
     { id = 1741, name = "Leather" },
     { id = 2871, name = "Ogre bellows" },
-    { name = "Barrel of coal tar + 10-20 coal, or a barrel of naphtha" }
+    { id = 3221, name = "Barrel of coal tar + 10-20 coal, or a barrel of naphtha" }
   },
   recommended = {
     items = {

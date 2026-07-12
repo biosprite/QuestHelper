@@ -32,7 +32,7 @@ return {
       { name = "Access to protection prayers." },
       { name = "Some food for low-levelled players and possibly additional food to heal companions." },
       { name = "Armour and weapon. A long ranged weapon may prove useful." },
-      { name = "Ring of kinship" }
+      { id = 15707, name = "Ring of kinship" }
     }
   },
   enemies = {

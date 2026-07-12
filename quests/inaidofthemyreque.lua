@@ -23,7 +23,7 @@ return {
     { id = 960, name = "Plank", quantity = 11 },
     { name = "Any nails", quantity = 44 },
     { id = 1941, name = "Swamp paste", quantity = 2 },
-    { name = "10 Raw mackerel or raw snail meat (random for each player)" },
+    { id = 353, name = "10 Raw mackerel or raw snail meat (random for each player)" },
     { id = 1351, name = "Bronze axe", quantity = 10 },
     { id = 590, name = "Tinderbox", quantity = 4 },
     { id = 2353, name = "Steel bar", quantity = 2 },

@@ -20,7 +20,7 @@ return {
       { name = "Wicked hood for teleportation (members only)" },
       { name = "Access to the fairy ring network (members only)" },
       { name = "Slayer cape for teleporting to Vannaka (members only)" },
-      {
+      { id = 37904,
         name = "Wilderness sword 1 or better for teleporting to Edgeville, or activated Edgeville lodestone"
       }
     }

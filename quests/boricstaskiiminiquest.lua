@@ -14,7 +14,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Falador Teleport or activated Falador lodestone" }
+      { id = 8009, name = "Falador Teleport or activated Falador lodestone" }
     }
   },
   enemies = {

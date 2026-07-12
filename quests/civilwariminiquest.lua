@@ -10,12 +10,10 @@ return {
   },
   recommended = {
     items = {
-      {
+      { id = 37904,
         name = "Wilderness sword 1 or better for teleporting to Edgeville or activated Edgeville lodestone"
       },
-      {
-        name = "Falador Teleport, activated Falador lodestone or Master archaeologist's outfit to get to the White Knights' Castle"
-      }
+      "masterArchaeologyOutfit"
     }
   },
   enemies = {

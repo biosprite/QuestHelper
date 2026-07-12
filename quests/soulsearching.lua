@@ -9,7 +9,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "3 cadava berries" },
+    { id = 753, name = "3 cadava berries" },
     { id = 313, name = "10 fishing bait" },
     { id = 179, name = "Antipoison (3)" },
     { id = 973, name = "Charcoal" },
@@ -17,7 +17,7 @@ return {
   },
   recommended = {
     items = {
-      {
+      { id = 55337,
         name = "Spirit runes or Underworld Grimoire (2 or higher) for teleportation to the Um ritual site"
       }
     }

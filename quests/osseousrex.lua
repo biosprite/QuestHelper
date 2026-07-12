@@ -11,7 +11,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Archaeology journal (for easy teleport to an archaeologist's workbench)" },
+      { id = 49429, name = "Archaeology journal (for easy teleport to an archaeologist's workbench)" },
       { name = "The best mattock you own to excavate from the crystallised rubble" }
     }
   },

@@ -34,7 +34,7 @@ return {
       { name = "100 Combat" },
       { name = "Food and combat equipment for the boss fight" },
       { name = "Pharaoh's sceptre, Sceptre of the gods or Sophanem Slayer Dungeon teleport tablets" },
-      { name = "Desert amulet 2 or higher" },
+      { id = 27094, name = "Desert amulet 2 or higher" },
       { name = "TokKul-Zo" },
       { name = "Waterskins or enchanted water tiara for desert heat" },
       { name = "Port district teleport/Slayer Codex" },

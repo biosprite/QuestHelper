@@ -26,7 +26,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Wicked hood (start of quest)." },
+      { id = 22332, name = "Wicked hood (start of quest)." },
       { name = "Waterskins or an enchanted water tiara to survive the desert heat." },
       { name = "Completing the Crocodile Tears quest grants immunity against desert heat." },
       { name = "Amulet of glory for quick teleport to Karamja." }

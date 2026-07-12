@@ -28,18 +28,18 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ghostspeak amulet or cramulet (unless hard Morytania achievements are complete)" },
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "Ghostspeak amulet or cramulet (unless hard Morytania achievements are complete)" },
     { name = "Combat equipment" },
     { name = "Food" },
-    { name = "12 basic ghostly ink (obtained during quest)" },
-    { name = "12 regular ghostly ink (obtained during quest)" },
-    { name = "6 greater ghostly ink (obtained during quest)" },
-    { name = "4 greater ritual candle (obtained during quest)" }
+    { id = 55235, name = "12 basic ghostly ink (obtained during quest)" },
+    { id = 55595, name = "12 regular ghostly ink (obtained during quest)" },
+    { id = 55596, name = "6 greater ghostly ink (obtained during quest)" },
+    { id = 55636, name = "4 greater ritual candle (obtained during quest)" }
   },
   recommended = {
     items = {
-      { name = "Ring of kinship" },
-      { name = "Dungeoneering cape" },
+      { id = 15707, name = "Ring of kinship" },
+      { id = 15706, name = "Dungeoneering cape" },
       { name = "5 free backpack spaces" }
     }
   },

@@ -11,9 +11,9 @@ return {
   itemsRequired = {
     { name = "Sliced banana, can be picked up during the quest" },
     { name = "Bottle of caramel, obtained during the quest" },
-    { name = "Grapes (which you will turn into dried grapes during the quest)" },
-    { name = "Nuts (can be purchased from the Grand Exchange)" },
-    {
+    { id = 1987, name = "Grapes (which you will turn into dried grapes during the quest)" },
+    { id = 12130, name = "Nuts (can be purchased from the Grand Exchange)" },
+    { id = 47385,
       name = "Biscuits (can be purchased from Grand Exchange, to make them requires partial completion of Chef's Assistant)"
     },
     { name = "Marshmallows, obtained during the quest" },
@@ -21,7 +21,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Mystical sand seed or sand seed" }
+      { oneOf = { { id = 54004, name = "Mystical sand seed" }, { id = 54003, name = "sand seed" } }, name = "Mystical sand seed or sand seed" }
     }
   },
   rewards = {

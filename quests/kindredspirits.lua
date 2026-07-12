@@ -17,7 +17,7 @@ return {
   recommended = {
     items = {
       { name = "Food" },
-      { name = "Ring of kinship" },
+      { id = 15707, name = "Ring of kinship" },
       { name = "Activated Burthorpe and Draynor lodestone" }
     }
   },

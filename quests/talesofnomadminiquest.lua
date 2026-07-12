@@ -10,12 +10,12 @@ return {
   },
   recommended = {
     items = {
-      { name = "'Chipped' Watchtower teleport" },
+      { id = 42610, name = "'Chipped' Watchtower teleport" },
       { name = "Ring of duelling" },
       { name = "teleport runes to Ourania Runecrafting Altar" },
       { name = "Wilderness sword" },
-      { name = "Ring of respawn" },
-      { name = "Archaeology journal" }
+      { id = 39366, name = "Ring of respawn" },
+      { id = 49429, name = "Archaeology journal" }
     }
   },
   rewards = { other = { "3x XP lamp (1,500 XP)." } },

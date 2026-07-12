@@ -20,9 +20,9 @@ return {
   },
   itemsRequired = {
     { name = "Any blackjack (not including the rubber blackjack)" },
-    { name = "Lockpick (or hair clip)" },
+    { id = 1523, name = "Lockpick (or hair clip)" },
     { name = "Irit potion (unf) (or a clean irit and a vial of water)" },
-    { name = "Chopped onion (or bowl, onion)" }
+    { id = 1871, name = "Chopped onion (or bowl, onion)" }
   },
   recommended = {
     items = {

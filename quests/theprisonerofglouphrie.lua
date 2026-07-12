@@ -33,7 +33,7 @@ return {
         name = "A ring of duelling or an activated Yanille lodestone for quick access to the observatory"
       },
       { id = 954, name = "Rope" },
-      { name = "Chipped Watchtower teleport" }
+      { id = 42610, name = "Chipped Watchtower teleport" }
     }
   },
   rewards = {

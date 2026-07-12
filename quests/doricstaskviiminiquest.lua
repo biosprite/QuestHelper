@@ -14,7 +14,7 @@ return {
   recommended = {
     items = {
       { name = "Activated Falador lodestone" },
-      { name = "Luck of the Dwarves" },
+      { id = 39812, name = "Luck of the Dwarves" },
       { name = "Ring of Slaying" },
       { name = "Access to Fairy Rings Code DKR or DKS" }
     }

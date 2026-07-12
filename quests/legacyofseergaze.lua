@@ -22,22 +22,22 @@ return {
     { name = "Teak or higher-level pyre logs" },
     { name = "Enchant emerald tablet (if not on the standard spellbook)" },
     { name = "Necromancy or two different combat styles" },
-    { name = "10 Nails" },
-    { name = "1 coal (can be obtained during quest)" },
-    { name = "1 cosmic rune" },
-    { name = "3 air runes" },
-    { name = "1 mithril bar (can be obtained during quest)" },
-    { name = "1 silver bar (can be obtained during quest)" },
-    { name = "1 silver sickle (b) (can be obtained during quest)" },
+    { id = 56392, name = "10 Nails" },
+    { id = 453, name = "1 coal (can be obtained during quest)" },
+    { id = 564, name = "1 cosmic rune" },
+    { id = 556, name = "3 air runes" },
+    { id = 2359, name = "1 mithril bar (can be obtained during quest)" },
+    { id = 2355, name = "1 silver bar (can be obtained during quest)" },
+    { id = 2961, name = "1 silver sickle (b) (can be obtained during quest)" },
     { id = 1605, name = "1 emerald" }
   },
   recommended = {
     items = {
       { name = "Teleport to Canifis" },
-      { name = "Invitation Box" },
-      { name = "Shortcut key" },
+      { id = 29742, name = "Invitation Box" },
+      { id = 9662, name = "Shortcut key" },
       { name = "Completion of Desert Treasure" },
-      { name = "Druid pouches or ouroboros pouch" },
+      { oneOf = { { id = 2957, name = "Druid pouches" }, { id = 21451, name = "ouroboros pouch" } }, name = "Druid pouches or ouroboros pouch" },
       { name = "Food" },
       { id = 7648, name = "Rod of Ivandis" }
     }

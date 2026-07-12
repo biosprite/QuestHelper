@@ -18,8 +18,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "6 stone wall segments or 24 limestone bricks" },
-    { name = "14 acadia frames or 168 acadia planks/logs" }
+    { oneOf = { { id = 54460, name = "stone wall segments", quantity = 6 }, { id = 3420, name = "limestone bricks", quantity = 24 } }, name = "6 stone wall segments or 24 limestone bricks" },
+    { id = 54852, name = "14 acadia frames or 168 acadia planks/logs" }
   },
   recommended = {
     items = {

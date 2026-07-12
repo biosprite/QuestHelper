@@ -24,7 +24,7 @@ return {
   recommended = {
     items = {
       { name = "85 Combat" },
-      {
+      { id = 4081,
         name = "Salve amulet or salve amulet (e) for increased damage and accuracy against most of the enemies encountered"
       }
     }

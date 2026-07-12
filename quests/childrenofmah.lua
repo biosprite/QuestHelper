@@ -12,15 +12,15 @@ return {
   itemsRequired = {
     { name = "Combat Equipment" },
     { name = "Food" },
-    { name = "Potions" }
+    { id = 2394, name = "Potions" }
   },
   recommended = {
     items = {
       { name = "TokKul-Zo or Portable fairy ring for quick access to fairy rings" },
       { name = "Sixth-Age circuit for quick access to World Gate" },
-      { name = "Dig Site pendant or Archaeology journal" },
-      { name = "Shard of Zaros" },
-      { name = "Sign or Portent of life" },
+      { id = 49429, name = "Dig Site pendant or Archaeology journal" },
+      { id = 31075, name = "Shard of Zaros" },
+      { id = 29292, name = "Sign or Portent of life" },
       { name = "Ancient Magicks for Increased Damage" }
     }
   },

@@ -24,15 +24,15 @@ return {
     }
   },
   itemsRequired = {
-    { name = "A cut dragonstone" },
+    { id = 1615, name = "A cut dragonstone" },
     { name = "Combat gear" },
-    { name = "A rock hammer (can be obtained during the quest, tool belt works)" },
+    { id = 4162, name = "A rock hammer (can be obtained during the quest, tool belt works)" },
     { name = "Ways to heal yourself (such as food and enhanced Excalibur)" }
   },
   recommended = {
     items = {
       { name = "Archaeology journal to teleport to the Archaeology Guild" },
-      { name = "Invitation box or Skeletal horror Teleport to teleport to Paterdomus" },
+      { id = 29742, name = "Invitation box or Skeletal horror Teleport to teleport to Paterdomus" },
       { name = "Signs of the porter or a grace of the elves for banking Archaeology materials" },
       { name = "Powerburst of acceleration to reset Surge and Bladed Dive abilities" },
       { name = "The Heart teleport to teleport quickly to the Heart of Gielinor" },

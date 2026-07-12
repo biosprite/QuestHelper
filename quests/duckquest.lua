@@ -4,7 +4,7 @@ return {
   members = false,
   questPoints = 1,
   itemsRequired = {
-    { name = "1 Duck Food" },
+    { id = 49318, name = "1 Duck Food" },
     { id = 227, name = "1 Vial of Water" }
   },
   recommended = {

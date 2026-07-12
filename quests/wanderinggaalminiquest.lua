@@ -10,7 +10,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ring of stone" },
+    { id = 6583, name = "Ring of stone" },
     { id = 4657, name = "Ring of visibility" }
   },
   recommended = {

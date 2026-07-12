@@ -16,7 +16,7 @@ return {
     { name = "Any pickaxe" },
     { id = 1755, name = "Chisel" },
     { id = 1761, name = "Soft clay" },
-    { id = 2309, name = "Bread or cake" },
+    { oneOf = { { id = 2309, name = "Bread" }, { id = 1891, name = "cake" } }, name = "Bread or cake" },
     { id = 590, name = "Tinderbox" },
     { id = 1511, name = "Logs" },
     { id = 1521, name = "Oak logs" },

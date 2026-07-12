@@ -24,7 +24,7 @@ return {
   recommended = {
     items = {
       { name = "Food and combat equipment" },
-      { name = "3 Barrows amulets" },
+      { id = 30030, name = "3 Barrows amulets" },
       { name = "Methods of teleportation to Nardah" },
       { name = "Coins (and optionally Ring of charos (a)) for carpet rides" },
       { name = "Access to fairy rings" },

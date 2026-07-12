@@ -17,8 +17,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "520 bone runes" },
-    { name = "360 flesh runes" }
+    { id = 55338, name = "520 bone runes" },
+    { id = 55339, name = "360 flesh runes" }
   },
   rewards = { other = { "12,500 Necromancy XP lamp", "25 vessel souls" } },
   steps = {

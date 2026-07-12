@@ -17,7 +17,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Runes for telekinetic grab or a lockpick" },
+    { id = 1523, name = "Runes for telekinetic grab or a lockpick" },
     { id = 6983, name = "Any granite" },
     { id = 1165, name = "Black full helm" },
     { id = 1125, name = "Black platebody" },

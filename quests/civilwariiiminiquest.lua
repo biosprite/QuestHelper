@@ -15,7 +15,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Sand seed or Mystical sand seed for fast access to the Garden of Kharid" }
+      { id = 54003, name = "Sand seed or Mystical sand seed for fast access to the Garden of Kharid" }
     }
   },
   rewards = { other = { "Small XP lamp", "Infernal Puzzle Box Tier 5." } },

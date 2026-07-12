@@ -24,7 +24,7 @@ return {
       name = "Coins for building materials, or 18000 if you want to buy a Flamtaer hammer",
       quantity = 5000
     },
-    { id = 2347, name = "Hammer or Flamtaer Hammer" }
+    { oneOf = { { id = 2347, name = "Hammer" }, { id = 3678, name = "Flamtaer Hammer" } }, name = "Hammer or Flamtaer Hammer" }
   },
   recommended = {
     items = {

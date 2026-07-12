@@ -42,7 +42,7 @@ return {
       { name = "The Chosen Commander" },
       { name = "Combat equipment, potions and food" },
       { name = "The Hunt for Surok (miniquest)" },
-      { name = "Goblin village spheres or mind altar tablets or a Bandosian token" },
+      { id = 11060, name = "Goblin village spheres or mind altar tablets or a Bandosian token" },
       { id = 10972, name = "Dorgesh-Kaan spheres" },
       { name = "Wicked hood for a teleport to the water altar and quick access to Lumbridge Swamp" }
     }

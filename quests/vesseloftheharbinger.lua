@@ -17,15 +17,15 @@ return {
     }
   },
   itemsRequired = {
-    {
+    { id = 552,
       name = "Ghostspeak amulet or cramulet unless the hard Morytania achievements have been completed"
     },
     { id = 4286, name = "Bucket of slime" },
-    { name = "Ectoplasm" },
+    { id = 55336, name = "Ectoplasm" },
     { name = "Necromancy weapons, including a conduit" },
     { id = 1925, name = "Bucket" },
-    { name = "11 basic ghostly ink" },
-    { name = "2 regular ghostly ink" },
+    { id = 55235, name = "11 basic ghostly ink" },
+    { id = 55595, name = "2 regular ghostly ink" },
     { name = "4 light sources" }
   },
   recommended = {
@@ -37,7 +37,7 @@ return {
       {
         name = "Teleport to City of Um, such as ten spirit runes to cast City of Um Teleport twice, or activated City of Um lodestone"
       },
-      { name = "Salve amulet or salve amulet (e) for increased damage against the tortured souls" }
+      { id = 4081, name = "Salve amulet or salve amulet (e) for increased damage against the tortured souls" }
     }
   },
   enemies = {

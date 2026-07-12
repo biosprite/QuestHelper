@@ -25,14 +25,14 @@ return {
     { name = "10 Wooden cats, or 10 planks and 10 furs to make them" },
     { id = 960, name = "Plank", quantity = 8 },
     { id = 2347, name = "Hammer" },
-    { name = "Nails", quantity = 200 },
+    { id = 56392, name = "Nails", quantity = 200 },
     { id = 1718, name = "Holy symbol" },
     { id = 4202, name = "Ring of Charos" },
     { id = -1, name = "No pet following you or in your inventory", quantity = -1 }
   },
   recommended = {
     items = {
-      { name = "Ectophial or Mos le'harmless teleport", quantity = 3 },
+      { id = 4251, name = "Ectophial or Mos le'harmless teleport", quantity = 3 },
       { id = 7122, name = "Monastery teleport" },
       { name = "Fenkenstrain's Castle teleport" },
       { name = "Watermelon seeds to plant on Harmony for Hard Morytania Diary", quantity = 3 },

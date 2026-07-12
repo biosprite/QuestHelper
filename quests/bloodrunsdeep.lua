@@ -41,7 +41,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Rope (obtained during the quest)" },
+    { id = 954, name = "Rope (obtained during the quest)" },
     { name = "Weapons for all three combat styles" },
     { name = "All four elemental spells: Blast, Wave, or Surge spells recommended" }
   },
@@ -52,7 +52,7 @@ return {
       {
         name = "Armour that provides minimal penalties to Ranged or Magic but still has good defensive properties. Hybrid armour is recommended because style switching is required"
       },
-      { name = "Dwarf multicannon" }
+      { id = 52169, name = "Dwarf multicannon" }
     }
   },
   enemies = {

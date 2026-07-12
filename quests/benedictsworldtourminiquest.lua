@@ -11,11 +11,11 @@ return {
   recommended = {
     items = {
       { name = "Skeletal horror teleport, invitation box or Dig Site pendant" },
-      { name = "Wicked hood" },
+      { id = 22332, name = "Wicked hood" },
       { name = "Ring of duelling (needs at least 2 charges)" },
       { name = "Access to fairy rings" },
-      { name = "Access to gnome gliders (The Grand Tree) or spirit trees (Tree Gnome Village)" },
-      { name = "Archaeology journal" }
+      { id = 6063, name = "Access to gnome gliders (The Grand Tree) or spirit trees (Tree Gnome Village)" },
+      { id = 49429, name = "Archaeology journal" }
     }
   },
   rewards = {

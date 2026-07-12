@@ -24,9 +24,7 @@ return {
   recommended = {
     items = {
       { name = "Ring of duelling for quick access to Het's Oasis." },
-      {
-        name = "Alternatively, the Al Kharid lodestone, wicked hood teleport to fire altar, or master archaeologist's outfit to Kharid-et Dig Site can be used."
-      },
+      "masterArchaeologyOutfit",
       {
         name = "Another alternative, Archaeology journal, teleport to dig sites map to teleport to Kharid-et Dig Site to go there."
       }

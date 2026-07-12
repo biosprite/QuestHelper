@@ -10,8 +10,8 @@ return {
   },
   itemsRequired = {
     { name = "200 noted pure essence (will be given to you)" },
-    { name = "8 basic ghostly ink (will be given to you)" },
-    { name = "4 regular ghostly ink (will be given to you)" }
+    { id = 55235, name = "8 basic ghostly ink (will be given to you)" },
+    { id = 55595, name = "4 regular ghostly ink (will be given to you)" }
   },
   rewards = {
     other = {

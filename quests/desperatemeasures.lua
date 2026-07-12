@@ -18,15 +18,15 @@ return {
     }
   },
   itemsRequired = {
-    { name = "100 orthenglass" },
+    { id = 49454, name = "100 orthenglass" },
     { name = "The Measure (Obtained during quest if not in bank or inventory)" }
   },
   recommended = {
     items = {
       { name = "95 Combat" },
       { name = "Archaeology journal for quick access" },
-      { name = "Phoenix Lair Teleport or memory strand teleport" },
-      { name = "The Heart teleport tablet or desert amulet 2" },
+      { id = 19478, name = "Phoenix Lair Teleport or memory strand teleport" },
+      { id = 27094, name = "The Heart teleport tablet or desert amulet 2" },
       { name = "Grace of the elves necklace" },
       { name = "Around 10 empty inventory spaces" }
     }
