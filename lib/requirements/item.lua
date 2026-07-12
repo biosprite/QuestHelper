@@ -2,7 +2,7 @@
 local Class = loadfile("lib/class")
 local Requirement = loadfile("lib/requirements/requirement")
 
-local unpack = table.unpack or unpack
+local unpack = table.unpack
 
 local ItemRequirement = Class(Requirement)
 

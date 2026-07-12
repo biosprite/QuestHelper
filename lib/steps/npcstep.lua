@@ -2,7 +2,7 @@
 local Class = loadfile("lib/class")
 local DetailedQuestStep = loadfile("lib/steps/detailedqueststep")
 
-local unpack = table.unpack or unpack
+local unpack = table.unpack
 
 local NpcStep = Class(DetailedQuestStep)
 

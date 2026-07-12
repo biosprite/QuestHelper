@@ -58,7 +58,7 @@ function Overlay:ensureLayer()
         local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
         if parent == nil then error("game area component not loaded") end
         pcall(function() self.gameAreaW, self.gameAreaH = parent.width, parent.height end)
-        self.layer = ui.Layer.new(parent)
+        self.layer = ui.Layer.new(parent --[[@as ComponentCollection]])
 
         self.layer:SetPos(0, 0)
         self.layer:SetSize(0, 0, 1.0, 1.0)

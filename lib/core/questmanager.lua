@@ -297,13 +297,14 @@ function QuestManager:start()
                 local ok, S = pcall(function() return loadfile("lib/render/surveyor") end)
                 self.surveyor = (ok and S) and S.new() or false
             end
-            if self.surveyor == false then return end
+            local sv = self.surveyor
+            if not sv then return end
             local stepText
             if self.active and self.started then
                 local leaf = self.active:getCurrentLeaf()
                 if leaf and type(leaf.text) == "table" then stepText = leaf.text[1] end
             end
-            self.surveyor:update(e and e.timeDeltaSecs or 0.016, stepText)
+            sv:update(e and e.timeDeltaSecs or 0.016, stepText)
         end)
         self.overlay:endFrame()
     end)
