@@ -14,13 +14,14 @@ local NpcReq = loadfile("lib/requirements/npc")
 local ChatReq = loadfile("lib/requirements/chat")
 local WidgetReq = loadfile("lib/requirements/widget")
 local L = loadfile("lib/requirements/logic")
+local ItemSets = loadfile("lib/data/itemsets")
 local NpcStep = loadfile("lib/steps/npcstep")
 local ObjectStep = loadfile("lib/steps/objectstep")
 local DetailedQuestStep = loadfile("lib/steps/detailedqueststep")
 local ConditionalStep = loadfile("lib/steps/conditionalstep")
 
 local wp = Coords.worldPoint
-local unpack = table.unpack or unpack
+local unpack = table.unpack
 
 local function coordOf(c)
     if type(c) ~= "table" then return nil end
@@ -38,10 +39,20 @@ local function resolveId(v, kind)
 end
 
 local function itemReqOf(it)
+    if type(it) == "string" then
+        local def = ItemSets[it]
+        if def ~= nil then return itemReqOf(def) end
+        return ItemReq.new(it, resolveId(it, "item"), 1) -- unknown ref: treat as a plain item name
+    end
     if type(it.oneOf) == "table" then
         local of = {}
-        for _, o in ipairs(it.oneOf) do of[#of + 1] = ItemReq.new(o.name or "", resolveId(o.id or o.name, "item"), o.quantity) end
+        for _, o in ipairs(it.oneOf) do of[#of + 1] = itemReqOf(o) end
         return L.or_(it.name or "", unpack(of))
+    end
+    if type(it.allOf) == "table" then
+        local af = {}
+        for _, o in ipairs(it.allOf) do af[#af + 1] = itemReqOf(o) end
+        return L.and_(it.name or "", unpack(af))
     end
     return ItemReq.new(it.name or "", resolveId(it.id or it.name, "item"), it.quantity)
 end
@@ -186,7 +197,7 @@ function QuestSpec:_leaf(node)
         step:addRequirement(itemReqOf(it))
     end
     for _, it in ipairs(node.recommended or {}) do
-        pcall(function() step:addRecommended(ItemReq.new(it.name or "", resolveId(it.id or it.name, "item"), it.quantity)) end)
+        pcall(function() step:addRecommended(itemReqOf(it)) end)
     end
     if node.id ~= nil then self.byId[node.id] = step end
     return step
