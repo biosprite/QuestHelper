@@ -19,10 +19,10 @@ return {
     }
   },
   itemsRequired = {
-    { name = "10 driftwood" },
-    { name = "5 sea shells" },
-    { name = "2 tortle shell bowls" },
-    { name = "1 taijitu" },
+    { id = 14735, name = "10 driftwood" },
+    { id = 38602, name = "5 sea shells" },
+    { id = 37745, name = "2 tortle shell bowls" },
+    { id = 37758, name = "1 taijitu" },
     { name = "200+ chimes (for supplies)" }
   },
   enemies = {

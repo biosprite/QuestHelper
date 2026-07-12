@@ -29,18 +29,18 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Diving apparatus (obtainable during quest)" },
-    { name = "Fishbowl helmet (obtainable during quest)" },
+    { id = 7535, name = "Diving apparatus (obtainable during quest)" },
+    { id = 7534, name = "Fishbowl helmet (obtainable during quest)" },
     { name = "At least six free inventory spaces" }
   },
   recommended = {
     items = {
       { name = "Combat gear" },
       { id = 143, name = "Prayer potions" },
-      { name = "Antipoison, prayer book with holy symbol, or a poison purge aura" },
+      { id = 20958, name = "Antipoison, prayer book with holy symbol, or a poison purge aura" },
       { name = "Food" },
       { id = 4251, name = "Ectophial" },
-      { name = "Salve amulet (e)" },
+      { id = 4081, name = "Salve amulet (e)" },
       { name = "Dungeoneering Cape for Braindeath Island 'Rum'-geon teleport" }
     }
   },

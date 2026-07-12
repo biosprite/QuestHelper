@@ -15,15 +15,15 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ghostspeak amulet or Cramulet" },
-    { name = "Spirit wolf pouch (1-3)" },
-    { name = "Desert wyrm pouch (1-3)" },
-    { name = "Spirit scorpion pouch (1-3)" },
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 20064, name = "Cramulet" } }, name = "Ghostspeak amulet or Cramulet" },
+    { id = 12047, name = "Spirit wolf pouch (1-3)" },
+    { id = 12049, name = "Desert wyrm pouch (1-3)" },
+    { id = 12055, name = "Spirit scorpion pouch (1-3)" },
     { id = 1539, name = "4 steel nails" },
     { id = 960, name = "2 planks" },
     { id = 1925, name = "Bucket" },
-    { name = "Limpwurt seed" },
-    { name = "1 skull" },
+    { id = 43890, name = "Limpwurt seed" },
+    { id = 964, name = "1 skull" },
     { id = 526, name = "5 bones" },
     { name = "At least 4 summoning points" }
   },

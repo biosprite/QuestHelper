@@ -20,13 +20,13 @@ return {
     }
   },
   itemsRequired = {
-    { name = "90 mithril nails (or better)" },
+    { id = 4822, name = "90 mithril nails (or better)" },
     { id = 8782, name = "10 mahogany planks (protean planks will not work)" }
   },
   recommended = {
     items = {
       { name = "Access to the Tirannwn lodestone" },
-      { name = "A charged amulet of glory or combat bracelet" },
+      { id = 11126, name = "A charged amulet of glory or combat bracelet" },
       {
         name = "An arc journal for teleport outside the pub in Port Sarim and Thaki the delivery dwarf"
       },

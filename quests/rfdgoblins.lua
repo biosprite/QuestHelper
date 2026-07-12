@@ -16,7 +16,7 @@ return {
     { id = 2108, name = "Orange" },
     { id = 946, name = "Knife" },
     { id = 1767, name = "A blue, green, or purple dye" },
-    { id = 2007, name = "Spice or gnome spice" },
+    { oneOf = { { id = 2007, name = "Spice" }, { id = 2169, name = "gnome spice" } }, name = "Spice or gnome spice" },
     { id = 313, name = "Fishing bait" },
     { id = 1929, name = "Bucket of water" },
     { id = 973, name = "Charcoal" }

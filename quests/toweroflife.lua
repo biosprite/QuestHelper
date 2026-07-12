@@ -11,7 +11,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Raw swordfish (for diary task)" },
+      { id = 371, name = "Raw swordfish (for diary task)" },
       { id = 2138, name = "Raw chicken (for diary task)" }
     }
   },

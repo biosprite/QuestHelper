@@ -14,7 +14,7 @@ return {
     { id = 2357, name = "Gold bar" },
     { id = 1759, name = "Ball of wool" },
     { id = 1963, name = "Banana", quantity = 5 },
-    { name = "Monkey bones or corpse" }
+    { id = 3183, name = "Monkey bones or corpse" }
   },
   recommended = {
     items = {
@@ -22,7 +22,7 @@ return {
       { id = 179, name = "Antipoison" },
       { name = "Food" },
       { id = 143, name = "Prayer potions" },
-      {
+      { id = 9469,
         name = "Tree Gnome Stronghold teleport via Spirit Tree (2), Gnome Glider (Ta Quir Priw), or Grand Seed Pod",
         quantity = 4
       },

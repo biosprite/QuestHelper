@@ -12,7 +12,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ring of kinship" }
+    { id = 15707, name = "Ring of kinship" }
   },
   recommended = {
     items = {

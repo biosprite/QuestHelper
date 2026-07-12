@@ -17,13 +17,13 @@ return {
   },
   itemsRequired = {
     { id = 4657, name = "Ring of visibility" },
-    { name = "Ghostspeak amulet or cramulet or hard Morytania achievements completed" }
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "Ghostspeak amulet or cramulet or hard Morytania achievements completed" }
   },
   recommended = {
     items = {
       { name = "3-5 energy potions or an explorer's ring" },
       { name = "Weapons and armourToDefeat some enemies which are aggressive in the Wilderness." },
-      { name = "Ardougne lodestone or skills necklace" }
+      { id = 11113, name = "Ardougne lodestone or skills necklace" }
     }
   },
   rewards = {

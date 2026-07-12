@@ -14,8 +14,8 @@ return {
   },
   itemsRequired = {
     { name = "A cat or kitten" },
-    { name = "A catspeak amulet or cramulet" },
-    { name = "A monkeyspeak amulet or cramulet" },
+    { oneOf = { { id = 4677, name = "catspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "A catspeak amulet or cramulet" },
+    { oneOf = { { id = 4021, name = "monkeyspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "A monkeyspeak amulet or cramulet" },
     { name = "Ink and candles for two level 90 Necromancy rituals" }
   },
   recommended = {
@@ -25,12 +25,12 @@ return {
       {
         name = "Ring of duelling for teleports to Het's Oasis or wicked hood for teleports to fire altar"
       },
-      {
+      { id = 55676,
         name = "Underworld Grimoire 2 or better, or runes for the Ungael Teleport necromancy incantation"
       },
       { name = "Coins for the magic carpet" },
       { name = "Pollnivneach Teleport scrolls" },
-      { name = "Desert amulet 2 or better for teleports to Nardah" }
+      { id = 27094, name = "Desert amulet 2 or better for teleports to Nardah" }
     }
   },
   enemies = {

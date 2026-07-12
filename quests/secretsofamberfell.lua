@@ -16,10 +16,10 @@ return {
   },
   itemsRequired = {
     { id = 954, name = "2 Ropes" },
-    { name = "10 Logs (Any of the Same Kind)" },
-    { name = "20 Nails (Any of the Same Kind)" },
-    { name = "A Butterfly Net" },
-    { name = "A Teasing Stick or Ferret" },
+    { id = 1511, name = "10 Logs (Any of the Same Kind)" },
+    { id = 56392, name = "20 Nails (Any of the Same Kind)" },
+    { id = 10010, name = "A Butterfly Net" },
+    { oneOf = { { id = 10029, name = "Teasing Stick" }, { id = 10092, name = "Ferret" } }, name = "A Teasing Stick or Ferret" },
     { id = 9085, name = "An Empty Vial" },
     { name = "Antisanguine Potions" },
     { name = "Havensilver Weapon" }

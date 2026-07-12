@@ -12,7 +12,7 @@ return {
     { id = 1519, name = "Willow logs" },
     { id = 4687, name = "Bucket of sap" },
     { id = 1831, name = "Waterskin(4), bring a few to avoid drinking it" },
-    { name = "1 x Linen or 30 coins to buy some" }
+    { id = 4684, name = "1 x Linen or 30 coins to buy some" }
   },
   recommended = {
     items = {

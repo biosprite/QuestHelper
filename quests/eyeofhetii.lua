@@ -17,9 +17,9 @@ return {
   },
   recommended = {
     items = {
-      { name = "Pontifex shadow ring (for quick access to the Senntisten cathedral)" },
+      { id = 51678, name = "Pontifex shadow ring (for quick access to the Senntisten cathedral)" },
       { name = "Ring of duelling (for quick access to Het's Oasis)" },
-      { name = "Shard of Erebus (to make glacors non-aggressive)" }
+      { id = 51504, name = "Shard of Erebus (to make glacors non-aggressive)" }
     }
   },
   rewards = {

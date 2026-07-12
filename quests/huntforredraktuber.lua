@@ -15,7 +15,7 @@ return {
     }
   },
   itemsRequired = {
-    {
+    { id = 10595,
       name = "Clockwork suit (also known as penguin suit) or 1 silk, 1 plank and 1 clockwork to make one"
     },
     { id = 950, name = "8 silk" },
@@ -27,7 +27,7 @@ return {
   recommended = {
     items = {
       { name = "Clocktower Teleport scrolls for quick access to Larry" },
-      {
+      { id = 9084,
         name = "Lunar staff or dramen staff for fairy ring teleport to the Snowy Hunter area (DKS), unless you have completed A Fairy Tale III: Battle at Ork's Rift."
       },
       {

@@ -19,7 +19,7 @@ return {
   },
   itemsRequired = {
     { name = "Any axe" },
-    { name = "Machete and Radimus notes" },
+    { allOf = { { id = 975, name = "Machete" }, { id = 714, name = "Radimus notes" } }, name = "Machete and Radimus notes" },
     { id = 772, name = "Dramen/lunar staff" },
     { id = 2138, name = "Raw chicken" },
     { id = 1927, name = "Bucket of milk" },
@@ -28,7 +28,7 @@ return {
     { id = 771, name = "Dramen branch" },
     { id = 7465, name = "Vanilla pod" },
     { id = 233, name = "Pestle and mortar" },
-    { name = "Ice gloves or smiths gloves(i)" }
+    { id = 1580, name = "Ice gloves or smiths gloves(i)" }
   },
   recommended = {
     items = {

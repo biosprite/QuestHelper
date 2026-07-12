@@ -19,11 +19,11 @@ return {
   },
   itemsRequired = {
     { id = 1519, name = "1 willow log" },
-    { name = "20 fire runes" },
-    { name = "Jug of wine" },
+    { id = 554, name = "20 fire runes" },
+    { id = 1993, name = "Jug of wine" },
     { id = 2007, name = "Spice" },
-    { name = "Wheat" },
-    { name = "Empty pot" }
+    { id = 1947, name = "Wheat" },
+    { id = 1931, name = "Empty pot" }
   },
   recommended = {
     items = {

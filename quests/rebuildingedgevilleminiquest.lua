@@ -10,14 +10,14 @@ return {
     }
   },
   itemsRequired = {
-    { name = "5 Bittercap Mushrooms" },
+    { id = 6004, name = "5 Bittercap Mushrooms" },
     { id = 960, name = "20 Planks" },
     { id = 8778, name = "10 Oak Planks" },
     { id = 8782, name = "10 Mahogany Planks" },
     { id = 1775, name = "Molten Glass" },
-    { name = "Marble Block" },
-    { name = "100 Water Runes" },
-    { name = "Magic Watering Can" }
+    { id = 8786, name = "Marble Block" },
+    { id = 555, name = "100 Water Runes" },
+    { id = 18682, name = "Magic Watering Can" }
   },
   recommended = {
     items = {

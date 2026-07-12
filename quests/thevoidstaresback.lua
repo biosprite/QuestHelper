@@ -33,9 +33,9 @@ return {
   },
   itemsRequired = {
     { name = "All items can be obtained during the quest." },
-    { name = "Hard leather (obtainable during quest)" },
-    { name = "Limestone brick (obtainable during quest)" },
-    { name = "Logs (obtainable during quest)" },
+    { id = 1743, name = "Hard leather (obtainable during quest)" },
+    { id = 3420, name = "Limestone brick (obtainable during quest)" },
+    { id = 1511, name = "Logs (obtainable during quest)" },
     { name = "8 free inventory spaces" }
   },
   recommended = {

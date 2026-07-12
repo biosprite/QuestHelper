@@ -5,7 +5,7 @@ return {
   questPoints = 1,
   recommended = {
     items = {
-      { name = "3 Rimmington tablets" },
+      { id = 18809, name = "3 Rimmington tablets" },
       { id = 8007, name = "2 Varrock teleports" }
     }
   },

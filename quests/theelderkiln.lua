@@ -11,7 +11,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Adamant pickaxe (or better), or a melee weapon if the pickaxe is on the tool belt." },
+    { id = 45521, name = "Adamant pickaxe (or better), or a melee weapon if the pickaxe is on the tool belt." },
     { name = "Melee, magic or ranged armour, weapons, potions, and food." },
     { name = "Necromancy may not work on TokTz-Ket-Dill." },
     { name = "A dwarf multicannon is not allowed in all encounters." },

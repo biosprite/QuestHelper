@@ -6,7 +6,7 @@ return {
   tracker = { start = 0, var = "MAIN_FEUD_VAR" },
   itemsRequired = {
     { id = 995, name = "Coins", quantity = 800 },
-    { name = "Leather or Graceful Gloves" },
+    { id = 1741, name = "Leather or Graceful Gloves" },
     { id = -1, name = "Combat Gear bring Range or Mage Gear if safe spotting.", quantity = -1 }
   },
   recommended = {

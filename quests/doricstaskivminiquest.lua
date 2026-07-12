@@ -19,12 +19,10 @@ return {
     }
   },
   itemsRequired = {
-    { name = "48 adamant bars or a set of:" },
-    { name = "Adamant full helm +2" },
-    { name = "Adamant platelegs +2" },
-    { name = "Adamant platebody +2" },
-    { name = "Adamant armoured boots +2" },
-    { name = "Adamant gauntlets +2" }
+    { oneOf = {
+      { id = 2361, name = "48 adamant bars", quantity = 48 },
+      { allOf = { { id = 44990, name = "Adamant full helm +2" }, { id = 45006, name = "Adamant platelegs +2" }, { id = 45022, name = "Adamant platebody +2" }, { id = 45054, name = "Adamant armoured boots +2" }, { id = 45064, name = "Adamant gauntlets +2" } }, name = "A set of adamant +2 armour" }
+    }, name = "48 adamant bars or a set of adamant +2 armour" }
   },
   recommended = {
     items = {

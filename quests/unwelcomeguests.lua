@@ -21,8 +21,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "14 maple frames" },
-    { name = "6 stone wall segments" },
+    { id = 54850, name = "14 maple frames" },
+    { id = 54460, name = "6 stone wall segments" },
     { name = "168 maple planks to make maple frames" },
     { name = "24 limestone bricks to make stone wall segments" }
   },

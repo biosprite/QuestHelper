@@ -28,17 +28,17 @@ return {
   itemsRequired = {
     { id = 4657, name = "Ring of visibility" },
     { id = 954, name = "Rope" },
-    { name = "Spade (Can be acquired during the quest; the one on your tool belt will not work)" },
-    { name = "Catspeak amulet (e) or cramulet" }
+    { id = 952, name = "Spade (Can be acquired during the quest; the one on your tool belt will not work)" },
+    { oneOf = { { id = 4677, name = "Catspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "Catspeak amulet (e) or cramulet" }
   },
   recommended = {
     items = {
-      { name = "Anti-dragon shield or an equivalent protection against dragonfire" },
+      { id = 1540, name = "Anti-dragon shield or an equivalent protection against dragonfire" },
       { name = "Activated Falador lodestone" },
       {
         name = "A Dig Site pendant, Varrock Teleport or the Archaeology journal to get to the digsite easily."
       },
-      { name = "Rock climbing boots" },
+      { id = 3105, name = "Rock climbing boots" },
       { name = "Combat gear and food" },
       { name = "Super energy potions" }
     }

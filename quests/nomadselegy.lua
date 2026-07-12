@@ -24,7 +24,7 @@ return {
   recommended = {
     items = {
       { name = "105 Combat or more is strongly recommended" },
-      { name = "Dreadnips" },
+      { id = 22370, name = "Dreadnips" },
       { name = "Any shield (to use Resonance) for Nomad's charged blast in second phase" },
       { name = "High-healing food and combat equipment" },
       {

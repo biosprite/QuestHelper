@@ -29,16 +29,16 @@ return {
       name = "Any hatchet on your tool belt or otherwise to fight with; rune hatchet or better (including Inferno adze) recommended."
     },
     { name = "A plant pot with soil" },
-    {
+    { id = 1761,
       name = "Soft clay (to make the pot lid during the quest after talking to Wizard Cromperty; a bought pot lid or one that was made before the quest will not work)."
     },
-    { name = "An empty pot (not a plant pot)" },
+    { id = 1931, name = "An empty pot (not a plant pot)" },
     { name = "A melee weapon if your axe is on your tool belt" }
   },
   recommended = {
     items = {
       { name = "Food" },
-      {
+      { id = 10886,
         name = "Antipoison, anti-poison totem, poison purge aura or prayer book (for in the maze only)"
       },
       { name = "Wicked hood with Nature altar teleport (to teleport right to the vine maze)." }

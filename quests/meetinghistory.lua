@@ -18,7 +18,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Traveller's necklace" }
+      { id = 39372, name = "Traveller's necklace" }
     }
   },
   rewards = {

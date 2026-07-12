@@ -36,11 +36,11 @@ return {
       {
         name = "An Enchanted lyre to take you near quest start point in Rellekka (or Fremennik sea boots 4)"
       },
-      {
+      { id = 9786,
         name = "Either a charged ferocious ring, games necklace, Fairy rings BJQ (after restored) or a Slayer cape (to reach the Ancient Cavern)"
       },
       { name = "Remora's necklace to teleport to the Grotworm Lair" },
-      {
+      { id = 31436,
         name = "A Hoardstalker ring or Dungeoneering cape to teleport to the Brimhaven Dungeon resource dungeon near the Abomination cave"
       },
       { name = "A beast of burden to store food for the final fight" }

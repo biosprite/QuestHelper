@@ -21,7 +21,7 @@ return {
   itemsRequired = {
     { id = 2347, name = "Hammer" },
     { id = 960, name = "Plank", quantity = 2 },
-    { name = "Nails", quantity = 8 },
+    { id = 56392, name = "Nails", quantity = 8 },
     { id = 946, name = "Knife" }
   },
   recommended = {

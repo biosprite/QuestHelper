@@ -16,10 +16,10 @@ return {
   itemsRequired = {
     { id = 1965, name = "Cabbage" },
     { id = 2518, name = "Rotten tomato" },
-    { name = "Dog hair" },
-    { name = "90 zemomarks, or Black hood, top and bottom, or cultist outfit" },
+    { id = 34372, name = "Dog hair" },
+    "cultistOutfit",
     { id = 4620, name = "Black mushroom" },
-    { name = "Vial of blood" }
+    { id = 34392, name = "Vial of blood" }
   },
   enemies = {
     { name = "Zombie (level 1)" },

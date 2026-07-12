@@ -17,7 +17,7 @@ return {
   recommended = {
     items = {
       { name = "20 Agility" },
-      { name = "Falador Teleport or activated Falador lodestone" }
+      { id = 8009, name = "Falador Teleport or activated Falador lodestone" }
     }
   },
   rewards = { other = { "1,500 Mining XP", "4,500 charges on the Gofannon amulet" } },

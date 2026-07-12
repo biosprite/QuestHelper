@@ -9,10 +9,10 @@ return {
     }
   },
   itemsRequired = {
-    { name = "A few coins" },
-    { name = "10 copper ore (obtainable during quest)" },
-    { name = "10 tin ore (obtainable during quest)" },
-    { name = "Wendlewick ale (obtainable during quest)" }
+    { id = 995, name = "A few coins" },
+    { id = 436, name = "10 copper ore (obtainable during quest)" },
+    { id = 438, name = "10 tin ore (obtainable during quest)" },
+    { id = 60512, name = "Wendlewick ale (obtainable during quest)" }
   },
   recommended = {
     items = {

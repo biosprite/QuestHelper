@@ -25,7 +25,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Bullseye lantern" },
+    { id = 4544, name = "Bullseye lantern" },
     { id = 590, name = "Tinderbox" },
     { id = 249, name = "Guam leaf" },
     { name = "Marrentill" },

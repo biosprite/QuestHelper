@@ -21,7 +21,7 @@ return {
     {
       name = "About 5 each of water, earth, air and fire runes. (Only 1 of each will be used in the final riddle)"
     },
-    { name = "A knife (knife on your tool belt won't work; can be obtained during quest)" },
+    { id = 946, name = "A knife (knife on your tool belt won't work; can be obtained during quest)" },
     {
       name = "2 pieces of elemental ore to complete the quest, or 7 if you want the full chaos equipment set (obtainable during the quest)"
     },

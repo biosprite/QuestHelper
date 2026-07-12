@@ -17,7 +17,7 @@ return {
       {
         name = "Amulet of glory, Runecrafting guild teleport tablet, Wicked hood or fairy ring teleport for Wizards' Tower"
       },
-      { name = "Summer pie or Agility potion (if you don't meet the requirements for Agility)" }
+      { id = 7218, name = "Summer pie or Agility potion (if you don't meet the requirements for Agility)" }
     }
   },
   rewards = {

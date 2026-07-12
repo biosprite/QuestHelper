@@ -33,20 +33,20 @@ return {
     {
       name = "7500 Vibrant memories (or memories of a higher tier); enriched memories count for double"
     },
-    { name = "Invitation box" },
+    { id = 29742, name = "Invitation box" },
     { id = 7159, name = "Insulated boots" },
-    { name = "Macaw pouch or Ravenous locust pouch" }
+    { oneOf = { { id = 12071, name = "Macaw pouch" }, { id = 12820, name = "Ravenous locust pouch" } }, name = "Macaw pouch or Ravenous locust pouch" }
   },
   recommended = {
     items = {
       { name = "Nightmare muspah familiar" },
-      { name = "Elder divination outfit" },
+      { id = 36100, name = "Elder divination outfit" },
       { name = "Prism of Dowsing" },
       { name = "Any tier of the enrichment aura" },
-      { name = "Fading memory" },
+      { id = 31713, name = "Fading memory" },
       { name = "Ethereal Connection (World Gate engram) buff" },
       { name = "Enchanted Lyre, Fremennik sea boots 4 or activated Fremennik Province lodestone" },
-      { name = "Divine-o-matic vacuum" }
+      { id = 41083, name = "Divine-o-matic vacuum" }
     }
   },
   rewards = {

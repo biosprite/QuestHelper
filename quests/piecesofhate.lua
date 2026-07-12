@@ -28,15 +28,15 @@ return {
   itemsRequired = {
     { name = "Two pieces of leather" },
     { id = 2357, name = "Gold bar" },
-    { name = "Blurberry Special (premade works)" },
-    { name = "Drunk Dragon (premade works)" },
-    { name = "Chocolate Saturday (premade works)" }
+    { id = 2064, name = "Blurberry Special (premade works)" },
+    { id = 2092, name = "Drunk Dragon (premade works)" },
+    { id = 2074, name = "Chocolate Saturday (premade works)" }
   },
   recommended = {
     items = {
       { name = "110 Combat" },
-      { name = "Rimmington tablet" },
-      { name = "Varrock Teleport or teleport to Cook's Guild" },
+      { id = 18809, name = "Rimmington tablet" },
+      { id = 8007, name = "Varrock Teleport or teleport to Cook's Guild" },
       { name = "Activated Karamja lodestone and Varrock lodestone" },
       { id = 4251, name = "Ectophial" },
       {

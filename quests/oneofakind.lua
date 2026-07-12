@@ -27,15 +27,15 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Emerald or Uncut emerald" },
-    { name = "Catspeak amulet (e) or cramulet" },
-    { name = "Ghostspeak amulet or cramulet (if Hard Morytania achievements aren't done)" },
+    { oneOf = { { id = 1605, name = "Emerald" }, { id = 1621, name = "Uncut emerald" } }, name = "Emerald or Uncut emerald" },
+    { oneOf = { { id = 4677, name = "Catspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "Catspeak amulet (e) or cramulet" },
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 20064, name = "cramulet" } }, name = "Ghostspeak amulet or cramulet (if Hard Morytania achievements aren't done)" },
     { name = "875 coins to enter Brimhaven Dungeon (if Hard Karamja achievements aren't done)" }
   },
   recommended = {
     items = {
       { name = "Ectophial and Remora's necklace for quick teleportation" },
-      { name = "Dungeoneering cape, Hoardstalker ring, or Big Book o' Piracy" },
+      { id = 42379, name = "Dungeoneering cape, Hoardstalker ring, or Big Book o' Piracy" },
       { name = "5 metallic dragon trinkets for teleport" },
       { name = "Protection from dragonfire" },
       { name = "Combat equipment and food" }

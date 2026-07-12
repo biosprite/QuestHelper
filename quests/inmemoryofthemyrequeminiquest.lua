@@ -30,18 +30,18 @@ return {
     }
   },
   itemsRequired = {
-    { name = "10 blisterwood sickles" },
-    { name = "20 Granite (5kg)" },
-    { name = "Blamish blue shell (pointed)" },
-    { name = "Nail beast nails" },
-    { name = "Snakeskin body" },
-    { name = "Ivandis flail" },
-    { name = "Rune armoured boots" },
-    { name = "Mort myre pear" },
-    { name = "Moonlight mead" },
-    { name = "Blisterwood stake-thrower crossbow" },
-    { name = "Histories of the Hallowland" },
-    { name = "Holy water" }
+    { id = 35695, name = "10 blisterwood sickles" },
+    { id = 44765, name = "20 Granite (5kg)" },
+    { id = 3351, name = "Blamish blue shell (pointed)" },
+    { id = 10937, name = "Nail beast nails" },
+    { id = 6322, name = "Snakeskin body" },
+    { id = 13117, name = "Ivandis flail" },
+    { id = 45547, name = "Rune armoured boots" },
+    { id = 2974, name = "Mort myre pear" },
+    { id = 2955, name = "Moonlight mead" },
+    { id = 35703, name = "Blisterwood stake-thrower crossbow" },
+    { id = 7634, name = "Histories of the Hallowland" },
+    { id = 732, name = "Holy water" }
   },
   rewards = { other = { "20,000 Construction XP", "10,000 Prayer XP" } },
   steps = {

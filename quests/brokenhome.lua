@@ -8,7 +8,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Invitation box or Skeletal horror Teleport" },
+      { id = 29742, name = "Invitation box or Skeletal horror Teleport" },
       {
         name = "Bonus: having all non-elite skills at level 90+ will allow access to all temporal chests in subsequent playthrough. Individual chests scale up in levels of 10 beginning with level 10."
       }

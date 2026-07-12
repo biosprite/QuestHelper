@@ -5,7 +5,7 @@ return {
   questPoints = 0,
   recommended = {
     items = {
-      { name = "Slayer Cape or Slayer master cape" },
+      { oneOf = { { id = 9786, name = "Slayer Cape" }, { id = 31282, name = "Slayer master cape" } }, name = "Slayer Cape or Slayer master cape" },
       { name = "Food" }
     }
   },

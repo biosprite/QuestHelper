@@ -24,33 +24,31 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Slayer bell" }
+    { id = 10952, name = "Slayer bell" }
   },
   recommended = {
     items = {
-      {
+      { id = 33855,
         name = "Blank observation (if Heart of Stone has been completed. Given to the player during the quest if not already owned)"
       },
-      { name = "Wicked hood or Traveller's necklace (for Wizards' Tower teleport)" },
+      { oneOf = { { id = 22332, name = "Wicked hood" }, { id = 39372, name = "Traveller's necklace" } }, name = "Wicked hood or Traveller's necklace (for Wizards' Tower teleport)" },
       {
         name = "The Heart teleport (for Heart of Gielinor quick access, requires Tales of the God Wars (miniquest); alternatively, one can use desert amulet 2, 3, or 4 to teleport to Nardah and run south-west from there)"
       },
-      {
+      { id = 27477,
         name = "Sixth-Age circuit (for World Gate quick access; alternatively, teleport to Eagles' Peak lodestone and run south), or five metallic dragon trinkets (rune dragon teleport, consumed)"
       },
-      {
-        name = "Master archaeologist's outfit (for Kharid-et Dig Site quick access; alternatively use Archaeology journal and use the table at the Archaeology guild to teleport to Kharid-et Dig Site)"
-      },
+      "masterArchaeologyOutfit",
       { name = "TokKul-Zo (if The Elder Kiln has been completed for TzHaar City quick access)" },
       { name = "Falador lodestone activated (for Falador teleport)" },
       { name = "Food (to survive the dangers of Freneskae)" },
-      { name = "Enhanced Excalibur (to survive the dangers of Freneskae)" },
-      {
+      { id = 14632, name = "Enhanced Excalibur (to survive the dangers of Freneskae)" },
+      { id = 29742,
         name = "Skeletal horror teleport, Wicked hood teleport to the Earth altar or Invitation box (for quick access to Paterdomus)"
       },
       { name = "Distorted engrammeter for damage reduction." },
-      { name = "Memory strands (for quickest access to Hall of Memories)" },
-      {
+      { id = 39486, name = "Memory strands (for quickest access to Hall of Memories)" },
+      { id = 39366,
         name = "Ring of respawn (or Passage of the Abyss with ring of respawn charges for quick access to White Knights' Castle), or a Clan vexillum to teleport south of Falador then take the shortcut just north-west to the castle or walk through Falador's south entry."
       },
       {

@@ -15,9 +15,9 @@ return {
   },
   itemsRequired = {
     { id = 1927, name = "Bucket of milk" },
-    { name = "Dramen staff or Lunar staff" },
-    { name = "Secateurs (can be obtained during the quest)" },
-    { name = "Hammer (can be obtained during the quest)" }
+    { oneOf = { { id = 772, name = "Dramen staff" }, { id = 9084, name = "Lunar staff" } }, name = "Dramen staff or Lunar staff" },
+    { id = 5329, name = "Secateurs (can be obtained during the quest)" },
+    { id = 2347, name = "Hammer (can be obtained during the quest)" }
   },
   recommended = {
     items = {
@@ -26,7 +26,7 @@ return {
       { name = "Potions that improve your combat abilities" },
       { name = "Good weapon and armour (Dragon equipment or better)" },
       { name = "Some food, beltfish or better" },
-      { name = "8 Willow logs (85 Firemaking required for this optional step)" },
+      { id = 1519, name = "8 Willow logs (85 Firemaking required for this optional step)" },
       { name = "4 regular planks and 8 nails of any kind to repair the bridge" }
     }
   },

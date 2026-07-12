@@ -34,7 +34,7 @@ return {
     items = {
       { name = "100 Combat Combat" },
       { name = "Combat gear and food" },
-      {
+      { id = 27094,
         name = "Desert amulet 2 or above for teleport to Nardah, then run north east to Uzer Mastaba"
       },
       { name = "Pollnivneach Teleport scroll, Ring of slaying, or Slayer cape teleport to Sumona" }

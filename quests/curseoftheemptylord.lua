@@ -12,7 +12,7 @@ return {
   },
   itemsRequired = {
     { id = 4657, name = "Ring of visibility" },
-    { id = 552, name = "Ghostspeak amulet or Morytania legs 2 or better" },
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 24135, name = "Morytania legs 2" } }, name = "Ghostspeak amulet or Morytania legs 2 or better" },
     { name = "" }
   },
   rewards = {

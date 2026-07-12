@@ -10,7 +10,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Skull sceptre (teleports you to Barbarian Village)" }
+      { id = 9013, name = "Skull sceptre (teleports you to Barbarian Village)" }
     }
   },
   enemies = {

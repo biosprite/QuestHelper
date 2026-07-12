@@ -25,7 +25,7 @@ return {
   recommended = {
     items = {
       { name = "Crafting table 4 in your player-owned house" },
-      { name = "Teleport to house" }
+      { id = 8013, name = "Teleport to house" }
     }
   },
   rewards = {

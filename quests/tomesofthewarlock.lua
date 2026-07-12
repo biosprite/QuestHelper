@@ -27,21 +27,20 @@ return {
   },
   itemsRequired = {
     { name = "Restored necromantic focus" },
-    { name = "A pontifex signet ring (wearing, in backpack or on tool belt)" },
-    { name = "30 ancient vis" },
-    { name = "26 blood of Orcus" },
-    { name = "20 imperial steel" },
-    { name = "120 ancient vis (in material storage container)" },
-    { name = "104 blood of Orcus (in material storage container)" },
-    { name = "80 imperial steel (in material storage container)" }
+    { id = 49902, name = "A pontifex signet ring (wearing, in backpack or on tool belt)" },
+    { id = 49506, name = "30 ancient vis" },
+    { id = 49508, name = "26 blood of Orcus" },
+    { id = 49510, name = "20 imperial steel" },
+    { id = 49506, name = "120 ancient vis (in material storage container)" },
+    { id = 49508, name = "104 blood of Orcus (in material storage container)" },
+    { id = 49510, name = "80 imperial steel (in material storage container)" }
   },
   recommended = {
     items = {
       { name = "Wicked hood for teleportation to Wizards' Tower" },
-      {
-        name = "Master archaeologist's outfit for teleportation to Kharid-et Dig Site and the Archaeology Campus"
-      },
-      { name = "Varrock Teleport and Imperial district teleport" },
+      "masterArchaeologyOutfit",
+      { id = 8007, name = "Varrock Teleport" },
+      { id = 40260, name = "Imperial district teleport" },
       { name = "Alternatively activated Varrock and Menaphos lodestones" },
       {
         name = "Watchtower Teleport if hard Ardougne achievements are completed and altered teleport destination"

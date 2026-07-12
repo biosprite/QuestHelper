@@ -29,11 +29,11 @@ return {
     }
   },
   itemsRequired = {
-    {
+    { id = 6635,
       name = "Commorb (obtained during the quest, Commorb v2 will not work, nor will the Commorb from Wanted!)"
     },
-    { name = "Onion (can be obtained during the quest)" },
-    { name = "65 coins (or fewer with Karamja gloves 3, Ring of charos (a), or Amulet of glory)" },
+    { id = 1957, name = "Onion (can be obtained during the quest)" },
+    { id = 995, name = "65 coins (or fewer with Karamja gloves 3, Ring of charos (a), or Amulet of glory)" },
     { name = "16 free inventory spaces are needed for a section of the quest" }
   },
   recommended = {

@@ -15,18 +15,18 @@ return {
     }
   },
   itemsRequired = {
-    { name = "3 rune bars" },
-    { name = "2 runite stone spirits" },
-    { name = "10 mind runes" },
-    { name = "10 gleaming energy" },
-    { name = "Old necklace or necklace of Charos" },
-    { name = "Access equipment for Black Knights' Fortress or Skull of Remembrance" }
+    { id = 2363, name = "3 rune bars" },
+    { id = 44808, name = "2 runite stone spirits" },
+    { id = 558, name = "10 mind runes" },
+    { id = 29318, name = "10 gleaming energy" },
+    { oneOf = { { id = 42682, name = "Old necklace" }, { id = 42683, name = "necklace of Charos" } }, name = "Old necklace or necklace of Charos" },
+    { id = 28927, name = "Access equipment for Black Knights' Fortress or Skull of Remembrance" }
   },
   recommended = {
     items = {
       { name = "Access to fairy rings" },
-      { name = "Portable fairy ring or Tokkul-Zo" },
-      { name = "Dig Site pendant or Archaeology journal" },
+      { id = 41076, name = "Portable fairy ring or Tokkul-Zo" },
+      { id = 49429, name = "Dig Site pendant or Archaeology journal" },
       { name = "Two Phoenix lair teleports" },
       { name = "Two teleports to Varrock" }
     }

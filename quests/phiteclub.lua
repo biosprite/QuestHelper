@@ -22,7 +22,7 @@ return {
       { name = "52 Summoning or 67 Summoning at minimum for Spirit terrorbird or War tortoise" },
       { name = "43 Prayer (for the protection prayers)" },
       { name = "Magic/ranged equipment" },
-      { name = "Feathers of Ma'at" },
+      { id = 40303, name = "Feathers of Ma'at" },
       { name = "Beast of Burden" },
       {
         name = "Skill boosting potions (e.g. grand magic potion or super magic potion if you're planning to use magic for the battle)"

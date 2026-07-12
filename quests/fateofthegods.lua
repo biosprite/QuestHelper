@@ -20,9 +20,7 @@ return {
       { name = "Combat equipment and food" },
       { name = "Restore potions or Overloads for dealing with nihils' stat-reducing magic" },
       { name = "A fully charged engrammeter (after Mahjarrat Memories (miniquest))" },
-      {
-        name = "A face mask or any item that acts as one, such as masked earmuffs or a Slayer helmet"
-      },
+      { oneOf = { { id = 4164, name = "face mask" }, { id = 13263, name = "Slayer helmet" } }, name = "A face mask or any item that acts as one, such as masked earmuffs or a Slayer helmet" },
       { name = "Ancient magicks spell book" },
       { name = "Ancient curses prayer book" }
     }

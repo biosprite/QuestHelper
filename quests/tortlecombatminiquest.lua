@@ -11,14 +11,14 @@ return {
   },
   itemsRequired = {
     { name = "16 regular planks" },
-    { name = "60 iron nails" },
+    { id = 4820, name = "60 iron nails" },
     { id = 5418, name = "Empty sack" },
-    { name = "2 buckets of sand" },
+    { id = 1783, name = "2 buckets of sand" },
     { id = 954, name = "3 ropes" },
     { name = "Adult or elder common brown rabbit" },
-    { name = "Dense honeycomb" },
+    { id = 43949, name = "Dense honeycomb" },
     { id = 1971, name = "Kebab" },
-    { name = "2 law runes" },
+    { id = 563, name = "2 law runes" },
     { id = 1761, name = "Soft clay" },
     { name = "1 empty inventory space" }
   },

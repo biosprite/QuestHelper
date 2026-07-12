@@ -10,15 +10,15 @@ return {
     }
   },
   itemsRequired = {
-    { name = "3 split fir logs (obtainable during quest)" },
+    { id = 57923, name = "3 split fir logs (obtainable during quest)" },
     { id = 1539, name = "15 steel nails" },
-    { name = "6 bolts of cloth" },
+    { id = 8790, name = "6 bolts of cloth" },
     { id = 1734, name = "Thread" },
     { id = 1763, name = "Red dye" },
     { id = 1771, name = "Green dye" },
     { id = 1975, name = "Chocolate dust" },
     { id = 1927, name = "Bucket of milk" },
-    { name = "Biscuits" }
+    { id = 47385, name = "Biscuits" }
   },
   recommended = {
     items = {

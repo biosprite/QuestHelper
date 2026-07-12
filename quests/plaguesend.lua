@@ -39,19 +39,19 @@ return {
     {
       name = "A full set of Mourner gear (gas mask, mourner boots, mourner cloak, mourner gloves, mourner top and mourner trousers)"
     },
-    { name = "Rune bar" },
-    {
+    { id = 2363, name = "Rune bar" },
+    { id = 6036,
       name = "Plant cure or runes to cast Cure Plant (requires access to the Lunar spellbook and 66 Magic)"
     },
     { id = 1513, name = "10 magic logs" },
-    { name = "200 spirit shards" },
+    { id = 12183, name = "200 spirit shards" },
     { name = "1 gold, green, crimson and blue charm" },
-    { name = "Pouch (blank summoning pouch)" },
+    { id = 12155, name = "Pouch (blank summoning pouch)" },
     { name = "Super defence (3)" }
   },
   recommended = {
     items = {
-      {
+      { id = 6103,
         name = "A crystal teleport seed or two; possibly runes for the NPC Contact spell if you're only using one seed, so that Eluned may remotely recharge your teleport seed"
       },
       {

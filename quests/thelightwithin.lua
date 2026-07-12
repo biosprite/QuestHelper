@@ -32,22 +32,22 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Enchanted key" },
+    { id = 6754, name = "Enchanted key" },
     { name = "Trahaearn exoskeleton set" },
     { name = "Grand defence potion (6)" },
-    { name = "3 light cores" },
+    { id = 32609, name = "3 light cores" },
     { id = 295, name = "Glarial's amulet" },
     { id = 954, name = "Rope" }
   },
   recommended = {
     items = {
-      { name = "The hoardstalker ring or Dungeoneering cape" },
+      { oneOf = { { id = 31436, name = "hoardstalker ring" }, { id = 15706, name = "Dungeoneering cape" } }, name = "The hoardstalker ring or Dungeoneering cape" },
       { name = "Food" },
-      { name = "Crystal teleport seed" },
-      { name = "The Sixth-Age circuit, modified diviner's headwear, or cape of legends" },
+      { id = 6103, name = "Crystal teleport seed" },
+      { id = 1052, name = "The Sixth-Age circuit, modified diviner's headwear, or cape of legends" },
       { id = 3867, name = "Games necklace" },
-      { name = "Tirannwn quiver 3 or 4" },
-      { name = "Nature's sentinel outfit" }
+      { id = 33721, name = "Tirannwn quiver 3 or 4" },
+      "natureSentinelOutfit"
     }
   },
   enemies = {

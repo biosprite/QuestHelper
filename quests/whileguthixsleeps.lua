@@ -51,7 +51,7 @@ return {
   recommended = {
     items = {
       { id = 11762, name = "Taverley teleport", quantity = 2 },
-      { name = "Khazard teleports, Ardougne cloak or Spirit tree (3)", quantity = 2 },
+      { id = 6063, name = "Khazard teleports, Ardougne cloak or Spirit tree (3)", quantity = 2 },
       { id = 14763, name = "Seers' Village teleport" },
       { id = 14759, name = "Falador teleport", quantity = 4 },
       { name = "Feldip hills teleport or Hunter/Max cape" },

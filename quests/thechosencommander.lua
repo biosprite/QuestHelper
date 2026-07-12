@@ -23,7 +23,7 @@ return {
   itemsRequired = {
     { name = "A light source or any Seers' headband" },
     { name = "Full HAM robe set (obtained during quest - you are given a new set)" },
-    { name = "5,000 coins (if player wrongly accuses an innocent merchant)" }
+    { id = 995, name = "5,000 coins (if player wrongly accuses an innocent merchant)" }
   },
   recommended = {
     items = {

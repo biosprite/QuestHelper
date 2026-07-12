@@ -9,11 +9,11 @@ return {
     }
   },
   itemsRequired = {
-    { name = "8 Air Runes" },
-    { name = "6 Water Runes" },
-    { name = "4 Earth Runes" },
-    { name = "2 Nature Runes" },
-    { name = "4 Law Runes" }
+    { id = 556, name = "8 Air Runes" },
+    { id = 555, name = "6 Water Runes" },
+    { id = 557, name = "4 Earth Runes" },
+    { id = 561, name = "2 Nature Runes" },
+    { id = 563, name = "4 Law Runes" }
   },
   recommended = {
     items = {

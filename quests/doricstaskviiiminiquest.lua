@@ -20,11 +20,11 @@ return {
   },
   itemsRequired = {
     { name = "two backpack spaces" },
-    { name = "20 necronium bars" }
+    { id = 44840, name = "20 necronium bars" }
   },
   recommended = {
     items = {
-      { name = "Falador Teleport or activated Falador lodestone" }
+      { id = 8009, name = "Falador Teleport or activated Falador lodestone" }
     }
   },
   rewards = { other = { "20,000 Smithing XP", "60,000 charges on the Gofannon amulet" } },

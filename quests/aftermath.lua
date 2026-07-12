@@ -24,13 +24,13 @@ return {
   },
   recommended = {
     items = {
-      { name = "Ring of respawn" },
-      { name = "passage of the abyss" },
+      { id = 39366, name = "Ring of respawn" },
+      { id = 44542, name = "passage of the abyss" },
       { id = 14759, name = "Falador Teleport" },
       { name = "activated Falador lodestone" },
-      { name = "master archaeology outfit for quick access to the White Knights' Castle" },
-      { name = "Archaeology journal or master archaeology outfit to teleport to Kharid-et" },
-      { name = "Clan vexillum or master archaeology outfit to teleport to Armadyl's Tower" }
+      "masterArchaeologyOutfit",
+      { oneOf = { { id = 49429, name = "Archaeology journal" }, "masterArchaeologyOutfit" }, name = "Archaeology journal or master archaeology outfit to teleport to Kharid-et" },
+      { oneOf = { { id = 20709, name = "Clan vexillum" }, "masterArchaeologyOutfit" }, name = "Clan vexillum or master archaeology outfit to teleport to Armadyl's Tower" }
     }
   },
   rewards = { other = { "Small XP lamp", "Chaos die reroll token." } },

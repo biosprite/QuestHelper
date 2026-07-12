@@ -9,7 +9,7 @@ return {
         name = "100 Combat Combat, it is recommended that you have balanced combat stats at around level 70 each."
       },
       { name = "Food (Monkfish or a higher tier food is recommended), weapons and armour" },
-      { name = "Yew logs or better for a bonfire boost" },
+      { id = 1515, name = "Yew logs or better for a bonfire boost" },
       { name = "Super set potions" },
       { name = "Super ranging or Super magic" },
       { name = "Prayer potion or Super Restore" },

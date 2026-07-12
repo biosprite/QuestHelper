@@ -21,11 +21,11 @@ return {
     { name = "Combat equipment" },
     { id = 10595, name = "Clockwork suit (given to you if you don't have it)" },
     { id = 7159, name = "Insulated boots" },
-    { name = "Ice cooler (Needed as an item, Ice shaker will not work)" },
-    { name = "50 Flickering energy" },
-    { name = "50 Bright energy" },
-    { name = "50 Sparkling energy" },
-    { name = "50 Gleaming energy" },
+    { id = 6696, name = "Ice cooler (Needed as an item, Ice shaker will not work)" },
+    { id = 29314, name = "50 Flickering energy" },
+    { id = 29315, name = "50 Bright energy" },
+    { id = 29317, name = "50 Sparkling energy" },
+    { id = 29318, name = "50 Gleaming energy" },
     { name = "8-12 free backpack spaces" }
   },
   recommended = {
@@ -35,7 +35,7 @@ return {
       {
         name = "Pollnivneach teleportation methods (e.g. Chipped Teleport to house tablets, Ring of slaying teleport to Sumona, or a Pollnivneach Teleport scroll), or the Bandit Camp lodestone unlocked"
       },
-      {
+      { id = 772,
         name = "Ardougne easy achievements for quick teleports to Chuck using the Kandarin monastery Teleport spell, or Clocktower Teleport scrolls, or Dramen staff or Lunar staff for access to the fairy ring code DJP"
       },
       { name = "A charged Enchanted lyre, for immediate access to the market in Rellekka" }

@@ -25,17 +25,17 @@ return {
     {
       name = "Two sets of mourner gear - you will lose one set during the quest, but the gear is easier to obtain once the quest has been started."
     },
-    { name = "New key (may be stored on a steel key ring)" },
+    { id = 6104, name = "New key (may be stored on a steel key ring)" },
     { id = 6083, name = "Tarnished key" },
     { name = "Access to Death altar (talisman, tiara, wicked hood)" },
-    { name = "Colour wheel" },
-    { name = "Notes" },
-    { name = "Crystal trinket" }
+    { id = 6638, name = "Colour wheel" },
+    { id = 15343, name = "Notes" },
+    { id = 6653, name = "Crystal trinket" }
   },
   recommended = {
     items = {
       { name = "Food and prayer potions" },
-      { name = "Crystal teleport seed or Tirannwn quiver 1 to teleport to Lletya" },
+      { id = 6103, name = "Crystal teleport seed or Tirannwn quiver 1 to teleport to Lletya" },
       { name = "Dave's spellbook to quickly teleport to West Ardougne" },
       { name = "Weapon to defend against level 95 Shadows (100 life points)" },
       { name = "Some toad crunchies for the gnome" }

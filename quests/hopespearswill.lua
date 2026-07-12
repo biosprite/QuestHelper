@@ -20,7 +20,7 @@ return {
     { id = 552, name = "Ghostspeak amulet" },
     { id = 4657, name = "Ring of Visibility" },
     { name = "Goblin potion" },
-    { name = "Dramen or lunar staff" },
+    { id = 9084, name = "Dramen or lunar staff" },
     {
       id = -1,
       name = "Food and potions to defeat 5 enemies without armour, weapons, or magic",
@@ -29,7 +29,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Plain of mud sphere or charged Skills necklace" },
+      { id = 11794, name = "Plain of mud sphere or charged Skills necklace" },
       { id = -1, name = "90+ combat", quantity = -1 }
     }
   },

@@ -35,7 +35,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Steel bar or Clockwork" },
+    { oneOf = { { id = 2353, name = "Steel bar" }, { id = 8792, name = "Clockwork" } }, name = "Steel bar or Clockwork" },
     { id = 2359, name = "Mithril bar" },
     { id = 8778, name = "2 Oak planks" }
   },

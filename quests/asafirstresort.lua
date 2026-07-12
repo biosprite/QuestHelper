@@ -15,19 +15,19 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Box trap" },
-    { name = "Bird snare" },
-    { name = "8 Achey Tree Logs (can be obtained during quest)" },
-    { name = "26 Eucalyptus Logs (can be obtained during quest)" },
+    { id = 10008, name = "Box trap" },
+    { id = 10006, name = "Bird snare" },
+    { id = 2862, name = "8 Achey Tree Logs (can be obtained during quest)" },
+    { id = 12581, name = "26 Eucalyptus Logs (can be obtained during quest)" },
     { id = 2876, name = "2 Raw Chompy" },
-    { name = "8 Stripy feathers (can be obtained during quest)" },
-    { name = "8 Larupia Furs or Tatty Larupia Furs" },
-    { name = "4 Wolf Bones (can be obtained during quest)" },
-    { name = "11-14 Fever Grass (can be obtained during quest)" },
-    { name = "7-11 Lavender (can be obtained during quest)" },
-    { name = "6 Primweed (can be obtained during quest)" },
-    { name = "6 Stinkbloom (can be obtained during quest)" },
-    { name = "8-12 tansymum (can be obtained during quest)" },
+    { id = 10087, name = "8 Stripy feathers (can be obtained during quest)" },
+    { oneOf = { { id = 10095, name = "Larupia Furs", quantity = 8 }, { id = 10093, name = "Tatty Larupia Furs" } }, name = "8 Larupia Furs or Tatty Larupia Furs" },
+    { id = 2859, name = "4 Wolf Bones (can be obtained during quest)" },
+    { id = 12574, name = "11-14 Fever Grass (can be obtained during quest)" },
+    { id = 12572, name = "7-11 Lavender (can be obtained during quest)" },
+    { id = 12588, name = "6 Primweed (can be obtained during quest)" },
+    { id = 12590, name = "6 Stinkbloom (can be obtained during quest)" },
+    { id = 12576, name = "8-12 tansymum (can be obtained during quest)" },
     {
       name = "4x spears, for irons, bone spears can be used. at 600 gp ea or bronze spears from warriors guild at 1.6k each"
     }

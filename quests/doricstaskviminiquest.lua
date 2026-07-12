@@ -20,12 +20,12 @@ return {
     }
   },
   itemsRequired = {
-    { name = "16 orikalkum bars" }
+    { id = 44838, name = "16 orikalkum bars" }
   },
   recommended = {
     items = {
       { name = "Activated Falador lodestone" },
-      { name = "Enchanted lyre or Rellekka tablet (or just the Fremennik Province lodestone)" }
+      { oneOf = { { id = 3690, name = "Enchanted lyre" }, { id = 18812, name = "Rellekka tablet" } }, name = "Enchanted lyre or Rellekka tablet (or just the Fremennik Province lodestone)" }
     }
   },
   rewards = { other = { "8,000 Smithing XP", "24,000 charges on the Gofannon amulet" } },

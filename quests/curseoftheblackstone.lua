@@ -18,22 +18,13 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Uncut dragonstone" },
+    { id = 1631, name = "Uncut dragonstone" },
     { id = 954, name = "Rope" },
     { name = "Raw fish" },
-    { name = "Law rune" },
-    { name = "Any set of equipment that allows access to the Black Knights' Fortress" },
-    { name = "Bronze med helm and iron chainbody" },
-    {
-      name = "Black full helm, black platebody, and black platelegs (all variants work, including trimmed, gold-trimmed, heraldic, and bugged)"
-    },
-    { name = "Elite black helm, elite black platebody, and elite black platelegs" },
-    { name = "Dagon'hai hat, Dagon'hai robe top, and Dagon'hai robe bottom" },
-    {
-      name = "Black Knight captain's helm, Black Knight captain's cuirass, and Black Knight captain's gown (the override version works)"
-    },
+    { id = 563, name = "Law rune" },
+    "blackKnightsFortressDisguise",
     { name = "Cosmetic overrides will prevent access to the Black Knight's Fortress" },
-    {
+    { id = 6697,
       name = "Pat of butter (optional, not needed if picking or breaking the locks on Tessa's manacles)"
     }
   },
@@ -43,7 +34,7 @@ return {
       { name = "Ring of kinship for teleporting to Daemonheim" },
       { name = "Arc journal for teleporting to The Arc" },
       { id = 6465, name = "Ring of Charos (a)" },
-      {
+      { id = 34808,
         name = "Means of teleportation to reach Adamant Dragon Dungeon, e.g., Dungeoneering cape or Dragon trinkets"
       },
       { name = "The Heart teleport or Desert amulet 2, 3, or 4" },
@@ -51,7 +42,7 @@ return {
       { name = "Dragonkin Laboratory teleport for quick access to the Dragonkin Laboratory" },
       { name = "Shadow Reef teleport for quick access to The Shadow Reef" },
       { name = "Wilderness sword for quick access to Edgeville" },
-      {
+      { id = 31095,
         name = "Mask of the Yellow Wyrm or quick teleport to Kharid-et Dig Site for quick teleport to the Citharede Abbey"
       },
       { name = "2 Archaeology teleports for quick access to the Black Knight's Base" },

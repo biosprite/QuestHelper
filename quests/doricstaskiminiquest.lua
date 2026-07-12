@@ -13,7 +13,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "4 iron bars or an iron full helm and 2 iron bars" }
+    { id = 2351, name = "4 iron bars or an iron full helm and 2 iron bars" }
   },
   recommended = {
     items = {

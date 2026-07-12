@@ -16,16 +16,16 @@ return {
     }
   },
   itemsRequired = {
-    { name = "152 cosmic runes" },
-    { name = "52 astral runes" },
-    { name = "Wizard Blizzard or Premade Wizard Blizzard" }
+    { id = 564, name = "152 cosmic runes" },
+    { id = 9075, name = "52 astral runes" },
+    { oneOf = { { id = 2054, name = "Wizard Blizzard" }, { id = 2040, name = "Premade Wizard Blizzard" } }, name = "Wizard Blizzard or Premade Wizard Blizzard" }
   },
   recommended = {
     items = {
-      { name = "Wicked hood or other means of teleporting to the Wizards' Tower" },
+      { id = 22332, name = "Wicked hood or other means of teleporting to the Wizards' Tower" },
       { name = "Stardust will teleport you directly to Wizard Rosalina" },
-      { name = "Memory strand or other means of teleporting to Piscatoris" },
-      { name = "'Chipped' Watchtower teleport or other means of teleporting to the Observatory" },
+      { id = 39486, name = "Memory strand or other means of teleporting to Piscatoris" },
+      { id = 42610, name = "'Chipped' Watchtower teleport or other means of teleporting to the Observatory" },
       { name = "Leela's favour will teleport you near Desert goebie camp" }
     }
   },

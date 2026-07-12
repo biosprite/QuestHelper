@@ -9,7 +9,7 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Logs (can be acquired during the quest)" }
+    { id = 1511, name = "Logs (can be acquired during the quest)" }
   },
   rewards = {
     other = { "500 Thieving XP", "Access to the thieves' guild", "Thieves' guild literature", "Ability to collect hanky points" }

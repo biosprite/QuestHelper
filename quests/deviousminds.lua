@@ -29,7 +29,7 @@ return {
     items = {
       { id = 14759, name = "Falador Teleports", quantity = 2 },
       { id = 19480, name = "Lumberyard Teleports", quantity = 3 },
-      { name = "Amulet of Glory (Teleports to Port Sarim and Edgeville)" }
+      { id = 1704, name = "Amulet of Glory (Teleports to Port Sarim and Edgeville)" }
     }
   },
   rewards = {

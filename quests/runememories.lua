@@ -13,7 +13,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Wicked hood or a traveller's necklace for quick teleports to the Wizards' Tower" }
+      { id = 22332, name = "Wicked hood or a traveller's necklace for quick teleports to the Wizards' Tower" }
     }
   },
   rewards = {

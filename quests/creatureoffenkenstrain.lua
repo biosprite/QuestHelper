@@ -23,7 +23,7 @@ return {
     { id = 1734, name = "Thread", quantity = 5 },
     { id = 952, name = "Spade" },
     { id = 995, name = "Coins at least", quantity = 100 },
-    { name = "33 Magic and runes to cast telegrab, or 50 coins" },
+    { id = 995, name = "33 Magic and runes to cast telegrab, or 50 coins" },
     {
       id = -1,
       name = "Armour and weapons defeat a level 51 monster and run past level 72 monsters",

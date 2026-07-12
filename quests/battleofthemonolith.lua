@@ -24,7 +24,7 @@ return {
   },
   recommended = {
     items = {
-      { name = "Archaeology journal (For easy teleport to the start & replays of the quest)" },
+      { id = 49429, name = "Archaeology journal (For easy teleport to the start & replays of the quest)" },
       {
         name = "TokKul-Zo (For quick teleport to the TzHaar City during the third battle of the quest)"
       },

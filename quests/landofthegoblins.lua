@@ -37,10 +37,10 @@ return {
       { id = 10972, name = "Dorgesh-Kaan sphere", quantity = 2 },
       { id = 772, name = "Dramen staff" },
       { id = 11113, name = "Skills necklace", quantity = 3 },
-      { name = "Combat bracelet" },
+      { id = 11126, name = "Combat bracelet" },
       { id = -1, name = "Lumbridge teleport", quantity = 2 },
       { name = "Draynor Village teleport", quantity = 2 },
-      { name = "Explorer's ring 3 or 4" }
+      { id = 13562, name = "Explorer's ring 3 or 4" }
     }
   },
   rewards = {

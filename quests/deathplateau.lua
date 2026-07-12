@@ -9,7 +9,7 @@ return {
     { id = 2028, name = "Premade blurb' sp." },
     { id = 2351, name = "Iron bar" },
     { id = 2309, name = "Bread (UNNOTED)", quantity = 10 },
-    { name = "Trout (UNNOTED)", quantity = 10 }
+    { id = 333, name = "Trout (UNNOTED)", quantity = 10 }
   },
   recommended = {
     items = {

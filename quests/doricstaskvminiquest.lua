@@ -20,13 +20,13 @@ return {
     }
   },
   itemsRequired = {
-    { name = "12 rune bars" },
-    { name = "20 steel bars or 4 steel platebodies" }
+    { id = 2363, name = "12 rune bars" },
+    { oneOf = { { id = 2353, name = "steel bars", quantity = 20 }, { id = 45462, name = "steel platebodies", quantity = 4 } }, name = "20 steel bars or 4 steel platebodies" }
   },
   recommended = {
     items = {
-      { name = "Falador Teleport or activated Falador lodestone" },
-      {
+      { id = 8009, name = "Falador Teleport or activated Falador lodestone" },
+      { id = 8011,
         name = "Ardougne Teleport or activated Ardougne lodestone; optionally, the Kandarin monastery Teleport can be used after completing the easy Ardougne achievements."
       }
     }

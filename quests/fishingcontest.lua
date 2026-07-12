@@ -6,14 +6,14 @@ return {
   tracker = { start = 0, var = "FISHINGCOMPO" },
   itemsRequired = {
     { id = 995, name = "Coins", quantity = 5 },
-    { name = "Red Vine Worm" },
+    { id = 25, name = "Red Vine Worm" },
     { id = 1550, name = "Garlic" },
     { id = 952, name = "Spade" },
     { id = 307, name = "Fishing Rod" }
   },
   recommended = {
     items = {
-      { name = "Combat Bracelet" },
+      { id = 11126, name = "Combat Bracelet" },
       { id = 14763, name = "Camelot Teleport" }
     }
   },

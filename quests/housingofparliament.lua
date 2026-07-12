@@ -9,9 +9,9 @@ return {
     }
   },
   itemsRequired = {
-    { name = "2 buckets of water" },
-    { name = "King Worm" },
-    { name = "beetle bits" },
+    { id = 1929, name = "2 buckets of water" },
+    { id = 2162, name = "King Worm" },
+    { id = 12127, name = "beetle bits" },
     { name = "2 nail meat of any type" },
     { name = "raw or cooked ghostly sole" }
   },

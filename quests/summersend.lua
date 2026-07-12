@@ -19,10 +19,8 @@ return {
     }
   },
   itemsRequired = {
-    {
-      name = "Ghostspeak amulet or Cramulet (unless the player has claimed the reward for completing the Morytania hard achievements)"
-    },
-    { name = "Jennica's ring" },
+    { oneOf = { { id = 552, name = "Ghostspeak amulet" }, { id = 20064, name = "Cramulet" } }, name = "Ghostspeak amulet or Cramulet (unless the player has claimed the reward for completing the Morytania hard achievements)" },
+    { id = 13566, name = "Jennica's ring" },
     { name = "At least 1 Summoning pouch made with a Blue charm" }
   },
   recommended = {

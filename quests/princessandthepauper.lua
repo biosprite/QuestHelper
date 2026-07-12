@@ -14,13 +14,13 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Raw salmon" },
+    { id = 331, name = "Raw salmon" },
     { name = "Raw meat (obtainable during the quest)" },
     { id = 2347, name = "Hammer (Toolbelt doesnt work)" },
-    { name = "2 Wooden frames" },
+    { id = 54452, name = "2 Wooden frames" },
     { id = 960, name = "6 Planks" },
     { id = 1539, name = "10 Steel nails" },
-    { name = "2 Bolts of cloth" },
+    { id = 8790, name = "2 Bolts of cloth" },
     { id = 1737, name = "2 Wool" },
     { id = 1921, name = "A bowl of water" }
   },

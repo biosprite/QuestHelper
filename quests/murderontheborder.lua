@@ -16,8 +16,8 @@ return {
     }
   },
   itemsRequired = {
-    { name = "6 stone wall segments" },
-    { name = "12 willow frames" },
+    { id = 54460, name = "6 stone wall segments" },
+    { id = 54848, name = "12 willow frames" },
     { name = "24 limestone bricks for Hardcore Ironmen" },
     { name = "144 willow planks for Hardcore Ironmen" }
   },

@@ -31,7 +31,7 @@ return {
       { name = "75 Combat or higher, unless you're particularly good at combat" },
       { name = "Combat equipment" },
       { name = "Food" },
-      { name = "Potions" },
+      { id = 2394, name = "Potions" },
       { name = "Beast of Burden or healing Summoning familiar" },
       { name = "Standard prayer book active, or Restore Potions or Super Restores" }
     }

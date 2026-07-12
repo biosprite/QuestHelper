@@ -27,21 +27,21 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Ring of life (or gold ore, diamond, 10 earth runes and 1 cosmic rune)" },
-    { name = "Darklight" },
-    { name = "Zombie mask" },
-    { name = "Zombie shirt" },
-    { name = "Zombie trousers" },
-    { name = "Zombie gloves" },
-    { name = "Zombie boots" },
+    { id = 2570, name = "Ring of life (or gold ore, diamond, 10 earth runes and 1 cosmic rune)" },
+    { id = 6746, name = "Darklight" },
+    { id = 7594, name = "Zombie mask" },
+    { id = 7592, name = "Zombie shirt" },
+    { id = 7593, name = "Zombie trousers" },
+    { id = 7595, name = "Zombie gloves" },
+    { id = 7596, name = "Zombie boots" },
     { name = "The cosmetic override reward from the quest series also works." },
     { name = "After starting a new replay, these items are either given or not necessary:" },
-    { name = "2 Vials of water" },
+    { id = 227, name = "2 Vials of water" },
     { id = 1957, name = "Onion" },
-    { name = "Mithril grapple (toolbelt doesn't work)" },
-    { name = "Mithril crossbow (toolbelt doesn't work)" },
+    { id = 9419, name = "Mithril grapple (toolbelt doesn't work)" },
+    { id = 9181, name = "Mithril crossbow (toolbelt doesn't work)" },
     { id = 1523, name = "Lockpick" },
-    { name = "3 Vials of red mist" }
+    { id = 34419, name = "3 Vials of red mist" }
   },
   enemies = {
     { name = "2 Armoured zombie (level 42)" },

@@ -5,7 +5,7 @@ return {
   questPoints = 1,
   recommended = {
     items = {
-      { name = "12 Crafting or 10 limestone bricks" }
+      { id = 3420, name = "12 Crafting or 10 limestone bricks" }
     }
   },
   enemies = {

@@ -17,7 +17,7 @@ return {
     { id = 952, name = "Spade" },
     { id = 954, name = "Rope" },
     { id = 294, name = "Glarial's pebble (obtainable in quest)" },
-    { name = "Key (obtainable in quest)" }
+    { id = 423, name = "Key (obtainable in quest)" }
   },
   recommended = {
     items = {

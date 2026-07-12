@@ -43,11 +43,11 @@ return {
   recommended = {
     items = {
       { name = "Combat equipment and food" },
-      {
+      { id = 27094,
         name = "Heart of Gielinor quick access; such as The Heart teleport or a desert amulet 2 or above"
       },
-      { name = "Armadyl's tower quick access; an Armadylean token or clan vexillum" },
-      {
+      { id = 20709, name = "Armadyl's tower quick access; an Armadylean token or clan vexillum" },
+      { id = 28927,
         name = "Black Knight's Fortress quick access; a charged wicked hood, mind altar teleport or a Skull of Remembrance"
       }
     }
