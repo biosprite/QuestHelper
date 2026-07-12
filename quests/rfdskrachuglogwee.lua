@@ -14,12 +14,43 @@ return {
     }
   },
   itemsRequired = {
-    { name = "Any axe" },
+    {
+      name = "Any axe",
+      oneOf = {
+        { id = 1351, name = "Bronze hatchet" },
+        { id = 1349, name = "Iron hatchet" },
+        { id = 1353, name = "Steel hatchet" },
+        { id = 1361, name = "Black hatchet" },
+        { id = 1355, name = "Mithril hatchet" },
+        { id = 1357, name = "Adamant hatchet" },
+        { id = 1359, name = "Rune hatchet" },
+        { id = 6739, name = "Dragon hatchet" },
+        { id = 32645, name = "Crystal hatchet" },
+        { id = 14108, name = "Sacred clay hatchet" },
+        { id = 14100, name = "Volatile clay hatchet" },
+        { id = 13661, name = "Inferno adze" }
+      }
+    },
     { id = 2876, name = "Raw chompy" },
     { id = 7225, name = "Iron spit" },
     { id = 1511, name = "Any log to burn" },
     { id = 590, name = "Tinderbox" },
-    { name = "Any pickaxe" },
+    {
+      name = "Any pickaxe",
+      oneOf = {
+        { id = 1265, name = "Bronze pickaxe" },
+        { id = 1267, name = "Iron pickaxe" },
+        { id = 45467, name = "Steel pickaxe" },
+        { id = 45494, name = "Mithril pickaxe" },
+        { id = 45521, name = "Adamant pickaxe" },
+        { id = 45548, name = "Rune pickaxe" },
+        { id = 15259, name = "Dragon pickaxe" },
+        { id = 32646, name = "Crystal pickaxe" },
+        { id = 29522, name = "Imcando pickaxe" },
+        { id = 14107, name = "Sacred clay pickaxe" },
+        { id = 14099, name = "Volatile clay pickaxe" }
+      }
+    },
     { id = 2871, name = "Ogre bellows" },
     { id = 1759, name = "Balls of wool" },
     { name = "Ogre bow + ogre arrows" }
@@ -54,13 +85,44 @@ return {
     },
     {
       requirements = {
-        { name = "Any axe" },
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" }
+          }
+        },
         { id = 1511, name = "Any log to burn" },
         { id = 590, name = "Tinderbox" },
         { id = 2876, name = "Raw chompy" },
         { id = 7225, name = "Iron spit" },
         { name = "Ogre bow + ogre arrows" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" }
+          }
+        },
         { id = 2871, name = "Ogre bellows" },
         { id = 1759, name = "Balls of wool" }
       },
@@ -84,7 +146,22 @@ return {
     {
       requirements = {
         { name = "Ogre bow + ogre arrows" },
-        { name = "Any pickaxe" },
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" }
+          }
+        },
         { id = 2871, name = "Ogre bellows" },
         { id = 1759, name = "Balls of wool" }
       },

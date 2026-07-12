@@ -26,7 +26,23 @@ return {
     { id = 6696, name = "Ice coolers", quantity = 10 },
     { id = 6664, name = "Fishing explosive", quantity = 10 },
     { id = 4156, name = "Mirror shield" },
-    { name = "Any axe" }
+    {
+      name = "Any axe",
+      oneOf = {
+        { id = 1351, name = "Bronze hatchet" },
+        { id = 1349, name = "Iron hatchet" },
+        { id = 1353, name = "Steel hatchet" },
+        { id = 1361, name = "Black hatchet" },
+        { id = 1355, name = "Mithril hatchet" },
+        { id = 1357, name = "Adamant hatchet" },
+        { id = 1359, name = "Rune hatchet" },
+        { id = 6739, name = "Dragon hatchet" },
+        { id = 32645, name = "Crystal hatchet" },
+        { id = 14108, name = "Sacred clay hatchet" },
+        { id = 14100, name = "Volatile clay hatchet" },
+        { id = 13661, name = "Inferno adze" }
+      }
+    }
   },
   recommended = {
     items = {
@@ -87,7 +103,23 @@ return {
     },
     {
       requirements = {
-        { name = "Any axe" }
+        {
+          name = "Any axe",
+          oneOf = {
+            { id = 1351, name = "Bronze hatchet" },
+            { id = 1349, name = "Iron hatchet" },
+            { id = 1353, name = "Steel hatchet" },
+            { id = 1361, name = "Black hatchet" },
+            { id = 1355, name = "Mithril hatchet" },
+            { id = 1357, name = "Adamant hatchet" },
+            { id = 1359, name = "Rune hatchet" },
+            { id = 6739, name = "Dragon hatchet" },
+            { id = 32645, name = "Crystal hatchet" },
+            { id = 14108, name = "Sacred clay hatchet" },
+            { id = 14100, name = "Volatile clay hatchet" },
+            { id = 13661, name = "Inferno adze" }
+          }
+        }
       },
       steps = { "killJogre", "enterBrimhavenDungeon", "killMossGiant", "killFireGiant" },
       name = "Karamja bones"

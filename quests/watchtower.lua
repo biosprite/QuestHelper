@@ -100,7 +100,22 @@ return {
         { id = 233, name = "Pestle and mortar" },
         { id = 530, name = "Bat bones" },
         { id = 2398, name = "Cave nightshade" },
-        { name = "Any pickaxe" }
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" }
+          }
+        }
       },
       steps = {
         "talkToWizardAgainEnclave",

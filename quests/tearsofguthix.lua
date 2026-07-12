@@ -18,7 +18,22 @@ return {
     { id = 4702, name = "Sapphire lantern" },
     { id = 590, name = "Tinderbox" },
     { id = 1755, name = "Chisel" },
-    { name = "Any pickaxe" }
+    {
+      name = "Any pickaxe",
+      oneOf = {
+        { id = 1265, name = "Bronze pickaxe" },
+        { id = 1267, name = "Iron pickaxe" },
+        { id = 45467, name = "Steel pickaxe" },
+        { id = 45494, name = "Mithril pickaxe" },
+        { id = 45521, name = "Adamant pickaxe" },
+        { id = 45548, name = "Rune pickaxe" },
+        { id = 15259, name = "Dragon pickaxe" },
+        { id = 32646, name = "Crystal pickaxe" },
+        { id = 29522, name = "Imcando pickaxe" },
+        { id = 14107, name = "Sacred clay pickaxe" },
+        { id = 14099, name = "Volatile clay pickaxe" }
+      }
+    }
   },
   rewards = {
     questPoints = 0,
@@ -32,7 +47,22 @@ return {
         { id = 4702, name = "Sapphire lantern" },
         { id = 590, name = "Tinderbox" },
         { id = 1755, name = "Chisel" },
-        { name = "Any pickaxe" }
+        {
+          name = "Any pickaxe",
+          oneOf = {
+            { id = 1265, name = "Bronze pickaxe" },
+            { id = 1267, name = "Iron pickaxe" },
+            { id = 45467, name = "Steel pickaxe" },
+            { id = 45494, name = "Mithril pickaxe" },
+            { id = 45521, name = "Adamant pickaxe" },
+            { id = 45548, name = "Rune pickaxe" },
+            { id = 15259, name = "Dragon pickaxe" },
+            { id = 32646, name = "Crystal pickaxe" },
+            { id = 29522, name = "Imcando pickaxe" },
+            { id = 14107, name = "Sacred clay pickaxe" },
+            { id = 14099, name = "Volatile clay pickaxe" }
+          }
+        }
       },
       steps = {
         "enterSwamp",
