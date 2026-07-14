@@ -2,6 +2,12 @@
 local Class = require("lib/class")
 local Requirement = require("lib/requirements/requirement")
 
+---@class (exact) ZoneRequirement: Requirement
+---@field super Requirement
+---@field new fun(...): ZoneRequirement
+---@field zones Zone[]
+---@field zone Zone
+---@field checkNotIn boolean
 local ZoneRequirement = Class(Requirement)
 
 function ZoneRequirement:init(...)

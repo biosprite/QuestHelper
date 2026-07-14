@@ -5,9 +5,12 @@ local VarCache = require("lib/game/varcache")
 
 ---@class (exact) VarRequirement: Requirement
 ---@field super Requirement
+---@field new fun(...): VarRequirement
 ---@field getter fun(...): any
 ---@field value integer | string
 ---@field op string
+---@field varName string?
+---@field bit integer?
 local VarRequirement = Class(Requirement)
 
 local function compare(actual, expected, op)

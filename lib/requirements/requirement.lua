@@ -6,6 +6,7 @@ local Class = require("lib/class")
 ---@field tooltip string
 ---@field conditionToHide any?
 ---@field considerForFilter boolean
+---@field register fun(self: Requirement,ref: string?)?
 ---@field private _mustBeActive boolean?
 ---@field private _talkerName string?
 ---@field private _showConds any[]? -- TODO: figure these out
@@ -16,7 +17,6 @@ function Requirement:init(text)
   self.text = text or ""
 
   self.conditionToHide = nil
-
   self.considerForFilter = true
 end
 

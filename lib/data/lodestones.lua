@@ -1,5 +1,6 @@
 local Lodestones = {}
 
+-- stylua: ignore
 Lodestones.list = {
     { name = "Burthorpe",       x = 2899, z = 3545 },
     { name = "Lumbridge",       x = 3233, z = 3221 },
@@ -26,16 +27,18 @@ Lodestones.list = {
 }
 
 function Lodestones.nearestTo(coord)
-    if type(coord) ~= "table" then return nil end
-    local x, z = coord.x, coord.z or coord.y
-    if type(x) ~= "number" or type(z) ~= "number" then return nil end
-    if z >= 6400 then return nil end
-    local best, bestD
-    for _, l in ipairs(Lodestones.list) do
-        local d = math.max(math.abs(x - l.x), math.abs(z - l.z))
-        if bestD == nil or d < bestD then best, bestD = l, d end
+  if type(coord) ~= "table" then return nil end
+  local x, z = coord.x, coord.z or coord.y
+  if type(x) ~= "number" or type(z) ~= "number" then return nil end
+  if z >= 6400 then return nil end
+  local best, bestD
+  for _, l in ipairs(Lodestones.list) do
+    local d = math.max(math.abs(x - l.x), math.abs(z - l.z))
+    if bestD == nil or d < bestD then
+      best, bestD = l, d
     end
-    return best, bestD
+  end
+  return best, bestD
 end
 
 return Lodestones

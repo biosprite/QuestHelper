@@ -8,4 +8,4 @@ call_parentheses = "Always"
 collapse_simple_statement = "Always"
 
 [sort_requires]
-enabled = false              
+enabled = true
