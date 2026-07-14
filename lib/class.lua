@@ -1,22 +1,23 @@
--- Minimal single-inheritance class helper.
+---Minimal single-inheritance class helper.
+---@generic T
+---@param base? T
+---@return T
 local function Class(base)
-    local cls = {}
-    cls.__index = cls
+  local cls = {}
+  cls.__index = cls
 
-    if base then
-        setmetatable(cls, { __index = base })
-        cls.super = base
-    end
+  if base then
+    setmetatable(cls, { __index = base })
+    cls.super = base
+  end
 
-    function cls.new(...)
-        local self = setmetatable({}, cls)
-        if self.init then
-            self:init(...)
-        end
-        return self
-    end
+  function cls.new(...)
+    local self = setmetatable({}, cls)
+    if self.init then self:init(...) end
+    return self
+  end
 
-    return cls
+  return cls
 end
 
 return setmetatable({}, { __call = function(_, base) return Class(base) end })
