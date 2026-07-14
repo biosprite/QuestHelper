@@ -6,17 +6,18 @@ local VarCache = require("lib/game/varcache")
 ---@field name string
 ---@field steps table<integer, QuestStep>
 ---@field topStep QuestStep
----@field currentVar var
 ---@field tickCallbacks fun()[]
----@field eventRequirements any[] -- TODO
----@field questVarName string?
----@field questVarId string?
----@field questVar var?
+---@field eventRequirements Requirement[]
+---@field questTypeName string
+---@field questType QuestType
+---@field singleStep QuestStep?
+---@field currentVar VarType?
+---@field masterQuestVar VarType?
 ---@field varEventSourced boolean?
 ---@field manualNav boolean?
 ---@field private _initialized boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
----@field private _keyIndex integer[] A reverse lookup for _stepKeys
+---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
 ---@field private _saveKey string?
 ---@field private _overrideIdx integer? If set, will always advance to this step
 ---@field private _pendingDeltas any[]
@@ -46,18 +47,12 @@ function QuestHelper:loadStep() return nil end
 function QuestHelper:getPanels() return {} end
 
 function QuestHelper:getVar()
-  if self.questVarName then
-    local v = VarCache.valueByName(self.questVarName)
-    if v then return v end
-  end
+  local vars = self.questType and self.questType.masterQuestVars
+  if not vars or #vars ~= 1 then return nil end
 
-  if self.questVarId then
-    local v = VarCache.get(self.questVarId)
-    if v then return v end
-  end
+  self.masterQuestVar = self.questType.masterQuestVars[1].varPlayer
 
-  if self.questVar and (self.varEventSourced or not VARS_DISABLED) then return self.questVar end
-  return 0
+  return self.masterQuestVar
 end
 
 function QuestHelper:getItemRequirements() return {} end
@@ -148,8 +143,7 @@ function QuestHelper:discoverEventRequirements()
     initial[#initial + 1] = r
   end
 
-  local addReq
-  addReq = function(req)
+  local function addReq(req)
     if type(req) ~= "table" or reqSeen[req] then return end
     reqSeen[req] = true
     if type(req.parts) == "table" then
@@ -171,8 +165,7 @@ function QuestHelper:discoverEventRequirements()
     -- end
   end
 
-  local walkStep
-  walkStep = function(s)
+  local function walkStep(s)
     if type(s) ~= "table" or stepSeen[s] then return end
     stepSeen[s] = true
     if type(s.requirements) == "table" then
@@ -209,10 +202,9 @@ local DELTA_CAP = 60
 
 function QuestHelper:_collectStart()
   self._pendingDeltas = {}
-  local sq = self
 
   Event.VarTransmit.Subscribe("questhelper:dqcollect", function(e)
-    local pending = sq._pendingDeltas
+    local pending = self._pendingDeltas
     local id = e and e.var and e.var.id
     if pending and id and #pending < DELTA_CAP then
       pending[#pending + 1] = tostring(id)
@@ -254,17 +246,10 @@ function QuestHelper:_topFor(v)
   return nil
 end
 
-function QuestHelper:_idxForVar(v)
-  for i, k in ipairs(self._stepKeys or {}) do
-    if k == v then return i end
-  end
-  return nil
-end
-
 function QuestHelper:advance(delta)
   local keys = self._stepKeys
   if not keys or #keys == 0 then return end
-  local cur = self._overrideIdx or self:_idxForVar(self:getVar()) or 0
+  local cur = self._overrideIdx or self._keyIndex[self:getVar()] or 0
   local i = math.max(1, math.min(#keys, cur + (delta or 1)))
   if i == cur then return end
   self:_collectFlush("k" .. tostring(keys[math.max(cur, 1)]), "k" .. tostring(keys[i]), delta or 1)
@@ -275,7 +260,7 @@ end
 
 function QuestHelper:stepPos()
   local keys = self._stepKeys or {}
-  return self._overrideIdx or self:_idxForVar(self:getVar()) or 0, #keys
+  return self._overrideIdx or self._keyIndex[self:getVar()] or 0, #keys
 end
 
 function QuestHelper:tick()

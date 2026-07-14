@@ -1,8 +1,11 @@
--- WidgetRequirement — "is this text showing on an interface?" — READY PER CASE.
+-- WidgetRequirement: "is this text showing on an interface?"
 local Class = require("lib/class")
 local Requirement = require("lib/requirements/requirement")
 local IfaceWalk = require("lib/render/ifacewalk")
 
+---@class (exact) WidgetRequirement: Requirement
+---@field super Requirement
+---@field new fun(...): WidgetRequirement
 local WidgetRequirement = Class(Requirement)
 require("lib/requirements/tolerant").apply(WidgetRequirement, Requirement)
 
