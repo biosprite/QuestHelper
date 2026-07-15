@@ -16,6 +16,8 @@ function QuestStep:init(helper, text)
   self.id = nil
 end
 
+function QuestStep:refresh() end
+
 function QuestStep:getActiveText()
   local t = (type(self.text) == "table") and self.text[1] or nil
   if t ~= nil and t ~= "" then return t end

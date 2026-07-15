@@ -1,20 +1,34 @@
 -- QuestManager: top-level controller wiring quests to client events.
 local Class = require("lib/class")
-local Overlay = require("lib/render/overlay")
-local WidgetHighlight = require("lib/render/widgethighlight")
-local InvHighlight = require("lib/render/invhighlight")
-local Sidebar = require("lib/ui/sidebar")
 local Console = require("lib/dev/console")
 local InvFinder = require("lib/dev/invfinder")
+local InvHighlight = require("lib/render/invhighlight")
+local Overlay = require("lib/render/overlay")
+local Sidebar = require("lib/ui/sidebar")
+local WidgetHighlight = require("lib/render/widgethighlight")
 
 local Containers = require("lib/game/containers")
-local VarCache = require("lib/game/varcache")
 local ItemReq = require("lib/requirements/item")
+local VarCache = require("lib/game/varcache")
 
 local SAVE_KEY = "activeQuest"
 
 ---@class (exact) QuestManager
----@field quests Quest
+---@field quests Quest[]
+---@field active QuestSpec?
+---@field started boolean
+---@field overlay Overlay
+---@field widget WidgetHighlight
+---@field invhl InvHighlight
+---@field surveyor any?
+---@field sidebar Sidebar
+---@field console Console
+---@field debug boolean
+---
+---@field private _dwellTile any?
+---@field private _dwellHeld number
+---@field private _dwellSeen any[]
+---@field private _dwellCount number
 local QuestManager = Class()
 
 function QuestManager:init()
@@ -63,9 +77,11 @@ function QuestManager:loadRoster(roster)
 end
 
 function QuestManager:instantiate(entry)
-  if entry == nil then return nil end
-  if entry.module == nil and entry.data == nil and entry.quest == nil then return entry end
+  if not entry then return nil end
+  if not entry.module and not entry.data and not entry.quest then return entry end
+
   if entry._helper then return entry._helper end
+
   local ok, q = pcall(function()
     if entry.data then return require("lib/core/dataquest").new(require(entry.data)) end
     if entry.quest then return require("lib/core/questspec").new(require(entry.quest)) end
@@ -97,7 +113,7 @@ end
 function QuestManager:selectQuest(idx)
   local entry = self.quests[idx]
   local q = self:instantiate(entry)
-  if q == nil then return end
+  if not q then return end
   self:stopActive()
   self.active = q
   self.started = false
@@ -117,13 +133,13 @@ function QuestManager:selectByName(name)
 end
 
 function QuestManager:startActive()
-  if self.active and not self.started then
-    local ok, err = pcall(function() self.active:start() end)
-    if ok then
-      self.started = true
-    elseif log then
-      log("[quest-helper] failed to start quest: " .. tostring(err))
-    end
+  if not self.active or self.started then return end
+
+  local ok, err = pcall(function() self.active:start() end)
+  if ok then
+    self.started = true
+  elseif log then
+    log("[quest-helper] failed to start quest: " .. tostring(err))
   end
 end
 

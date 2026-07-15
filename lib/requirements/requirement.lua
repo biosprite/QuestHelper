@@ -20,6 +20,10 @@ function Requirement:init(text)
   self.considerForFilter = true
 end
 
+function Requirement:register(_) end
+function Requirement:unregister(_) end
+function Requirement:reset() end
+
 function Requirement:check() return true end
 
 function Requirement:getDisplayText() return self.text end
@@ -69,6 +73,7 @@ function Requirement:showConditioned(...)
   self._showConds = { ... }
   return self
 end
+
 function Requirement:hideConditioned(...)
   self._hideConds = { ... }
   return self

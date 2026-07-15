@@ -2,29 +2,42 @@
 local Class = require("lib/class")
 local IfaceWalk = require("lib/render/ifacewalk")
 
+---@class (exact) WidgetHighlight
+---@field new fun(...): WidgetHighlight
+---@field matchesAny fun(c: string, t: string[]): boolean
+---@field optionIds integer[]
+---@field interfaceId integer
+---@field maxScan integer
+---@field rowMinH integer
+---@field rowMaxH integer
+---@field rowMinX integer
+---@field byKey table
+---@field time integer
+---@field disabled boolean
+---@field private _created integer
+---@field private _diag boolean
+---@field private _diagN integer
+---@field private _warned boolean
+---@field private _lastComp any
+---@field private _lastSig string
 local WidgetHighlight = Class()
 
 local CREATE_CAP = 64
-
-local function safe(fn)
-  local ok, v = pcall(fn)
-  if ok then return v end
-end
 
 local function norm(s)
   return (tostring(s or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
 end
 
-local function matchesAny(content, texts)
+function WidgetHighlight.matchesAny(content, texts)
   local c = norm(content)
   if c == "" then return false end
+
   for _, t in ipairs(texts) do
     local n = norm(t)
     if n ~= "" and (c == n or c:find(n, 1, true) ~= nil) then return true end
   end
   return false
 end
-WidgetHighlight.matchesAny = matchesAny
 
 function WidgetHighlight:init(opts)
   opts = opts or {}
@@ -62,15 +75,15 @@ function WidgetHighlight:ensureHl(comp, key)
     self:warnOnce("highlight-creation cap hit")
     return nil
   end
-  hl = safe(function() return ui.Rectangle.new(comp) end)
+  hl = ui.Rectangle.new(comp)
   if hl == nil then
     self:warnOnce("row collection cannot parent a child")
     return nil
   end
-  pcall(function() hl:SetPos(0, 0) end)
-  pcall(function() hl:SetSize(0, 0, 1.0, 1.0) end)
-  pcall(function() hl.fill = true end)
-  pcall(function() hl:MoveToFront() end)
+  hl:SetPos(0, 0)
+  hl:SetSize(0, 0, 1.0, 1.0)
+  hl.fill = true
+  hl:MoveToFront()
   hl.hidden = true
   self.byKey[key] = hl
   self._created = self._created + 1
@@ -86,8 +99,8 @@ function WidgetHighlight:targets(texts)
   local out = {}
   if #self.optionIds > 0 then
     for _, combinedId in ipairs(self.optionIds) do
-      local c = safe(function() return ui.Interfaces:GetComponent(combinedId) end)
-      if c ~= nil and matchesAny(safe(function() return c.content end), texts) then
+      local c = ui.Interfaces:GetComponent(combinedId) --[[@as ui.Text? ]]
+      if c ~= nil and self.matchesAny(c.content, texts) then
         out[#out + 1] = { comp = c, id = combinedId }
       end
     end
@@ -104,11 +117,11 @@ function WidgetHighlight:targets(texts)
       comp = comp,
       parent = parent,
       visible = visible,
-      x = safe(function() return comp.x end),
-      y = safe(function() return comp.y end),
-      w = safe(function() return comp.width end),
-      h = safe(function() return comp.height end),
-      match = matchesAny(safe(function() return comp.content end), texts),
+      x = comp.x,
+      y = comp.y,
+      w = comp.width,
+      h = comp.height,
+      match = self.matchesAny(comp.content, texts),
     }
   end, { maxComps = self.maxScan })
 
@@ -152,14 +165,14 @@ function WidgetHighlight:showOnly(pairs_, dt)
     local key = keyOf(t)
     local hl = self:ensureHl(t.comp, key)
     if hl then
-      pcall(function() hl.colour = Vector4.new(0.0, 1.0, 1.0, alpha) end)
+      hl.colour = Vector4.new(0.0, 1.0, 1.0, alpha)
       hl.hidden = false
       want[key] = true
       shown = shown + 1
     end
   end
   for key, hl in pairs(self.byKey) do
-    if not want[key] then pcall(function() hl.hidden = true end) end
+    if not want[key] then hl.hidden = true end
   end
   return shown
 end
@@ -217,14 +230,14 @@ end
 
 function WidgetHighlight:hideAll()
   for _, hl in pairs(self.byKey) do
-    pcall(function() hl.hidden = true end)
+    hl.hidden = true
   end
 end
 
 function WidgetHighlight:resetCache()
   for _, hl in pairs(self.byKey) do
-    pcall(function() hl.hidden = true end)
-    pcall(function() hl:Destroy() end)
+    hl.hidden = true
+    hl:Destroy()
   end
   self.byKey = {}
 end

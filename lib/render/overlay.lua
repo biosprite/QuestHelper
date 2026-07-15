@@ -1,7 +1,38 @@
 -- World overlay renderer.
 local Class = require("lib/class")
 
+---@class (exact) Overlay
+---@field new fun(...): Overlay
+---@field layer ui.Layer?
+---@field markers any[]
+---@field arrows any[]
+---@field labels any[]
+---@field itemIcons any[]
+---@field index integer
+---@field arrowIndex integer
+---@field labelIndex integer
+---@field itemIconIndex integer
+---@field disabled boolean
+---
+---@field CYAN number[]
+---@field WARN number[]
+---
+---@field origin any?
+---@field iconItem any?
+---@field time integer?
+---@field boxAlpha number?
+---@field arrowAlpha number?
+---@field bobY number?
+---@field gameAreaW integer?
+---@field gameAreaH integer?
+---@field private _diag boolean?
+---@field private _iconDiag any?
+---@field private _probeKey any?
+---@field private _warned boolean
 local Overlay = Class()
+
+Overlay.CYAN = { 0.0, 1.0, 1.0 }
+Overlay.WARN = { 1.0, 0.55, 0.0 }
 
 local POOL_SIZE = 16
 local MARKER_PX = 28
@@ -64,7 +95,7 @@ function Overlay:ensureLayer()
     pcall(function()
       self.gameAreaW, self.gameAreaH = parent.width, parent.height
     end)
-    self.layer = ui.Layer.new(parent --[[@as ComponentCollection]])
+    self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
 
     self.layer:SetPos(0, 0)
     self.layer:SetSize(0, 0, 1.0, 1.0)
@@ -218,9 +249,6 @@ function Overlay:drawArrow(coord)
   arrow.hidden = false
   return true
 end
-
-Overlay.CYAN = { 0.0, 1.0, 1.0 }
-Overlay.WARN = { 1.0, 0.55, 0.0 }
 
 local function rgb(c)
   c = c or { 0.0, 1.0, 1.0 }

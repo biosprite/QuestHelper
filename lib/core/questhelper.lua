@@ -1,20 +1,24 @@
 -- QuestHelper: base class a quest extends (≈ BasicQuestHelper).
 local Class = require("lib/class")
-local VarCache = require("lib/game/varcache")
 
 ---@class (exact) QuestHelper
 ---@field name string
 ---@field steps table<integer, QuestStep>
 ---@field topStep QuestStep
+---
 ---@field tickCallbacks fun()[]
 ---@field eventRequirements Requirement[]
+---
 ---@field questTypeName string
 ---@field questType QuestType
 ---@field singleStep QuestStep?
 ---@field currentVar VarType?
 ---@field masterQuestVar VarType?
+---@field varNameOverride string?
 ---@field varEventSourced boolean?
+---
 ---@field manualNav boolean?
+---
 ---@field private _initialized boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
@@ -46,13 +50,14 @@ function QuestHelper:loadSteps() return {} end
 function QuestHelper:loadStep() return nil end
 function QuestHelper:getPanels() return {} end
 
+---Gets the var to currently track. Falls back to the master quest var
+---@return nil
 function QuestHelper:getVar()
-  local vars = self.questType and self.questType.masterQuestVars
-  if not vars or #vars ~= 1 then return nil end
+  if self.varNameOverride then
+    -- TODO
+  end
 
-  self.masterQuestVar = self.questType.masterQuestVars[1].varPlayer
-
-  return self.masterQuestVar
+  return self.masterQuestVar.value
 end
 
 function QuestHelper:getItemRequirements() return {} end
@@ -76,8 +81,18 @@ function QuestHelper:initializeRequirements()
   self._initialized = true
 end
 
+function QuestHelper:setupVar()
+  local vars = self.questType and self.questType.masterQuestVars
+  if not vars or #vars ~= 1 then
+    log(formatStr("error: master quest var not found ({})", self.name))
+  end
+
+  self.masterQuestVar = self.questType.masterQuestVars[1].varPlayer
+end
+
 function QuestHelper:start()
   self:initializeRequirements()
+  self:setupVar()
   self:setupSteps()
 
   self.currentVar = self:getVar()
@@ -158,11 +173,11 @@ function QuestHelper:discoverEventRequirements()
   end
 
   for _, r in ipairs(initial) do
-    -- if type(r.parts) == "table" then
-    --   for _, p in ipairs(r.parts) do
-    addReq(r)
-    --   end
-    -- end
+    if type(r.parts) == "table" then
+      for _, p in ipairs(r.parts) do
+        addReq(p)
+      end
+    end
   end
 
   local function walkStep(s)
@@ -241,37 +256,53 @@ function QuestHelper:_topFor(v)
   local steps, keys = self.steps, self._stepKeys
   if type(steps) ~= "table" then return nil end
   local exact = steps[v]
-  if exact ~= nil then return exact end
-  if type(v) == "number" and keys and keys[1] ~= nil and v < keys[1] then return steps[keys[1]] end
+  if exact then return exact end
+  if type(v) == "number" and keys and keys[1] and v < keys[1] then return steps[keys[1]] end
   return nil
 end
 
+---Advance the current quest
+---@param delta integer How many steps to go forwards (positive) or backwards (negative). Defaults to +1
 function QuestHelper:advance(delta)
   local keys = self._stepKeys
-  if not keys or #keys == 0 then return end
+  if #keys == 0 then return end
+
+  delta = delta or 1
+
+  -- current step is either the overridden index, or the reverse lookup of current var value
   local cur = self._overrideIdx or self._keyIndex[self:getVar()] or 0
-  local i = math.max(1, math.min(#keys, cur + (delta or 1)))
+  -- i is the desired index, clamping between 1 and #steps
+  local i = math.max(1, math.min(#keys, cur + delta))
   if i == cur then return end
-  self:_collectFlush("k" .. tostring(keys[math.max(cur, 1)]), "k" .. tostring(keys[i]), delta or 1)
+
+  self:_collectFlush("k" .. tostring(keys[math.max(cur, 1)]), "k" .. tostring(keys[i]), delta)
   self._overrideIdx = i
   self:activateTopStep(self.steps[keys[i]])
   PersistentDB:SetInt(self._saveKey, i)
 end
 
+---Get the current step index
+---@return integer currentStepIndex
+---@return integer amountSteps
 function QuestHelper:stepPos()
-  local keys = self._stepKeys or {}
+  local keys = self._stepKeys
   return self._overrideIdx or self._keyIndex[self:getVar()] or 0, #keys
 end
 
+---Processes each tick, will cause all the callbacks to run,
+---update the var and process side effects thereof
 function QuestHelper:tick()
   for _, fn in ipairs(self.tickCallbacks) do
     pcall(fn)
   end
+
   if self.singleStep then
-    if self.topStep and self.topStep.refresh then self.topStep:refresh() end
+    if self.topStep then self.topStep:refresh() end
     return
   end
-  if self.steps == nil then return end
+
+  if not self.steps then return end
+
   local v = self:getVar()
   if v ~= self.currentVar then
     self.currentVar = v
@@ -279,7 +310,7 @@ function QuestHelper:tick()
     self._overrideIdx = nil
     PersistentDB:Delete(self._saveKey)
     self:activateTopStep(self:_topFor(v))
-  elseif self.topStep and self.topStep.refresh then
+  elseif self.topStep then
     self.topStep:refresh()
   end
 end
