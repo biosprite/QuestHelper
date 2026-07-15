@@ -26,7 +26,7 @@ end
 
 function NpcRequirement:check()
   for _, id in ipairs(self.ids) do
-    if id ~= nil then
+    if id then
       local ok, found = pcall(NPCList.ByConfigID, id)
       if ok and found then
         for _, npc in ipairs(found) do

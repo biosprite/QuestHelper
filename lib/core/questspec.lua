@@ -14,7 +14,7 @@ local ObjectStep = require("lib/steps/objectstep")
 local Panel = require("lib/core/panel")
 local QuestHelper = require("lib/core/questhelper")
 local QuestReq = require("lib/requirements/questreq")
-local Rewards = require("lib/core/rewards")
+local Rewards = require("lib/rewards")
 local SkillReq = require("lib/requirements/skill")
 local VarReq = require("lib/requirements/var")
 local WidgetReq = require("lib/requirements/widget")
@@ -67,6 +67,8 @@ end
 local OPS = { "eq", "gte", "lte", "gt", "lt" }
 local OPSYM = { eq = "==", gte = ">=", lte = "<=", gt = ">", lt = "<" }
 
+---@class QuestSpec: QuestHelper
+---@field super QuestHelper
 local QuestSpec = Class(QuestHelper)
 
 function QuestSpec:init(data)
