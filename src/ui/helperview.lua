@@ -1,8 +1,10 @@
 -- Composed, scrollable renderer for the helper guidance panels.
 local Class = require("src/class")
-local DR = require("src/ui/dragresize")
+local Resize = require("src/ui/resize")
 local UIUtil = require("src/ui/util")
 
+---@class HelperView
+---@field ScrollPanel HelperView.ScrollPanel
 local HelperView = {}
 
 local PAD = 8
@@ -131,6 +133,8 @@ function HelperView.planLayout(lines, width)
   return ops, y + PAD
 end
 
+---@class HelperView.ScrollPanel
+---@field new fun(...): HelperView.ScrollPanel
 local ScrollPanel = Class()
 
 local TRACK_W = 6
@@ -167,21 +171,10 @@ function ScrollPanel:init(parent, topOffset)
     local thumb = ui.Rectangle.new(parent)
     thumb:SetSize(TRACK_W, MIN_THUMB)
     thumb:SetPos(-(TRACK_W + TRACK_PAD), top, 1.0, 0.0)
-    pcall(function() thumb.fill = true end)
-    pcall(function() thumb.colour = V4({ 0.62, 0.52, 0.30, 0.95 }) end)
-    pcall(function() thumb.clickthrough = false end)
+    thumb.fill = true
+    thumb.colour = V4({ 0.62, 0.52, 0.30, 0.95 })
+    thumb.clickthrough = false
     self.thumb = thumb
-
-    DR.attachCustomDrag(thumb, function(_x, y) return { y0 = y, off0 = sp.offset } end, function(_x, y, grab)
-      local vh, ch = sp:viewH(), sp.contentH
-      local maxOff = math.max(0, ch - vh)
-      if maxOff <= 0 then return end
-      local thumbH = math.max(MIN_THUMB, math.floor(vh * vh / ch))
-      local travel = vh - thumbH
-      if travel <= 0 then return end
-      sp.offset = grab.off0 + (y - grab.y0) * (maxOff / travel)
-      sp:clampAndApply()
-    end)
   end)
 end
 

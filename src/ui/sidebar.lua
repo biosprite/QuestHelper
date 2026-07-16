@@ -1,9 +1,9 @@
 -- Sidebar: three independent draggable/resizable on-screen windows —
 -- a helper picker list, a "current step" panel, and a "helper steps" overview panel.
 local Class = require("src/class")
-local DR = require("src/ui/dragresize")
 local HelperView = require("src/ui/helperview")
 local Lodestones = require("src/data/lodestones")
+local Resize = require("src/ui/resize")
 
 ---@enum Kind
 local Kind = {
@@ -29,7 +29,7 @@ local Kind = {
 ---@field text string
 ---@field met boolean? # true/false if a requirement's met-state is known, nil if unknown/not applicable
 
----@alias QuestStateKind
+---@alias HelperStateKind
 ---| "not_started"
 ---| "in_progress"
 ---| "completed"
@@ -43,9 +43,9 @@ local QUEST_STATE = {
   UNKNOWN = "unknown",
 }
 
----@alias QuestStateProvider fun(helper: any): QuestStateKind
+---@alias HelperStateProvider fun(helper: any): HelperStateKind
 
----@type QuestStateProvider
+---@type HelperStateProvider
 local function defaultStateProvider(_helper) return QUEST_STATE.NOT_STARTED end
 
 local STATE_COLOURS = {
@@ -158,9 +158,9 @@ local function buildCurrentLines(helper)
   ---@param met boolean?
   local function add(kind, text, met) lines[#lines + 1] = { kind = kind, text = text, met = met } end
 
-  add(Kind.TITLE, helper.name or "Quest")
+  add(Kind.TITLE, helper.name or "Helper")
 
-  local leaf = helper.getCurrentLeaf and helper:getCurrentLeaf() or nil
+  local leaf = helper:getCurrentLeaf()
   if leaf then
     local shown = false
     for _, t in ipairs(leaf:getText()) do
@@ -175,7 +175,7 @@ local function buildCurrentLines(helper)
       if t and t ~= "" then add(Kind.STEP, t) end
     end
   else
-    add(Kind.STEP, "Quest complete, or not started.")
+    add(Kind.STEP, "Helper complete, or not started.")
   end
 
   if leaf and leaf.coord then
@@ -203,14 +203,14 @@ local function buildOverviewLines(helper)
   ---@param met boolean?
   local function add(kind, text, met) lines[#lines + 1] = { kind = kind, text = text, met = met } end
 
-  addReqSection(add, "General requirements", helper.getGeneralRequirements and helper:getGeneralRequirements() or {})
-  addReqSection(add, "Required items", helper.getItemRequirements and helper:getItemRequirements() or {})
-  addReqSection(add, "Recommended", helper.getItemRecommended and helper:getItemRecommended() or {})
+  addReqSection(add, "General requirements", helper:getGeneralRequirements())
+  addReqSection(add, "Required items", helper:getRequiredItems())
+  addReqSection(add, "Recommended", helper:getRecommendedItems())
 
-  addInfoSection(add, "Enemies to defeat", helper.getCombatRequirements and helper:getCombatRequirements() or {})
-  addInfoSection(add, "Rewards", helper.getRewards and helper:getRewards() or {})
+  addInfoSection(add, "Enemies to defeat", helper:getCombatRequirements())
+  addInfoSection(add, "Rewards", helper:getRewards())
 
-  local leaf = helper.getCurrentLeaf and helper:getCurrentLeaf() or nil
+  local leaf = helper:getCurrentLeaf()
   addOverview(add, helper, leaf)
 
   while lines[1] and lines[1].kind == Kind.BLANK do
@@ -222,9 +222,8 @@ end
 ---@param step Step
 ---@return string
 local function stepText(step)
-  if not step.getText then return "" end
   for _, line in ipairs(step:getText()) do
-    if line and line ~= "" then return line end
+    if line ~= "" then return line end
   end
   return ""
 end
@@ -245,8 +244,8 @@ end
 ---@param helper Helper
 ---@param leaf Step?
 addOverview = function(add, helper, leaf)
-  local sections = helper.getSections and helper:getSections() or {}
-  if type(sections) ~= "table" or #sections == 0 then return end
+  local sections = helper:getSections()
+  if #sections == 0 then return end
 
   local stepNo, curIdx, curSection = 0, nil, nil
   for si, p in ipairs(sections) do
@@ -309,10 +308,6 @@ addOverview = function(add, helper, leaf)
   end
 end
 
---------------------------------------------------------------------------
--- Quest picker: search / filter / sort
---------------------------------------------------------------------------
-
 ---@param name any
 ---@return string
 local function stripArticle(name)
@@ -347,15 +342,15 @@ local ORDERS = { "az", "za", "status" }
 local ORDER_LABEL = { az = "A-Z", za = "Z-A", status = "Status" }
 
 ---@param helper any
----@param stateProvider QuestStateProvider?
----@return QuestStateKind
+---@param stateProvider HelperStateProvider?
+---@return HelperStateKind
 local function helperState(helper, stateProvider)
   local provider = stateProvider or defaultStateProvider
   return provider(helper)
 end
 
 ---@param helpers any[]
----@param stateProvider QuestStateProvider?
+---@param stateProvider HelperStateProvider?
 ---@return string
 local function stateSignature(helpers, stateProvider)
   local parts = {}
@@ -368,14 +363,14 @@ end
 ---@class PickerRow
 ---@field id integer # index into the `helpers` array passed in
 ---@field name string
----@field state QuestStateKind
+---@field state HelperStateKind
 ---@field label string # coloured markup label for the list widget
 
 ---@param helpers any[]
 ---@param query string?
 ---@param filter string?
 ---@param order string?
----@param stateProvider QuestStateProvider?
+---@param stateProvider HelperStateProvider?
 ---@return PickerRow[]
 local function pickerRows(helpers, query, filter, order, stateProvider)
   local rows = {}
@@ -425,7 +420,7 @@ end
 ---@field search ui.InputField?
 ---@field filterDD ui.List?
 ---@field orderDD ui.List?
----@field panel QuestView.ScrollPanel?
+---@field panel HelperView.ScrollPanel?
 ---@field navPrev NavChip?
 ---@field navNext NavChip?
 
@@ -482,8 +477,8 @@ local function makeWindow(parent, idp, title, dx, dy, dw, dh)
   resize:MoveToFront()
   header:MoveToFront()
 
-  DR.restore(gb, idp, dx, dy, dw, dh, 160, 120)
-  DR.attachResize(gb, resize, 160, 120, idp)
+  Resize.restore(gb, idp, dw, dh, 160, 120)
+  Resize.attachResize(gb, resize, 160, 120, idp)
 
   return { container = gb, header = header, resize = resize, htext = htext, ftext = ftext }
 end
@@ -508,7 +503,7 @@ end
 -- Sidebar
 --------------------------------------------------------------------------
 
----@class (exact) Sidebar
+---@class Sidebar
 ---@field new fun(...): Sidebar
 ---@field disabled boolean
 ---@field built boolean
@@ -516,14 +511,14 @@ end
 ---@field helpers any[]
 ---@field onSelect (fun(helperIdx: integer))?
 ---@field onStepNav (fun(delta: integer))?
----@field stateProvider QuestStateProvider
+---@field stateProvider HelperStateProvider
 ---@field listWin SidebarWindow?
 ---@field guideWin SidebarWindow?
 ---@field stepsWin SidebarWindow?
 ---@field query string
 ---@field filterIdx integer
 ---@field orderIdx integer
----@field _rowQuest table<integer, integer>?
+---@field _rowHelper table<integer, integer>?
 ---@field _stateSig string?
 ---@field _guideSig string?
 ---@field _stepsSig string?
@@ -547,19 +542,19 @@ Sidebar.pickerRows = pickerRows
 Sidebar.helperState = helperState
 Sidebar.stateSignature = stateSignature
 
----@param helper Quest?
+---@param helper Helper?
 ---@return SidebarLine[]
 function Sidebar.currentLines(helper)
   if not helper then
     return {
-      { kind = Kind.TITLE, text = "Quest Helper" },
+      { kind = Kind.TITLE, text = "Helper Helper" },
       { kind = Kind.STEP, text = "Select a helper to begin." },
     }
   end
   return buildCurrentLines(helper)
 end
 
----@param helper Quest?
+---@param helper Helper?
 ---@return SidebarLine[]
 function Sidebar.overviewLines(helper)
   if not helper then return { { kind = Kind.ITEM, text = "No helper selected." } } end
@@ -593,15 +588,15 @@ end
 ---@param names string[]
 ---@param onSelect fun(helperIdx: integer)
 ---@param helpers any[]?
-function Sidebar:setQuests(names, onSelect, helpers)
+function Sidebar:setHelpers(names, onSelect, helpers)
   self.helperNames = names or {}
   self.helpers = helpers or names or {}
   self.onSelect = onSelect
-  if self.built then self:populateQuestList() end
+  if self.built then self:populateHelperList() end
 end
 
 --- Inject the real helper-state lookup. See the TODO above `defaultStateProvider`.
----@param provider QuestStateProvider
+---@param provider HelperStateProvider
 function Sidebar:setStateProvider(provider) self.stateProvider = provider end
 
 ---@param msg string
@@ -632,7 +627,7 @@ function Sidebar:makePickerControls(win)
     if q == "Search..." then q = "" end
     if q ~= sb.query then
       sb.query = q
-      sb:populateQuestList()
+      sb:populateHelperList()
     end
   end
   search:Subscribe(ui.Hook.ONCONTENTCHANGED, applyQuery)
@@ -675,23 +670,23 @@ function Sidebar:makePickerControls(win)
   win.filterDD = makeDropdown(6, nil, 100, filterOpts, self.filterIdx, function(i)
     sb.filterIdx = i
     PersistentDB:SetInt("ql_filter2", i)
-    sb:populateQuestList()
+    sb:populateHelperList()
   end)
   win.orderDD = makeDropdown(-106, 1.0, 100, orderOpts, self.orderIdx, function(i)
     sb.orderIdx = i
     PersistentDB:SetInt("ql_order2", i)
-    sb:populateQuestList()
+    sb:populateHelperList()
   end)
 end
 
-function Sidebar:populateQuestList()
+function Sidebar:populateHelperList()
   local list = self.listWin and self.listWin.list
   if not list then return end
 
   local rows = pickerRows(self.helpers, self.query, Sidebar.FILTERS[self.filterIdx], Sidebar.ORDERS[self.orderIdx], self.stateProvider)
-  self._rowQuest = {}
+  self._rowHelper = {}
   for pos, r in ipairs(rows) do
-    self._rowQuest[pos] = r.id
+    self._rowHelper[pos] = r.id
   end
 
   ---@param plain boolean?
@@ -724,29 +719,29 @@ function Sidebar:ensureBuilt()
   if self.built then return true end
   if self.disabled then return false end
 
-  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
-  if parent == nil then
+  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) --[[@as ui.ComponentCollection?]]
+  if not parent then
     self.disabled = true
     self:warnOnce("game area component not loaded")
     return false
   end
 
-  self.listWin = makeWindow(parent, "helperlist", "Quests", 12, 12, 220, 240)
+  self.listWin = makeWindow(parent, "helperlist", "Helpers", 12, 12, 220, 240)
   self:makePickerControls(self.listWin)
   self.listWin.list = makeList(self.listWin.container, 54)
   self.listWin.list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_s, entryID, evt)
     local deselected = (evt == ui.SelectionChangeEvent.DESELECTED)
-    local helperIdx = self._rowQuest and self._rowQuest[entryID]
+    local helperIdx = self._rowHelper and self._rowHelper[entryID]
     if not deselected and helperIdx and self.onSelect then self.onSelect(helperIdx) end
   end)
-  self:populateQuestList()
+  self:populateHelperList()
 
   self.guideWin = makeWindow(parent, "guidance", "Current Step", 12, 260, 300, 200)
   self.guideWin.panel = HelperView.ScrollPanel.new(self.guideWin.container, 2)
   self.guideWin.navPrev = self:makeNavChip(self.guideWin, "< PREV", 6, -1)
   self.guideWin.navNext = self:makeNavChip(self.guideWin, "NEXT >", 64, 1)
 
-  self.stepsWin = makeWindow(parent, "helpersteps", "Quest Steps", 320, 12, 320, 480)
+  self.stepsWin = makeWindow(parent, "helpersteps", "Helper Steps", 320, 12, 320, 480)
   self.stepsWin.panel = HelperView.ScrollPanel.new(self.stepsWin.container, 2)
 
   self.built = true
@@ -786,12 +781,12 @@ function Sidebar:makeNavChip(win, label, x, delta)
   return { rect = rect, text = text }
 end
 
----@param helper Quest?
+---@param helper Helper?
 function Sidebar:updateStepNav(helper)
   local win = self.guideWin
   if not win then return end
 
-  local nav = helper ~= nil and helper.manualNav == true and self.onStepNav ~= nil
+  local nav = helper and helper.manualNav and self.onStepNav ~= nil
   for _, chip in ipairs({ win.navPrev, win.navNext }) do
     if chip then
       chip.rect.hidden = not nav
@@ -809,8 +804,8 @@ end
 
 ---@param win SidebarWindow?
 ---@param sigKey "_guideSig"|"_stepsSig"
----@param linesFn fun(helper: Quest?): SidebarLine[]
----@param helper Quest?
+---@param linesFn fun(helper: Helper?): SidebarLine[]
+---@param helper Helper?
 function Sidebar:refreshPanel(win, sigKey, linesFn, helper)
   if not (win and win.panel) then return end
 
@@ -834,7 +829,7 @@ function Sidebar:refreshPanel(win, sigKey, linesFn, helper)
   win.container.hidden = false
 end
 
----@param helper Quest?
+---@param helper Helper?
 function Sidebar:update(helper)
   if not self:ensureBuilt() then return end
 
@@ -846,7 +841,7 @@ function Sidebar:update(helper)
     local sig = stateSignature(self.helpers, self.stateProvider)
     if sig ~= self._stateSig then
       self._stateSig = sig
-      self:populateQuestList()
+      self:populateHelperList()
     end
     self.listWin.container.hidden = false
   end

@@ -68,18 +68,24 @@ local OPS = { "eq", "gte", "lte", "gt", "lt" }
 local OPSYM = { eq = "==", gte = ">=", lte = "<=", gt = ">", lt = "<" }
 
 ---@class QuestSpec: QuestHelper
----@field super QuestHelper
----@field new fun(...): QuestSpec
-local QuestSpec = Class(QuestHelper)
+---@field data any
+local QuestSpec = setmetatable({}, QuestHelper)
+QuestSpec.__index = QuestSpec
 
-function QuestSpec:init(data)
-  QuestSpec.super:init()
-  self.data = data or {}
-  self.name = self.data.title or self.data.name or "Quest"
-  self.sharedDefs = self.data.shared or {}
-  self.sharedCache = {}
-  self.byId = {}
-  self._building = {}
+---@generic T
+---@param self T
+---@param name string
+---@param configName string?
+---@param data any
+---@return T
+function QuestSpec:new(name, configName, data)
+  local s = QuestHelper.new(self, name, configName or "")
+  s.data = data
+  s.sharedDefs = s.data.shared or {}
+  s.sharedCache = {}
+  s.byId = {}
+  s._building = {}
+  return s
 end
 
 function QuestSpec:_when(list)
@@ -331,6 +337,8 @@ function QuestSpec:loadSteps()
   for _, s in ipairs(self.data.steps or {}) do
     if s.trackerValue ~= nil then steps[s.trackerValue] = self:_step(s) end
   end
+
+  log("steps loaded: " .. tostring(#steps))
   return steps
 end
 

@@ -1,6 +1,6 @@
 return {
   id = "cook_s_assistant",
-  title = "Cook's Assistant",
+  title = "Cook's Assistant (OLD)",
   members = true,
   questPoints = 0,
   tracker = { start = 0, var = "COOKQUEST" },

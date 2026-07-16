@@ -1,4 +1,4 @@
----@type Helper[]
+---@type Entry[]
 return {
   {
     name = "'Phite Club",
@@ -319,7 +319,7 @@ return {
     configName = "CONTACT_MASTER",
   },
   {
-    name = "Cook's Assistant",
+    name = "Cook's Assistant (OLD)",
     implementation = "table",
     path = "quests/cooksassistant",
     configName = "COOKS_ASSISTANT",

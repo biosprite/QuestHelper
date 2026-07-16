@@ -81,6 +81,13 @@ function Manager:register(type, entry)
   typed[#typed + 1] = entry
 end
 
+---@param entries Entry[]
+function Manager:registerTableQuests(entries)
+  for _, q in ipairs(entries) do
+    self:register("quest", q)
+  end
+end
+
 ---@param entry Entry
 ---@return Helper?
 function Manager:instantiate(entry)
@@ -114,7 +121,7 @@ function Manager:instantiate(entry)
       return nil
     end
 
-    local ok, h = pcall(function() return loader.new(require(input)) end)
+    local ok, h = pcall(function() return loader:new(entry.name, entry.configName, require(input)) end)
     if not ok then
       log(formatStr("[manager] failed to load {}: {}", entry.name, h))
       return nil
@@ -215,10 +222,7 @@ function Manager:start()
   local names = self:names()
 
   -- TODO: expand when we implement more than quests
-  self.sidebar:setQuests(names["quest"], function(i)
-    log(i)
-    self:selectEntry("quest", i)
-  end, self.entries["quest"])
+  self.sidebar:setHelpers(names["quest"], function(i) self:selectEntry("quest", i) end, self.entries["quest"])
 
   -- init sidebar
   self.sidebar.onStepNav = function(delta)

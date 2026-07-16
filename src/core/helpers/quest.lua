@@ -1,16 +1,14 @@
 -- QuestHelper: base class a quest extends (≈ BasicQuestHelper).
-local Class = require("src/class")
 local Helper = require("src/core/helper")
 
----@class (exact) QuestHelper: Helper
----@field super Helper
----@field new fun(name: string, configName: string): QuestHelper
+---@class QuestHelper: Helper
 ---@field tickCallbacks fun()[]
 ---@field eventRequirements Requirement[]
 ---
 ---@field questConfigName string?
 ---@field questConfig any? -- TODO: we have no typing yet
 ---@field currentVarValue integer?
+---@field varDirty boolean
 ---@field masterQuestVar MasterQuestVarPlayer?
 ---@field varNameOverride string?
 ---@field varEventSourced boolean?
@@ -22,32 +20,45 @@ local Helper = require("src/core/helper")
 ---@field private _saveKey string?
 ---@field private _overrideIdx integer? If set, will always advance to this step
 ---@field private _pendingDeltas any[]
-local QuestHelper = Class(Helper)
+local QuestHelper = setmetatable({}, Helper)
+QuestHelper.__index = QuestHelper
 
-function QuestHelper:init(name, configName)
-  name = name or "Quest"
-  self.super:init()
-  self.name = name
-  self.questConfigName = configName
-  self.eventRequirements = {}
-  self.tickCallbacks = {}
-  self._initialized = false
-  self.currentVarValue = 0
+---@generic T
+---@param self T
+---@param name string
+---@param configName string
+---@return T
+function QuestHelper:new(name, configName)
+  name = name or "Unknown Quest"
+  local q = Helper.new(self, name)
 
-  if configName then self.questConfig = config.Quest[configName] end
-  if self.questConfig then
-    local vars = self.questConfig.masterQuestVars
+  q.name = name
+  q.questConfigName = configName
+  q.eventRequirements = {}
+  q.tickCallbacks = {}
+  q.varDirty = true
+  q._initialized = false
+  q.currentVarValue = 0
+
+  if configName then q.questConfig = config.Quest[configName] end
+  if q.questConfig then
+    local vars = q.questConfig.masterQuestVars
     if not vars or #vars ~= 1 then
       log(formatStr("[quest-helper] no vars found for quest {}", name))
-      return
+      return nil
     end
-    self.masterQuestVar = vars[1]
-    self.currentVarValue = self.masterQuestVar.varPlayer.value
-    Event.VarTransmit.Subscribe("var" .. name, function(e)
-      --TODO: override?
-      if e.var.configName == configName then self.currentVarValue = e.newValue end
+    q.masterQuestVar = vars[1]
+    q.currentVarValue = q.masterQuestVar.varPlayer.value
+    Event.VarTransmit.Subscribe("var-" .. name, function(e)
+      if e.var.configName == q.masterQuestVar.varPlayer.configName then
+        q.currentVarValue = e.newValue
+        q.varDirty = true
+        q:tick()
+      end
     end)
   end
+
+  return q
 end
 
 function QuestHelper:onTick(fn)
@@ -70,17 +81,21 @@ function QuestHelper:getVar()
     -- TODO
   end
 
-  return self.masterQuestVar.varPlayer.value
-
-  -- return self.currentVarValue
+  return self.currentVarValue
 end
 
+---@return ItemRequirement[]
 function QuestHelper:getItemRequirements() return {} end
+
+---@return ItemRequirement[]
 function QuestHelper:getItemRecommended() return {} end
 
+---@return Requirement[]
 function QuestHelper:getGeneralRequirements() return {} end
 
 function QuestHelper:getCombatRequirements() return {} end
+
+---@return Reward[]
 function QuestHelper:getRewards() return {} end
 
 function QuestHelper:track(req)
@@ -215,10 +230,15 @@ function QuestHelper:discoverEventRequirements()
   end
 end
 
-function QuestHelper:activateTopStep(step)
+function QuestHelper:activateTopStep()
   if self.topStep then self.topStep:shutDown() end
-  self.topStep = step
-  if step then step:startUp() end
+
+  self.topStep = self.steps[self.currentVarValue]
+  if self.topStep then
+    self.topStep:startUp()
+  else
+    log(formatStr("[quest-helper] invalid top step {}", self.currentVarValue))
+  end
 end
 
 local DQVARLOG_KEY = "dqvarlog"
@@ -282,7 +302,7 @@ function QuestHelper:advance(delta)
 
   self:_collectFlush("k" .. tostring(keys[math.max(cur, 1)]), "k" .. tostring(keys[i]), delta)
   self._overrideIdx = i
-  self:activateTopStep(self.steps[keys[i]])
+  self:activateTopStep()
   PersistentDB:SetInt(self._saveKey, i)
 end
 
@@ -303,13 +323,11 @@ function QuestHelper:tick()
 
   if not self.steps then return end
 
-  local v = self:getVar()
-  if v ~= self.currentVarValue then
-    self.currentVarValue = v
-
+  if self.varDirty then
     self._overrideIdx = nil
     PersistentDB:Delete(self._saveKey)
-    self:activateTopStep(self:_topFor(v))
+    self:activateTopStep()
+    self.varDirty = false
   elseif self.topStep then
     self.topStep:refresh()
   end

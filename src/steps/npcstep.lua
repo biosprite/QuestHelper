@@ -1,36 +1,32 @@
 -- NpcStep: highlight an NPC to talk to / interact with.
-local Class = require("src/class")
-local DetailedQuestStep = require("src/steps/detailedqueststep")
+local DetailedStep = require("src/steps/detailedstep")
 
----@class (exact) NpcStep: Step
----@field super Step
----@field new fun(helper: Helper, npcIds: integer | integer[], coord: CoordGrid?, text: string,...: Requirement[]): Step
+---@class NpcStep: DetailedStep
 ---@field npcIds integer[]
 ---@field maxRoamRange integer
 ---@field mustBeFocusedOnPlayer boolean
 ---@field npcName string?
 ---@field coord CoordGrid?
 ---@field allowMultipleHighlights boolean
-local NpcStep = Class(DetailedQuestStep)
+local NpcStep = setmetatable({}, { __index = DetailedStep })
+NpcStep.__index = NpcStep
 
-function NpcStep:init(helper, npcIds, coord, text, ...)
-  local reqs, multi = {}, nil
-  for i = 1, select("#", ...) do
-    local a = select(i, ...)
-    if type(a) == "boolean" and not multi then
-      multi = a
-    elseif a then
-      reqs[#reqs + 1] = a
-    end
-  end
-  --TODO: coord and reqs cannot be in super?
-  NpcStep.super.init(self, helper, text) -- coord, unpack(reqs, 1, #reqs))
-  self.npcIds = type(npcIds) == "table" and npcIds or { npcIds }
-  self.allowMultipleHighlights = multi or false
-  self.maxRoamRange = 48
-  self.coord = coord
-  self.mustBeFocusedOnPlayer = false
-  self.npcName = nil
+---@param helper Helper
+---@param text string
+---@param npcIds any
+---@param coord unknown
+---@param ... unknown
+---@return NpcStep
+function NpcStep:new(helper, text, npcIds, coord, ...)
+  local s = DetailedStep.new(self, helper, text, coord)
+  s.npcIds = type(npcIds) == "table" and npcIds or { npcIds }
+  s.allowMultipleHighlights = true
+  s.maxRoamRange = 48
+  s.coord = coord
+  s.mustBeFocusedOnPlayer = false
+  s.npcName = nil
+
+  return s
 end
 
 function NpcStep:setNpcName(name)
