@@ -2,6 +2,7 @@
 local Class = require("src/class")
 
 ---@class Step
+---@field new fun(helper: Helper, text: string): Step
 local Step = Class()
 
 function Step:init(helper, text)
@@ -30,7 +31,6 @@ function Step:addDialogStep(...)
   end
   return self
 end
-Step.addDialogSteps = Step.addDialogStep
 
 function Step:addSubSteps(...)
   for _, s in ipairs({ ... }) do
@@ -66,10 +66,13 @@ end
 
 function Step:getName() return self.name or (self.text and self.text[1]) or "" end
 function Step:getSteps() return self.substeps end
+
+---@param req Requirement
 function Step:addRequirement(req)
   self.requirements[#self.requirements + 1] = req
   return self
 end
+
 function Step:addAlternateObjects(...)
   self._altObjects = { ... }
   return self
@@ -206,14 +209,7 @@ function Step:render(_) end
 function Step:getText() return self.text end
 
 local function isBuilder(k)
-  return type(k) == "string"
-    and (
-      k:match("^set")
-      or k:match("^add")
-      or k:match("^with")
-      or k:match("^hide")
-      or k:match("^show")
-    )
+  return type(k) == "string" and (k:match("^set") or k:match("^add") or k:match("^with") or k:match("^hide") or k:match("^show"))
 end
 setmetatable(Step, {
   __index = function(_, k)

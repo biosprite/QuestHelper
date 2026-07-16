@@ -5,13 +5,13 @@ return {
   questPoints = 0,
   requirements = {
     skills = {
-      { level = 20, skill = "Cooking" }
-    }
+      { level = 20, skill = "Cooking" },
+    },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "Ability to kill Mogres", "Ability to receive Mogres as a Slayer task" }
+    other = { "Ability to kill Mogres", "Ability to receive Mogres as a Slayer task" },
   },
   sections = {
     {
@@ -20,11 +20,11 @@ return {
         { id = 4239, name = "Nettle tea" },
         { id = 1927, name = "Bucket of milk" },
         { id = 1975, name = "Chocolate dust" },
-        { id = 231, name = "Snape grass" }
+        { id = 231, name = "Snape grass" },
       },
       steps = { "soberSkippy", "useTeaOnSkippy", "useChocolateDustOnMilk", "useSnapeGrassOnMilk", "useHangoverCure" },
-      name = "Help Skippy"
-    }
+      name = "Help Skippy",
+    },
   },
   stepDefs = {
     soberSkippy = {
@@ -32,50 +32,50 @@ return {
       dialog = { "Throw the water!" },
       highlights = {
         { coords = { 2982, 3194, 0 }, kind = "npc", name = "SKIPPY" },
-        { id = 1929, kind = "item" }
+        { id = 1929, kind = "item" },
       },
       requires = {
-        { id = 1929, name = "Bucket of water" }
+        { id = 1929, name = "Bucket of water" },
       },
-      text = "Right-click 'sober-up' on Skippy south west of Port Sarim."
+      text = "Right-click 'sober-up' on Skippy south west of Port Sarim.",
     },
     useChocolateDustOnMilk = {
       id = "useChocolateDustOnMilk",
       requires = {
         { id = 1975, name = "Chocolate dust" },
-        { id = 1927, name = "Bucket of milk" }
+        { id = 1927, name = "Bucket of milk" },
       },
-      text = "Use some chocolate dust on a bucket of milk."
+      text = "Use some chocolate dust on a bucket of milk.",
     },
     useHangoverCure = {
       id = "useHangoverCure",
       highlights = {
         { coords = { 2982, 3194, 0 }, kind = "npc", name = "HUNGOVER_SKIPPY" },
-        { id = 1504, kind = "item" }
+        { id = 1504, kind = "item" },
       },
       requires = {
-        { id = 1504, name = "Hangover cure" }
+        { id = 1504, name = "Hangover cure" },
       },
-      text = "Use the hangover cure on Skippy."
+      text = "Use the hangover cure on Skippy.",
     },
     useSnapeGrassOnMilk = {
       id = "useSnapeGrassOnMilk",
       requires = {
         { id = 231, name = "Snape grass" },
-        { id = 1977, name = "Chocolatey milk" }
+        { id = 1977, name = "Chocolatey milk" },
       },
-      text = "Use some snape grass on the chocolatey milk."
+      text = "Use some snape grass on the chocolatey milk.",
     },
     useTeaOnSkippy = {
       id = "useTeaOnSkippy",
       highlights = {
-        { coords = { 2982, 3194, 0 }, kind = "npc", name = "DAMP_SKIPPY" }
+        { coords = { 2982, 3194, 0 }, kind = "npc", name = "DAMP_SKIPPY" },
       },
       requires = {
-        { id = 4239, name = "Nettle tea" }
+        { id = 4239, name = "Nettle tea" },
       },
-      text = "Talk to Skippy."
-    }
+      text = "Talk to Skippy.",
+    },
   },
   steps = {
     { id = "soberSkippy", trackerValue = 0 },
@@ -85,19 +85,19 @@ return {
         {
           id = "useHangoverCure",
           when = {
-            { has = 1504 }
-          }
+            { has = 1504 },
+          },
         },
         {
           id = "useSnapeGrassOnMilk",
           when = {
-            { has = 1977 }
-          }
+            { has = 1977 },
+          },
         },
-        { id = "useChocolateDustOnMilk", when = {} }
+        { id = "useChocolateDustOnMilk", when = {} },
       },
-      trackerValue = 2
-    }
+      trackerValue = 2,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

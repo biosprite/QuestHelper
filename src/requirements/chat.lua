@@ -52,9 +52,7 @@ function ChatMessageRequirement:register(refName)
   Event.ChatMessage.Subscribe(refName, function(e) self:onChatMessage(e) end)
 end
 
-function ChatMessageRequirement:unregister(refName)
-  Event.ChatMessage.Unsubscribe(refName or self._ref)
-end
+function ChatMessageRequirement:unregister(refName) Event.ChatMessage.Unsubscribe(refName or self._ref) end
 
 function ChatMessageRequirement:reset() self.seen = false end
 

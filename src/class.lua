@@ -17,4 +17,4 @@ local function Class(base)
   return cls
 end
 
-return Class
+return setmetatable({}, { __call = function(_, base) return Class(base) end })

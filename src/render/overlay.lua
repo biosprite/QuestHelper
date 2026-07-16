@@ -88,13 +88,11 @@ function Overlay:warnOnce(msg)
 end
 
 function Overlay:ensureLayer()
-  if self.layer ~= nil or self.disabled then return self.layer ~= nil end
+  if self.layer or self.disabled then return self.layer ~= nil end
   local ok, err = pcall(function()
     local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
-    if parent == nil then error("game area component not loaded") end
-    pcall(function()
-      self.gameAreaW, self.gameAreaH = parent.width, parent.height
-    end)
+    if not parent then error("game area component not loaded") end
+    self.gameAreaW, self.gameAreaH = parent.width, parent.height
     self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
 
     self.layer:SetPos(0, 0)
@@ -119,12 +117,7 @@ function Overlay:ensureLayer()
           keys[#keys + 1] = tostring(k)
         end
       end)
-      log(
-        "[arrowdbg] questarrow present="
-          .. tostring(arrowRes ~= nil)
-          .. " | Plugin.resources keys: "
-          .. table.concat(keys, ",")
-      )
+      log("[arrowdbg] questarrow present=" .. tostring(arrowRes ~= nil) .. " | Plugin.resources keys: " .. table.concat(keys, ","))
     end
     for i = 1, POOL_SIZE do
       local a = ui.Sprite.new(self.layer)
@@ -333,8 +326,7 @@ function Overlay:markTarget(coord, colour)
     return
   end
 
-  local onScreen = (w == 0 or h == 0)
-    or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
+  local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen then
     pcall(function() marker.colour = Vector4.new(cr, cg, cb, self.boxAlpha or 0.5) end)
     marker:SetPos(screen.x - MARKER_PX / 2, screen.y - MARKER_PX / 2)
@@ -359,11 +351,7 @@ function Overlay:farTargetEdge(coord, w, h, m)
   local probe
   pcall(function()
     local Coords = require("src/coords")
-    probe = Coords.worldPoint(
-      math.floor((o.x or 0) + dx / len * 4 + 0.5),
-      math.floor((o.z or 0) + dz / len * 4 + 0.5),
-      o.level or 0
-    )
+    probe = Coords.worldPoint(math.floor((o.x or 0) + dx / len * 4 + 0.5), math.floor((o.z or 0) + dz / len * 4 + 0.5), o.level or 0)
   end)
   if probe == nil then return nil end
   local ok1, po = pcall(ScreenConvert.CoordGridToScreen, o, 0)

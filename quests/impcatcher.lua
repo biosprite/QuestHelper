@@ -8,15 +8,15 @@ return {
     { id = "BLACK_BEAD", name = "Black bead" },
     { id = "WHITE_BEAD", name = "White bead" },
     { id = "RED_BEAD", name = "Red bead" },
-    { id = "YELLOW_BEAD", name = "Yellow bead" }
+    { id = "YELLOW_BEAD", name = "Yellow bead" },
   },
   enemies = {
-    { name = "Imps (level 2) if you plan on collecting the beads yourself" }
+    { name = "Imps (level 2) if you plan on collecting the beads yourself" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "875 Magic XP", "1 x An Amulet of Accuracy" }
+    other = { "1 Quest Point", "875 Magic XP", "1 x An Amulet of Accuracy" },
   },
   sections = {
     {
@@ -24,26 +24,26 @@ return {
         { id = "BLACK_BEAD", name = "Black bead" },
         { id = "WHITE_BEAD", name = "White bead" },
         { id = "RED_BEAD", name = "Red bead" },
-        { id = "YELLOW_BEAD", name = "Yellow bead" }
+        { id = "YELLOW_BEAD", name = "Yellow bead" },
       },
       steps = { "collectBeads", "moveToTower", "turnInQuest" },
-      name = "Bring Mizgog his beads"
-    }
+      name = "Bring Mizgog his beads",
+    },
   },
   stepDefs = {
     climbUpF1 = {
       id = "climbUpF1",
       dialog = { "Up" },
       highlights = {
-        { coords = { 3103, 3159, 1 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS_MIDDLE" }
+        { coords = { 3103, 3159, 1 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS_MIDDLE" },
       },
       requires = {
         { id = "BLACK_BEAD", name = "Black bead" },
         { id = "WHITE_BEAD", name = "White bead" },
         { id = "RED_BEAD", name = "Red bead" },
-        { id = "YELLOW_BEAD", name = "Yellow bead" }
+        { id = "YELLOW_BEAD", name = "Yellow bead" },
       },
-      text = "Head to the Wizards' Tower and climb up the staircase with the required beads."
+      text = "Head to the Wizards' Tower and climb up the staircase with the required beads.",
     },
     collectBeads = {
       id = "collectBeads",
@@ -51,40 +51,40 @@ return {
         { id = "BLACK_BEAD", name = "Black bead" },
         { id = "WHITE_BEAD", name = "White bead" },
         { id = "RED_BEAD", name = "Red bead" },
-        { id = "YELLOW_BEAD", name = "Yellow bead" }
+        { id = "YELLOW_BEAD", name = "Yellow bead" },
       },
-      text = "Collect a bead from each imp at the Water, Fire, Earth and Air ruins around the world."
+      text = "Collect a bead from each imp at the Water, Fire, Earth and Air ruins around the world.",
     },
     moveToTower = {
       id = "moveToTower",
       highlights = {
-        { coords = { 3103, 3159, 0 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS" }
+        { coords = { 3103, 3159, 0 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS" },
       },
       requires = {
         { id = "BLACK_BEAD", name = "Black bead" },
         { id = "WHITE_BEAD", name = "White bead" },
         { id = "RED_BEAD", name = "Red bead" },
-        { id = "YELLOW_BEAD", name = "Yellow bead" }
+        { id = "YELLOW_BEAD", name = "Yellow bead" },
       },
       substeps = {
-        { id = "climbUpF1" }
+        { id = "climbUpF1" },
       },
-      text = "Head to the Wizards' Tower and climb up the staircase with the required beads."
+      text = "Head to the Wizards' Tower and climb up the staircase with the required beads.",
     },
     turnInQuest = {
       id = "turnInQuest",
       dialog = { "Give me a quest please.", "Yes." },
       highlights = {
-        { coords = { 3103, 3163, 2 }, kind = "tile" }
+        { coords = { 3103, 3163, 2 }, kind = "tile" },
       },
       requires = {
         { id = "BLACK_BEAD", name = "Black bead" },
         { id = "WHITE_BEAD", name = "White bead" },
         { id = "RED_BEAD", name = "Red bead" },
-        { id = "YELLOW_BEAD", name = "Yellow bead" }
+        { id = "YELLOW_BEAD", name = "Yellow bead" },
       },
-      text = "Talk to Wizard Mizgog with the required beads to finish the quest."
-    }
+      text = "Talk to Wizard Mizgog with the required beads to finish the quest.",
+    },
   },
   steps = {
     {
@@ -98,10 +98,10 @@ return {
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
                 { has = "YELLOW_BEAD" },
-                { box = { 3089, 3146, 3126, 3176, 2 } }
-              }
-            }
-          }
+                { box = { 3089, 3146, 3126, 3176, 2 } },
+              },
+            },
+          },
         },
         {
           id = "climbUpF1",
@@ -112,10 +112,10 @@ return {
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
                 { has = "YELLOW_BEAD" },
-                { box = { 3089, 3146, 3126, 3176, 1 } }
-              }
-            }
-          }
+                { box = { 3089, 3146, 3126, 3176, 1 } },
+              },
+            },
+          },
         },
         {
           id = "moveToTower",
@@ -125,14 +125,14 @@ return {
                 { has = "BLACK_BEAD" },
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
-                { has = "YELLOW_BEAD" }
-              }
-            }
-          }
+                { has = "YELLOW_BEAD" },
+              },
+            },
+          },
         },
-        { id = "collectBeads", when = {} }
+        { id = "collectBeads", when = {} },
       },
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       rules = {
@@ -145,10 +145,10 @@ return {
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
                 { has = "YELLOW_BEAD" },
-                { box = { 3089, 3146, 3126, 3176, 2 } }
-              }
-            }
-          }
+                { box = { 3089, 3146, 3126, 3176, 2 } },
+              },
+            },
+          },
         },
         {
           id = "climbUpF1",
@@ -159,10 +159,10 @@ return {
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
                 { has = "YELLOW_BEAD" },
-                { box = { 3089, 3146, 3126, 3176, 1 } }
-              }
-            }
-          }
+                { box = { 3089, 3146, 3126, 3176, 1 } },
+              },
+            },
+          },
         },
         {
           id = "moveToTower",
@@ -172,15 +172,15 @@ return {
                 { has = "BLACK_BEAD" },
                 { has = "WHITE_BEAD" },
                 { has = "RED_BEAD" },
-                { has = "YELLOW_BEAD" }
-              }
-            }
-          }
+                { has = "YELLOW_BEAD" },
+              },
+            },
+          },
         },
-        { id = "collectBeads", when = {} }
+        { id = "collectBeads", when = {} },
       },
-      trackerValue = 1
-    }
+      trackerValue = 1,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

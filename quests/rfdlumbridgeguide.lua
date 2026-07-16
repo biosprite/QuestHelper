@@ -10,22 +10,22 @@ return {
       { title = "Demon Slayer" },
       { title = "Murder Mystery" },
       { title = "Nature Spirit" },
-      { title = "Witchs House" }
+      { title = "Witchs House" },
     },
     skills = {
-      { boostable = true, level = 40, skill = "Cooking" }
-    }
+      { boostable = true, level = 40, skill = "Cooking" },
+    },
   },
   itemsRequired = {
     { id = 1927, name = "Bucket of milk" },
     { id = 1944, name = "Egg" },
     { id = 1933, name = "Pot of flour" },
-    { id = 1887, name = "Cake tin" }
+    { id = 1887, name = "Cake tin" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "2500 Cooking XP", "2500 Magic XP", "Increased access to the Culinaromancer's Chest" }
+    other = { "1 Quest Point", "2500 Cooking XP", "2500 Magic XP", "Increased access to the Culinaromancer's Chest" },
   },
   sections = {
     {
@@ -33,11 +33,11 @@ return {
         { id = 1927, name = "Bucket of milk" },
         { id = 1944, name = "Egg" },
         { id = 1933, name = "Pot of flour" },
-        { id = 1887, name = "Cake tin" }
+        { id = 1887, name = "Cake tin" },
       },
       steps = { "inspectLumbridgeGuide", "goUpToTraiborn", "talkToTraiborn", "mixIngredients", "cookCake", "useCakeOnLumbridgeGuide" },
-      name = "Saving the Guide"
-    }
+      name = "Saving the Guide",
+    },
   },
   shared = {
     talkToTraiborn = {
@@ -45,22 +45,22 @@ return {
         {
           dialog = { "Three" },
           highlights = {
-            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" }
+            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" },
           },
           text = "Answer Traiborn: how many weapons were you shown? Answer 'Three'.",
           when = {
-            { widget = { "how many weapons were you shown?" } }
-          }
+            { widget = { "how many weapons were you shown?" } },
+          },
         },
         {
           dialog = { "Two" },
           highlights = {
-            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" }
+            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" },
           },
           text = "Answer Traiborn: how many types of rune were there? Answer 'Two'.",
           when = {
-            { widget = { "how many types of rune were there?" } }
-          }
+            { widget = { "how many types of rune were there?" } },
+          },
         },
         {
           dialog = {
@@ -92,66 +92,66 @@ return {
             "Legends'",
             "Trout",
             "Mind Talisman",
-            "Guthix Prayer Book, Magic Logs, Pike"
+            "Guthix Prayer Book, Magic Logs, Pike",
           },
           highlights = {
-            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" }
+            { coords = { 3112, 3162, 1 }, kind = "npc", name = "TRAIBORN" },
           },
           text = "Talk to Traiborn and answer his quiz to enchant the egg, flour and milk.",
-          when = {}
-        }
-      }
-    }
+          when = {},
+        },
+      },
+    },
   },
   stepDefs = {
     cookCake = {
       id = "cookCake",
       requires = {
-        { id = 7543, name = "Raw guide cake" }
+        { id = 7543, name = "Raw guide cake" },
       },
-      text = "Cook the Guidance Cake."
+      text = "Cook the Guidance Cake.",
     },
     enterDiningRoom = {
       id = "enterDiningRoom",
       highlights = {
-        { coords = { 3213, 3221, 0 }, kind = "object", name = "HUNDRED_LUMBRIDGE_DOUBLEDOORL" }
+        { coords = { 3213, 3221, 0 }, kind = "object", name = "HUNDRED_LUMBRIDGE_DOUBLEDOORL" },
       },
-      text = "Go inspect the Lumbridge Guide in the Lumbridge Castle dining room."
+      text = "Go inspect the Lumbridge Guide in the Lumbridge Castle dining room.",
     },
     enterDiningRoomAgain = {
       id = "enterDiningRoomAgain",
       highlights = {
-        { coords = { 3207, 3217, 0 }, kind = "object", name = "HUNDRED_LUMBRIDGE_DOOR" }
+        { coords = { 3207, 3217, 0 }, kind = "object", name = "HUNDRED_LUMBRIDGE_DOOR" },
       },
       requires = {
-        { name = "Guidance cake" }
+        { name = "Guidance cake" },
       },
-      text = "Use the Guidance Cake on the Lumbridge Guide to finish the quest."
+      text = "Use the Guidance Cake on the Lumbridge Guide to finish the quest.",
     },
     goUpToTraiborn = {
       id = "goUpToTraiborn",
       dialog = { "Wizards' Tower" },
       highlights = {
-        { coords = { 3104, 3160, 0 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS" }
+        { coords = { 3104, 3160, 0 }, kind = "object", name = "FAI_WIZTOWER_SPIRALSTAIRS" },
       },
       requires = {
         { id = 1944, name = "Egg" },
         { id = 1933, name = "Pot of flour" },
         { id = 1927, name = "Bucket of milk" },
-        { id = 1887, name = "Cake tin" }
+        { id = 1887, name = "Cake tin" },
       },
-      text = "Go talk to Traiborn in the Wizards' Tower."
+      text = "Go talk to Traiborn in the Wizards' Tower.",
     },
     inspectLumbridgeGuide = {
       id = "inspectLumbridgeGuide",
       dialog = { "Yes, I'm sure I can make a cake." },
       highlights = {
-        { coords = { 1865, 5325, 0 }, kind = "object", name = "HUNDRED_GUIDE_BASE" }
+        { coords = { 1865, 5325, 0 }, kind = "object", name = "HUNDRED_GUIDE_BASE" },
       },
       substeps = {
-        { id = "enterDiningRoom" }
+        { id = "enterDiningRoom" },
       },
-      text = "Inspect the Lumbridge Sage in the Lumbridge Castle dining room."
+      text = "Inspect the Lumbridge Sage in the Lumbridge Castle dining room.",
     },
     mixIngredients = {
       id = "mixIngredients",
@@ -159,23 +159,23 @@ return {
         { id = 7544, name = "Enchanted egg" },
         { id = 7546, name = "Enchanted flour" },
         { id = 7545, name = "Enchanted milk" },
-        { id = 1887, name = "Cake tin" }
+        { id = 1887, name = "Cake tin" },
       },
-      text = "Talk to Traiborn for the enchanted ingredients, then mix them in a tin."
+      text = "Talk to Traiborn for the enchanted ingredients, then mix them in a tin.",
     },
     useCakeOnLumbridgeGuide = {
       id = "useCakeOnLumbridgeGuide",
       highlights = {
-        { coords = { 1865, 5325, 0 }, kind = "object", name = "HUNDRED_GUIDE_BASE" }
+        { coords = { 1865, 5325, 0 }, kind = "object", name = "HUNDRED_GUIDE_BASE" },
       },
       requires = {
-        { name = "Guidance cake" }
+        { name = "Guidance cake" },
       },
       substeps = {
-        { id = "enterDiningRoomAgain" }
+        { id = "enterDiningRoomAgain" },
       },
-      text = "Use the Guidance Cake on the Lumbridge Guide to finish the quest."
-    }
+      text = "Use the Guidance Cake on the Lumbridge Guide to finish the quest.",
+    },
   },
   steps = {
     {
@@ -183,12 +183,12 @@ return {
         {
           id = "inspectLumbridgeGuide",
           when = {
-            { box = { 1856, 5313, 1870, 5333, 0 } }
-          }
+            { box = { 1856, 5313, 1870, 5333, 0 } },
+          },
         },
-        { id = "enterDiningRoom", when = {} }
+        { id = "enterDiningRoom", when = {} },
       },
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       rules = {
@@ -198,14 +198,14 @@ return {
             {
               any = {
                 { box = { 3100, 3152, 3117, 3168, 1 } },
-                { box = { 2579, 4625, 2579, 4625, 0 } }
-              }
-            }
-          }
+                { box = { 2579, 4625, 2579, 4625, 0 } },
+              },
+            },
+          },
         },
-        { id = "goUpToTraiborn", when = {} }
+        { id = "goUpToTraiborn", when = {} },
       },
-      trackerValue = 1
+      trackerValue = 1,
     },
     {
       rules = {
@@ -215,14 +215,14 @@ return {
             {
               any = {
                 { box = { 3100, 3152, 3117, 3168, 1 } },
-                { box = { 2579, 4625, 2579, 4625, 0 } }
-              }
-            }
-          }
+                { box = { 2579, 4625, 2579, 4625, 0 } },
+              },
+            },
+          },
         },
-        { id = "goUpToTraiborn", when = {} }
+        { id = "goUpToTraiborn", when = {} },
       },
-      trackerValue = 2
+      trackerValue = 2,
     },
     {
       rules = {
@@ -232,26 +232,26 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 1856, 5313, 1870, 5333, 0 } }
-              }
-            }
-          }
+                { box = { 1856, 5313, 1870, 5333, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterDiningRoomAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "cookCake",
           when = {
-            { has = 7543 }
-          }
+            { has = 7543 },
+          },
         },
-        { id = "mixIngredients", when = {} }
+        { id = "mixIngredients", when = {} },
       },
-      trackerValue = 3
+      trackerValue = 3,
     },
     {
       rules = {
@@ -261,27 +261,27 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 1856, 5313, 1870, 5333, 0 } }
-              }
-            }
-          }
+                { box = { 1856, 5313, 1870, 5333, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterDiningRoomAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "cookCake",
           when = {
-            { has = 7543 }
-          }
+            { has = 7543 },
+          },
         },
-        { id = "mixIngredients", when = {} }
+        { id = "mixIngredients", when = {} },
       },
-      trackerValue = 4
-    }
+      trackerValue = 4,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

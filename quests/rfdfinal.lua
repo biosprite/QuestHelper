@@ -5,17 +5,17 @@ return {
   questPoints = 0,
   requirements = {
     other = {
-      { text = "(QuestPointRequirement — unsupported)" }
+      { text = "(QuestPointRequirement — unsupported)" },
     },
     quests = {
       { title = "Desert Treasure" },
-      { title = "Horror From The Deep" }
-    }
+      { title = "Horror From The Deep" },
+    },
   },
   itemsRequired = {
     { id = 1580, name = "Ice gloves" },
     { id = 131, name = "Restore potions for Karamel" },
-    { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+    { id = -1, name = "Combat gear, food and potions", quantity = -1 },
   },
   enemies = {
     { name = "Agrith-Na-Na (level 146)" },
@@ -23,12 +23,12 @@ return {
     { name = "Karamel (level 136)" },
     { name = "Dessourt (level 121)" },
     { name = "Gelatinnoth Mother (level 130)" },
-    { name = "Culinaromancer (level 75)" }
+    { name = "Culinaromancer (level 75)" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "1 x 20,000 Experience Lamp (Any skill over level 50)", "Full access to the Culinaromancer's Chest" }
+    other = { "1 Quest Point", "1 x 20,000 Experience Lamp (Any skill over level 50)", "Full access to the Culinaromancer's Chest" },
   },
   sections = {
     {
@@ -39,128 +39,128 @@ return {
         "killKaramel",
         "killDessourt",
         "killMother",
-        "killCulinaromancer"
+        "killCulinaromancer",
       },
-      name = "Defeating the Culinaromancer"
-    }
+      name = "Defeating the Culinaromancer",
+    },
   },
   stepDefs = {
     enterPortal = {
       id = "enterPortal",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
         { name = "Ice gloves" },
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Enter the portal in Lumbridge Castle, ready to fight. You can leave between fights to re-gear. Have your ice gloves pre-equipped for the second fight against Flambeed to avoid them making you drop your weapon on the floor."
+      text = "Enter the portal in Lumbridge Castle, ready to fight. You can leave between fights to re-gear. Have your ice gloves pre-equipped for the second fight against Flambeed to avoid them making you drop your weapon on the floor.",
     },
     enterPortalCulinaromancer = {
       id = "enterPortalCulinaromancer",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Enter the portal in Lumbridge Castle, ready to fight the Culinaromancer. Try to keep your distance."
+      text = "Enter the portal in Lumbridge Castle, ready to fight the Culinaromancer. Try to keep your distance.",
     },
     enterPortalDessourt = {
       id = "enterPortalDessourt",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Enter the portal in Lumbridge Castle, ready to fight Dessourt."
+      text = "Enter the portal in Lumbridge Castle, ready to fight Dessourt.",
     },
     enterPortalFlambeed = {
       id = "enterPortalFlambeed",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
         { id = -1, name = "Combat gear, food and potions", quantity = -1 },
-        { name = "Ice gloves" }
+        { name = "Ice gloves" },
       },
-      text = "Enter the portal in Lumbridge Castle, ready to fight kill Flambeed. Water spells are especially effective. If you have a full inventory and no ice gloves on Flambeed can make you drop your weapon, so it's recommended you keep a free inventory slot."
+      text = "Enter the portal in Lumbridge Castle, ready to fight kill Flambeed. Water spells are especially effective. If you have a full inventory and no ice gloves on Flambeed can make you drop your weapon, so it's recommended you keep a free inventory slot.",
     },
     enterPortalKaramel = {
       id = "enterPortalKaramel",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
         { id = -1, name = "Combat gear, food and potions", quantity = -1 },
-        { id = 131, name = "Restore potions for Karamel" }
+        { id = 131, name = "Restore potions for Karamel" },
       },
-      text = "Enter the portal to fight Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective."
+      text = "Enter the portal to fight Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective.",
     },
     enterPortalMother = {
       id = "enterPortalMother",
       highlights = {
-        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" }
+        { coords = { 3209, 3218, 0 }, kind = "object", name = "HUNDRED_PORTAL_MULTI" },
       },
       requires = {
-        { id = -1, name = "Combat gear, food and potions", quantity = -1 }
+        { id = -1, name = "Combat gear, food and potions", quantity = -1 },
       },
-      text = "Enter the portal in Lumbridge Castle, ready to fight the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue."
+      text = "Enter the portal in Lumbridge Castle, ready to fight the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue.",
     },
     killAgrith = {
       id = "killAgrith",
       highlights = {
-        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION1" }
+        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION1" },
       },
-      text = "Kill Agrith-Na-Na. He uses magic at ranged, and melee up close."
+      text = "Kill Agrith-Na-Na. He uses magic at ranged, and melee up close.",
     },
     killCulinaromancer = {
       id = "killCulinaromancer",
       highlights = {
-        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_CULINAROMANCER_FINAL" }
+        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_CULINAROMANCER_FINAL" },
       },
       substeps = {
-        { id = "enterPortalCulinaromancer" }
+        { id = "enterPortalCulinaromancer" },
       },
-      text = "Kill the Culinaromancer. Try to keep your distance."
+      text = "Kill the Culinaromancer. Try to keep your distance.",
     },
     killDessourt = {
       id = "killDessourt",
       highlights = {
-        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION4" }
+        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION4" },
       },
       substeps = {
-        { id = "enterPortalDessourt" }
+        { id = "enterPortalDessourt" },
       },
-      text = "Kill Dessourt."
+      text = "Kill Dessourt.",
     },
     killFlambeed = {
       id = "killFlambeed",
       highlights = {
-        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION2" }
+        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION2" },
       },
       requires = {
-        { name = "Ice gloves" }
+        { name = "Ice gloves" },
       },
       substeps = {
-        { id = "enterPortalFlambeed" }
+        { id = "enterPortalFlambeed" },
       },
-      text = "Equip ice gloves and kill Flambeed. Water spells are especially effective. FLAMBEED WILL MAKE YOU DROP YOUR WEAPON ON THE FLOOR if you do not have ice gloves on and have a full inventory."
+      text = "Equip ice gloves and kill Flambeed. Water spells are especially effective. FLAMBEED WILL MAKE YOU DROP YOUR WEAPON ON THE FLOOR if you do not have ice gloves on and have a full inventory.",
     },
     killKaramel = {
       id = "killKaramel",
       highlights = {
-        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION3" }
+        { coords = { 1900, 5355, 2 }, kind = "npc", name = "HUNDRED_MINION3" },
       },
       requires = {
         { id = -1, name = "Combat gear, food and potions", quantity = -1 },
-        { id = 131, name = "Restore potions for Karamel" }
+        { id = 131, name = "Restore potions for Karamel" },
       },
       substeps = {
-        { id = "enterPortalKaramel" }
+        { id = "enterPortalKaramel" },
       },
-      text = "Kill Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective."
+      text = "Kill Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective.",
     },
     killMother = {
       id = "killMother",
@@ -170,13 +170,13 @@ return {
         { kind = "npc", name = "HUNDRED_MINION5_WATER" },
         { kind = "npc", name = "HUNDRED_MINION5_FIRE" },
         { kind = "npc", name = "HUNDRED_MINION5_RANGED" },
-        { kind = "npc", name = "HUNDRED_MINION5_EARTH" }
+        { kind = "npc", name = "HUNDRED_MINION5_EARTH" },
       },
       substeps = {
-        { id = "enterPortalMother" }
+        { id = "enterPortalMother" },
       },
-      text = "Kill the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue, melee when orange and ranged when green."
-    }
+      text = "Kill the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue, melee when orange and ranged when green.",
+    },
   },
   steps = {
     {
@@ -187,20 +187,20 @@ return {
             {
               all = {
                 { eq = 5, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
-                { box = { 1889, 5345, 1910, 5366, 2 } }
-              }
-            }
-          }
+                { box = { 1889, 5345, 1910, 5366, 2 } },
+              },
+            },
+          },
         },
         {
           id = "enterPortalCulinaromancer",
           when = {
             {
               all = {
-                { eq = 5, varbit = "HUNDRED_MINIONSKILLED_TALLY" }
-              }
-            }
-          }
+                { eq = 5, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
+              },
+            },
+          },
         },
         {
           id = "killMother",
@@ -208,20 +208,20 @@ return {
             {
               all = {
                 { eq = 4, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
-                { box = { 1889, 5345, 1910, 5366, 2 } }
-              }
-            }
-          }
+                { box = { 1889, 5345, 1910, 5366, 2 } },
+              },
+            },
+          },
         },
         {
           id = "enterPortalMother",
           when = {
             {
               all = {
-                { eq = 4, varbit = "HUNDRED_MINIONSKILLED_TALLY" }
-              }
-            }
-          }
+                { eq = 4, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
+              },
+            },
+          },
         },
         {
           id = "killDessourt",
@@ -229,20 +229,20 @@ return {
             {
               all = {
                 { eq = 3, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
-                { box = { 1889, 5345, 1910, 5366, 2 } }
-              }
-            }
-          }
+                { box = { 1889, 5345, 1910, 5366, 2 } },
+              },
+            },
+          },
         },
         {
           id = "enterPortalDessourt",
           when = {
             {
               all = {
-                { eq = 3, varbit = "HUNDRED_MINIONSKILLED_TALLY" }
-              }
-            }
-          }
+                { eq = 3, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
+              },
+            },
+          },
         },
         {
           id = "killKaramel",
@@ -250,20 +250,20 @@ return {
             {
               all = {
                 { eq = 2, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
-                { box = { 1889, 5345, 1910, 5366, 2 } }
-              }
-            }
-          }
+                { box = { 1889, 5345, 1910, 5366, 2 } },
+              },
+            },
+          },
         },
         {
           id = "enterPortalKaramel",
           when = {
             {
               all = {
-                { eq = 2, varbit = "HUNDRED_MINIONSKILLED_TALLY" }
-              }
-            }
-          }
+                { eq = 2, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
+              },
+            },
+          },
         },
         {
           id = "killFlambeed",
@@ -271,31 +271,31 @@ return {
             {
               all = {
                 { eq = 1, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
-                { box = { 1889, 5345, 1910, 5366, 2 } }
-              }
-            }
-          }
+                { box = { 1889, 5345, 1910, 5366, 2 } },
+              },
+            },
+          },
         },
         {
           id = "enterPortalFlambeed",
           when = {
             {
               all = {
-                { eq = 1, varbit = "HUNDRED_MINIONSKILLED_TALLY" }
-              }
-            }
-          }
+                { eq = 1, varbit = "HUNDRED_MINIONSKILLED_TALLY" },
+              },
+            },
+          },
         },
         {
           id = "killAgrith",
           when = {
-            { box = { 1889, 5345, 1910, 5366, 2 } }
-          }
+            { box = { 1889, 5345, 1910, 5366, 2 } },
+          },
         },
-        { id = "enterPortal", when = {} }
+        { id = "enterPortal", when = {} },
       },
-      trackerValue = 4
-    }
+      trackerValue = 4,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

@@ -25,9 +25,7 @@ local WidgetHighlight = Class()
 
 local CREATE_CAP = 64
 
-local function norm(s)
-  return (tostring(s or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
-end
+local function norm(s) return (tostring(s or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower()) end
 
 function WidgetHighlight.matchesAny(content, texts)
   local c = norm(content)
@@ -101,9 +99,7 @@ function WidgetHighlight:targets(texts)
   if #self.optionIds > 0 then
     for _, combinedId in ipairs(self.optionIds) do
       local c = ui.Interfaces:GetComponent(combinedId) --[[@as ui.Text? ]]
-      if c ~= nil and self.matchesAny(c.content, texts) then
-        out[#out + 1] = { comp = c, id = combinedId }
-      end
+      if c ~= nil and self.matchesAny(c.content, texts) then out[#out + 1] = { comp = c, id = combinedId } end
     end
     return out
   end
@@ -141,14 +137,7 @@ function WidgetHighlight:targets(texts)
   for _, n in ipairs(nodes) do
     local kids = childCount[n.comp] or 0
     local h = n.h or 0
-    if
-      n.visible ~= false
-      and kids > 0
-      and contains[n.comp]
-      and h >= self.rowMinH
-      and h <= self.rowMaxH
-      and (n.x or 0) >= self.rowMinX
-    then
+    if n.visible ~= false and kids > 0 and contains[n.comp] and h >= self.rowMinH and h <= self.rowMaxH and (n.x or 0) >= self.rowMinX then
       out[#out + 1] = { comp = n.comp, x = n.x, y = n.y, w = n.w, h = n.h }
     end
   end
@@ -193,15 +182,7 @@ function WidgetHighlight:highlightMatching(texts, dt)
     local first = matched[1] and matched[1].comp or nil
     local sameComp = (first ~= nil and first == self._lastComp)
     self._lastComp = first
-    local sig = #matched
-      .. "/"
-      .. shown
-      .. "/"
-      .. self._created
-      .. "/"
-      .. tostring(self.disabled)
-      .. "/"
-      .. tostring(sameComp)
+    local sig = #matched .. "/" .. shown .. "/" .. self._created .. "/" .. tostring(self.disabled) .. "/" .. tostring(sameComp)
     if sig ~= self._lastSig and (self._diagN or 0) < 14 then
       self._lastSig = sig
       self._diagN = (self._diagN or 0) + 1

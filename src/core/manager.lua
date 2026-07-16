@@ -14,7 +14,7 @@ local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
 
 ---@class (exact) Manager
----@field new fun(...): Manager
+---@field new fun(): Manager
 ---@field entries table<EntryType, Entry[]>
 ---@field activeHelper Helper?
 ---@field started boolean
@@ -61,9 +61,7 @@ function Manager:init()
   end)
 
   pcall(function()
-    require("src/requirements/freeinvslot").setBackpackProvider(
-      function() return Containers.backpack:occupiedSlots() end
-    )
+    require("src/requirements/freeinvslot").setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
   end)
   self.sidebar = Sidebar.new()
   self.console = Console.new()
@@ -87,23 +85,20 @@ end
 ---@return Helper?
 function Manager:instantiate(entry)
   if not entry.path and not entry.data then return nil end
+  log(formatStr("[manager] instantiating {}", entry.name))
 
   -- already instantiated
   if entry._helper then return entry._helper end
 
+  ---@type Helper
   local helper
   if entry.implementation == "class" then
-    helper = require(entry.path).new()
+    helper = require(entry.path)
+    log(formatStr("[manager] class-based implementation started: {}", helper.name))
   else
     local loader = self.loaders[entry.implementation]
     if not loader then
-      log(
-        formatStr(
-          "[manager] invalid implementation type {} specified ({})",
-          entry.implementation,
-          entry.name
-        )
-      )
+      log(formatStr("[manager] invalid implementation type {} specified ({})", entry.implementation, entry.name))
       return nil
     end
 
@@ -133,10 +128,11 @@ function Manager:instantiate(entry)
 end
 
 ---Return the names of all possible entries
----@return table<EntryType, string>
+---@return table<EntryType, string[]>
 function Manager:names()
   local names = {}
   for eType, entries in pairs(self.entries) do
+    names[eType] = {}
     for i, e in ipairs(entries) do
       names[eType][i] = e.name or (formatStr("{}{}", eType, tostring(i)))
     end
@@ -147,6 +143,7 @@ end
 ---Select the entry to be started
 ---@param type EntryType
 ---@param idx integer
+---@return boolean
 function Manager:selectEntry(type, idx)
   local entries = self.entries[type]
   if not entries then
@@ -161,7 +158,7 @@ function Manager:selectEntry(type, idx)
   end
 
   local h = self:instantiate(entry)
-  if not h then return end
+  if not h then return false end
 
   self:stopActive()
   self.activeHelper = h
@@ -171,6 +168,7 @@ function Manager:selectEntry(type, idx)
   PersistentDB:SetString(SAVE_KEY_NAME, h.name)
   PersistentDB:SetString(SAVE_KEY_TYPE, h.name)
   self.sidebar:update(self.activeHelper)
+  return true
 end
 
 ---Select an entry to start by the name and type. Useful when we are
@@ -178,7 +176,7 @@ end
 ---@param name string
 ---@param type EntryType
 ---@return boolean
-function Manager:selectByNameAndType(name, type)
+function Manager:selectByNameAndType(type, name)
   local entries = self.entries[type]
   if not entries then
     log(formatStr("[manager] no entries found for type {}", type))
@@ -186,10 +184,7 @@ function Manager:selectByNameAndType(name, type)
   end
 
   for i, e in ipairs(entries) do
-    if e.name == name then
-      self:selectEntry(type, i)
-      return true
-    end
+    if e.name == name then return self:selectEntry(type, i) end
   end
 
   log(formatStr("[manager] no named entry '{}' found for type {}", name, type))
@@ -197,6 +192,7 @@ function Manager:selectByNameAndType(name, type)
 end
 
 function Manager:startActive()
+  log("in startactive")
   if not self.activeHelper or self.started then return end
 
   local success = self.activeHelper:start()
@@ -219,11 +215,10 @@ function Manager:start()
   local names = self:names()
 
   -- TODO: expand when we implement more than quests
-  self.sidebar:setQuests(
-    names["quest"],
-    function(i) self:selectEntry("quest", i) end,
-    self.entries["quest"]
-  )
+  self.sidebar:setQuests(names["quest"], function(i)
+    log(i)
+    self:selectEntry("quest", i)
+  end, self.entries["quest"])
 
   -- init sidebar
   self.sidebar.onStepNav = function(delta)
@@ -245,19 +240,12 @@ function Manager:start()
     -- if not self.inspector then self.inspector = require("src/dev/inspector").new() end
     -- self.inspector:register()
 
-    if
-      self.widget.debugTexts
-      and #self.widget.debugTexts > 0
-      and self.widget.interfaceId == nil
-    then
-      self.ifaceFinder =
-        require("src/dev/ifacefinder").new(self.widget.debugTexts, { widget = self.widget })
+    if self.widget.debugTexts and #self.widget.debugTexts > 0 and self.widget.interfaceId == nil then
+      self.ifaceFinder = require("src/dev/ifacefinder").new(self.widget.debugTexts, { widget = self.widget })
     end
   end
 
-  if self.debug or not Containers.carriedWired() then
-    self.invFinder = InvFinder.new({ autowire = not Containers.carriedWired() })
-  end
+  if self.debug or not Containers.carriedWired() then self.invFinder = InvFinder.new({ autowire = not Containers.carriedWired() }) end
 
   -- QH is only active in the 'Game' state
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
@@ -331,11 +319,7 @@ function Manager:start()
     self.widget:highlightMatching(texts, e.timeDeltaSecs or nil)
 
     local wanted = InvHighlight.wantedFor(leaf)
-    self.invhl:highlight(
-      Containers.backpack and Containers.backpack.interfaceId,
-      wanted,
-      e and e.timeDeltaSecs or nil
-    )
+    self.invhl:highlight(Containers.backpack and Containers.backpack.interfaceId, wanted, e and e.timeDeltaSecs or nil)
 
     --TODO: what is surveyor
     -- if self.surveyor == nil then

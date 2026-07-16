@@ -1,13 +1,12 @@
 -- DetailedQuestStep: a step with a world location to highlight.
 local Class = require("src/class")
-local QuestStep = require("src/steps/queststep")
+local Step = require("src/steps/step")
 
-local DetailedQuestStep = Class(QuestStep)
+---@class DetailedQuestStep: Step
+---@field super Step
+local DetailedQuestStep = Class(Step)
 
-local function isRequirement(x)
-  return type(x) == "table"
-    and (type(x.check) == "function" or type(x.getDisplayText) == "function")
-end
+local function isRequirement(x) return type(x) == "table" and (type(x.check) == "function" or type(x.getDisplayText) == "function") end
 
 local function appendRequirements(dst, list)
   for _, r in ipairs(list or {}) do
@@ -28,7 +27,7 @@ function DetailedQuestStep:init(helper, a, b, ...)
   else
     coord, text, reqs = a, b, { ... }
   end
-  DetailedQuestStep.super.init(self, helper, text)
+  DetailedQuestStep.super:init(helper, text)
   self.coord = coord
   appendRequirements(self.requirements, reqs)
   self.tileMarkers = {}

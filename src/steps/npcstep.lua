@@ -2,11 +2,9 @@
 local Class = require("src/class")
 local DetailedQuestStep = require("src/steps/detailedqueststep")
 
-local unpack = table.unpack
-
 ---@class (exact) NpcStep: Step
 ---@field super Step
----@field new fun(...): Step
+---@field new fun(helper: Helper, npcIds: integer | integer[], coord: CoordGrid?, text: string,...: Requirement[]): Step
 ---@field npcIds integer[]
 ---@field maxRoamRange integer
 ---@field mustBeFocusedOnPlayer boolean
@@ -70,12 +68,7 @@ function NpcStep:findEntities()
   for _, cfgId in ipairs(self.npcIds) do
     local found = NPCList.ByConfigID(cfgId)
     for _, npc in ipairs(found) do
-      local d = self.coord
-          and math.max(
-            math.abs(npc.coordGrid.x - self.coord.x),
-            math.abs(npc.coordGrid.z - self.coord.z)
-          )
-        or 0
+      local d = self.coord and math.max(math.abs(npc.coordGrid.x - self.coord.x), math.abs(npc.coordGrid.z - self.coord.z)) or 0
       if d <= range then out[#out + 1] = { npc = npc, d = d } end
     end
   end
@@ -108,9 +101,7 @@ function NpcStep:findByName()
   local ok, found = pcall(NPCList.ByName, name)
   if ok and found then
     for _, npc in ipairs(found) do
-      local d = origin
-          and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z))
-        or 0
+      local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
       if d <= range then out[#out + 1] = { npc = npc, d = d } end
     end
   end

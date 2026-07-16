@@ -5,16 +5,16 @@ return {
   questPoints = 0,
   requirements = {
     other = {
-      { text = "(QuestRequirement — unsupported)" }
+      { text = "(QuestRequirement — unsupported)" },
     },
     quests = {
       { title = "Desert Treasure" },
       { title = "Fairytale II Cure A Queen" },
-      { title = "Land Of The Goblins" }
+      { title = "Land Of The Goblins" },
     },
     skills = {
-      { level = 50, skill = "Prayer" }
-    }
+      { level = 50, skill = "Prayer" },
+    },
   },
   itemsRequired = {
     { id = 552, name = "Ghostspeak amulet" },
@@ -24,14 +24,14 @@ return {
     {
       id = -1,
       name = "Food and potions to defeat 5 enemies without armour, weapons, or magic",
-      quantity = -1
-    }
+      quantity = -1,
+    },
   },
   recommended = {
     items = {
       { id = 11794, name = "Plain of mud sphere or charged Skills necklace" },
-      { id = -1, name = "90+ combat", quantity = -1 }
-    }
+      { id = -1, name = "90+ combat", quantity = -1 },
+    },
   },
   rewards = { questPoints = 0, experience = {}, other = { "38750 Prayer XP" } },
   sections = {
@@ -43,11 +43,11 @@ return {
         {
           id = -1,
           name = "Food and potions to defeat 5 enemies without armour, weapons, or magic",
-          quantity = -1
-        }
+          quantity = -1,
+        },
       },
       recommended = {
-        { name = "Plain of mud sphere or charged Skills necklace" }
+        { name = "Plain of mud sphere or charged Skills necklace" },
       },
       steps = {
         "goToGoblinCave",
@@ -59,9 +59,9 @@ return {
         "defeatSnailfeet",
         "defeatMosschin",
         "defeatRedeyes",
-        "defeatStrongbones"
+        "defeatStrongbones",
       },
-      name = "Obtaining the Goblin Bones"
+      name = "Obtaining the Goblin Bones",
     },
     {
       requirements = {
@@ -70,11 +70,11 @@ return {
         { name = "Snailfeet bones" },
         { name = "Mosschin bones" },
         { name = "Redeyes bones" },
-        { name = "Strongbones bones" }
+        { name = "Strongbones bones" },
       },
       steps = { "goToYubiusk", "burySnothead", "burySnailfeet", "buryMosschin", "buryRedeyes", "buryStrongbones" },
-      name = "Freeing the Goblin Souls"
-    }
+      name = "Freeing the Goblin Souls",
+    },
   },
   shared = {
     buryBones = {
@@ -83,106 +83,106 @@ return {
           id = "burySnothead",
           when = {
             {
-              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_1" }
-            }
-          }
+              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_1" },
+            },
+          },
         },
         {
           id = "burySnailfeet",
           when = {
             {
-              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_2" }
-            }
-          }
+              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_2" },
+            },
+          },
         },
         {
           id = "buryMosschin",
           when = {
             {
-              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_3" }
-            }
-          }
+              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_3" },
+            },
+          },
         },
         {
           id = "buryRedeyes",
           when = {
             {
-              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_4" }
-            }
-          }
+              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_4" },
+            },
+          },
         },
         {
           id = "buryStrongbones",
           when = {
             {
-              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_5" }
-            }
-          }
+              ["not"] = { eq = 1, varbit = "HOPESPEAR_PRIEST_5" },
+            },
+          },
         },
-        { id = "goToYubiusk", when = {} }
-      }
+        { id = "goToYubiusk", when = {} },
+      },
     },
     defeatGoblins = {
       rules = {
         {
           id = "defeatSnothead",
           when = {
-            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST1" }
-          }
+            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST1" },
+          },
         },
         {
           id = "defeatSnailfeet",
           when = {
-            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST2" }
-          }
+            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST2" },
+          },
         },
         {
           id = "defeatMosschin",
           when = {
-            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST3" }
-          }
+            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST3" },
+          },
         },
         {
           id = "defeatRedeyes",
           when = {
-            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST4" }
-          }
+            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST4" },
+          },
         },
         {
           id = "defeatStrongbones",
           when = {
-            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST5" }
-          }
+            { npc = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST5" },
+          },
         },
         {
           id = "pickUpSnotheadBone",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pickUpSnailfeetBone",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pickUpMosschinBone",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pickUpRedeyesBone",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "pickUpStrongbonesBone",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "sayNameSnothead",
@@ -191,11 +191,11 @@ return {
               ["not"] = {
                 any = {
                   { UNSUPPORTED = true },
-                  { eq = 1, varbit = "HOPESPEAR_PRIEST_1" }
-                }
-              }
-            }
-          }
+                  { eq = 1, varbit = "HOPESPEAR_PRIEST_1" },
+                },
+              },
+            },
+          },
         },
         {
           id = "sayNameSnailfeet",
@@ -204,11 +204,11 @@ return {
               ["not"] = {
                 any = {
                   { UNSUPPORTED = true },
-                  { eq = 1, varbit = "HOPESPEAR_PRIEST_2" }
-                }
-              }
-            }
-          }
+                  { eq = 1, varbit = "HOPESPEAR_PRIEST_2" },
+                },
+              },
+            },
+          },
         },
         {
           id = "sayNameMosschin",
@@ -217,11 +217,11 @@ return {
               ["not"] = {
                 any = {
                   { UNSUPPORTED = true },
-                  { eq = 1, varbit = "HOPESPEAR_PRIEST_3" }
-                }
-              }
-            }
-          }
+                  { eq = 1, varbit = "HOPESPEAR_PRIEST_3" },
+                },
+              },
+            },
+          },
         },
         {
           id = "sayNameRedeyes",
@@ -230,11 +230,11 @@ return {
               ["not"] = {
                 any = {
                   { UNSUPPORTED = true },
-                  { eq = 1, varbit = "HOPESPEAR_PRIEST_4" }
-                }
-              }
-            }
-          }
+                  { eq = 1, varbit = "HOPESPEAR_PRIEST_4" },
+                },
+              },
+            },
+          },
         },
         {
           id = "sayNameStrongbones",
@@ -243,144 +243,144 @@ return {
               ["not"] = {
                 any = {
                   { UNSUPPORTED = true },
-                  { eq = 1, varbit = "HOPESPEAR_PRIEST_5" }
-                }
-              }
-            }
-          }
+                  { eq = 1, varbit = "HOPESPEAR_PRIEST_5" },
+                },
+              },
+            },
+          },
         },
-        { id = "openCryptDoor", when = {} }
-      }
-    }
+        { id = "openCryptDoor", when = {} },
+      },
+    },
   },
   stepDefs = {
     buryMosschin = {
       id = "buryMosschin",
       requires = {
-        { name = "Mosschin bones" }
+        { name = "Mosschin bones" },
       },
-      text = "Bury Mosschin's bone."
+      text = "Bury Mosschin's bone.",
     },
     buryRedeyes = {
       id = "buryRedeyes",
       requires = {
-        { name = "Redeyes bones" }
+        { name = "Redeyes bones" },
       },
-      text = "Bury Redeyes' bone."
+      text = "Bury Redeyes' bone.",
     },
     burySnailfeet = {
       id = "burySnailfeet",
       requires = {
-        { name = "Snailfeet bones" }
+        { name = "Snailfeet bones" },
       },
-      text = "Bury Snailfeet's bone."
+      text = "Bury Snailfeet's bone.",
     },
     burySnothead = {
       id = "burySnothead",
       requires = {
-        { name = "Snothead bones" }
+        { name = "Snothead bones" },
       },
-      text = "Bury Snothead's bone."
+      text = "Bury Snothead's bone.",
     },
     buryStrongbones = {
       id = "buryStrongbones",
       requires = {
-        { name = "Strongbones bones" }
+        { name = "Strongbones bones" },
       },
-      text = "Bury Strongbones' bone."
+      text = "Bury Strongbones' bone.",
     },
     confirmGoblin = { id = "confirmGoblin", text = "Confirm to become a goblin. Your selection doesn't matter." },
     defeatMosschin = {
       id = "defeatMosschin",
       highlights = {
-        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST3" }
+        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST3" },
       },
       substeps = {
         { id = "sayNameMosschin" },
-        { id = "pickUpMosschinBone" }
+        { id = "pickUpMosschinBone" },
       },
-      text = "Defeat Mosschin WITHOUT using weapons, armour, or magic. He attacks using melee and magic."
+      text = "Defeat Mosschin WITHOUT using weapons, armour, or magic. He attacks using melee and magic.",
     },
     defeatRedeyes = {
       id = "defeatRedeyes",
       highlights = {
-        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST4" }
+        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST4" },
       },
       substeps = {
         { id = "sayNameRedeyes" },
-        { id = "pickUpRedeyesBone" }
+        { id = "pickUpRedeyesBone" },
       },
-      text = "Defeat Redeyes WITHOUT using weapons, armour, or magic. He attacks using melee and magic, and lowers your attack, strength, and defence."
+      text = "Defeat Redeyes WITHOUT using weapons, armour, or magic. He attacks using melee and magic, and lowers your attack, strength, and defence.",
     },
     defeatSnailfeet = {
       id = "defeatSnailfeet",
       highlights = {
-        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST2" }
+        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST2" },
       },
       substeps = {
         { id = "sayNameSnailfeet" },
-        { id = "pickUpSnailfeetBone" }
+        { id = "pickUpSnailfeetBone" },
       },
-      text = "Defeat Snailfeet WITHOUT using weapons, armour, or magic. He attacks using melee and range."
+      text = "Defeat Snailfeet WITHOUT using weapons, armour, or magic. He attacks using melee and range.",
     },
     defeatSnothead = {
       id = "defeatSnothead",
       highlights = {
-        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST1" }
+        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST1" },
       },
       substeps = {
         { id = "sayNameSnothead" },
-        { id = "pickUpSnotheadBone" }
+        { id = "pickUpSnotheadBone" },
       },
-      text = "Defeat Snothead WITHOUT using weapons, armour, or magic. He attacks using melee."
+      text = "Defeat Snothead WITHOUT using weapons, armour, or magic. He attacks using melee.",
     },
     defeatStrongbones = {
       id = "defeatStrongbones",
       highlights = {
-        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST5" }
+        { kind = "npc", name = "LOTG_GOBLIN_SKELETON_HIGH_PRIEST5" },
       },
       substeps = {
         { id = "sayNameStrongbones" },
-        { id = "pickUpStrongbonesBone" }
+        { id = "pickUpStrongbonesBone" },
       },
-      text = "Defeat Strongbones WITHOUT using weapons, armour, or magic. He attacks using all 3 combat styles, lowers your attack, strength and defence. Ignore the level 29 Skoblins he spawns."
+      text = "Defeat Strongbones WITHOUT using weapons, armour, or magic. He attacks using all 3 combat styles, lowers your attack, strength and defence. Ignore the level 29 Skoblins he spawns.",
     },
     drinkGoblinPotion = {
       id = "drinkGoblinPotion",
       requires = {
-        { name = "Goblin potion" }
+        { name = "Goblin potion" },
       },
       substeps = {
-        { id = "confirmGoblin" }
+        { id = "confirmGoblin" },
       },
-      text = "Drink the goblin potion."
+      text = "Drink the goblin potion.",
     },
     goDownStairs = {
       id = "goDownStairs",
       dialog = { "Yes." },
       highlights = {
-        { coords = { 2581, 9853, 0 }, kind = "object", name = "LOTG_GOBLIN_STAIRCASE" }
+        { coords = { 2581, 9853, 0 }, kind = "object", name = "LOTG_GOBLIN_STAIRCASE" },
       },
       requires = {
         { id = 4657, name = "Ring of Visibility" },
-        { id = 552, name = "Ghostspeak amulet" }
+        { id = 552, name = "Ghostspeak amulet" },
       },
-      text = "Go down the stairs to the goblin temple. WARNING: If you equip your items too early, you will turn back to human!"
+      text = "Go down the stairs to the goblin temple. WARNING: If you equip your items too early, you will turn back to human!",
     },
     goDownStairsAfterStart = {
       id = "goDownStairsAfterStart",
       highlights = {
-        { coords = { 2581, 9853, 0 }, kind = "object", name = "LOTG_GOBLIN_STAIRCASE" }
+        { coords = { 2581, 9853, 0 }, kind = "object", name = "LOTG_GOBLIN_STAIRCASE" },
       },
       substeps = {
-        { id = "goDownStairs" }
+        { id = "goDownStairs" },
       },
-      text = "Go down the stairs to the goblin temple."
+      text = "Go down the stairs to the goblin temple.",
     },
     goToGoblinCave = {
       id = "goToGoblinCave",
       highlights = {
-        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" }
+        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" },
       },
       requires = {
         { name = "Goblin potion" },
@@ -389,28 +389,28 @@ return {
         {
           id = -1,
           name = "Food and potions to defeat 5 enemies without armour, weapons, or magic",
-          quantity = -1
-        }
+          quantity = -1,
+        },
       },
       substeps = {
-        { id = "goToGoblinCaveAfterStart" }
+        { id = "goToGoblinCaveAfterStart" },
       },
-      text = "Enter the Goblin Cave next to the Fishing Guild. A plain of mud sphere will teleport you inside the cave."
+      text = "Enter the Goblin Cave next to the Fishing Guild. A plain of mud sphere will teleport you inside the cave.",
     },
     goToGoblinCaveAfterStart = {
       id = "goToGoblinCaveAfterStart",
       highlights = {
-        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" }
+        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" },
       },
       requires = {
         { name = "Goblin potion" },
         {
           id = -1,
           name = "Food and potions to defeat 5 enemies without armour, weapons, or magic",
-          quantity = -1
-        }
+          quantity = -1,
+        },
       },
-      text = "Enter the Goblin Cave next to the Fishing Guild. A plain of mud sphere will teleport you inside the cave."
+      text = "Enter the Goblin Cave next to the Fishing Guild. A plain of mud sphere will teleport you inside the cave.",
     },
     goToYubiusk = {
       id = "goToYubiusk",
@@ -419,118 +419,118 @@ return {
         { name = "Snailfeet bones" },
         { name = "Mosschin bones" },
         { name = "Redeyes bones" },
-        { name = "Strongbones bones" }
+        { name = "Strongbones bones" },
       },
-      text = "Take all five bones to Yu'Biusk. You must get there via fairy ring BLQ."
+      text = "Take all five bones to Yu'Biusk. You must get there via fairy ring BLQ.",
     },
     openCryptDoor = {
       id = "openCryptDoor",
       highlights = {
-        { coords = { 3744, 4332, 0 }, kind = "object", name = "LOTG_TEMPLE_HUGE_DOOR" }
+        { coords = { 3744, 4332, 0 }, kind = "object", name = "LOTG_TEMPLE_HUGE_DOOR" },
       },
       requires = {
         { id = 4657, name = "Ring of Visibility" },
-        { id = 552, name = "Ghostspeak amulet" }
+        { id = 552, name = "Ghostspeak amulet" },
       },
-      text = "Enter the door to the crypt. Don't equip your items yet!"
+      text = "Enter the door to the crypt. Don't equip your items yet!",
     },
     openCryptDoorAfterStart = {
       id = "openCryptDoorAfterStart",
       highlights = {
-        { coords = { 3744, 4332, 0 }, kind = "object", name = "LOTG_TEMPLE_HUGE_DOOR" }
+        { coords = { 3744, 4332, 0 }, kind = "object", name = "LOTG_TEMPLE_HUGE_DOOR" },
       },
       substeps = {
-        { id = "openCryptDoor" }
+        { id = "openCryptDoor" },
       },
-      text = "Enter the door to the crypt."
+      text = "Enter the door to the crypt.",
     },
     pickUpMosschinBone = {
       id = "pickUpMosschinBone",
       requires = {
-        { name = "Mosschin bones" }
+        { name = "Mosschin bones" },
       },
-      text = "Pick up Mosschin's bone from the ground."
+      text = "Pick up Mosschin's bone from the ground.",
     },
     pickUpRedeyesBone = {
       id = "pickUpRedeyesBone",
       requires = {
-        { name = "Redeyes bones" }
+        { name = "Redeyes bones" },
       },
-      text = "Pick up Redeyes's bone from the ground."
+      text = "Pick up Redeyes's bone from the ground.",
     },
     pickUpSnailfeetBone = {
       id = "pickUpSnailfeetBone",
       requires = {
-        { name = "Snailfeet bones" }
+        { name = "Snailfeet bones" },
       },
-      text = "Pick up Snailfeet's bone from the ground."
+      text = "Pick up Snailfeet's bone from the ground.",
     },
     pickUpSnotheadBone = {
       id = "pickUpSnotheadBone",
       requires = {
-        { name = "Snothead bones" }
+        { name = "Snothead bones" },
       },
-      text = "Pick up Snothead's bone from the ground."
+      text = "Pick up Snothead's bone from the ground.",
     },
     pickUpStrongbonesBone = {
       id = "pickUpStrongbonesBone",
       requires = {
-        { name = "Strongbones bones" }
+        { name = "Strongbones bones" },
       },
-      text = "Pick up Strongbones's bone from the ground."
+      text = "Pick up Strongbones's bone from the ground.",
     },
     sayNameMosschin = {
       id = "sayNameMosschin",
       dialog = { "Mosschin." },
       highlights = {
-        { coords = { 3738, 4389, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE3" }
+        { coords = { 3738, 4389, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE3" },
       },
-      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Mosschin's name at the north-west grave."
+      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Mosschin's name at the north-west grave.",
     },
     sayNameRedeyes = {
       id = "sayNameRedeyes",
       dialog = { "Redeyes." },
       highlights = {
-        { coords = { 3746, 4389, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE4" }
+        { coords = { 3746, 4389, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE4" },
       },
-      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Redeyes's name at the north-east grave."
+      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Redeyes's name at the north-east grave.",
     },
     sayNameSnailfeet = {
       id = "sayNameSnailfeet",
       dialog = { "Snailfeet." },
       highlights = {
-        { coords = { 3746, 4385, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE2" }
+        { coords = { 3746, 4385, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE2" },
       },
-      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Snailfeet's name at the south-east grave."
+      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Snailfeet's name at the south-east grave.",
     },
     sayNameSnothead = {
       id = "sayNameSnothead",
       dialog = { "Snothead." },
       highlights = {
-        { coords = { 3738, 4385, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE1" }
+        { coords = { 3738, 4385, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE1" },
       },
-      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Snothead's name at the south-west grave."
+      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Snothead's name at the south-west grave.",
     },
     sayNameStrongbones = {
       id = "sayNameStrongbones",
       dialog = { "Strongbones." },
       highlights = {
-        { coords = { 3742, 4393, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE5" }
+        { coords = { 3742, 4393, 0 }, kind = "object", name = "LOTG_CRYPT_PRIEST_GRAVE5" },
       },
-      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Strongbones's name at the north grave."
+      text = "Unequip all weapons and armour (the ring of visibility and ghostspeak amulet can stay on but you MUST unequip Morytania legs). Say Strongbones's name at the north grave.",
     },
     talkToGhost = {
       id = "talkToGhost",
       dialog = { "Why are you here?", "I visited Yu'biusk.", "It was a wasteland.", "What favour?", "Yes." },
       highlights = {
-        { coords = { 3742, 4389, 0 }, kind = "npc", name = "LOTG_HOPESPEAR_THERE" }
+        { coords = { 3742, 4389, 0 }, kind = "npc", name = "LOTG_HOPESPEAR_THERE" },
       },
       requires = {
         { id = 4657, name = "Ring of Visibility" },
-        { id = 552, name = "Ghostspeak amulet" }
+        { id = 552, name = "Ghostspeak amulet" },
       },
-      text = "Equip your ring and ghostspeak item and talk to the ghost in the crypt."
-    }
+      text = "Equip your ring and ghostspeak item and talk to the ghost in the crypt.",
+    },
   },
   steps = {
     {
@@ -538,20 +538,20 @@ return {
         {
           id = "confirmGoblin",
           when = {
-            { widget = { "select your goblin" } }
-          }
+            { widget = { "select your goblin" } },
+          },
         },
         {
           id = "talkToGhost",
           when = {
-            { box = { 3712, 4352, 3775, 4415, 0 } }
-          }
+            { box = { 3712, 4352, 3775, 4415, 0 } },
+          },
         },
         {
           id = "openCryptDoor",
           when = {
-            { box = { 3712, 4288, 3775, 4351, 0 } }
-          }
+            { box = { 3712, 4288, 3775, 4351, 0 } },
+          },
         },
         {
           id = "goDownStairs",
@@ -559,20 +559,20 @@ return {
             {
               all = {
                 { box = { 2560, 9792, 2623, 9855, 0 } },
-                { eq = 1, varbit = "LOTG_PLAYER_IS_A_GOBLIN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "LOTG_PLAYER_IS_A_GOBLIN" },
+              },
+            },
+          },
         },
         {
           id = "drinkGoblinPotion",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
-        { id = "goToGoblinCave", when = {} }
+        { id = "goToGoblinCave", when = {} },
       },
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       rules = {
@@ -585,36 +585,36 @@ return {
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_1" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_1" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_2" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_2" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_3" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_3" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_4" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_4" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_5" }
-                  }
-                }
-              }
-            }
-          }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_5" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "goToYubiusk",
@@ -624,54 +624,54 @@ return {
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_1" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_1" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_2" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_2" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_3" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_3" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_4" }
-                  }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_4" },
+                  },
                 },
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "HOPESPEAR_PRIEST_5" }
-                  }
-                }
-              }
-            }
-          }
+                    { eq = 1, varbit = "HOPESPEAR_PRIEST_5" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "confirmGoblin",
           when = {
-            { widget = { "select your goblin" } }
-          }
+            { widget = { "select your goblin" } },
+          },
         },
         {
           ["goto"] = "defeatGoblins",
           when = {
-            { box = { 3712, 4352, 3775, 4415, 0 } }
-          }
+            { box = { 3712, 4352, 3775, 4415, 0 } },
+          },
         },
         {
           id = "openCryptDoorAfterStart",
           when = {
-            { box = { 3712, 4288, 3775, 4351, 0 } }
-          }
+            { box = { 3712, 4288, 3775, 4351, 0 } },
+          },
         },
         {
           id = "goDownStairsAfterStart",
@@ -679,21 +679,21 @@ return {
             {
               all = {
                 { box = { 2560, 9792, 2623, 9855, 0 } },
-                { eq = 1, varbit = "LOTG_PLAYER_IS_A_GOBLIN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "LOTG_PLAYER_IS_A_GOBLIN" },
+              },
+            },
+          },
         },
         {
           id = "drinkGoblinPotion",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
-        { id = "goToGoblinCaveAfterStart", when = {} }
+        { id = "goToGoblinCaveAfterStart", when = {} },
       },
-      trackerValue = 1
-    }
+      trackerValue = 1,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

@@ -5,8 +5,8 @@ return {
   questPoints = 0,
   recommended = {
     items = {
-      { name = "Enchanted lyre for quick teleport to Rellekka" }
-    }
+      { name = "Enchanted lyre for quick teleport to Rellekka" },
+    },
   },
   rewards = { other = { "A Medium Hunter XP lamp" } },
   steps = {
@@ -14,14 +14,14 @@ return {
     {
       id = "s11110",
       text = "Talk to Sigli the Huntsman located at the main gate of Rellekka.",
-      trackerValue = 1
+      trackerValue = 1,
     },
     {
       id = "s11111",
       text = "Head back to Anachronia and give Irwinsson his greatbow. (Chat 1)",
-      trackerValue = 2
+      trackerValue = 2,
     },
-    { id = "s11112", text = "Miniquest Complete!", trackerValue = 3 }
+    { id = "s11112", text = "Miniquest Complete!", trackerValue = 3 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

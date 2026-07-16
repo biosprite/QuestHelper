@@ -6,34 +6,34 @@ return {
   tracker = { start = 0, var = "TREEQUEST" },
   requirements = {
     quests = {
-      { title = "Enlightened Journey" }
+      { title = "Enlightened Journey" },
     },
     skills = {
-      { level = 60, skill = "Firemaking" }
-    }
+      { level = 60, skill = "Firemaking" },
+    },
   },
   itemsRequired = {
-    { id = 1513, name = "Magic logs", quantity = 3 }
+    { id = 1513, name = "Magic logs", quantity = 3 },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "2000 Firemaking XP", "Ability to fly via balloon to the Grand Tree with 1 magic log" }
+    other = { "2000 Firemaking XP", "Ability to fly via balloon to the Grand Tree with 1 magic log" },
   },
   sections = {
     {
       requirements = {
-        { id = 1513, name = "Magic logs", quantity = 3 }
+        { id = 1513, name = "Magic logs", quantity = 3 },
       },
       steps = { "topStep" },
-      name = "Flying to the Grand Tree"
-    }
+      name = "Flying to the Grand Tree",
+    },
   },
   stepDefs = {
-    topStep = { id = "topStep", text = "Navigate the balloon on Entrana to the Grand Tree." }
+    topStep = { id = "topStep", text = "Navigate the balloon on Entrana to the Grand Tree." },
   },
   steps = {
-    { id = "topStep", trackerValue = 0 }
+    { id = "topStep", trackerValue = 0 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

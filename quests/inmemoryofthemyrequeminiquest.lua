@@ -22,12 +22,12 @@ return {
       { title = "Biohazard" },
       { title = "Waterfall Quest" },
       { title = "Shilo Village" },
-      { title = "Jungle Potion" }
+      { title = "Jungle Potion" },
     },
     other = {
       { text = "56 quest points" },
-      { text = "107 quest points" }
-    }
+      { text = "107 quest points" },
+    },
   },
   itemsRequired = {
     { id = 35695, name = "10 blisterwood sickles" },
@@ -41,7 +41,7 @@ return {
     { id = 2955, name = "Moonlight mead" },
     { id = 35703, name = "Blisterwood stake-thrower crossbow" },
     { id = 7634, name = "Histories of the Hallowland" },
-    { id = 732, name = "Holy water" }
+    { id = 732, name = "Holy water" },
   },
   rewards = { other = { "20,000 Construction XP", "10,000 Prayer XP" } },
   steps = {
@@ -49,15 +49,15 @@ return {
     {
       id = "s11155",
       text = "Build all ten statues on the statue plinths with two Granite (5kg) for each statue.",
-      trackerValue = 1
+      trackerValue = 1,
     },
     {
       id = "s11156",
       text = "Add the following items to each statue along with a blisterwood sickle.",
-      trackerValue = 2
+      trackerValue = 2,
     },
     { id = "s11157", text = "Talk to Veliaf Hurtz.", trackerValue = 3 },
-    { id = "s11158", text = "Miniquest complete!", trackerValue = 4 }
+    { id = "s11158", text = "Miniquest complete!", trackerValue = 4 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

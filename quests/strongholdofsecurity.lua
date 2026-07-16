@@ -5,120 +5,120 @@ return {
   questPoints = 0,
   recommended = {
     items = {
-      { name = "Food", quantity = -1 }
-    }
+      { name = "Food", quantity = -1 },
+    },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "10000 x Coins", "1 x Fancy or Fighting boots", "Flap, Slap Head, Idea and Stamp emotes." }
+    other = { "10000 x Coins", "1 x Fancy or Fighting boots", "Flap, Slap Head, Idea and Stamp emotes." },
   },
   sections = {
     { steps = { "talkToCountCheck", "enterStronghold" }, name = "Entering the stronghold" },
     {
       steps = { "openChestWar", "openChestFamine", "openChestPestilence" },
-      name = "Claiming coins"
+      name = "Claiming coins",
     },
-    { steps = { "openChestDeath" }, name = "Claiming boots" }
+    { steps = { "openChestDeath" }, name = "Claiming boots" },
   },
   stepDefs = {
     enterFloorDeath = {
       id = "enterFloorDeath",
       highlights = {
-        { coords = { 2148, 5284, 0 }, kind = "object", name = "SOS_PEST_LADD_DOWN" }
+        { coords = { 2148, 5284, 0 }, kind = "object", name = "SOS_PEST_LADD_DOWN" },
       },
-      text = "Go to the 4th floor of the stronghold."
+      text = "Go to the 4th floor of the stronghold.",
     },
     enterFloorFamine = {
       id = "enterFloorFamine",
       highlights = {
-        { coords = { 1902, 5222, 0 }, kind = "object", name = "SOS_WAR_LADD_DOWN" }
+        { coords = { 1902, 5222, 0 }, kind = "object", name = "SOS_WAR_LADD_DOWN" },
       },
-      text = "Go to the 2nd floor of the stronghold."
+      text = "Go to the 2nd floor of the stronghold.",
     },
     enterFloorPestilence = {
       id = "enterFloorPestilence",
       highlights = {
-        { coords = { 2026, 5218, 0 }, kind = "object", name = "SOS_FAM_LADD_DOWN" }
+        { coords = { 2026, 5218, 0 }, kind = "object", name = "SOS_FAM_LADD_DOWN" },
       },
-      text = "Go to the 3rd floor of the stronghold."
+      text = "Go to the 3rd floor of the stronghold.",
     },
     enterStronghold = {
       id = "enterStronghold",
       highlights = {
-        { coords = { 3081, 3420, 0 }, kind = "object", name = "SOS_DUNG_ENT_OPEN" }
+        { coords = { 3081, 3420, 0 }, kind = "object", name = "SOS_DUNG_ENT_OPEN" },
       },
-      text = "Climb down the entrance to the Stronghold of Security in Barbarian Village, west of Varrock."
+      text = "Climb down the entrance to the Stronghold of Security in Barbarian Village, west of Varrock.",
     },
     openChestDeath = {
       id = "openChestDeath",
       highlights = {
-        { coords = { 2344, 5214, 0 }, kind = "object", name = "SOS_DEATH_PRAM" }
+        { coords = { 2344, 5214, 0 }, kind = "object", name = "SOS_DEATH_PRAM" },
       },
       substeps = {
         { id = "enterFloorDeath" },
-        { id = "usePortalPestilence" }
+        { id = "usePortalPestilence" },
       },
-      text = "Claim Fancy boots or Fighting boots, and the Stamp emote."
+      text = "Claim Fancy boots or Fighting boots, and the Stamp emote.",
     },
     openChestFamine = {
       id = "openChestFamine",
       highlights = {
-        { coords = { 2021, 5216, 0 }, kind = "object", name = "SOS_FAM_SACK" }
+        { coords = { 2021, 5216, 0 }, kind = "object", name = "SOS_FAM_SACK" },
       },
       substeps = {
         { id = "enterFloorFamine" },
-        { id = "usePortalWar" }
+        { id = "usePortalWar" },
       },
-      text = "Claim 3k coins and the Slap Head emote."
+      text = "Claim 3k coins and the Slap Head emote.",
     },
     openChestPestilence = {
       id = "openChestPestilence",
       highlights = {
-        { coords = { 2144, 5280, 0 }, kind = "object", name = "SOS_PEST_CHEST" }
+        { coords = { 2144, 5280, 0 }, kind = "object", name = "SOS_PEST_CHEST" },
       },
       substeps = {
         { id = "enterFloorPestilence" },
-        { id = "usePortalFamine" }
+        { id = "usePortalFamine" },
       },
-      text = "Claim 5k coins and the Idea emote."
+      text = "Claim 5k coins and the Idea emote.",
     },
     openChestWar = {
       id = "openChestWar",
       highlights = {
-        { coords = { 1907, 5222, 0 }, kind = "object", name = "SOS_WAR_CHEST" }
+        { coords = { 1907, 5222, 0 }, kind = "object", name = "SOS_WAR_CHEST" },
       },
-      text = "Claim 2k coins and the Flap emote."
+      text = "Claim 2k coins and the Flap emote.",
     },
     talkToCountCheck = {
       id = "talkToCountCheck",
       dialog = { "Where can I learn more about security?", "Yes" },
       highlights = {
-        { coords = { 3238, 3199, 0 }, kind = "tile" }
+        { coords = { 3238, 3199, 0 }, kind = "tile" },
       },
-      text = "Have Count Check teleport you to the Stronghold. (one-time only)"
+      text = "Have Count Check teleport you to the Stronghold. (one-time only)",
     },
     usePortalFamine = {
       id = "usePortalFamine",
       highlights = {
-        { coords = { 2039, 5240, 0 }, kind = "object", name = "SOS_FAM_PORTAL" }
+        { coords = { 2039, 5240, 0 }, kind = "object", name = "SOS_FAM_PORTAL" },
       },
-      text = "Enter the portal."
+      text = "Enter the portal.",
     },
     usePortalPestilence = {
       id = "usePortalPestilence",
       highlights = {
-        { coords = { 2120, 5258, 0 }, kind = "object", name = "SOS_PEST_PORTAL" }
+        { coords = { 2120, 5258, 0 }, kind = "object", name = "SOS_PEST_PORTAL" },
       },
-      text = "Enter the portal."
+      text = "Enter the portal.",
     },
     usePortalWar = {
       id = "usePortalWar",
       highlights = {
-        { coords = { 1863, 5238, 0 }, kind = "object", name = "SOS_WAR_PORTAL" }
+        { coords = { 1863, 5238, 0 }, kind = "object", name = "SOS_WAR_PORTAL" },
       },
-      text = "Enter the portal."
-    }
+      text = "Enter the portal.",
+    },
   },
   steps = {
     {
@@ -129,10 +129,10 @@ return {
             {
               all = {
                 { box = { 3120, 3135, 3267, 3275, 0 } },
-                { eq = 0, varbit = "SOS_TELEPORTED_BY_COUNT" }
-              }
-            }
-          }
+                { eq = 0, varbit = "SOS_TELEPORTED_BY_COUNT" },
+              },
+            },
+          },
         },
         {
           id = "usePortalWar",
@@ -142,14 +142,14 @@ return {
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "SOS_EMOTE_FLAP" }
-                  }
+                    { eq = 1, varbit = "SOS_EMOTE_FLAP" },
+                  },
                 },
                 { box = { 1855, 5184, 1920, 5248, 0 } },
-                { box = { 1855, 5239, 1866, 5246, 0 } }
-              }
-            }
-          }
+                { box = { 1855, 5239, 1866, 5246, 0 } },
+              },
+            },
+          },
         },
         {
           id = "openChestWar",
@@ -157,10 +157,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_FLAP" },
-                { box = { 1855, 5184, 1920, 5248, 0 } }
-              }
-            }
-          }
+                { box = { 1855, 5184, 1920, 5248, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterFloorFamine",
@@ -168,10 +168,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_STAMP" },
-                { box = { 1855, 5184, 1920, 5248, 0 } }
-              }
-            }
-          }
+                { box = { 1855, 5184, 1920, 5248, 0 } },
+              },
+            },
+          },
         },
         {
           id = "usePortalFamine",
@@ -181,14 +181,14 @@ return {
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "SOS_EMOTE_DOH" }
-                  }
+                    { eq = 1, varbit = "SOS_EMOTE_DOH" },
+                  },
                 },
                 { box = { 1983, 5184, 2048, 5248, 0 } },
-                { box = { 2040, 5240, 2046, 5245, 0 } }
-              }
-            }
-          }
+                { box = { 2040, 5240, 2046, 5245, 0 } },
+              },
+            },
+          },
         },
         {
           id = "openChestFamine",
@@ -196,10 +196,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_DOH" },
-                { box = { 1983, 5184, 2048, 5248, 0 } }
-              }
-            }
-          }
+                { box = { 1983, 5184, 2048, 5248, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterFloorPestilence",
@@ -207,10 +207,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_STAMP" },
-                { box = { 1983, 5184, 2048, 5248, 0 } }
-              }
-            }
-          }
+                { box = { 1983, 5184, 2048, 5248, 0 } },
+              },
+            },
+          },
         },
         {
           id = "usePortalPestilence",
@@ -220,14 +220,14 @@ return {
                 {
                   any = {
                     { UNSUPPORTED = true },
-                    { eq = 1, varbit = "SOS_EMOTE_IDEA" }
-                  }
+                    { eq = 1, varbit = "SOS_EMOTE_IDEA" },
+                  },
                 },
                 { box = { 2111, 5248, 2176, 5310, 0 } },
-                { box = { 2117, 5251, 2133, 5258, 0 } }
-              }
-            }
-          }
+                { box = { 2117, 5251, 2133, 5258, 0 } },
+              },
+            },
+          },
         },
         {
           id = "openChestPestilence",
@@ -235,10 +235,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_IDEA" },
-                { box = { 2111, 5248, 2176, 5310, 0 } }
-              }
-            }
-          }
+                { box = { 2111, 5248, 2176, 5310, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterFloorDeath",
@@ -246,10 +246,10 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_STAMP" },
-                { box = { 2111, 5248, 2176, 5310, 0 } }
-              }
-            }
-          }
+                { box = { 2111, 5248, 2176, 5310, 0 } },
+              },
+            },
+          },
         },
         {
           id = "openChestDeath",
@@ -257,15 +257,15 @@ return {
             {
               all = {
                 { eq = 0, varbit = "SOS_EMOTE_STAMP" },
-                { box = { 2304, 5184, 2367, 5248, 0 } }
-              }
-            }
-          }
+                { box = { 2304, 5184, 2367, 5248, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterStronghold", when = {} }
+        { id = "enterStronghold", when = {} },
       },
-      trackerValue = 0
-    }
+      trackerValue = 0,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

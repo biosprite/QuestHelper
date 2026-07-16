@@ -6,103 +6,103 @@ return {
   tracker = { start = 0, var = "MAGEARENA" },
   requirements = {
     skills = {
-      { level = 60, skill = "Magic" }
-    }
+      { level = 60, skill = "Magic" },
+    },
   },
   itemsRequired = {
     { id = 946, name = "Knife or sharp weapon to cut through a web" },
-    { id = -1, name = "Runes for fighting Kolodion", quantity = -1 }
+    { id = -1, name = "Runes for fighting Kolodion", quantity = -1 },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 x A God Staff", "1 x A God Cape", "Ability to unlock 3 new God Spells." }
+    other = { "1 x A God Staff", "1 x A God Cape", "Ability to unlock 3 new God Spells." },
   },
   sections = {
     {
       requirements = {
-        { id = 946, name = "Knife or sharp weapon to cut through a web" }
+        { id = 946, name = "Knife or sharp weapon to cut through a web" },
       },
       steps = { "enterCavern" },
-      name = "Getting to the Mage Arena"
+      name = "Getting to the Mage Arena",
     },
     {
       requirements = {
-        { id = -1, name = "Runes for fighting Kolodion", quantity = -1 }
+        { id = -1, name = "Runes for fighting Kolodion", quantity = -1 },
       },
       steps = { "talkToKolodion", "fightKolodion" },
-      name = "Defeating Kolodion"
+      name = "Defeating Kolodion",
     },
-    { steps = { "enterPool", "prayStatue", "talkToGuardian" }, name = "Getting your rewards" }
+    { steps = { "enterPool", "prayStatue", "talkToGuardian" }, name = "Getting your rewards" },
   },
   stepDefs = {
     enterCavern = {
       id = "enterCavern",
       highlights = {
-        { coords = { 3090, 3956, 0 }, kind = "object", name = "MAGEARENA_LEVER_TO_CELLAR" }
+        { coords = { 3090, 3956, 0 }, kind = "object", name = "MAGEARENA_LEVER_TO_CELLAR" },
       },
       requires = {
-        { id = 946, name = "Knife or sharp weapon to cut through a web" }
+        { id = 946, name = "Knife or sharp weapon to cut through a web" },
       },
-      text = "Pull the lever in the building north of the Mage Arena. This is IN THE WILDERNESS, so don't bring anything you don't want to lose."
+      text = "Pull the lever in the building north of the Mage Arena. This is IN THE WILDERNESS, so don't bring anything you don't want to lose.",
     },
     enterCavernForPool = {
       id = "enterCavernForPool",
       highlights = {
-        { coords = { 3090, 3956, 0 }, kind = "object", name = "MAGEARENA_LEVER_TO_CELLAR" }
+        { coords = { 3090, 3956, 0 }, kind = "object", name = "MAGEARENA_LEVER_TO_CELLAR" },
       },
       requires = {
-        { id = 946, name = "Knife or sharp weapon to cut through a web" }
+        { id = 946, name = "Knife or sharp weapon to cut through a web" },
       },
-      text = "Pull the lever in the building north of the Mage Arena. This is IN THE WILDERNESS, so don't bring anything you don't want to lose."
+      text = "Pull the lever in the building north of the Mage Arena. This is IN THE WILDERNESS, so don't bring anything you don't want to lose.",
     },
     enterPool = {
       id = "enterPool",
       highlights = {
-        { coords = { 2542, 4720, 0 }, kind = "object", name = "MAGEARENA_WATERPORTAL1" }
+        { coords = { 2542, 4720, 0 }, kind = "object", name = "MAGEARENA_WATERPORTAL1" },
       },
       substeps = {
-        { id = "enterCavernForPool" }
+        { id = "enterCavernForPool" },
       },
-      text = "Enter the sparkling pool."
+      text = "Enter the sparkling pool.",
     },
     fightKolodion = {
       id = "fightKolodion",
       highlights = {
         { coords = { 3105, 3934, 0 }, kind = "npc", name = "ARENAMAGE2" },
         { kind = "npc", name = "KOLHUMAN" },
-        { kind = "npc", name = "KOLOGRE" }
+        { kind = "npc", name = "KOLOGRE" },
       },
-      text = "Defeat Kolodion's various forms."
+      text = "Defeat Kolodion's various forms.",
     },
     prayStatue = {
       id = "prayStatue",
       highlights = {
-        { coords = { 2507, 4720, 0 }, kind = "tile" }
+        { coords = { 2507, 4720, 0 }, kind = "tile" },
       },
-      text = "Pray at the statue of the god whose cape you want. Pick up the cape which appears."
+      text = "Pray at the statue of the god whose cape you want. Pick up the cape which appears.",
     },
     talkToGuardian = {
       id = "talkToGuardian",
       highlights = {
-        { coords = { 2508, 4695, 0 }, kind = "npc", name = "MAGEARENA_GUARDIAN" }
+        { coords = { 2508, 4695, 0 }, kind = "npc", name = "MAGEARENA_GUARDIAN" },
       },
       requires = {
-        { name = "God cape" }
+        { name = "God cape" },
       },
-      text = "Talk to the Chamber Guardian for your staff."
+      text = "Talk to the Chamber Guardian for your staff.",
     },
     talkToKolodion = {
       id = "talkToKolodion",
       dialog = { "Can I fight here?", "Yes indeedy.", "Okay, let's fight." },
       highlights = {
-        { coords = { 2539, 4716, 0 }, kind = "npc", name = "ARENAMAGE1" }
+        { coords = { 2539, 4716, 0 }, kind = "npc", name = "ARENAMAGE1" },
       },
       requires = {
-        { id = -1, name = "Runes for fighting Kolodion", quantity = -1 }
+        { id = -1, name = "Runes for fighting Kolodion", quantity = -1 },
       },
-      text = "Talk to Kolodion, ready for fighting him in the Mage Arena."
-    }
+      text = "Talk to Kolodion, ready for fighting him in the Mage Arena.",
+    },
   },
   steps = {
     {
@@ -110,12 +110,12 @@ return {
         {
           id = "talkToKolodion",
           when = {
-            { box = { 2529, 4709, 2550, 4725, 0 } }
-          }
+            { box = { 2529, 4709, 2550, 4725, 0 } },
+          },
         },
-        { id = "enterCavern", when = {} }
+        { id = "enterCavern", when = {} },
       },
-      trackerValue = 0
+      trackerValue = 0,
     },
     { id = "fightKolodion", trackerValue = 1 },
     { id = "fightKolodion", trackerValue = 2 },
@@ -130,30 +130,30 @@ return {
             {
               all = {
                 { box = { 2486, 4683, 2526, 4736, 0 } },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "prayStatue",
           when = {
             {
               all = {
-                { box = { 2486, 4683, 2526, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2486, 4683, 2526, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterPool",
           when = {
-            { box = { 2529, 4709, 2550, 4725, 0 } }
-          }
+            { box = { 2529, 4709, 2550, 4725, 0 } },
+          },
         },
-        { id = "enterCavernForPool", when = {} }
+        { id = "enterCavernForPool", when = {} },
       },
-      trackerValue = 6
+      trackerValue = 6,
     },
     {
       rules = {
@@ -163,31 +163,31 @@ return {
             {
               all = {
                 { box = { 2486, 4683, 2526, 4736, 0 } },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "prayStatue",
           when = {
             {
               all = {
-                { box = { 2486, 4683, 2526, 4736, 0 } }
-              }
-            }
-          }
+                { box = { 2486, 4683, 2526, 4736, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterPool",
           when = {
-            { box = { 2529, 4709, 2550, 4725, 0 } }
-          }
+            { box = { 2529, 4709, 2550, 4725, 0 } },
+          },
         },
-        { id = "enterCavernForPool", when = {} }
+        { id = "enterCavernForPool", when = {} },
       },
-      trackerValue = 7
-    }
+      trackerValue = 7,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

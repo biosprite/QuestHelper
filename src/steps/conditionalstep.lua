@@ -1,8 +1,10 @@
 -- ConditionalStep: the branch/state-machine step.
 local Class = require("src/class")
-local QuestStep = require("src/steps/queststep")
+local Step = require("src/steps/step")
 
-local ConditionalStep = Class(QuestStep)
+---@class ConditionalStep: Step
+---@field super Step
+local ConditionalStep = Class(Step)
 
 function ConditionalStep:init(helper, defaultStep, text)
   ConditionalStep.super.init(self, helper, text)

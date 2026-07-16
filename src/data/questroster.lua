@@ -1,4 +1,4 @@
----@type Quest[]
+---@type Helper[]
 return {
   {
     name = "'Phite Club",

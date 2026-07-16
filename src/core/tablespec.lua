@@ -11,10 +11,10 @@ local L = require("src/requirements/logic")
 local NpcReq = require("src/requirements/npc")
 local NpcStep = require("src/steps/npcstep")
 local ObjectStep = require("src/steps/objectstep")
-local Panel = require("src/panel")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestReq = require("src/requirements/questreq")
 local Rewards = require("src/rewards")
+local Section = require("src/section")
 local SkillReq = require("src/requirements/skill")
 local VarReq = require("src/requirements/var")
 local WidgetReq = require("src/requirements/widget")
@@ -133,9 +133,7 @@ function QuestSpec:_cond(c)
   end
   local vn = c.varbit or c.var
   if vn ~= nil then
-    if c.bit ~= nil then
-      return VarReq.playerBit(tostring(vn), c.bit, (c.eq == nil or c.eq ~= 0))
-    end
+    if c.bit ~= nil then return VarReq.playerBit(tostring(vn), c.bit, (c.eq == nil or c.eq ~= 0)) end
     local op, val = "==", 1
     for _, k in ipairs(OPS) do
       if c[k] ~= nil then
@@ -164,9 +162,7 @@ function QuestSpec:_cond(c)
   end
   if type(c.near) == "table" then
     local n, r = c.near, (c.near[4] or 1)
-    return ZoneReq.new(
-      Coords.Zone.new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0))
-    )
+    return ZoneReq.new(Coords.Zone.new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
   end
   if c.dialog ~= nil then
     if type(c.dialog) == "table" then return self:track(ChatReq.Dialog(c.dialog)) end
@@ -275,8 +271,7 @@ function QuestSpec:_action(node)
   return self:_leaf(node)
 end
 
-local NEVER =
-  { check = function() return false end, getDisplayText = function() return "(unsupported)" end }
+local NEVER = { check = function() return false end, getDisplayText = function() return "(unsupported)" end }
 
 function QuestSpec:_fromRules(rules, baseAction)
   local default = baseAction and self:_action(baseAction) or nil
@@ -358,7 +353,7 @@ end
 function QuestSpec:getItemRequirements() return items(self.data.itemsRequired) end
 function QuestSpec:getItemRecommended() return items((self.data.recommended or {}).items) end
 
-function QuestSpec:getPanels()
+function QuestSpec:getSections()
   local secs = self.data.sections
   if type(secs) ~= "table" or #secs == 0 then
     local keys = {}
@@ -371,7 +366,7 @@ function QuestSpec:getPanels()
       steps[#steps + 1] = self.steps[k]
     end
     if #steps == 0 then return {} end
-    return { Panel.new("Walkthrough", steps) }
+    return { Section.new("Walkthrough", steps) }
   end
   local out = {}
   for _, sec in ipairs(secs) do
@@ -380,8 +375,7 @@ function QuestSpec:getPanels()
       local st = self:_byId(sid)
       if st then steps[#steps + 1] = st end
     end
-    out[#out + 1] =
-      Panel.new(sec.name or "", steps, items(sec.requirements), items(sec.recommended))
+    out[#out + 1] = Section.new(sec.name or "", steps, items(sec.requirements), items(sec.recommended))
   end
   return out
 end

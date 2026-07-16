@@ -6,12 +6,12 @@ return {
   tracker = { start = 0, var = "MAKINGHISTORY" },
   requirements = {
     quests = {
-      { title = "Making History" }
-    }
+      { title = "Making History" },
+    },
   },
   itemsRequired = {
     { name = "(KeyringRequirement — unsupported)" },
-    { id = 952, name = "Spade" }
+    { id = 952, name = "Spade" },
   },
   recommended = {
     items = {
@@ -19,32 +19,32 @@ return {
       { id = 14753, name = "Varrock teleports" },
       { id = 14768, name = "Ardougne teleports" },
       { id = 14756, name = "Lumbridge teleports" },
-      { id = 9083, name = "Necklace of passage" }
-    }
+      { id = 9083, name = "Necklace of passage" },
+    },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 x Saradomin Mjolnir", "1 x Guthix Mjolnir", "1 x Zamorak Mjolnir" }
+    other = { "1 x Saradomin Mjolnir", "1 x Guthix Mjolnir", "1 x Zamorak Mjolnir" },
   },
   sections = {
     {
       requirements = {
         { name = "(KeyringRequirement — unsupported)" },
-        { id = 952, name = "Spade" }
+        { id = 952, name = "Spade" },
       },
       steps = { "solvePuzzle" },
-      name = "Dig for treasure"
-    }
+      name = "Dig for treasure",
+    },
   },
   stepDefs = {
     solvePuzzle = {
       id = "solvePuzzle",
       requires = {
-        { id = 952, name = "Spade" }
+        { id = 952, name = "Spade" },
       },
-      text = "Use the Enchanted Key to locate treasure. Feel the key and follow the temperature hints to the dig spot, then dig there with your spade."
-    }
+      text = "Use the Enchanted Key to locate treasure. Feel the key and follow the temperature hints to the dig spot, then dig there with your spade.",
+    },
   },
   steps = {
     { id = "solvePuzzle", trackerValue = 0 },
@@ -2093,7 +2093,7 @@ return {
     { id = "solvePuzzle", trackerValue = 2043 },
     { id = "solvePuzzle", trackerValue = 2044 },
     { id = "solvePuzzle", trackerValue = 2045 },
-    { id = "solvePuzzle", trackerValue = 2046 }
+    { id = "solvePuzzle", trackerValue = 2046 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

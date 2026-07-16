@@ -1,9 +1,9 @@
--- Composed, scrollable renderer for the quest guidance panels.
+-- Composed, scrollable renderer for the helper guidance panels.
 local Class = require("src/class")
 local DR = require("src/ui/dragresize")
 local UIUtil = require("src/ui/util")
 
-local QuestView = {}
+local HelperView = {}
 
 local PAD = 8
 local LINE_H = 18
@@ -45,7 +45,7 @@ local C = {
   dn_ac = { 0.45, 0.41, 0.32, 0.80 },
   dn_tx = { 0.56, 0.51, 0.44, 1.0 },
 }
-QuestView.COLOURS = C
+HelperView.COLOURS = C
 
 local function metColour(met)
   if met == true then return C.met end
@@ -55,18 +55,14 @@ end
 
 local function charsAfter(width, x) return math.max(8, math.floor((width - x - PAD) / 7)) end
 
-function QuestView.planLayout(lines, width)
+function HelperView.planLayout(lines, width)
   local W = (width and width > 60) and width or 220
   local innerW = W - 2 * PAD
   local ops = {}
   local y = PAD
 
-  local function rect(x, ry, w, h, rgba)
-    ops[#ops + 1] = { t = "rect", x = x, y = ry, w = w, h = h, rgba = rgba }
-  end
-  local function text(x, ry, s, rgba)
-    ops[#ops + 1] = { t = "text", x = x, y = ry, w = W - x - PAD, h = LINE_H, s = s, rgba = rgba }
-  end
+  local function rect(x, ry, w, h, rgba) ops[#ops + 1] = { t = "rect", x = x, y = ry, w = w, h = h, rgba = rgba } end
+  local function text(x, ry, s, rgba) ops[#ops + 1] = { t = "text", x = x, y = ry, w = W - x - PAD, h = LINE_H, s = s, rgba = rgba } end
 
   local function run(x, s, rgba)
     for _, ln in ipairs(UIUtil.wrap(s, charsAfter(W, x))) do
@@ -176,20 +172,16 @@ function ScrollPanel:init(parent, topOffset)
     pcall(function() thumb.clickthrough = false end)
     self.thumb = thumb
 
-    DR.attachCustomDrag(
-      thumb,
-      function(_x, y) return { y0 = y, off0 = sp.offset } end,
-      function(_x, y, grab)
-        local vh, ch = sp:viewH(), sp.contentH
-        local maxOff = math.max(0, ch - vh)
-        if maxOff <= 0 then return end
-        local thumbH = math.max(MIN_THUMB, math.floor(vh * vh / ch))
-        local travel = vh - thumbH
-        if travel <= 0 then return end
-        sp.offset = grab.off0 + (y - grab.y0) * (maxOff / travel)
-        sp:clampAndApply()
-      end
-    )
+    DR.attachCustomDrag(thumb, function(_x, y) return { y0 = y, off0 = sp.offset } end, function(_x, y, grab)
+      local vh, ch = sp:viewH(), sp.contentH
+      local maxOff = math.max(0, ch - vh)
+      if maxOff <= 0 then return end
+      local thumbH = math.max(MIN_THUMB, math.floor(vh * vh / ch))
+      local travel = vh - thumbH
+      if travel <= 0 then return end
+      sp.offset = grab.off0 + (y - grab.y0) * (maxOff / travel)
+      sp:clampAndApply()
+    end)
   end)
 end
 
@@ -269,5 +261,5 @@ function ScrollPanel:render(ops, contentH)
   self:clampAndApply()
 end
 
-QuestView.ScrollPanel = ScrollPanel
-return QuestView
+HelperView.ScrollPanel = ScrollPanel
+return HelperView

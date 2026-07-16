@@ -18,36 +18,42 @@ return {
     { id = 5343, name = "Seed dibber" },
     { id = 227, name = "Vial of water" },
     { id = 1833, name = "Desert shirt" },
-    { id = 1835, name = "Desert robe" }
+    { id = 1835, name = "Desert robe" },
   },
   recommended = {
     items = {
       { name = "Burthorpe teleport", quantity = 4 },
       { id = 14753, name = "Varrock teleport", quantity = 4 },
-      { name = "Sophanem teleport" }
-    }
+      { name = "Sophanem teleport" },
+    },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "2 Quest Points", "2 x 2,500 Experience Lamps (Any skill over level 30).", "1 x A Doctors hat", "1 x A Nurse hat", "1 x A Mouse Toy" }
+    other = {
+      "2 Quest Points",
+      "2 x 2,500 Experience Lamps (Any skill over level 30).",
+      "1 x A Doctors hat",
+      "1 x A Nurse hat",
+      "1 x A Mouse Toy",
+    },
   },
   sections = {
     {
       requirements = {
         { name = "(FollowerItemRequirement — unsupported)" },
         { id = 4677, name = "Catspeak amulet" },
-        { id = 560, name = "Death runes", quantity = 5 }
+        { id = 560, name = "Death runes", quantity = 5 },
       },
       steps = { "talkToUnferth", "talkToHild", "findBob", "talkToBob" },
-      name = "Starting off"
+      name = "Starting off",
     },
     {
       requirements = {
-        { name = "(FollowerItemRequirement — unsupported)" }
+        { name = "(FollowerItemRequirement — unsupported)" },
       },
       steps = { "talkToGertrude", "talkToReldo", "findBobAgain", "talkToBobAgain", "talkToSphinx" },
-      name = "Bob's past"
+      name = "Bob's past",
     },
     {
       requirements = {
@@ -60,7 +66,7 @@ return {
         { id = 590, name = "Tinderbox" },
         { id = 1901, name = "Chocolate cake" },
         { id = 1927, name = "Bucket of milk" },
-        { id = 1735, name = "Shears" }
+        { id = 1735, name = "Shears" },
       },
       steps = {
         "useRake",
@@ -71,9 +77,9 @@ return {
         "useChocolateCakeOnTable",
         "useMilkOnTable",
         "useShearsOnUnferth",
-        "reportToUnferth"
+        "reportToUnferth",
       },
-      name = "Helping Unferth"
+      name = "Helping Unferth",
     },
     {
       requirements = {
@@ -81,235 +87,235 @@ return {
         { id = 6544, name = "Catspeak amulet (e)" },
         { id = 227, name = "Vial of water" },
         { id = 1833, name = "Desert shirt" },
-        { id = 1835, name = "Desert robe" }
+        { id = 1835, name = "Desert robe" },
       },
       steps = { "talkToApoth", "talkToUnferthAsDoctor", "findBobToFinish", "talkToBobToFinish", "talkToUnferthToFinish" },
-      name = "'Curing' Unferth"
-    }
+      name = "'Curing' Unferth",
+    },
   },
   stepDefs = {
     findBob = {
       id = "findBob",
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Operate the catspeak amulet (e) to locate Bob the Cat. He's often near the Varrock west bank anvil (hop worlds to find him)."
+      text = "Operate the catspeak amulet (e) to locate Bob the Cat. He's often near the Varrock west bank anvil (hop worlds to find him).",
     },
     findBobAgain = {
       id = "findBobAgain",
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Use the catspeak amulet (e) again to locate Bob the Cat."
+      text = "Use the catspeak amulet (e) again to locate Bob the Cat.",
     },
     findBobToFinish = {
       id = "findBobToFinish",
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Use the catspeak amulet (e) to locate Bob once more."
+      text = "Use the catspeak amulet (e) to locate Bob once more.",
     },
     lightLogs = {
       id = "lightLogs",
       highlights = {
         { coords = { 2929, 3538, 0 }, kind = "object", name = "TWOCATS_FIREPLACE" },
-        { id = 590, kind = "item" }
+        { id = 590, kind = "item" },
       },
       requires = {
-        { id = 590, name = "Tinderbox" }
+        { id = 590, name = "Tinderbox" },
       },
-      text = "Use a tinderbox on Unferth's fireplace."
+      text = "Use a tinderbox on Unferth's fireplace.",
     },
     makeBed = {
       id = "makeBed",
       highlights = {
-        { coords = { 2927, 3538, 0 }, kind = "object", name = "TWOCATS_BED" }
+        { coords = { 2927, 3538, 0 }, kind = "object", name = "TWOCATS_BED" },
       },
-      text = "Make Unferth's bed."
+      text = "Make Unferth's bed.",
     },
     plantSeeds = {
       id = "plantSeeds",
       highlights = {
         { coords = { 2932, 3540, 0 }, kind = "object", name = "TWOCATS_PATCH" },
-        { id = 5318, kind = "item" }
+        { id = 5318, kind = "item" },
       },
       requires = {
         { id = 5343, name = "Seed dibber" },
-        { id = 5318, name = "Potato seeds", quantity = 4 }
+        { id = 5318, name = "Potato seeds", quantity = 4 },
       },
-      text = "Plant 4 potato seeds in Unferth's patch. These can take 15-35 minutes to grow."
+      text = "Plant 4 potato seeds in Unferth's patch. These can take 15-35 minutes to grow.",
     },
     reportToUnferth = {
       id = "reportToUnferth",
       highlights = {
-        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" }
+        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Unferth in his house in Burthorpe again."
+      text = "Talk to Unferth in his house in Burthorpe again.",
     },
     talkToApoth = {
       id = "talkToApoth",
       dialog = { "Talk about A Tail of Two Cats." },
       highlights = {
-        { coords = { 3195, 3405, 0 }, kind = "npc", name = "APOTHECARY" }
+        { coords = { 3195, 3405, 0 }, kind = "npc", name = "APOTHECARY" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to the Apothecary in south west Varrock."
+      text = "Talk to the Apothecary in south west Varrock.",
     },
     talkToBob = {
       id = "talkToBob",
       highlights = {
-        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" }
+        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Bob the Cat."
+      text = "Talk to Bob the Cat.",
     },
     talkToBobAgain = {
       id = "talkToBobAgain",
       highlights = {
-        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" }
+        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Bob the Cat again."
+      text = "Talk to Bob the Cat again.",
     },
     talkToBobToFinish = {
       id = "talkToBobToFinish",
       highlights = {
-        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" }
+        { kind = "npc", name = "DEATH_GROWNCAT_BLACK" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Bob the Cat again."
+      text = "Talk to Bob the Cat again.",
     },
     talkToGertrude = {
       id = "talkToGertrude",
       dialog = { "Ask about Bob's parents." },
       highlights = {
-        { coords = { 3151, 3413, 0 }, kind = "npc", name = "GERTRUDE" }
+        { coords = { 3151, 3413, 0 }, kind = "npc", name = "GERTRUDE" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Gertrude in her house west of Varrock."
+      text = "Talk to Gertrude in her house west of Varrock.",
     },
     talkToHild = {
       id = "talkToHild",
       highlights = {
-        { coords = { 2913, 3523, 0 }, kind = "npc", name = "DEATH_WOMAN_INDOORS1" }
+        { coords = { 2913, 3523, 0 }, kind = "npc", name = "DEATH_WOMAN_INDOORS1" },
       },
       requires = {
         { id = 560, name = "Death runes", quantity = 5 },
-        { id = 4677, name = "Catspeak amulet" }
+        { id = 4677, name = "Catspeak amulet" },
       },
-      text = "Talk to Hild in the building north of the Heroes' Guild."
+      text = "Talk to Hild in the building north of the Heroes' Guild.",
     },
     talkToReldo = {
       id = "talkToReldo",
       dialog = { "I have a cat related question.", "Ask about Robert the Strong." },
       highlights = {
         { coords = { 3211, 3494, 0 }, kind = "npc", name = "RELDO_NORMAL" },
-        { kind = "npc", name = "RELDO" }
+        { kind = "npc", name = "RELDO" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to Reldo in the Varrock palace library."
+      text = "Talk to Reldo in the Varrock palace library.",
     },
     talkToSphinx = {
       id = "talkToSphinx",
       dialog = { "Ask the Sphinx for help for Bob." },
       highlights = {
-        { coords = { 3304, 2760, 0 }, kind = "npc", name = "ICS_LITTLE_SPHINX" }
+        { coords = { 3304, 2760, 0 }, kind = "npc", name = "ICS_LITTLE_SPHINX" },
       },
       requires = {
-        { id = 6544, name = "Catspeak amulet (e)" }
+        { id = 6544, name = "Catspeak amulet (e)" },
       },
-      text = "Talk to the Sphinx in Sophanem."
+      text = "Talk to the Sphinx in Sophanem.",
     },
     talkToUnferth = {
       id = "talkToUnferth",
       dialog = { "I'll help you.", "Yes." },
       highlights = {
-        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" }
+        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" },
       },
       requires = {
-        { id = 4677, name = "Catspeak amulet" }
+        { id = 4677, name = "Catspeak amulet" },
       },
-      text = "Talk to Unferth in his house in eastern Burthorpe."
+      text = "Talk to Unferth in his house in eastern Burthorpe.",
     },
     talkToUnferthAsDoctor = {
       id = "talkToUnferthAsDoctor",
       highlights = {
-        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" }
+        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" },
       },
       requires = {
         { id = 6544, name = "Catspeak amulet (e)" },
         { name = "Doctor's or Nurse hat" },
         { id = 1833, name = "Desert shirt" },
         { id = 1835, name = "Desert robe" },
-        { id = 227, name = "Vial of water" }
+        { id = 227, name = "Vial of water" },
       },
-      text = "Talk to Unferth whilst wearing the doctor/nurse hat, a desert shirt and a desert robe, and no weapon/shield."
+      text = "Talk to Unferth whilst wearing the doctor/nurse hat, a desert shirt and a desert robe, and no weapon/shield.",
     },
     talkToUnferthToFinish = {
       id = "talkToUnferthToFinish",
       highlights = {
-        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" }
+        { coords = { 2928, 3539, 0 }, kind = "npc", name = "TWOCATS_UNFERTH_BALD" },
       },
-      text = "Talk to Unferth to complete the quest."
+      text = "Talk to Unferth to complete the quest.",
     },
     useChocolateCakeOnTable = {
       id = "useChocolateCakeOnTable",
       highlights = {
         { coords = { 2928, 3541, 0 }, kind = "object", name = "TWOCATS_TABLE" },
-        { id = 1901, kind = "item" }
+        { id = 1901, kind = "item" },
       },
       requires = {
-        { id = 1901, name = "Chocolate cake" }
+        { id = 1901, name = "Chocolate cake" },
       },
-      text = "USE a chocolate cake on Unferth's table."
+      text = "USE a chocolate cake on Unferth's table.",
     },
     useLogsOnFireplace = {
       id = "useLogsOnFireplace",
       highlights = {
         { coords = { 2929, 3538, 0 }, kind = "object", name = "TWOCATS_FIREPLACE" },
-        { id = 1511, kind = "item" }
+        { id = 1511, kind = "item" },
       },
       requires = {
-        { id = 1511, name = "Logs" }
+        { id = 1511, name = "Logs" },
       },
-      text = "Use logs on Unferth's fireplace"
+      text = "Use logs on Unferth's fireplace",
     },
     useMilkOnTable = {
       id = "useMilkOnTable",
       highlights = {
         { coords = { 2928, 3541, 0 }, kind = "object", name = "TWOCATS_TABLE" },
-        { id = 1927, kind = "item" }
+        { id = 1927, kind = "item" },
       },
       requires = {
-        { id = 1927, name = "Bucket of milk" }
+        { id = 1927, name = "Bucket of milk" },
       },
-      text = "Use a bucket of milk on Unferth's table."
+      text = "Use a bucket of milk on Unferth's table.",
     },
     useRake = {
       id = "useRake",
       highlights = {
         { coords = { 2932, 3540, 0 }, kind = "object", name = "TWOCATS_PATCH" },
-        { id = 5341, kind = "item" }
+        { id = 5341, kind = "item" },
       },
       requires = {
-        { id = 5341, name = "Rake" }
+        { id = 5341, name = "Rake" },
       },
-      text = "Rake Unferth's patch behind his house"
+      text = "Rake Unferth's patch behind his house",
     },
     useShearsOnUnferth = {
       id = "useShearsOnUnferth",
@@ -319,13 +325,13 @@ return {
         { kind = "npc", name = "TWOCATS_UNFERTH_SHORTHAIR" },
         { kind = "npc", name = "TWOCATS_UNFERTH_MEDIUMHAIR" },
         { kind = "npc", name = "TWOCATS_UNFERTH_SPIKEYHAIR" },
-        { id = 1735, kind = "item" }
+        { id = 1735, kind = "item" },
       },
       requires = {
-        { id = 1735, name = "Shears" }
+        { id = 1735, name = "Shears" },
       },
-      text = "Use some shears on Unferth in his house in Burthorpe."
-    }
+      text = "Use some shears on Unferth in his house in Burthorpe.",
+    },
   },
   steps = {
     { id = "talkToUnferth", trackerValue = 0 },
@@ -336,12 +342,12 @@ return {
         {
           id = "talkToBob",
           when = {
-            { npc = "DEATH_GROWNCAT_BLACK" }
-          }
+            { npc = "DEATH_GROWNCAT_BLACK" },
+          },
         },
-        { id = "findBob", when = {} }
+        { id = "findBob", when = {} },
       },
-      trackerValue = 15
+      trackerValue = 15,
     },
     { id = "talkToGertrude", trackerValue = 20 },
     { id = "talkToReldo", trackerValue = 25 },
@@ -351,12 +357,12 @@ return {
         {
           id = "talkToBobAgain",
           when = {
-            { npc = "DEATH_GROWNCAT_BLACK" }
-          }
+            { npc = "DEATH_GROWNCAT_BLACK" },
+          },
         },
-        { id = "findBobAgain", when = {} }
+        { id = "findBobAgain", when = {} },
       },
-      trackerValue = 30
+      trackerValue = 30,
     },
     { id = "talkToSphinx", trackerValue = 35 },
     {
@@ -370,10 +376,10 @@ return {
                 { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
                 { eq = 2, varbit = "TWOCATS_CHORES_WARMHUMAN" },
                 { eq = 4, varbit = "TWOCATS_CHORES_FEEDHUMAN" },
-                { eq = 8, varbit = "TWOCATS_CHORES_TIDYHUMAN" }
-              }
-            }
-          }
+                { eq = 8, varbit = "TWOCATS_CHORES_TIDYHUMAN" },
+              },
+            },
+          },
         },
         {
           id = "useShearsOnUnferth",
@@ -383,10 +389,10 @@ return {
                 { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
                 { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
                 { eq = 2, varbit = "TWOCATS_CHORES_WARMHUMAN" },
-                { eq = 4, varbit = "TWOCATS_CHORES_FEEDHUMAN" }
-              }
-            }
-          }
+                { eq = 4, varbit = "TWOCATS_CHORES_FEEDHUMAN" },
+              },
+            },
+          },
         },
         {
           id = "useMilkOnTable",
@@ -396,10 +402,10 @@ return {
                 { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
                 { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
                 { eq = 2, varbit = "TWOCATS_CHORES_WARMHUMAN" },
-                { eq = 3, varbit = "TWOCATS_CHORES_FEEDHUMAN" }
-              }
-            }
-          }
+                { eq = 3, varbit = "TWOCATS_CHORES_FEEDHUMAN" },
+              },
+            },
+          },
         },
         {
           id = "useChocolateCakeOnTable",
@@ -408,10 +414,10 @@ return {
               all = {
                 { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
                 { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
-                { eq = 2, varbit = "TWOCATS_CHORES_WARMHUMAN" }
-              }
-            }
-          }
+                { eq = 2, varbit = "TWOCATS_CHORES_WARMHUMAN" },
+              },
+            },
+          },
         },
         {
           id = "lightLogs",
@@ -420,10 +426,10 @@ return {
               all = {
                 { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
                 { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
-                { eq = 1, varbit = "TWOCATS_CHORES_WARMHUMAN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TWOCATS_CHORES_WARMHUMAN" },
+              },
+            },
+          },
         },
         {
           id = "useLogsOnFireplace",
@@ -431,26 +437,26 @@ return {
             {
               all = {
                 { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
-                { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TWOCATS_CHORES_TIDYHOUSE" },
+              },
+            },
+          },
         },
         {
           id = "makeBed",
           when = {
-            { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" }
-          }
+            { gte = 4, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
+          },
         },
         {
           id = "plantSeeds",
           when = {
-            { eq = 3, varbit = "TWOCATS_CHORES_TIDYGARDEN" }
-          }
+            { eq = 3, varbit = "TWOCATS_CHORES_TIDYGARDEN" },
+          },
         },
-        { id = "useRake", when = {} }
+        { id = "useRake", when = {} },
       },
-      trackerValue = 40
+      trackerValue = 40,
     },
     { id = "reportToUnferth", trackerValue = 45 },
     { id = "talkToApoth", trackerValue = 50 },
@@ -460,14 +466,14 @@ return {
         {
           id = "talkToBobToFinish",
           when = {
-            { npc = "DEATH_GROWNCAT_BLACK" }
-          }
+            { npc = "DEATH_GROWNCAT_BLACK" },
+          },
         },
-        { id = "findBobToFinish", when = {} }
+        { id = "findBobToFinish", when = {} },
       },
-      trackerValue = 60
+      trackerValue = 60,
     },
-    { id = "talkToUnferthToFinish", trackerValue = 65 }
+    { id = "talkToUnferthToFinish", trackerValue = 65 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

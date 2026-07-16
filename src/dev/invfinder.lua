@@ -40,16 +40,7 @@ function InvFinder:tick()
       end
     end, { maxComps = 400 })
     if n >= self.threshold then
-      if log then
-        log(
-          string.format(
-            "[invfind] interface=%d items=%d sample={%s}",
-            ifid,
-            n,
-            table.concat(sample, ",")
-          )
-        )
-      end
+      if log then log(string.format("[invfind] interface=%d items=%d sample={%s}", ifid, n, table.concat(sample, ","))) end
       self.cands[ifid] = { n = n, sample = sample }
     end
   end
@@ -82,8 +73,7 @@ function InvFinder:tick()
     if log then
       log(
         string.format(
-          "[invfind] done: backpack=%d (%d items); %d candidate(s)"
-            .. " -> PersistentDB 'invcandidates'%s",
+          "[invfind] done: backpack=%d (%d items); %d candidate(s)" .. " -> PersistentDB 'invcandidates'%s",
           pick,
           smallN > 0 and smallN or bestN,
           #lines,
@@ -93,13 +83,7 @@ function InvFinder:tick()
     end
   else
     if log and (self.pass == 1 or self.pass % 5 == 0) then
-      log(
-        string.format(
-          "[invfind] pass %d: no container-like interface yet "
-            .. "(open your backpack and keep it open)",
-          self.pass
-        )
-      )
+      log(string.format("[invfind] pass %d: no container-like interface yet " .. "(open your backpack and keep it open)", self.pass))
     end
     self.cursor = self.minId
     self.cands = {}

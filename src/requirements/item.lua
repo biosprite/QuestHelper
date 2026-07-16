@@ -6,7 +6,7 @@ local unpack = table.unpack
 
 ---@class (exact) ItemRequirement: Requirement
 ---@field super Requirement
----@field new fun(...): ItemRequirement
+---@field new fun(name: string, ids: integer[], quantity: integer?): ItemRequirement
 ---@field notConsumed boolean
 ---@field equippedOnly boolean
 ---@field qty integer
