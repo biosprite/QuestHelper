@@ -6,14 +6,14 @@ return {
   tracker = { start = 0, var = "SCORPCATCHER" },
   requirements = {
     quests = {
-      { title = "Alfred Grimhands Barcrawl" }
+      { title = "Alfred Grimhands Barcrawl" },
     },
     skills = {
-      { level = 31, skill = "Prayer" }
-    }
+      { level = 31, skill = "Prayer" },
+    },
   },
   itemsRequired = {
-    { name = "(KeyringRequirement — unsupported)" }
+    { name = "(KeyringRequirement — unsupported)" },
   },
   recommended = {
     items = {
@@ -23,48 +23,48 @@ return {
       { id = 14759, name = "Teleport to Falador", quantity = -1 },
       { id = 14763, name = "Teleport to Camelot", quantity = -1 },
       { id = 3867, name = "Games Necklace" },
-      { id = 11126, name = "A charged glory or a combat bracelet" }
-    }
+      { id = 11126, name = "A charged glory or a combat bracelet" },
+    },
   },
   enemies = {
-    { name = "The ability to run past level 172 black demons and level 64 poison spiders" }
+    { name = "The ability to run past level 172 black demons and level 64 poison spiders" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "6625 Strength XP", "Ability to have Thormac turn a Battlestaff into a Mystic Staff for 40,000 Coins." }
+    other = { "1 Quest Point", "6625 Strength XP", "Ability to have Thormac turn a Battlestaff into a Mystic Staff for 40,000 Coins." },
   },
   sections = {
     { steps = { "topStep" }, name = "Talk to Thormac" },
     {
       requirements = {
-        { name = "(KeyringRequirement — unsupported)" }
+        { name = "(KeyringRequirement — unsupported)" },
       },
       steps = { "speakToSeer1", "enterTaverleyDungeon", "searchOldWall", "catchTaverleyScorpion" },
-      name = "The first scorpion"
+      name = "The first scorpion",
     },
     { steps = { "enterMonastery", "catchMonasteryScorpion" }, name = "The second scorpion" },
     { steps = { "enterOutpost", "catchOutpostScorpion" }, name = "The third scorpion" },
-    { steps = { "finishQuest" }, name = "Finishing up" }
+    { steps = { "finishQuest" }, name = "Finishing up" },
   },
   shared = {
     finishQuest = {
       rules = {
         {
           highlights = {
-            { kind = "npc", name = "THORMAC" }
+            { kind = "npc", name = "THORMAC" },
           },
           requires = {
-            { name = "Scorpion Cage" }
+            { name = "Scorpion Cage" },
           },
           text = "",
           when = {
-            { box = { 2699, 3402, 2705, 3408, 3 } }
-          }
+            { box = { 2699, 3402, 2705, 3408, 3 } },
+          },
         },
-        { ["goto"] = "goToTopOfTower", when = {} }
+        { ["goto"] = "goToTopOfTower", when = {} },
       },
-      text = "Return to Thormac to finish the quest."
+      text = "Return to Thormac to finish the quest.",
     },
     goGetTaverleyScorpion = {
       rules = {
@@ -73,10 +73,10 @@ return {
           when = {
             {
               all = {
-                { box = { 2874, 9793, 2880, 9798, 0 } }
-              }
-            }
-          }
+                { box = { 2874, 9793, 2880, 9798, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchOldWall",
@@ -88,12 +88,12 @@ return {
                     { box = { 2816, 9760, 2880, 9856, 0 } },
                     { box = { 2880, 9760, 2907, 9793, 0 } },
                     { box = { 2889, 9793, 2923, 9815, 0 } },
-                    { box = { 2907, 9772, 2928, 9793, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2907, 9772, 2928, 9793, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "goOverStrangeFloor",
@@ -101,10 +101,10 @@ return {
             {
               all = {
                 { box = { 2816, 9668, 2973, 9855, 0 } },
-                { level = 80, skill = "Agility" }
-              }
-            }
-          }
+                { level = 80, skill = "Agility" },
+              },
+            },
+          },
         },
         {
           id = "goThroughPipe",
@@ -112,10 +112,10 @@ return {
             {
               all = {
                 { box = { 2816, 9668, 2973, 9855, 0 } },
-                { level = 70, skill = "Agility" }
-              }
-            }
-          }
+                { level = 70, skill = "Agility" },
+              },
+            },
+          },
         },
         {
           id = "enterDeeperTaverley",
@@ -123,10 +123,10 @@ return {
             {
               all = {
                 { box = { 2816, 9668, 2973, 9855, 0 } },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "getDustyFromAdventurer",
@@ -137,12 +137,12 @@ return {
                 {
                   any = {
                     { box = { 2928, 9683, 2934, 9689, 0 } },
-                    { has = 1591 }
-                  }
-                }
-              }
-            }
-          }
+                    { has = 1591 },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "pickUpJailKey",
@@ -150,114 +150,114 @@ return {
             {
               all = {
                 { box = { 2816, 9668, 2973, 9855, 0 } },
-                { npc = 1591 }
-              }
-            }
-          }
+                { npc = 1591 },
+              },
+            },
+          },
         },
         {
           id = "killJailerForKey",
           when = {
             {
               all = {
-                { box = { 2816, 9668, 2973, 9855, 0 } }
-              }
-            }
-          }
+                { box = { 2816, 9668, 2973, 9855, 0 } },
+              },
+            },
+          },
         },
-        { id = "enterTaverleyDungeon", when = {} }
-      }
+        { id = "enterTaverleyDungeon", when = {} },
+      },
     },
     goToTopOfTower = {
       rules = {
         {
           highlights = {
-            { coords = { 2704, 3403, 1 }, kind = "object", name = "LADDER" }
+            { coords = { 2704, 3403, 1 }, kind = "object", name = "LADDER" },
           },
           text = "Climb to the top of the Sorcerer's Tower south of Seers' Village.",
           when = {
-            { box = { 2699, 3402, 2705, 3408, 1 } }
-          }
+            { box = { 2699, 3402, 2705, 3408, 1 } },
+          },
         },
         {
           highlights = {
-            { coords = { 2699, 3405, 2 }, kind = "object", name = "LADDER" }
+            { coords = { 2699, 3405, 2 }, kind = "object", name = "LADDER" },
           },
           text = "Climb to the top of the Sorcerer's Tower south of Seers' Village.",
           when = {
-            { box = { 2699, 3402, 2705, 3408, 2 } }
-          }
+            { box = { 2699, 3402, 2705, 3408, 2 } },
+          },
         },
         {
           highlights = {
-            { coords = { 2701, 3408, 0 }, kind = "object", name = "LADDER" }
+            { coords = { 2701, 3408, 0 }, kind = "object", name = "LADDER" },
           },
           text = "Climb to the top of the Sorcerer's Tower south of Seers' Village.",
-          when = {}
-        }
-      }
-    }
+          when = {},
+        },
+      },
+    },
   },
   stepDefs = {
     catchMonasteryScorpion = {
       id = "catchMonasteryScorpion",
       highlights = {
-        { kind = "npc", name = "QUESTSCORPIONC" }
+        { kind = "npc", name = "QUESTSCORPIONC" },
       },
       requires = {
-        { name = "Scorpion Cage" }
+        { name = "Scorpion Cage" },
       },
-      text = "Use the scorpion cage on the scorpion."
+      text = "Use the scorpion cage on the scorpion.",
     },
     catchOutpostScorpion = {
       id = "catchOutpostScorpion",
       highlights = {
-        { coords = { 2553, 3570, 0 }, kind = "npc", name = "QUESTSCORPIONB" }
+        { coords = { 2553, 3570, 0 }, kind = "npc", name = "QUESTSCORPIONB" },
       },
       requires = {
-        { name = "Scorpion Cage" }
+        { name = "Scorpion Cage" },
       },
-      text = "Use the scorpion cage on the scorpion."
+      text = "Use the scorpion cage on the scorpion.",
     },
     catchTaverleyScorpion = {
       id = "catchTaverleyScorpion",
       highlights = {
-        { kind = "npc", name = "QUESTSCORPIONA" }
+        { kind = "npc", name = "QUESTSCORPIONA" },
       },
       requires = {
-        { name = "Scorpion Cage" }
+        { name = "Scorpion Cage" },
       },
-      text = "Use the scorpion cage on the scorpion."
+      text = "Use the scorpion cage on the scorpion.",
     },
     enterDeeperTaverley = {
       id = "enterDeeperTaverley",
       highlights = {
-        { coords = { 2924, 9803, 0 }, kind = "object", name = "DEEPDUNGEONDOOR" }
+        { coords = { 2924, 9803, 0 }, kind = "object", name = "DEEPDUNGEONDOOR" },
       },
-      text = "Enter the gate to the deeper Taverley dungeon."
+      text = "Enter the gate to the deeper Taverley dungeon.",
     },
     enterMonastery = {
       id = "enterMonastery",
       dialog = { "Well can I join your order?" },
       highlights = {
-        { coords = { 3057, 3483, 0 }, kind = "object", name = "MONASTERYLADDER" }
+        { coords = { 3057, 3483, 0 }, kind = "object", name = "MONASTERYLADDER" },
       },
-      text = "Enter the Edgeville Monastery."
+      text = "Enter the Edgeville Monastery.",
     },
     enterOutpost = {
       id = "enterOutpost",
       highlights = {
-        { coords = { 2545, 3570, 0 }, kind = "object", name = "BARBARIANGATEL" }
+        { coords = { 2545, 3570, 0 }, kind = "object", name = "BARBARIANGATEL" },
       },
-      text = "Enter the Barbarian Outpost."
+      text = "Enter the Barbarian Outpost.",
     },
     enterTaverleyDungeon = {
       id = "enterTaverleyDungeon",
       highlights = {
-        { coords = { 2884, 3397, 0 }, kind = "object", name = "LADDER_OUTSIDE_TO_UNDERGROUND" }
+        { coords = { 2884, 3397, 0 }, kind = "object", name = "LADDER_OUTSIDE_TO_UNDERGROUND" },
       },
       requires = {
-        { name = "Scorpion Cage" }
+        { name = "Scorpion Cage" },
       },
       substeps = {
         { id = "goThroughPipe" },
@@ -265,63 +265,63 @@ return {
         { id = "killJailerForKey" },
         { id = "pickUpJailKey" },
         { id = "getDustyFromAdventurer" },
-        { id = "enterDeeperTaverley" }
+        { id = "enterDeeperTaverley" },
       },
-      text = "Go to Taverley Dungeon."
+      text = "Go to Taverley Dungeon.",
     },
     getDustyFromAdventurer = {
       id = "getDustyFromAdventurer",
       dialog = { "So... do you know anywhere good to explore?", "Yes please!" },
       highlights = {
-        { coords = { 2930, 9685, 0 }, kind = "npc", name = "VELRAK_THE_EXPLORER" }
+        { coords = { 2930, 9685, 0 }, kind = "npc", name = "VELRAK_THE_EXPLORER" },
       },
       requires = {
-        { id = 1591, name = "Jail Key" }
+        { id = 1591, name = "Jail Key" },
       },
-      text = "Use the jail key on the south door and talk to Velrak for a dusty key."
+      text = "Use the jail key on the south door and talk to Velrak for a dusty key.",
     },
     goOverStrangeFloor = {
       id = "goOverStrangeFloor",
       highlights = {
-        { coords = { 2879, 9813, 0 }, kind = "object", name = "TAVERLY_DUNGEON_FLOOR_SPIKES_SC" }
+        { coords = { 2879, 9813, 0 }, kind = "object", name = "TAVERLY_DUNGEON_FLOOR_SPIKES_SC" },
       },
-      text = "Go over the strange floor."
+      text = "Go over the strange floor.",
     },
     goThroughPipe = {
       id = "goThroughPipe",
       highlights = {
-        { coords = { 2888, 9799, 0 }, kind = "object", name = "TAVERLY_DUNGEON_PIPE_SC" }
+        { coords = { 2888, 9799, 0 }, kind = "object", name = "TAVERLY_DUNGEON_PIPE_SC" },
       },
-      text = "Squeeze through the obstacle pipe."
+      text = "Squeeze through the obstacle pipe.",
     },
     killJailerForKey = {
       id = "killJailerForKey",
       highlights = {
-        { coords = { 2930, 9692, 0 }, kind = "npc", name = "JAILER" }
+        { coords = { 2930, 9692, 0 }, kind = "npc", name = "JAILER" },
       },
-      text = "Travel through Taverley Dungeon until you reach the Black Knights' Base. Kill the Jailer in the east side of the base for a jail key."
+      text = "Travel through Taverley Dungeon until you reach the Black Knights' Base. Kill the Jailer in the east side of the base for a jail key.",
     },
     pickUpJailKey = {
       id = "pickUpJailKey",
       requires = {
-        { id = 1591, name = "Jail Key" }
+        { id = 1591, name = "Jail Key" },
       },
-      text = "Pick up the jail key."
+      text = "Pick up the jail key.",
     },
     searchOldWall = {
       id = "searchOldWall",
       highlights = {
-        { coords = { 2875, 9799, 0 }, kind = "object", name = "SCORPIONWALL" }
+        { coords = { 2875, 9799, 0 }, kind = "object", name = "SCORPIONWALL" },
       },
-      text = "Search the Old wall."
+      text = "Search the Old wall.",
     },
     speakToSeer1 = {
       id = "speakToSeer1",
       dialog = { "I need to locate some scorpions.", "Your friend Thormac sent me to speak to you." },
       highlights = {
-        { coords = { 2710, 3484, 0 }, kind = "npc", name = "SEER" }
+        { coords = { 2710, 3484, 0 }, kind = "npc", name = "SEER" },
       },
-      text = "Speak to a seer in Seer's Village."
+      text = "Speak to a seer in Seer's Village.",
     },
     topStep = {
       id = "topStep",
@@ -329,17 +329,17 @@ return {
         {
           dialog = { "What do you need assistance with?", "Yes." },
           highlights = {
-            { coords = { 2702, 3405, 3 }, kind = "npc", name = "THORMAC" }
+            { coords = { 2702, 3405, 3 }, kind = "npc", name = "THORMAC" },
           },
           text = "",
           when = {
-            { box = { 2699, 3402, 2705, 3408, 3 } }
-          }
+            { box = { 2699, 3402, 2705, 3408, 3 } },
+          },
         },
-        { ["goto"] = "goToTopOfTower", when = {} }
+        { ["goto"] = "goToTopOfTower", when = {} },
       },
-      text = "Speak to Thormac on the top floor of the Sorcerer's Tower south of Seer's Village."
-    }
+      text = "Speak to Thormac on the top floor of the Sorcerer's Tower south of Seer's Village.",
+    },
   },
   steps = {
     {
@@ -348,17 +348,17 @@ return {
         {
           dialog = { "What do you need assistance with?", "Yes." },
           highlights = {
-            { coords = { 2702, 3405, 3 }, kind = "npc", name = "THORMAC" }
+            { coords = { 2702, 3405, 3 }, kind = "npc", name = "THORMAC" },
           },
           text = "",
           when = {
-            { box = { 2699, 3402, 2705, 3408, 3 } }
-          }
+            { box = { 2699, 3402, 2705, 3408, 3 } },
+          },
         },
-        { ["goto"] = "goToTopOfTower", when = {} }
+        { ["goto"] = "goToTopOfTower", when = {} },
       },
       text = "Speak to Thormac on the top floor of the Sorcerer's Tower south of Seer's Village.",
-      trackerValue = 0
+      trackerValue = 0,
     },
     { id = "speakToSeer1", trackerValue = 1 },
     {
@@ -366,8 +366,8 @@ return {
         {
           ["goto"] = "goGetTaverleyScorpion",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "catchMonasteryScorpion",
@@ -375,16 +375,16 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 3043, 3481, 3060, 3499, 1 } }
-              }
-            }
-          }
+                { box = { 3043, 3481, 3060, 3499, 1 } },
+              },
+            },
+          },
         },
         {
           id = "enterMonastery",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "catchOutpostScorpion",
@@ -392,28 +392,28 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2546, 3560, 2555, 3573, 0 } }
-              }
-            }
-          }
+                { box = { 2546, 3560, 2555, 3573, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterOutpost",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { ["goto"] = "finishQuest", when = {} }
+        { ["goto"] = "finishQuest", when = {} },
       },
-      trackerValue = 2
+      trackerValue = 2,
     },
     {
       rules = {
         {
           ["goto"] = "goGetTaverleyScorpion",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "catchMonasteryScorpion",
@@ -421,16 +421,16 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 3043, 3481, 3060, 3499, 1 } }
-              }
-            }
-          }
+                { box = { 3043, 3481, 3060, 3499, 1 } },
+              },
+            },
+          },
         },
         {
           id = "enterMonastery",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "catchOutpostScorpion",
@@ -438,21 +438,21 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2546, 3560, 2555, 3573, 0 } }
-              }
-            }
-          }
+                { box = { 2546, 3560, 2555, 3573, 0 } },
+              },
+            },
+          },
         },
         {
           id = "enterOutpost",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { ["goto"] = "finishQuest", when = {} }
+        { ["goto"] = "finishQuest", when = {} },
       },
-      trackerValue = 3
-    }
+      trackerValue = 3,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

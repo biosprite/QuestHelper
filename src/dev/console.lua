@@ -60,7 +60,7 @@ function Console:ensureBuilt()
   local ok, err = pcall(function()
     local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
     if parent == nil then error("game area component not loaded") end
-    self.container = ui.GroupBox.new(parent --[[@as ComponentCollection]])
+    self.container = ui.GroupBox.new(parent --[[@as ui.ComponentCollection]])
     pcall(function() self.container.stylesheetID = id.StyleSheet.GROUPBOX_CONTENT_PANEL end)
     self.container:SetSize(-20, 230, 1.0)
     self.container:SetPos(10, -240, 0.0, 1.0)
@@ -93,9 +93,7 @@ function Console:update()
   self.dirty = false
 
   self.wctr = self.wctr + 1
-  if self.wctr % 4 == 0 then
-    pcall(function() PersistentDB:SetString("devlog", table.concat(self.history, "\n")) end)
-  end
+  if self.wctr % 4 == 0 then pcall(function() PersistentDB:SetString("devlog", table.concat(self.history, "\n")) end) end
 
   if not self.onScreen then return end
   if not self:ensureBuilt() then return end

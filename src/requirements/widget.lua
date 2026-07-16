@@ -94,12 +94,8 @@ end
 function WidgetRequirement:getDisplayText()
   ensure()
   if #self.expected == 0 then return "[widget: presence-only check — needs per-case porting]" end
-  if #SOURCES == 0 then
-    return "[widget: source an interface to verify — expects: " .. self.expected[1] .. "]"
-  end
-  if not self._verified then
-    return "[widget: OSRS wording unverified in RS3 — expects: " .. self.expected[1] .. "]"
-  end
+  if #SOURCES == 0 then return "[widget: source an interface to verify — expects: " .. self.expected[1] .. "]" end
+  if not self._verified then return "[widget: OSRS wording unverified in RS3 — expects: " .. self.expected[1] .. "]" end
   return self.text
 end
 

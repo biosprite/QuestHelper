@@ -119,9 +119,7 @@ function Container:signature()
 end
 
 function Container:save()
-  if self.interfaceId ~= nil then
-    pcall(function() PersistentDB:SetInt(self.saveKey, self.interfaceId) end)
-  end
+  if self.interfaceId ~= nil then pcall(function() PersistentDB:SetInt(self.saveKey, self.interfaceId) end) end
 end
 
 function Container:restore()

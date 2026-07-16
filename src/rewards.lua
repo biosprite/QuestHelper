@@ -19,13 +19,9 @@ end
 
 ---@param n integer
 ---@return Rewards
-function Rewards.questPoints(n)
-  return reward("QUEST_POINT", n .. " Quest Point" .. (n == 1 and "" or "s"))
-end
+function Rewards.questPoints(n) return reward("QUEST_POINT", n .. " Quest Point" .. (n == 1 and "" or "s")) end
 
-function Rewards.experience(skillName, xp)
-  return reward("EXPERIENCE", xp .. " " .. skillName .. " XP")
-end
+function Rewards.experience(skillName, xp) return reward("EXPERIENCE", xp .. " " .. skillName .. " XP") end
 
 function Rewards.item(name, quantity) return reward("ITEM", (quantity or 1) .. " x " .. name) end
 

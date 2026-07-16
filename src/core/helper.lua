@@ -1,4 +1,5 @@
 local Class = require("src/class")
+local Section = require("src/section")
 
 ---@class Helper
 ---@field new fun(...): Helper
@@ -27,6 +28,26 @@ end
 function Helper:render(overlay)
   local leaf = self:getCurrentLeaf()
   if leaf then leaf:render(overlay) end
+end
+
+function Helper:getSections()
+  local arr = {}
+  local keys = {}
+
+  -- Collect all keys from self.steps
+  for k in pairs(self.steps) do
+    table.insert(keys, k)
+  end
+
+  -- Sort keys numerically (ascending order)
+  table.sort(keys)
+
+  -- Insert values in order of sorted keys
+  for _, k in ipairs(keys) do
+    table.insert(arr, self.steps[k])
+  end
+
+  return { Section.new("Walkthrough", arr, {}, {}) }
 end
 
 return Helper

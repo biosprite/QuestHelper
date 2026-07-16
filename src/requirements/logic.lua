@@ -63,9 +63,7 @@ function Composite:getDisplayText()
   if self.label then return self.label end
   local segs = {}
   for _, r in ipairs(self.parts) do
-    if type(r) == "table" and type(r.getDisplayText) == "function" then
-      segs[#segs + 1] = r:getDisplayText()
-    end
+    if type(r) == "table" and type(r.getDisplayText) == "function" then segs[#segs + 1] = r:getDisplayText() end
   end
   local joiner = (self.logic == "OR" or self.logic == "NOR") and " or " or " and "
   return table.concat(segs, joiner)

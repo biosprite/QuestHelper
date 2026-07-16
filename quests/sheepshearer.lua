@@ -6,17 +6,17 @@ return {
   tracker = { start = 0, var = "SHEEP" },
   itemsRequired = {
     { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 },
-    { id = "SHEARS", name = "Shears" }
+    { id = "SHEARS", name = "Shears" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "150 Crafting XP", "60 x Coins" }
+    other = { "1 Quest Point", "150 Crafting XP", "60 x Coins" },
   },
   sections = {
     {
       requirements = {
-        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 }
+        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 },
       },
       steps = {
         "startStep",
@@ -25,83 +25,83 @@ return {
         "climbStairsUp",
         "spinBalls",
         "climbStairsDown",
-        "turnInBalls"
+        "turnInBalls",
       },
-      name = "Bring Fred Some Wool"
-    }
+      name = "Bring Fred Some Wool",
+    },
   },
   stepDefs = {
     climbStairsDown = {
       id = "climbStairsDown",
       dialog = { "Climb down the stairs." },
       highlights = {
-        { coords = { 3204, 3207, 1 }, kind = "object", name = "SPIRALSTAIRSMIDDLE" }
+        { coords = { 3204, 3207, 1 }, kind = "object", name = "SPIRALSTAIRSMIDDLE" },
       },
       requires = {
-        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 }
+        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 },
       },
-      text = "Climb down the staircase."
+      text = "Climb down the staircase.",
     },
     climbStairsUp = {
       id = "climbStairsUp",
       highlights = {
-        { coords = { 3204, 3207, 0 }, kind = "object", name = "LUMBRIDGE_STAIRCASE" }
+        { coords = { 3204, 3207, 0 }, kind = "object", name = "LUMBRIDGE_STAIRCASE" },
       },
       requires = {
-        { id = "WOOL", name = "Wool", quantity = 20 }
+        { id = "WOOL", name = "Wool", quantity = 20 },
       },
-      text = "Climb the Lumbridge Castle staircase to spin your wool into balls."
+      text = "Climb the Lumbridge Castle staircase to spin your wool into balls.",
     },
     getSheers = {
       id = "getSheers",
       highlights = {
-        { coords = { 3190, 3273, 0 }, kind = "tile" }
+        { coords = { 3190, 3273, 0 }, kind = "tile" },
       },
       requires = {
-        { id = "SHEARS", name = "Shears" }
+        { id = "SHEARS", name = "Shears" },
       },
-      text = "Pick up the shears in Fred's house."
+      text = "Pick up the shears in Fred's house.",
     },
     shearSheep = {
       id = "shearSheep",
       highlights = {
-        { coords = { 3194, 3291, 0 }, kind = "npc", name = "SHEEP" }
+        { coords = { 3194, 3291, 0 }, kind = "npc", name = "SHEEP" },
       },
       requires = {
         { id = "SHEARS", name = "Shears" },
-        { id = "WOOL", name = "Wool", quantity = 20 }
+        { id = "WOOL", name = "Wool", quantity = 20 },
       },
-      text = "Shear sheep in the nearby field."
+      text = "Shear sheep in the nearby field.",
     },
     spinBalls = {
       id = "spinBalls",
       highlights = {
-        { coords = { 3209, 3212, 1 }, kind = "object", name = "SPINNINGWHEEL" }
+        { coords = { 3209, 3212, 1 }, kind = "object", name = "SPINNINGWHEEL" },
       },
       requires = {
-        { id = "WOOL", name = "Wool", quantity = 20 }
+        { id = "WOOL", name = "Wool", quantity = 20 },
       },
-      text = "Spin your wool into balls."
+      text = "Spin your wool into balls.",
     },
     startStep = {
       id = "startStep",
       dialog = { "I'm looking for a quest.", "Yes, okay. I can do that.", "Yes." },
       highlights = {
-        { coords = { 3206, 3291, 0 }, kind = "npc", name = "FRED_THE_FARMER" }
+        { coords = { 3206, 3291, 0 }, kind = "npc", name = "FRED_THE_FARMER" },
       },
-      text = "Talk to Fred the Farmer north of Lumbridge to start the quest."
+      text = "Talk to Fred the Farmer north of Lumbridge to start the quest.",
     },
     turnInBalls = {
       id = "turnInBalls",
       dialog = { "I need to talk to you about shearing these sheep!" },
       highlights = {
-        { coords = { 3206, 3291, 0 }, kind = "npc", name = "FRED_THE_FARMER" }
+        { coords = { 3206, 3291, 0 }, kind = "npc", name = "FRED_THE_FARMER" },
       },
       requires = {
-        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 }
+        { id = "BALL_OF_WOOL", name = "Balls of wool", quantity = 20 },
       },
-      text = "Bring Fred your balls of wool (UNNOTED) to progress the quest."
-    }
+      text = "Bring Fred your balls of wool (UNNOTED) to progress the quest.",
+    },
   },
   steps = {
     { id = "startStep", trackerValue = 0 },
@@ -118,17 +118,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -139,14 +139,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -159,15 +159,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -178,22 +178,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 1
+      trackerValue = 1,
     },
     {
       rules = {
@@ -208,17 +208,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -229,14 +229,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -249,15 +249,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -268,22 +268,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 2
+      trackerValue = 2,
     },
     {
       rules = {
@@ -298,17 +298,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -319,14 +319,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -339,15 +339,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -358,22 +358,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 3
+      trackerValue = 3,
     },
     {
       rules = {
@@ -388,17 +388,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -409,14 +409,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -429,15 +429,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -448,22 +448,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 4
+      trackerValue = 4,
     },
     {
       rules = {
@@ -478,17 +478,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -499,14 +499,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -519,15 +519,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -538,22 +538,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 5
+      trackerValue = 5,
     },
     {
       rules = {
@@ -568,17 +568,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -589,14 +589,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -609,15 +609,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -628,22 +628,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 6
+      trackerValue = 6,
     },
     {
       rules = {
@@ -658,17 +658,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -679,14 +679,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -699,15 +699,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -718,22 +718,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 7
+      trackerValue = 7,
     },
     {
       rules = {
@@ -748,17 +748,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -769,14 +769,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -789,15 +789,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -808,22 +808,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 8
+      trackerValue = 8,
     },
     {
       rules = {
@@ -838,17 +838,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -859,14 +859,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -879,15 +879,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -898,22 +898,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 9
+      trackerValue = 9,
     },
     {
       rules = {
@@ -928,17 +928,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -949,14 +949,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -969,15 +969,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -988,22 +988,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 10
+      trackerValue = 10,
     },
     {
       rules = {
@@ -1018,17 +1018,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1039,14 +1039,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1059,15 +1059,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1078,22 +1078,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 11
+      trackerValue = 11,
     },
     {
       rules = {
@@ -1108,17 +1108,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1129,14 +1129,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1149,15 +1149,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1168,22 +1168,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 12
+      trackerValue = 12,
     },
     {
       rules = {
@@ -1198,17 +1198,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1219,14 +1219,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1239,15 +1239,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1258,22 +1258,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 13
+      trackerValue = 13,
     },
     {
       rules = {
@@ -1288,17 +1288,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1309,14 +1309,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1329,15 +1329,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1348,22 +1348,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 14
+      trackerValue = 14,
     },
     {
       rules = {
@@ -1378,17 +1378,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1399,14 +1399,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1419,15 +1419,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1438,22 +1438,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 15
+      trackerValue = 15,
     },
     {
       rules = {
@@ -1468,17 +1468,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1489,14 +1489,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1509,15 +1509,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1528,22 +1528,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 16
+      trackerValue = 16,
     },
     {
       rules = {
@@ -1558,17 +1558,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1579,14 +1579,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1599,15 +1599,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1618,22 +1618,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 17
+      trackerValue = 17,
     },
     {
       rules = {
@@ -1648,17 +1648,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1669,14 +1669,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1689,15 +1689,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1708,22 +1708,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 18
+      trackerValue = 18,
     },
     {
       rules = {
@@ -1738,17 +1738,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1759,14 +1759,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1779,15 +1779,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1798,22 +1798,22 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 19
+      trackerValue = 19,
     },
     {
       rules = {
@@ -1828,17 +1828,17 @@ return {
                     {
                       all = {
                         {
-                          ["not"] = { has = "WOOL" }
+                          ["not"] = { has = "WOOL" },
                         },
-                        { has = "BALL_OF_WOOL" }
-                      }
-                    }
-                  }
+                        { has = "BALL_OF_WOOL" },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "turnInBalls",
@@ -1849,14 +1849,14 @@ return {
                 {
                   all = {
                     {
-                      ["not"] = { has = "WOOL" }
+                      ["not"] = { has = "WOOL" },
                     },
-                    { has = "BALL_OF_WOOL" }
-                  }
-                }
-              }
-            }
-          }
+                    { has = "BALL_OF_WOOL" },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "spinBalls",
@@ -1869,15 +1869,15 @@ return {
                     {
                       all = {
                         { has = { "WOOL", "BALL_OF_WOOL" } },
-                        { UNSUPPORTED = true }
-                      }
-                    }
-                  }
+                        { UNSUPPORTED = true },
+                      },
+                    },
+                  },
                 },
-                { box = { 3200, 3205, 3220, 3232, 1 } }
-              }
-            }
-          }
+                { box = { 3200, 3205, 3220, 3232, 1 } },
+              },
+            },
+          },
         },
         {
           id = "climbStairsUp",
@@ -1888,23 +1888,23 @@ return {
                 {
                   all = {
                     { has = { "WOOL", "BALL_OF_WOOL" } },
-                    { UNSUPPORTED = true }
-                  }
-                }
-              }
-            }
-          }
+                    { UNSUPPORTED = true },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "shearSheep",
           when = {
-            { has = "SHEARS" }
-          }
+            { has = "SHEARS" },
+          },
         },
-        { id = "getSheers", when = {} }
+        { id = "getSheers", when = {} },
       },
-      trackerValue = 20
-    }
+      trackerValue = 20,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

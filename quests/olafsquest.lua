@@ -6,12 +6,12 @@ return {
   tracker = { start = 0, var = "OLAF_VAR" },
   requirements = {
     quests = {
-      { title = "The Fremennik Trials" }
+      { title = "The Fremennik Trials" },
     },
     skills = {
       { boostable = true, level = 40, skill = "Firemaking" },
-      { boostable = true, level = 50, skill = "Woodcutting" }
-    }
+      { boostable = true, level = 50, skill = "Woodcutting" },
+    },
   },
   itemsRequired = {
     {
@@ -28,27 +28,27 @@ return {
         { id = 32645, name = "Crystal hatchet" },
         { id = 14108, name = "Sacred clay hatchet" },
         { id = 14100, name = "Volatile clay hatchet" },
-        { id = 13661, name = "Inferno adze" }
-      }
+        { id = 13661, name = "Inferno adze" },
+      },
     },
     { id = 590, name = "Tinderbox" },
-    { id = 952, name = "Spade" }
+    { id = 952, name = "Spade" },
   },
   recommended = {
     items = {
       { id = -1, name = "Combat gear", quantity = -1 },
       { name = "Food", quantity = -1 },
-      { id = 143, name = "Prayer potions", quantity = -1 }
-    }
+      { id = 143, name = "Prayer potions", quantity = -1 },
+    },
   },
   enemies = {
     { name = "Skeleton fremennik (level 40)" },
-    { name = "Ulfric (level 100)" }
+    { name = "Ulfric (level 100)" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "1 Quest Point", "12000 Defence XP", "4 x Rubies", "Access to Brine Rats and the ability to receive them as a slayer task." }
+    other = { "1 Quest Point", "12000 Defence XP", "4 x Rubies", "Access to Brine Rats and the ability to receive them as a slayer task." },
   },
   sections = {
     {
@@ -67,11 +67,11 @@ return {
             { id = 32645, name = "Crystal hatchet" },
             { id = 14108, name = "Sacred clay hatchet" },
             { id = 14100, name = "Volatile clay hatchet" },
-            { id = 13661, name = "Inferno adze" }
-          }
+            { id = 13661, name = "Inferno adze" },
+          },
         },
         { id = 590, name = "Tinderbox" },
-        { id = 952, name = "Spade" }
+        { id = 952, name = "Spade" },
       },
       steps = {
         "talkToOlaf",
@@ -81,15 +81,15 @@ return {
         "talkToVolf",
         "returnToOlaf",
         "useDampPlanks",
-        "talkToOlafAfterPlanks"
+        "talkToOlafAfterPlanks",
       },
-      name = "Starting off"
+      name = "Starting off",
     },
     {
       requirements = {
         { id = 952, name = "Spade" },
         { name = "10 free inventory slots" },
-        { id = -1, name = "Combat gear", quantity = -1 }
+        { id = -1, name = "Combat gear", quantity = -1 },
       },
       steps = {
         "digHole",
@@ -102,10 +102,10 @@ return {
         "openGate",
         "searchChest",
         "killUlfric",
-        "searchChestAgain"
+        "searchChestAgain",
       },
-      name = "Finding treasure"
-    }
+      name = "Finding treasure",
+    },
   },
   stepDefs = {
     chooseCircle = { id = "chooseCircle", text = "Click the circle key hole." },
@@ -116,30 +116,30 @@ return {
     chopTree = {
       id = "chopTree",
       highlights = {
-        { coords = { 2749, 3735, 0 }, kind = "object", name = "OLAF_WINDSWEPT_TREE" }
+        { coords = { 2749, 3735, 0 }, kind = "object", name = "OLAF_WINDSWEPT_TREE" },
       },
       requires = {
-        { name = "Any axe" }
+        { name = "Any axe" },
       },
-      text = "Chop a log from the Windswept Tree east of Olaf."
+      text = "Chop a log from the Windswept Tree east of Olaf.",
     },
     digHole = {
       id = "digHole",
       highlights = {
-        { coords = { 2748, 3732, 0 }, kind = "tile" }
+        { coords = { 2748, 3732, 0 }, kind = "tile" },
       },
-      text = "Dig next to the Windswept Tree."
+      text = "Dig next to the Windswept Tree.",
     },
     doPuzzle = { id = "doPuzzle", text = "Click the boxes to turn the squares to solve the puzzle." },
     giveLogToOlaf = {
       id = "giveLogToOlaf",
       highlights = {
-        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" }
+        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" },
       },
       requires = {
-        { id = 11035, name = "Windswept logs" }
+        { id = 11035, name = "Windswept logs" },
       },
-      text = "Bring the logs to Olaf Hradson north east of Rellekka."
+      text = "Bring the logs to Olaf Hradson north east of Rellekka.",
     },
     killSkeleton = {
       id = "killSkeleton",
@@ -151,164 +151,164 @@ return {
         { kind = "npc", name = "OLAF2_UNDEAD_VIKING_LVL50_B" },
         { kind = "npc", name = "OLAF2_UNDEAD_VIKING_LVL50_C" },
         { kind = "npc", name = "OLAF2_UNDEAD_VIKING_LVL60" },
-        { kind = "npc", name = "OLAF2_UNDEAD_VIKING_LVL60_B" }
+        { kind = "npc", name = "OLAF2_UNDEAD_VIKING_LVL60_B" },
       },
       substeps = {
-        { id = "pickUpKey" }
+        { id = "pickUpKey" },
       },
-      text = "Go deeper into the caverns and kill a Skeleton Fremennik for a key."
+      text = "Go deeper into the caverns and kill a Skeleton Fremennik for a key.",
     },
     killUlfric = {
       id = "killUlfric",
       highlights = {
-        { coords = { 2740, 10164, 0 }, kind = "npc", name = "OLAF2_ULFRIC" }
+        { coords = { 2740, 10164, 0 }, kind = "npc", name = "OLAF2_ULFRIC" },
       },
-      text = "Kill Ulfric."
+      text = "Kill Ulfric.",
     },
     openGate = {
       id = "openGate",
       highlights = {
-        { coords = { 2725, 10168, 0 }, kind = "object", name = "OLAF2_RUSTY_GATE_PUZZLE" }
+        { coords = { 2725, 10168, 0 }, kind = "object", name = "OLAF2_RUSTY_GATE_PUZZLE" },
       },
       requires = {
-        { name = "Key" }
+        { name = "Key" },
       },
       substeps = {
         { id = "chooseCircle" },
         { id = "chooseCross" },
         { id = "chooseSquare" },
         { id = "chooseStar" },
-        { id = "chooseTriangle" }
+        { id = "chooseTriangle" },
       },
-      text = "Open the gate on the walkway, clicking the key hole which matches your key."
+      text = "Open the gate on the walkway, clicking the key hole which matches your key.",
     },
     pickUpItems = {
       id = "pickUpItems",
       requires = {
         { id = 11045, name = "Rotten barrel", quantity = 2 },
-        { id = 954, name = "Rope", quantity = 6 }
+        { id = 954, name = "Rope", quantity = 6 },
       },
       substeps = {
-        { id = "pickUpItems2" }
+        { id = "pickUpItems2" },
       },
-      text = "Pick up 2 rotten barrels and 6 ropes from around the room."
+      text = "Pick up 2 rotten barrels and 6 ropes from around the room.",
     },
     pickUpItems2 = {
       id = "pickUpItems2",
       requires = {
         { id = 11045, name = "Rotten barrel" },
-        { id = 954, name = "Rope", quantity = 3 }
+        { id = 954, name = "Rope", quantity = 3 },
       },
-      text = "Pick up 1 rotten barrels and 3 ropes from around the room."
+      text = "Pick up 1 rotten barrels and 3 ropes from around the room.",
     },
     pickUpKey = {
       id = "pickUpKey",
       requires = {
-        { name = "Key" }
+        { name = "Key" },
       },
-      text = "Pick up the dropped key."
+      text = "Pick up the dropped key.",
     },
     returnToOlaf = {
       id = "returnToOlaf",
       highlights = {
-        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" }
+        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" },
       },
-      text = "Return to Olaf Hradson north east of Rellekka."
+      text = "Return to Olaf Hradson north east of Rellekka.",
     },
     searchChest = {
       id = "searchChest",
       highlights = {
         { coords = { 2740, 10164, 0 }, kind = "object", name = "OLAF2_CHEST_CLOSED" },
-        { kind = "object", name = "OLAF2_CHEST_OPEN" }
+        { kind = "object", name = "OLAF2_CHEST_OPEN" },
       },
-      text = "WALK off the remaining walkway, and search the chest in the wreck. Be prepared to fight Ulfric."
+      text = "WALK off the remaining walkway, and search the chest in the wreck. Be prepared to fight Ulfric.",
     },
     searchChestAgain = {
       id = "searchChestAgain",
       highlights = {
         { coords = { 2740, 10164, 0 }, kind = "object", name = "OLAF2_CHEST_CLOSED" },
-        { kind = "object", name = "OLAF2_CHEST_OPEN" }
+        { kind = "object", name = "OLAF2_CHEST_OPEN" },
       },
-      text = "Search the chest again to finish the quest."
+      text = "Search the chest again to finish the quest.",
     },
     searchPainting = {
       id = "searchPainting",
       highlights = {
-        { coords = { 2707, 10147, 0 }, kind = "object", name = "OLAF2_SKULL_PUZZLE_WALL" }
+        { coords = { 2707, 10147, 0 }, kind = "object", name = "OLAF2_SKULL_PUZZLE_WALL" },
       },
-      text = "Search the picture wall in the north room."
+      text = "Search the picture wall in the north room.",
     },
     talkToIngrid = {
       id = "talkToIngrid",
       highlights = {
-        { coords = { 2670, 3670, 0 }, kind = "npc", name = "OLAF_INGRID" }
+        { coords = { 2670, 3670, 0 }, kind = "npc", name = "OLAF_INGRID" },
       },
       requires = {
-        { id = 11032, name = "Crude carving" }
+        { id = 11032, name = "Crude carving" },
       },
-      text = "Talk to Ingrid Hradson near the well in southeast Rellekka."
+      text = "Talk to Ingrid Hradson near the well in southeast Rellekka.",
     },
     talkToOlaf = {
       id = "talkToOlaf",
       dialog = { "Yes." },
       highlights = {
-        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" }
+        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" },
       },
-      text = "Talk to Olaf Hradson north east of Rellekka."
+      text = "Talk to Olaf Hradson north east of Rellekka.",
     },
     talkToOlafAfterPlanks = {
       id = "talkToOlafAfterPlanks",
       dialog = { "Alright, here, have some food. Now give me the map." },
       highlights = {
-        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" }
+        { coords = { 2722, 3727, 0 }, kind = "npc", name = "OLAF" },
       },
       requires = {
-        { name = "Food", quantity = -1 }
+        { name = "Food", quantity = -1 },
       },
-      text = "Talk to Olaf again, and give him some food."
+      text = "Talk to Olaf again, and give him some food.",
     },
     talkToVolf = {
       id = "talkToVolf",
       highlights = {
-        { coords = { 2662, 3700, 0 }, kind = "npc", name = "OLAF_VOLF" }
+        { coords = { 2662, 3700, 0 }, kind = "npc", name = "OLAF_VOLF" },
       },
       requires = {
-        { id = 11033, name = "Cruder carving" }
+        { id = 11033, name = "Cruder carving" },
       },
-      text = "Talk to Volf Olafson north of the longhall in Rellekka."
+      text = "Talk to Volf Olafson north of the longhall in Rellekka.",
     },
     useBarrel = {
       id = "useBarrel",
       highlights = {
-        { coords = { 2722, 10168, 0 }, kind = "object", name = "OLAF2_INVIS_HOTSPOT_BARREL1" }
+        { coords = { 2722, 10168, 0 }, kind = "object", name = "OLAF2_INVIS_HOTSPOT_BARREL1" },
       },
       requires = {
         { id = 11045, name = "Rotten barrel" },
-        { id = 954, name = "Rope", quantity = 3 }
+        { id = 954, name = "Rope", quantity = 3 },
       },
-      text = "WALK onto the walkway to the east, and use a barrel on it to repair it."
+      text = "WALK onto the walkway to the east, and use a barrel on it to repair it.",
     },
     useBarrel2 = {
       id = "useBarrel2",
       highlights = {
-        { coords = { 2724, 10168, 0 }, kind = "object", name = "OLAF2_INVIS_HOTSPOT_BARREL2" }
+        { coords = { 2724, 10168, 0 }, kind = "object", name = "OLAF2_INVIS_HOTSPOT_BARREL2" },
       },
       requires = {
         { id = 11045, name = "Rotten barrel" },
-        { id = 954, name = "Rope", quantity = 3 }
+        { id = 954, name = "Rope", quantity = 3 },
       },
-      text = "WALK on the walkway and repair the next hole in it."
+      text = "WALK on the walkway and repair the next hole in it.",
     },
     useDampPlanks = {
       id = "useDampPlanks",
       highlights = {
-        { coords = { 2724, 3728, 0 }, kind = "object", name = "OLAF_MULTI_FIRE" }
+        { coords = { 2724, 3728, 0 }, kind = "object", name = "OLAF_MULTI_FIRE" },
       },
       requires = {
-        { id = 11031, name = "Damp planks" }
+        { id = 11031, name = "Damp planks" },
       },
-      text = "Use the damp planks on Olaf's embers."
-    }
+      text = "Use the damp planks on Olaf's embers.",
+    },
   },
   steps = {
     { id = "talkToOlaf", trackerValue = 0 },
@@ -317,24 +317,24 @@ return {
         {
           id = "giveLogToOlaf",
           when = {
-            { has = 11035 }
-          }
+            { has = 11035 },
+          },
         },
-        { id = "chopTree", when = {} }
+        { id = "chopTree", when = {} },
       },
-      trackerValue = 10
+      trackerValue = 10,
     },
     {
       rules = {
         {
           id = "talkToVolf",
           when = {
-            { gte = 1, varbit = "OLAF_INGRID_QUEST" }
-          }
+            { gte = 1, varbit = "OLAF_INGRID_QUEST" },
+          },
         },
-        { id = "talkToIngrid", when = {} }
+        { id = "talkToIngrid", when = {} },
       },
-      trackerValue = 20
+      trackerValue = 20,
     },
     { id = "returnToOlaf", trackerValue = 30 },
     { id = "useDampPlanks", trackerValue = 40 },
@@ -347,10 +347,10 @@ return {
             {
               all = {
                 { box = { 2726, 10154, 2749, 10170, 0 } },
-                { eq = 1, varbit = "OLAF2_KILLED_ULFRIC" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OLAF2_KILLED_ULFRIC" },
+              },
+            },
+          },
         },
         {
           id = "killUlfric",
@@ -358,16 +358,16 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2726, 10154, 2749, 10170, 0 } }
-              }
-            }
-          }
+                { box = { 2726, 10154, 2749, 10170, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchChest",
           when = {
-            { box = { 2726, 10154, 2749, 10170, 0 } }
-          }
+            { box = { 2726, 10154, 2749, 10170, 0 } },
+          },
         },
         {
           id = "chooseStar",
@@ -375,10 +375,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseCircle",
@@ -386,10 +386,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseTriangle",
@@ -397,10 +397,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseSquare",
@@ -408,10 +408,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseCross",
@@ -419,10 +419,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "openGate",
@@ -433,13 +433,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { eq = 1, varbit = "OLAF2_WALKWAY_2" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OLAF2_WALKWAY_2" },
+              },
+            },
+          },
         },
         {
           id = "useBarrel2",
@@ -451,14 +451,14 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
                 { has = 11045 },
-                { has = 954, quantity = 3 }
-              }
-            }
-          }
+                { has = 954, quantity = 3 },
+              },
+            },
+          },
         },
         {
           id = "pickUpItems2",
@@ -469,13 +469,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBarrel",
@@ -487,13 +487,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "pickUpItems",
@@ -503,19 +503,19 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "doPuzzle",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "searchPainting",
@@ -525,13 +525,13 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "pickUpKey",
@@ -541,13 +541,13 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSkeleton",
@@ -557,16 +557,16 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
-        { id = "digHole", when = {} }
+        { id = "digHole", when = {} },
       },
-      trackerValue = 60
+      trackerValue = 60,
     },
     {
       rules = {
@@ -576,10 +576,10 @@ return {
             {
               all = {
                 { box = { 2726, 10154, 2749, 10170, 0 } },
-                { eq = 1, varbit = "OLAF2_KILLED_ULFRIC" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OLAF2_KILLED_ULFRIC" },
+              },
+            },
+          },
         },
         {
           id = "killUlfric",
@@ -587,16 +587,16 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { box = { 2726, 10154, 2749, 10170, 0 } }
-              }
-            }
-          }
+                { box = { 2726, 10154, 2749, 10170, 0 } },
+              },
+            },
+          },
         },
         {
           id = "searchChest",
           when = {
-            { box = { 2726, 10154, 2749, 10170, 0 } }
-          }
+            { box = { 2726, 10154, 2749, 10170, 0 } },
+          },
         },
         {
           id = "chooseStar",
@@ -604,10 +604,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseCircle",
@@ -615,10 +615,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseTriangle",
@@ -626,10 +626,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseSquare",
@@ -637,10 +637,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "chooseCross",
@@ -648,10 +648,10 @@ return {
             {
               all = {
                 { UNSUPPORTED = true },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "openGate",
@@ -662,13 +662,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { eq = 1, varbit = "OLAF2_WALKWAY_2" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OLAF2_WALKWAY_2" },
+              },
+            },
+          },
         },
         {
           id = "useBarrel2",
@@ -680,14 +680,14 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
                 { has = 11045 },
-                { has = 954, quantity = 3 }
-              }
-            }
-          }
+                { has = 954, quantity = 3 },
+              },
+            },
+          },
         },
         {
           id = "pickUpItems2",
@@ -698,13 +698,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "useBarrel",
@@ -716,13 +716,13 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "pickUpItems",
@@ -732,19 +732,19 @@ return {
                 {
                   any = {
                     { box = { 2691, 10143, 2706, 10170, 0 } },
-                    { box = { 2707, 10149, 2735, 10170, 0 } }
-                  }
+                    { box = { 2707, 10149, 2735, 10170, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "doPuzzle",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "searchPainting",
@@ -754,13 +754,13 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "pickUpKey",
@@ -770,13 +770,13 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
                 },
-                { UNSUPPORTED = true }
-              }
-            }
-          }
+                { UNSUPPORTED = true },
+              },
+            },
+          },
         },
         {
           id = "killSkeleton",
@@ -786,17 +786,17 @@ return {
                 {
                   any = {
                     { box = { 2689, 10116, 2707, 10141, 0 } },
-                    { box = { 2707, 10118, 2739, 10148, 0 } }
-                  }
-                }
-              }
-            }
-          }
+                    { box = { 2707, 10118, 2739, 10148, 0 } },
+                  },
+                },
+              },
+            },
+          },
         },
-        { id = "digHole", when = {} }
+        { id = "digHole", when = {} },
       },
-      trackerValue = 70
-    }
+      trackerValue = 70,
+    },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

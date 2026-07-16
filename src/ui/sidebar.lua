@@ -1,16 +1,12 @@
--- Sidebar: THREE independent draggable/resizable on-screen windows —
+-- Sidebar: three independent draggable/resizable on-screen windows —
+-- a helper picker list, a "current step" panel, and a "helper steps" overview panel.
 local Class = require("src/class")
 local DR = require("src/ui/dragresize")
+local HelperView = require("src/ui/helperview")
 local Lodestones = require("src/data/lodestones")
-local QuestView = require("src/ui/questview")
 
----@class (exact) Sidebar
----@field new fun(...): Sidebar
----@field KIND KIND
-local Sidebar = Class()
-
----@class KIND
-local KIND = {
+---@enum Kind
+local Kind = {
   TITLE = "title",
   STEP = "step",
   HEADER = "header",
@@ -27,38 +23,92 @@ local KIND = {
   CURRENT = "current",
   TODO = "todo",
 }
-Sidebar.KIND = KIND
 
+---@class SidebarLine
+---@field kind Kind
+---@field text string
+---@field met boolean? # true/false if a requirement's met-state is known, nil if unknown/not applicable
+
+---@alias QuestStateKind
+---| "not_started"
+---| "in_progress"
+---| "completed"
+---| "unknown"
+
+---@enum QUEST_STATE
+local QUEST_STATE = {
+  NOT_STARTED = "not_started",
+  IN_PROGRESS = "in_progress",
+  COMPLETED = "completed",
+  UNKNOWN = "unknown",
+}
+
+---@alias QuestStateProvider fun(helper: any): QuestStateKind
+
+---@type QuestStateProvider
+local function defaultStateProvider(_helper) return QUEST_STATE.NOT_STARTED end
+
+local STATE_COLOURS = {
+  [QUEST_STATE.NOT_STARTED] = "FF3535",
+  [QUEST_STATE.IN_PROGRESS] = "FFFF00",
+  [QUEST_STATE.COMPLETED] = "3BCB3B",
+  [QUEST_STATE.UNKNOWN] = "9F9F9F",
+}
+local STATE_RANK = {
+  [QUEST_STATE.IN_PROGRESS] = 1,
+  [QUEST_STATE.NOT_STARTED] = 2,
+  [QUEST_STATE.COMPLETED] = 3,
+  [QUEST_STATE.UNKNOWN] = 4,
+}
+
+--------------------------------------------------------------------------
+-- Requirement helpers
+--------------------------------------------------------------------------
+
+---@class Requirement
+---@field check fun(self: Requirement): boolean
+---@field indeterminate (fun(self: Requirement): boolean)?
+---@field shouldDisplay (fun(self: Requirement): boolean)?
+---@field getDisplayText fun(self: Requirement): string
+
+---@param req any
+---@return boolean
+local function isReq(req) return type(req) == "table" and type(req.getDisplayText) == "function" end
+
+---@param req Requirement
+---@return boolean? met # nil if indeterminate
 local function metState(req)
-  local ok, met = pcall(function() return req:check() end)
-  if not ok then return nil end
   if req.indeterminate and req:indeterminate() then return nil end
-  return met and true or false
+  return req:check()
 end
 
-local function isReq(x) return type(x) == "table" and type(x.getDisplayText) == "function" end
-
-local function visibility(req)
-  if req.shouldDisplay == nil then return "show" end
-  local ok, v = pcall(function() return req:shouldDisplay() end)
-  if not ok then return "uncertain" end
-  return (v and "show") or "hide"
+---@param req Requirement
+---@return boolean
+local function isVisible(req)
+  if not req.shouldDisplay then return true end
+  return req:shouldDisplay() and true or false
 end
 
+---@class ReqRow
+---@field text string
+---@field met boolean?
+
+---@param reqs (Requirement|Requirement[])[]
+---@param dim boolean? # if true, never resolve met-state (compact "recommended" rows)
+---@return ReqRow[]
 local function reqRows(reqs, dim)
   local rows = {}
+
+  ---@param req Requirement
   local function consider(req)
-    if not isReq(req) then return end
-    local vis = visibility(req)
-    if vis == "hide" then return end
-    local ok, txt = pcall(function() return req:getDisplayText() end)
-    local met
-    if not dim and vis ~= "uncertain" then met = metState(req) end
-    rows[#rows + 1] = { text = ok and tostring(txt) or "(unavailable)", met = met }
+    if not isReq(req) or not isVisible(req) then return end
+    local met = (not dim) and metState(req) or nil
+    rows[#rows + 1] = { text = tostring(req:getDisplayText()), met = met }
   end
+
   for _, r in ipairs(reqs or {}) do
     if isReq(r) then
-      consider(r)
+      consider(r --[[@as Requirement]])
     elseif type(r) == "table" then
       for _, rr in ipairs(r) do
         consider(rr)
@@ -68,139 +118,139 @@ local function reqRows(reqs, dim)
   return rows
 end
 
+---@param add fun(kind: Kind, text: string, met: boolean?)
+---@param header string
+---@param reqs (Requirement|Requirement[])[]
 local function addReqSection(add, header, reqs)
   local rows = reqRows(reqs)
   if #rows == 0 then return end
-  add(KIND.BLANK, "")
-  add(KIND.HEADER, header)
-
+  add(Kind.BLANK, "")
+  add(Kind.HEADER, header)
   for _, r in ipairs(rows) do
-    add(KIND.ITEM, r.text, r.met)
+    add(Kind.ITEM, r.text, r.met)
   end
 end
 
+---@param add fun(kind: Kind, text: string, met: boolean?)
+---@param header string
+---@param items Requirement[]
 local function addInfoSection(add, header, items)
   local shown = {}
   for _, it in ipairs(items or {}) do
-    if type(it) == "table" and type(it.getDisplayText) == "function" then
-      local ok, txt = pcall(function() return it:getDisplayText() end)
-      shown[#shown + 1] = (ok and tostring(txt)) or "(unavailable)"
-    end
+    if isReq(it) then shown[#shown + 1] = tostring(it:getDisplayText()) end
   end
   if #shown == 0 then return end
-  add(KIND.BLANK, "")
-  add(KIND.HEADER, header)
+  add(Kind.BLANK, "")
+  add(Kind.HEADER, header)
   for _, txt in ipairs(shown) do
-    add(KIND.REWARD, txt)
+    add(Kind.REWARD, txt)
   end
 end
 
 local addOverview
 
-function Sidebar.buildCurrentLines(quest)
+---@param helper Helper
+---@return SidebarLine[]
+local function buildCurrentLines(helper)
   local lines = {}
+  ---@param kind Kind
+  ---@param text string
+  ---@param met boolean?
   local function add(kind, text, met) lines[#lines + 1] = { kind = kind, text = text, met = met } end
 
-  add(KIND.TITLE, quest.name or "Quest")
+  add(Kind.TITLE, helper.name or "Quest")
 
-  local leaf = quest.getCurrentLeaf and quest:getCurrentLeaf() or nil
-  if leaf and leaf.getText then
+  local leaf = helper.getCurrentLeaf and helper:getCurrentLeaf() or nil
+  if leaf then
     local shown = false
     for _, t in ipairs(leaf:getText()) do
       if t and t ~= "" then
-        add(KIND.STEP, t)
+        add(Kind.STEP, t)
         shown = true
       end
     end
 
-    if not shown and quest.topStep and quest.topStep.getActiveText then
-      local t
-      pcall(function() t = quest.topStep:getActiveText() end)
-      if t and t ~= "" then add(KIND.STEP, t) end
+    if not shown and helper.topStep and helper.topStep.getActiveText then
+      local t = helper.topStep:getActiveText()
+      if t and t ~= "" then add(Kind.STEP, t) end
     end
-  elseif leaf == nil then
-    add(KIND.STEP, "Quest complete, or not started.")
+  else
+    add(Kind.STEP, "Quest complete, or not started.")
   end
 
   if leaf and leaf.coord then
     local lode, dist = Lodestones.nearestTo(leaf.coord)
     if lode then
       local suffix = (type(dist) == "number") and string.format(" (~%d tiles away)", dist) or ""
-      add(KIND.REWARD, "Nearest lodestone: " .. lode.name .. suffix)
+      add(Kind.REWARD, "Nearest lodestone: " .. lode.name .. suffix)
     end
   end
 
   if leaf then
-    addReqSection(add, "Items needed", leaf.requirements)
-    addReqSection(add, "Recommended", leaf.recommended)
+    addReqSection(add, "Items needed", leaf.requirements or {})
+    addReqSection(add, "Recommended", leaf.recommended or {})
   end
 
   return lines
 end
 
-function Sidebar.buildOverviewLines(quest)
+---@param helper Helper
+---@return SidebarLine[]
+local function buildOverviewLines(helper)
   local lines = {}
+  ---@param kind Kind
+  ---@param text string
+  ---@param met boolean?
   local function add(kind, text, met) lines[#lines + 1] = { kind = kind, text = text, met = met } end
 
-  addReqSection(
-    add,
-    "General requirements",
-    quest.getGeneralRequirements and quest:getGeneralRequirements() or {}
-  )
-  addReqSection(
-    add,
-    "Required items",
-    quest.getItemRequirements and quest:getItemRequirements() or {}
-  )
-  addReqSection(add, "Recommended", quest.getItemRecommended and quest:getItemRecommended() or {})
+  addReqSection(add, "General requirements", helper.getGeneralRequirements and helper:getGeneralRequirements() or {})
+  addReqSection(add, "Required items", helper.getItemRequirements and helper:getItemRequirements() or {})
+  addReqSection(add, "Recommended", helper.getItemRecommended and helper:getItemRecommended() or {})
 
-  addInfoSection(
-    add,
-    "Enemies to defeat",
-    quest.getCombatRequirements and quest:getCombatRequirements() or {}
-  )
-  addInfoSection(add, "Rewards", quest.getRewards and quest:getRewards() or {})
+  addInfoSection(add, "Enemies to defeat", helper.getCombatRequirements and helper:getCombatRequirements() or {})
+  addInfoSection(add, "Rewards", helper.getRewards and helper:getRewards() or {})
 
-  local leaf = quest.getCurrentLeaf and quest:getCurrentLeaf() or nil
-  addOverview(add, quest, leaf)
+  local leaf = helper.getCurrentLeaf and helper:getCurrentLeaf() or nil
+  addOverview(add, helper, leaf)
 
-  while lines[1] and lines[1].kind == KIND.BLANK do
+  while lines[1] and lines[1].kind == Kind.BLANK do
     table.remove(lines, 1)
   end
   return lines
 end
 
+---@param step Step
+---@return string
 local function stepText(step)
-  local txt = ""
-  pcall(function()
-    local t = step.getText and step:getText()
-    if type(t) == "table" then
-      for _, line in ipairs(t) do
-        if line and line ~= "" then
-          txt = line
-          break
-        end
-      end
-    end
-  end)
-  return txt
+  if not step.getText then return "" end
+  for _, line in ipairs(step:getText()) do
+    if line and line ~= "" then return line end
+  end
+  return ""
 end
 
+---@param step Step?
+---@param leaf Step?
+---@return boolean
 local function stepIsCurrent(step, leaf)
   if step == nil or leaf == nil then return false end
   if step == leaf then return true end
-  local active
-  local ok = pcall(function() active = step.getActiveStep and step:getActiveStep() end)
-  return ok and active == leaf
+
+  if not step.getActiveStep then return false end
+
+  return (step:getActiveStep()) == leaf
 end
 
-addOverview = function(add, quest, leaf)
-  local panels = quest.getPanels and quest:getPanels() or {}
-  if type(panels) ~= "table" or #panels == 0 then return end
+---@param add fun(kind: Kind, text: string, met: boolean?)
+---@param helper Helper
+---@param leaf Step?
+addOverview = function(add, helper, leaf)
+  local sections = helper.getSections and helper:getSections() or {}
+  if type(sections) ~= "table" or #sections == 0 then return end
 
   local stepNo, curIdx, curSection = 0, nil, nil
-  for si, p in ipairs(panels) do
-    for _, s in ipairs(p.steps or {}) do
+  for si, p in ipairs(sections) do
+    for _, s in pairs(p.steps or {}) do
       stepNo = stepNo + 1
       if curIdx == nil and stepIsCurrent(s, leaf) then
         curIdx = stepNo
@@ -209,50 +259,49 @@ addOverview = function(add, quest, leaf)
     end
   end
 
-  local multi = #panels > 1
+  local multi = #sections > 1
   local idx = 0
-  for si, p in ipairs(panels) do
+  for si, p in ipairs(sections) do
     local isDone = curSection ~= nil and si < curSection
     local isCurrent = curSection ~= nil and si == curSection
 
-    local secKind = KIND.SECTION
+    local secKind = Kind.SECTION
     if isCurrent then
-      secKind = KIND.SECTION_CUR
+      secKind = Kind.SECTION_CUR
     elseif isDone then
-      secKind = KIND.SECTION_DONE
+      secKind = Kind.SECTION_DONE
     end
 
-    add(KIND.BLANK, "")
+    add(Kind.BLANK, "")
     add(secKind, p.header or "")
 
     if multi then
-      local dim = false
-      local need = reqRows(p.requirements, dim)
-      if #need > 0 then
-        add(KIND.SUBHEAD, "Items needed:")
-        for _, r in ipairs(need) do
-          add(KIND.ITEM, r.text, r.met)
+      local needed = reqRows(p.requirements or {})
+      if #needed > 0 then
+        add(Kind.SUBHEAD, "Items needed:")
+        for _, r in ipairs(needed) do
+          add(Kind.ITEM, r.text, r.met)
         end
       end
-      local rec = reqRows(p.recommended, dim)
-      if #rec > 0 then
-        add(KIND.SUBHEAD, "Recommended:")
-        for _, r in ipairs(rec) do
-          add(KIND.ITEM, r.text, r.met)
+      local recommended = reqRows(p.recommended or {})
+      if #recommended > 0 then
+        add(Kind.SUBHEAD, "Recommended:")
+        for _, r in ipairs(recommended) do
+          add(Kind.ITEM, r.text, r.met)
         end
       end
     end
 
-    add(KIND.BLANK, "")
+    add(Kind.BLANK, "")
     for _, s in ipairs(p.steps or {}) do
       idx = idx + 1
       local txt = stepText(s)
       if txt ~= "" then
-        local kind = KIND.TODO
+        local kind = Kind.TODO
         if curIdx and idx < curIdx then
-          kind = KIND.DONE
+          kind = Kind.DONE
         elseif idx == curIdx then
-          kind = KIND.CURRENT
+          kind = Kind.CURRENT
         end
         add(kind, txt)
       end
@@ -260,33 +309,13 @@ addOverview = function(add, quest, leaf)
   end
 end
 
-function Sidebar.currentLines(quest)
-  if quest == nil then
-    return {
-      { kind = KIND.TITLE, text = "Quest Helper" },
-      { kind = KIND.STEP, text = "Select a quest to begin." },
-    }
-  end
-  return Sidebar.buildCurrentLines(quest)
-end
+--------------------------------------------------------------------------
+-- Quest picker: search / filter / sort
+--------------------------------------------------------------------------
 
-function Sidebar.overviewLines(quest)
-  if quest == nil then return { { kind = KIND.ITEM, text = "No quest selected.", met = nil } } end
-  return Sidebar.buildOverviewLines(quest)
-end
-
-local VarCache
-pcall(function() VarCache = require("src/game/varcache") end)
-
-Sidebar.STATE_COLOURS = {
-  unstarted = "FF3535",
-  started = "FFFF00",
-  complete = "3BCB3B",
-  unknown = "9F9F9F",
-}
-local STATE_RANK = { started = 1, unstarted = 2, complete = 3, unknown = 4 }
-
-function Sidebar.stripArticle(name)
+---@param name any
+---@return string
+local function stripArticle(name)
   local s = tostring(name or "")
   local low = s:lower()
   for _, art in ipairs({ "the ", "an ", "a " }) do
@@ -295,15 +324,10 @@ function Sidebar.stripArticle(name)
   return s
 end
 
-function Sidebar.stateSignature(quests)
-  local parts = {}
-  for i, q in ipairs(quests or {}) do
-    parts[i] = Sidebar.questState(q):sub(1, 1)
-  end
-  return table.concat(parts)
-end
-
-function Sidebar.matchesSearch(name, query)
+---@param name string?
+---@param query string?
+---@return boolean
+local function matchesSearch(name, query)
   if query == nil or query == "" then return true end
   local n = tostring(name or ""):lower()
   for tok in tostring(query):lower():gmatch("%S+") do
@@ -312,24 +336,59 @@ function Sidebar.matchesSearch(name, query)
   return true
 end
 
-Sidebar.FILTERS = { "all", "started", "unstarted", "complete" }
-Sidebar.FILTER_LABEL = { all = "All", started = "Active", unstarted = "New", complete = "Done" }
-Sidebar.ORDERS = { "az", "za", "status" }
-Sidebar.ORDER_LABEL = { az = "A-Z", za = "Z-A", status = "Status" }
+local FILTERS = { "all", QUEST_STATE.IN_PROGRESS, QUEST_STATE.NOT_STARTED, QUEST_STATE.COMPLETED }
+local FILTER_LABEL = {
+  all = "All",
+  [QUEST_STATE.IN_PROGRESS] = "Active",
+  [QUEST_STATE.NOT_STARTED] = "New",
+  [QUEST_STATE.COMPLETED] = "Done",
+}
+local ORDERS = { "az", "za", "status" }
+local ORDER_LABEL = { az = "A-Z", za = "Z-A", status = "Status" }
 
-function Sidebar.pickerRows(quests, query, filter, order)
+---@param helper any
+---@param stateProvider QuestStateProvider?
+---@return QuestStateKind
+local function helperState(helper, stateProvider)
+  local provider = stateProvider or defaultStateProvider
+  return provider(helper)
+end
+
+---@param helpers any[]
+---@param stateProvider QuestStateProvider?
+---@return string
+local function stateSignature(helpers, stateProvider)
+  local parts = {}
+  for i, q in ipairs(helpers or {}) do
+    parts[i] = helperState(q, stateProvider):sub(1, 1)
+  end
+  return table.concat(parts)
+end
+
+---@class PickerRow
+---@field id integer # index into the `helpers` array passed in
+---@field name string
+---@field state QuestStateKind
+---@field label string # coloured markup label for the list widget
+
+---@param helpers any[]
+---@param query string?
+---@param filter string?
+---@param order string?
+---@param stateProvider QuestStateProvider?
+---@return PickerRow[]
+local function pickerRows(helpers, query, filter, order, stateProvider)
   local rows = {}
-  for i, q in ipairs(quests or {}) do
+  for i, q in ipairs(helpers or {}) do
     local name = (type(q) == "table") and (q.name or "?") or tostring(q)
-    local state = Sidebar.questState(q)
-    if
-      Sidebar.matchesSearch(name, query)
-      and (filter == nil or filter == "all" or state == filter)
-    then
+    local state = helperState(q, stateProvider)
+    if matchesSearch(name, query) and (filter == nil or filter == "all" or state == filter) then
       rows[#rows + 1] = { id = i, name = name, state = state }
     end
   end
-  local function az(r) return Sidebar.stripArticle(r.name):lower() end
+
+  local function az(r) return stripArticle(r.name):lower() end
+
   if order == "za" then
     table.sort(rows, function(a, b) return az(a) > az(b) end)
   elseif order == "status" then
@@ -341,18 +400,180 @@ function Sidebar.pickerRows(quests, query, filter, order)
   else
     table.sort(rows, function(a, b) return az(a) < az(b) end)
   end
+
   for _, r in ipairs(rows) do
-    r.label = "<col=" .. (Sidebar.STATE_COLOURS[r.state] or "FFFFFF") .. ">" .. r.name .. "</col>"
+    r.label = "<col=" .. (STATE_COLOURS[r.state] or "FFFFFF") .. ">" .. r.name .. "</col>"
   end
   return rows
+end
+
+--------------------------------------------------------------------------
+-- Window chrome helpers
+--------------------------------------------------------------------------
+
+---@class NavChip
+---@field rect ui.Rectangle
+---@field text ui.Text
+
+---@class SidebarWindow
+---@field container ui.GroupBox
+---@field header ui.Rectangle
+---@field resize ui.Rectangle
+---@field htext ui.Text
+---@field ftext ui.Text
+---@field list ui.List?
+---@field search ui.InputField?
+---@field filterDD ui.List?
+---@field orderDD ui.List?
+---@field panel QuestView.ScrollPanel?
+---@field navPrev NavChip?
+---@field navNext NavChip?
+
+local NAVY_HEADER = { 0.10, 0.13, 0.24, 0.96 }
+local GOLD_ACCENT = { 0.78, 0.62, 0.25, 1.0 }
+
+---@param parent ui.ComponentCollection
+---@param idp string
+---@param title string
+---@param dx number
+---@param dy number
+---@param dw number
+---@param dh number
+---@return SidebarWindow
+local function makeWindow(parent, idp, title, dx, dy, dw, dh)
+  local gb = ui.GroupBox.new(parent)
+  gb.stylesheetID = id.StyleSheet.GROUPBOX_MAIN_MODAL
+  gb.clickthrough = false
+
+  local header = ui.Rectangle.new(gb)
+  header:SetSize(-8, 18, 1.0)
+  header:SetPos(4, 4)
+  header.dragConfig.draggedComponent = parent
+  header:Subscribe(ui.Hook.ONDRAGCOMPLETE, function(_, _, x, y) gb:SetPos(x, y) end)
+  header.clickthrough = false
+
+  local accent = ui.Rectangle.new(gb)
+  accent:SetSize(-8, 1, 1.0)
+  accent:SetPos(4, 22)
+  accent.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.8)
+  accent.clickthrough = true
+
+  local htext = ui.Text.new(gb)
+  htext:SetSize(-16, 15, 1.0)
+  htext:SetPos(8, 5)
+  htext.content = tostring(title):upper()
+  htext.font = id.Font.MUSEO_SANS_15PT_REGULAR
+  htext.colour = Vector4.new(GOLD_ACCENT[1] + 0.15, GOLD_ACCENT[2] + 0.2, GOLD_ACCENT[3] + 0.2, 1.0)
+  htext.clickthrough = true
+
+  local ftext = ui.Text.new(gb)
+  ftext:SetSize(-30, 14, 1.0)
+  ftext:SetPos(6, -18, 0, 1.0)
+  ftext.font = id.Font.MUSEO_SANS_15PT_REGULAR
+  ftext.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.9)
+  ftext:AlignTo(ui.AlignMode.BOTTOMRIGHT, ui.AlignMode.CENTRE)
+  ftext.clickthrough = true
+
+  local resize = ui.Rectangle.new(gb)
+  resize:SetSize(16, 16)
+  resize:SetPos(-18, -18, 1.0, 1.0)
+  resize.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.9)
+  resize.clickthrough = true
+  resize:MoveToFront()
+  header:MoveToFront()
+
+  DR.restore(gb, idp, dx, dy, dw, dh, 160, 120)
+  DR.attachResize(gb, resize, 160, 120, idp)
+
+  return { container = gb, header = header, resize = resize, htext = htext, ftext = ftext }
+end
+
+---@param parent ui.ComponentCollection
+---@param topOffset number?
+---@return ui.List
+local function makeList(parent, topOffset)
+  local top = 24 + (topOffset or 0)
+  local list = ui.List.new(parent)
+  list:SetSize(-12, -(top + 22), 1.0, 1.0)
+  list:SetPos(6, top)
+  list.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT
+  list.dropdownMaxVisibleEntries = 0
+  list.entryHeight = 20
+  list.maxSelected = 1
+  list:UnselectAll()
+  return list
+end
+
+--------------------------------------------------------------------------
+-- Sidebar
+--------------------------------------------------------------------------
+
+---@class (exact) Sidebar
+---@field new fun(...): Sidebar
+---@field disabled boolean
+---@field built boolean
+---@field helperNames string[]
+---@field helpers any[]
+---@field onSelect (fun(helperIdx: integer))?
+---@field onStepNav (fun(delta: integer))?
+---@field stateProvider QuestStateProvider
+---@field listWin SidebarWindow?
+---@field guideWin SidebarWindow?
+---@field stepsWin SidebarWindow?
+---@field query string
+---@field filterIdx integer
+---@field orderIdx integer
+---@field _rowQuest table<integer, integer>?
+---@field _stateSig string?
+---@field _guideSig string?
+---@field _stepsSig string?
+---@field _plainMode boolean?
+---@field _warned boolean
+local Sidebar = Class()
+
+Sidebar.KIND = Kind
+Sidebar.QUEST_STATE = QUEST_STATE
+Sidebar.STATE_COLOURS = STATE_COLOURS
+Sidebar.FILTERS = FILTERS
+Sidebar.FILTER_LABEL = FILTER_LABEL
+Sidebar.ORDERS = ORDERS
+Sidebar.ORDER_LABEL = ORDER_LABEL
+
+Sidebar.buildCurrentLines = buildCurrentLines
+Sidebar.buildOverviewLines = buildOverviewLines
+Sidebar.stripArticle = stripArticle
+Sidebar.matchesSearch = matchesSearch
+Sidebar.pickerRows = pickerRows
+Sidebar.helperState = helperState
+Sidebar.stateSignature = stateSignature
+
+---@param helper Quest?
+---@return SidebarLine[]
+function Sidebar.currentLines(helper)
+  if not helper then
+    return {
+      { kind = Kind.TITLE, text = "Quest Helper" },
+      { kind = Kind.STEP, text = "Select a helper to begin." },
+    }
+  end
+  return buildCurrentLines(helper)
+end
+
+---@param helper Quest?
+---@return SidebarLine[]
+function Sidebar.overviewLines(helper)
+  if not helper then return { { kind = Kind.ITEM, text = "No helper selected." } } end
+  return buildOverviewLines(helper)
 end
 
 function Sidebar:init()
   self.disabled = false
   self.built = false
-  self.questNames = {}
-  self.quests = {}
+  self.helperNames = {}
+  self.helpers = {}
   self.onSelect = nil
+  self.onStepNav = nil
+  self.stateProvider = defaultStateProvider
   self.listWin = nil
   self.guideWin = nil
   self.stepsWin = nil
@@ -362,174 +583,85 @@ function Sidebar:init()
 
   self.query = ""
   self.filterIdx, self.orderIdx = 1, 1
-  pcall(function()
-    local f = PersistentDB:GetInt("ql_filter2")
-    if f and Sidebar.FILTERS[f] then self.filterIdx = f end
-    local o = PersistentDB:GetInt("ql_order2")
-    if o and Sidebar.ORDERS[o] then self.orderIdx = o end
-  end)
+
+  local f = PersistentDB:GetInt("ql_filter2")
+  if f and Sidebar.FILTERS[f] then self.filterIdx = f end
+  local o = PersistentDB:GetInt("ql_order2")
+  if o and Sidebar.ORDERS[o] then self.orderIdx = o end
 end
 
-function Sidebar:setQuests(names, onSelect, quests)
-  self.questNames = names or {}
-  self.quests = quests or names or {}
+---@param names string[]
+---@param onSelect fun(helperIdx: integer)
+---@param helpers any[]?
+function Sidebar:setQuests(names, onSelect, helpers)
+  self.helperNames = names or {}
+  self.helpers = helpers or names or {}
   self.onSelect = onSelect
-  if self.built then pcall(function() self:populateQuestList() end) end
+  if self.built then self:populateQuestList() end
 end
 
+--- Inject the real helper-state lookup. See the TODO above `defaultStateProvider`.
+---@param provider QuestStateProvider
+function Sidebar:setStateProvider(provider) self.stateProvider = provider end
+
+---@param msg string
 function Sidebar:warnOnce(msg)
-  if not self._warned then
-    self._warned = true
-    if log then log("[quest-helper] sidebar disabled: " .. tostring(msg)) end
-  end
+  if self._warned then return end
+  self._warned = true
+  log("[helper-helper] sidebar disabled: " .. tostring(msg))
 end
 
-local NAVY_HEADER = { 0.10, 0.13, 0.24, 0.96 }
-local GOLD_ACCENT = { 0.78, 0.62, 0.25, 1.0 }
-
-local function makeWindow(parent, idp, title, dx, dy, dw, dh)
-  local gb = ui.GroupBox.new(parent)
-  pcall(function() gb.stylesheetID = id.StyleSheet.GROUPBOX_CONTENT_PANEL end)
-
-  local header = ui.Rectangle.new(gb)
-  header:SetSize(-8, 18, 1.0)
-  header:SetPos(4, 4)
-  pcall(
-    function()
-      header.colour = Vector4.new(NAVY_HEADER[1], NAVY_HEADER[2], NAVY_HEADER[3], NAVY_HEADER[4])
-    end
-  )
-  pcall(function() header.clickthrough = false end)
-  local accent = ui.Rectangle.new(gb)
-  accent:SetSize(-8, 1, 1.0)
-  accent:SetPos(4, 22)
-  pcall(
-    function() accent.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.8) end
-  )
-  pcall(function() accent.clickthrough = true end)
-  local htext = ui.Text.new(gb)
-  htext:SetSize(-16, 15, 1.0)
-  htext:SetPos(8, 5)
-  pcall(function() htext.clickthrough = true end)
-  pcall(function() htext.content = tostring(title):upper() end)
-  pcall(function() htext.font = id.Font.MUSEO_SANS_15PT_REGULAR end)
-  pcall(
-    function()
-      htext.colour =
-        Vector4.new(GOLD_ACCENT[1] + 0.15, GOLD_ACCENT[2] + 0.2, GOLD_ACCENT[3] + 0.2, 1.0)
-    end
-  )
-
-  local ftext = ui.Text.new(gb)
-  ftext:SetSize(-30, 14, 1.0)
-  ftext:SetPos(6, -18, 0, 1.0)
-  pcall(function() ftext.clickthrough = true end)
-  pcall(function() ftext.font = id.Font.MUSEO_SANS_15PT_REGULAR end)
-  pcall(
-    function() ftext.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.9) end
-  )
-  pcall(function() ftext:AlignTo(ui.AlignMode.BOTTOMRIGHT, ui.AlignMode.CENTRE) end)
-
-  local resize = ui.Rectangle.new(gb)
-  resize:SetSize(16, 16)
-  resize:SetPos(-18, -18, 1.0, 1.0)
-  pcall(
-    function() resize.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.9) end
-  )
-  pcall(function() resize.clickthrough = false end)
-  pcall(function() resize:MoveToFront() end)
-  pcall(function() header:MoveToFront() end)
-
-  DR.restore(gb, idp, dx, dy, dw, dh, 160, 120)
-  DR.attachDrag(gb, header, idp)
-  DR.attachResize(gb, resize, 160, 120, idp)
-  return { container = gb, header = header, resize = resize, htext = htext, ftext = ftext }
-end
-
-local function makeList(parent, topOffset)
-  local top = 24 + (topOffset or 0)
-  local list = ui.List.new(parent)
-  list:SetSize(-12, -(top + 22), 1.0, 1.0)
-  list:SetPos(6, top)
-  pcall(function() list.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT end)
-  pcall(function() list.dropdownMaxVisibleEntries = 0 end)
-  pcall(function() list.entryHeight = 20 end)
-  return list
-end
-
+---@param win SidebarWindow
 function Sidebar:makePickerControls(win)
   local sb = self
-  local ok, err = pcall(function()
-    local search = ui.InputField.new(win.container)
-    search:SetSize(-12, 24, 1.0)
-    search:SetPos(6, 25)
 
-    pcall(function() search.stylesheetID = id.StyleSheet.INPUT_DEFAULT end)
+  local search = ui.InputField.new(win.container)
+  search:SetSize(-12, 24, 1.0)
+  search:SetPos(6, 25)
+  search.stylesheetID = id.StyleSheet.INPUT_DEFAULT
+  search:Setup(ui.TextContentVisibilityMode.VISIBLE, ui.InputFieldFilterMode.NONE, 40)
+  search.enabled = true
+  search.clickthrough = false
+  search.inputMode = ui.InputFieldKeyHandlingMode.DEFAULT
+  search.caretRGBA = 0xFFCC66FF
+  search.emptyText = "Search..."
+  search:MoveToFront()
 
-    search:Setup(ui.TextContentVisibilityMode.VISIBLE, ui.InputFieldFilterMode.NONE, 40)
-
-    pcall(function() search.enabled = true end)
-    pcall(function() search.clickthrough = false end)
-    pcall(function() search.inputMode = ui.InputFieldKeyHandlingMode.DEFAULT end)
-    pcall(function() search.caretRGBA = 0xFFCC66FF end)
-    pcall(function() search:MoveToFront() end)
-    pcall(function() search.emptyText = "Search..." end)
-
-    local function applyQuery()
-      local q = ""
-      pcall(function() q = search.content or "" end)
-      if type(q) ~= "string" or q == "Search..." then q = "" end
-      if q ~= sb.query then
-        sb.query = q
-        sb:populateQuestList()
-      end
+  local function applyQuery()
+    local q = search.content or ""
+    if q == "Search..." then q = "" end
+    if q ~= sb.query then
+      sb.query = q
+      sb:populateQuestList()
     end
-    search:Subscribe(ui.Hook.ONCONTENTCHANGED, applyQuery)
-    pcall(function()
-      search:Subscribe(ui.Hook.ONKEY, function()
-        if not sb._searchKeyLogged and log then
-          sb._searchKeyLogged = true
-          log("[questlist] search field received a key")
-        end
-        applyQuery()
-      end)
-    end)
-    win.search = search
-  end)
-  if log then
-    local en = "?"
-    pcall(function() en = tostring((win.search or {}).enabled) end)
-    log(
-      "[questlist] search box built="
-        .. tostring(win.search ~= nil)
-        .. " enabled="
-        .. en
-        .. (ok and "" or (" err=" .. tostring(err)))
-    )
   end
+  search:Subscribe(ui.Hook.ONCONTENTCHANGED, applyQuery)
+  win.search = search
 
+  ---@param x number
+  ---@param xAlign number?
+  ---@param width number
+  ---@param options string[]
+  ---@param selected1 integer
+  ---@param onPick fun(idx1: integer)
+  ---@return ui.List
   local function makeDropdown(x, xAlign, width, options, selected1, onPick)
-    local dd
-    local okd, errd = pcall(function()
-      dd = ui.List.new(win.container)
-      dd:SetSize(width, 20)
-      dd:SetPos(x, 54, xAlign)
-      pcall(function() dd.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT end)
-      pcall(function() dd.dropdownMaxVisibleEntries = #options end)
-      pcall(function() dd.entryHeight = 18 end)
-      for i, label in ipairs(options) do
-        dd:Add(label, i - 1)
-      end
-      pcall(function() dd:SetEntrySelected(selected1 - 1, true, false) end)
-      dd:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_c, entryID, evt)
-        local deselected = false
-        pcall(function() deselected = (evt == ui.SelectionChangeEvent.DESELECTED) end)
-        local idx1 = (type(entryID) == "number") and (entryID + 1) or nil
-        if not deselected and idx1 and options[idx1] then onPick(idx1) end
-      end)
+    local dd = ui.List.new(win.container)
+    dd:SetSize(width, 20)
+    dd:SetPos(x, 54, xAlign)
+    dd.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT
+    dd.dropdownMaxVisibleEntries = #options
+    dd.entryHeight = 18
+    for i, label in ipairs(options) do
+      dd:Add(label, i - 1)
+    end
+    dd:SetEntrySelected(selected1 - 1, true, false)
+    dd:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_c, entryID, evt)
+      local deselected = (evt == ui.SelectionChangeEvent.DESELECTED)
+      local idx1 = (type(entryID) == "number") and (entryID + 1) or nil
+      if not deselected and idx1 and options[idx1] then onPick(idx1) end
     end)
-    if not okd and log then log("[questlist] dropdown failed: " .. tostring(errd)) end
-    return okd and dd or nil
+    return dd
   end
 
   local filterOpts, orderOpts = {}, {}
@@ -539,14 +671,15 @@ function Sidebar:makePickerControls(win)
   for _, o in ipairs(Sidebar.ORDERS) do
     orderOpts[#orderOpts + 1] = "Sort: " .. Sidebar.ORDER_LABEL[o]
   end
+
   win.filterDD = makeDropdown(6, nil, 100, filterOpts, self.filterIdx, function(i)
     sb.filterIdx = i
-    pcall(function() PersistentDB:SetInt("ql_filter2", i) end)
+    PersistentDB:SetInt("ql_filter2", i)
     sb:populateQuestList()
   end)
   win.orderDD = makeDropdown(-106, 1.0, 100, orderOpts, self.orderIdx, function(i)
     sb.orderIdx = i
-    pcall(function() PersistentDB:SetInt("ql_order2", i) end)
+    PersistentDB:SetInt("ql_order2", i)
     sb:populateQuestList()
   end)
 end
@@ -554,236 +687,183 @@ end
 function Sidebar:populateQuestList()
   local list = self.listWin and self.listWin.list
   if not list then return end
-  local rows = Sidebar.pickerRows(
-    self.quests,
-    self.query,
-    Sidebar.FILTERS[self.filterIdx],
-    Sidebar.ORDERS[self.orderIdx]
-  )
+
+  local rows = pickerRows(self.helpers, self.query, Sidebar.FILTERS[self.filterIdx], Sidebar.ORDERS[self.orderIdx], self.stateProvider)
   self._rowQuest = {}
   for pos, r in ipairs(rows) do
     self._rowQuest[pos] = r.id
   end
 
+  ---@param plain boolean?
   local function fill(plain)
-    pcall(function() list:Clear() end)
+    list:Clear()
     for pos, r in ipairs(rows) do
-      local label = plain and r.name or r.label
-      pcall(function() list:Add(label, pos) end)
+      list:Add(plain and r.name or r.label, pos)
     end
   end
+
+  ---@return integer
   local function listedCount()
-    local n = -1
-    pcall(function()
-      local es = list.entries
-      if type(es) == "table" then n = #es end
-    end)
-    return n
+    local entries = list.entries
+    return type(entries) == "table" and #entries or -1
   end
 
   fill(self._plainMode)
   local listed = listedCount()
   if not self._plainMode and listed >= 0 and listed < #rows then
-    if log then
-      log(("[questlist] %d/%d rows survived tagged fill -> plain-label mode"):format(listed, #rows))
-    end
+    log(("[helperlist] %d/%d rows survived tagged fill -> plain-label mode"):format(listed, #rows))
     self._plainMode = true
     fill(true)
   end
-  if log then
-    log(
-      ("[questlist] filter=%s order=%s query=%q rows=%d listed=%d plain=%s"):format(
-        Sidebar.FILTERS[self.filterIdx],
-        Sidebar.ORDERS[self.orderIdx],
-        tostring(self.query),
-        #rows,
-        listedCount(),
-        tostring(self._plainMode or false)
-      )
-    )
-  end
 
-  pcall(function() self.listWin.ftext.content = ("%d / %d"):format(#rows, #self.quests) end)
+  self.listWin.ftext.content = ("%d / %d"):format(#rows, #self.helpers)
 end
 
+---@return boolean
 function Sidebar:ensureBuilt()
   if self.built then return true end
   if self.disabled then return false end
 
-  local parent
-  local ok0, err0 = pcall(function()
-    parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
-    if parent == nil then error("game area component not loaded") end
-  end)
-  if not ok0 or parent == nil then
+  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
+  if parent == nil then
     self.disabled = true
-    self:warnOnce(err0 or "no game area")
+    self:warnOnce("game area component not loaded")
     return false
   end
 
-  local ok1, err1 = pcall(function()
-    self.listWin = makeWindow(parent, "questlist", "Quests", 12, 12, 220, 240)
-    self:makePickerControls(self.listWin)
-    self.listWin.list = makeList(self.listWin.container, 54)
-    self.listWin.list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_s, entryID, evt)
-      local deselected = false
-      pcall(function() deselected = (evt == ui.SelectionChangeEvent.DESELECTED) end)
-      local questIdx = self._rowQuest and self._rowQuest[entryID]
-      if not deselected and questIdx and self.onSelect then self.onSelect(questIdx) end
-    end)
-    self:populateQuestList()
+  self.listWin = makeWindow(parent, "helperlist", "Quests", 12, 12, 220, 240)
+  self:makePickerControls(self.listWin)
+  self.listWin.list = makeList(self.listWin.container, 54)
+  self.listWin.list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_s, entryID, evt)
+    local deselected = (evt == ui.SelectionChangeEvent.DESELECTED)
+    local helperIdx = self._rowQuest and self._rowQuest[entryID]
+    if not deselected and helperIdx and self.onSelect then self.onSelect(helperIdx) end
   end)
-  if not ok1 then
-    self.listWin = nil
-    self:warnOnce("quest list: " .. tostring(err1))
-  end
+  self:populateQuestList()
 
-  local ok2, err2 = pcall(function()
-    self.guideWin = makeWindow(parent, "guidance", "Current Step", 12, 260, 300, 200)
-    self.guideWin.panel = QuestView.ScrollPanel.new(self.guideWin.container, 2)
+  self.guideWin = makeWindow(parent, "guidance", "Current Step", 12, 260, 300, 200)
+  self.guideWin.panel = HelperView.ScrollPanel.new(self.guideWin.container, 2)
+  self.guideWin.navPrev = self:makeNavChip(self.guideWin, "< PREV", 6, -1)
+  self.guideWin.navNext = self:makeNavChip(self.guideWin, "NEXT >", 64, 1)
 
-    self.guideWin.navPrev = self:makeNavChip(self.guideWin, "< PREV", 6, -1)
-    self.guideWin.navNext = self:makeNavChip(self.guideWin, "NEXT >", 64, 1)
-  end)
-  if not ok2 then
-    self.guideWin = nil
-    self:warnOnce("current step: " .. tostring(err2))
-  end
+  self.stepsWin = makeWindow(parent, "helpersteps", "Quest Steps", 320, 12, 320, 480)
+  self.stepsWin.panel = HelperView.ScrollPanel.new(self.stepsWin.container, 2)
 
-  local ok3, err3 = pcall(function()
-    self.stepsWin = makeWindow(parent, "queststeps", "Quest Steps", 320, 12, 320, 480)
-    self.stepsWin.panel = QuestView.ScrollPanel.new(self.stepsWin.container, 2)
-  end)
-  if not ok3 then
-    self.stepsWin = nil
-    self:warnOnce("quest steps: " .. tostring(err3))
-  end
-
-  if not self.listWin and not self.guideWin and not self.stepsWin then
-    self.disabled = true
-    return false
-  end
   self.built = true
   return true
 end
 
+---@param win SidebarWindow
+---@param label string
+---@param x number
+---@param delta integer
+---@return NavChip
 function Sidebar:makeNavChip(win, label, x, delta)
   local sb = self
-  local chip = {}
+
   local rect = ui.Rectangle.new(win.container)
   rect:SetSize(54, 14)
   rect:SetPos(x, -18, 0, 1.0)
-  pcall(
-    function()
-      rect.colour = Vector4.new(NAVY_HEADER[1], NAVY_HEADER[2], NAVY_HEADER[3], NAVY_HEADER[4])
-    end
-  )
-  pcall(function() rect.clickthrough = false end)
-  pcall(function() rect.hidden = true end)
+  rect.colour = Vector4.new(NAVY_HEADER[1], NAVY_HEADER[2], NAVY_HEADER[3], NAVY_HEADER[4])
+  rect.clickthrough = false
+  rect.hidden = true
   rect:Subscribe(ui.Hook.ONCLICK, function()
     if sb.onStepNav then sb.onStepNav(delta) end
   end)
+
   local text = ui.Text.new(win.container)
   text:SetSize(54, 14)
   text:SetPos(x + 6, -18, 0, 1.0)
-  pcall(function() text.clickthrough = true end)
-  pcall(function() text.content = label end)
-  pcall(function() text.font = id.Font.MUSEO_SANS_15PT_REGULAR end)
-  pcall(
-    function()
-      text.colour =
-        Vector4.new(GOLD_ACCENT[1] + 0.15, GOLD_ACCENT[2] + 0.2, GOLD_ACCENT[3] + 0.2, 1.0)
-    end
-  )
-  pcall(function() text.hidden = true end)
-  pcall(function() rect:MoveToFront() end)
-  pcall(function() text:MoveToFront() end)
-  chip.rect, chip.text = rect, text
-  return chip
+  text.clickthrough = true
+  text.content = label
+  text.font = id.Font.MUSEO_SANS_15PT_REGULAR
+  text.colour = Vector4.new(GOLD_ACCENT[1] + 0.15, GOLD_ACCENT[2] + 0.2, GOLD_ACCENT[3] + 0.2, 1.0)
+  text.hidden = true
+
+  rect:MoveToFront()
+  text:MoveToFront()
+
+  return { rect = rect, text = text }
 end
 
-function Sidebar:updateStepNav(quest)
+---@param helper Quest?
+function Sidebar:updateStepNav(helper)
   local win = self.guideWin
   if not win then return end
-  local nav = quest ~= nil and quest.manualNav == true and self.onStepNav ~= nil
+
+  local nav = helper ~= nil and helper.manualNav == true and self.onStepNav ~= nil
   for _, chip in ipairs({ win.navPrev, win.navNext }) do
     if chip then
-      pcall(function() chip.rect.hidden = not nav end)
-      pcall(function() chip.text.hidden = not nav end)
+      chip.rect.hidden = not nav
+      chip.text.hidden = not nav
     end
   end
-  pcall(function()
-    if nav and quest.stepPos then
-      local i, n = quest:stepPos()
-      win.ftext.content = ("step %d / %d"):format(i, n)
-    else
-      win.ftext.content = ""
-    end
-  end)
+
+  if nav and helper and helper.stepPos then
+    local i, n = helper:stepPos()
+    win.ftext.content = ("step %d / %d"):format(i, n)
+  else
+    win.ftext.content = ""
+  end
 end
 
+---@param win SidebarWindow?
+---@param sigKey "_guideSig"|"_stepsSig"
+---@param linesFn fun(helper: Quest?): SidebarLine[]
+---@param helper Quest?
 function Sidebar:refreshPanel(win, sigKey, linesFn, helper)
   if not (win and win.panel) then return end
 
-  local width = 0
-  pcall(function() width = win.panel:viewW() or 0 end)
-  if not (width and width > 40) then
-    pcall(function() width = (win.container.width or 0) - (18 + 6) end)
-  end
+  local width = win.panel:viewW() or 0
+  if not (width and width > 40) then width = (win.container.width or 0) - (18 + 6) end
+
   local lines = linesFn(helper)
   local parts = {}
   for _, l in ipairs(lines) do
     parts[#parts + 1] = (l.kind or "") .. (l.text or "") .. tostring(l.met)
   end
   local sig = table.concat(parts, "\30") .. "|" .. tostring(math.floor(width / 4))
-  if sig ~= self[sigKey] then
-    local ops, height = QuestView.planLayout(lines, width)
 
-    local ok = pcall(function() win.panel:render(ops, height) end)
-    if ok then self[sigKey] = sig end
+  if sig ~= self[sigKey] then
+    local ops, height = HelperView.planLayout(lines, width)
+    win.panel:render(ops, height)
+    self[sigKey] = sig
   end
 
-  pcall(function() win.panel:updateThumb() end)
-  pcall(function() win.container.hidden = false end)
+  win.panel:updateThumb()
+  win.container.hidden = false
 end
 
+---@param helper Quest?
 function Sidebar:update(helper)
   if not self:ensureBuilt() then return end
+
   self:refreshPanel(self.guideWin, "_guideSig", Sidebar.currentLines, helper)
   self:refreshPanel(self.stepsWin, "_stepsSig", Sidebar.overviewLines, helper)
-  pcall(function() self:updateStepNav(helper) end)
+  self:updateStepNav(helper)
+
   if self.listWin then
-    local sig = Sidebar.stateSignature(self.quests)
+    local sig = stateSignature(self.helpers, self.stateProvider)
     if sig ~= self._stateSig then
       self._stateSig = sig
-      pcall(function() self:populateQuestList() end)
+      self:populateQuestList()
     end
-    pcall(function() self.listWin.container.hidden = false end)
+    self.listWin.container.hidden = false
   end
 end
 
+---@param v boolean
 function Sidebar:setVisible(v)
-  pcall(function()
-    if self.listWin then self.listWin.container.hidden = not v end
-  end)
-  pcall(function()
-    if self.guideWin then self.guideWin.container.hidden = not v end
-  end)
-  pcall(function()
-    if self.stepsWin then self.stepsWin.container.hidden = not v end
-  end)
+  if self.listWin then self.listWin.container.hidden = not v end
+  if self.guideWin then self.guideWin.container.hidden = not v end
+  if self.stepsWin then self.stepsWin.container.hidden = not v end
 end
 
 function Sidebar:destroy()
-  pcall(function()
-    if self.listWin then self.listWin.container:Destroy() end
-  end)
-  pcall(function()
-    if self.guideWin then self.guideWin.container:Destroy() end
-  end)
-  pcall(function()
-    if self.stepsWin then self.stepsWin.container:Destroy() end
-  end)
+  if self.listWin then self.listWin.container:Destroy() end
+  if self.guideWin then self.guideWin.container:Destroy() end
+  if self.stepsWin then self.stepsWin.container:Destroy() end
+
   self.built = false
   self.listWin = nil
   self.guideWin = nil

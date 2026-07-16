@@ -1,9 +1,13 @@
 -- Coordinate helpers bridging RuneLite's WorldPoint to RS3's CoordGrid.
+
+---@class Coords
 local Coords = {}
 
-function Coords.worldPoint(x, z, plane)
-  return CoordGrid.new((plane or 0) << 28 | (x or 0) << 14 | (z or 0))
-end
+---@param x integer?
+---@param z integer?
+---@param plane integer?
+---@return CoordGrid
+function Coords.worldPoint(x, z, plane) return CoordGrid.new((plane or 0) << 28 | (x or 0) << 14 | (z or 0)) end
 
 function Coords.dx(c, n) return Coords.worldPoint(c.x + (n or 0), c.z, c.level) end
 function Coords.dy(c, n) return Coords.worldPoint(c.x, c.z + (n or 0), c.level) end
@@ -11,14 +15,7 @@ function Coords.dz(c, n) return Coords.worldPoint(c.x, c.z, c.level + (n or 0)) 
 
 function Coords.full(x, z, level)
   if x == nil or z == nil then return "?" end
-  return string.format(
-    "%d,%d,%d,%d,%d",
-    level or 0,
-    math.floor(x / 64),
-    math.floor(z / 64),
-    x % 64,
-    z % 64
-  )
+  return string.format("%d,%d,%d,%d,%d", level or 0, math.floor(x / 64), math.floor(z / 64), x % 64, z % 64)
 end
 
 function Coords.fullOf(c)
@@ -27,6 +24,11 @@ function Coords.fullOf(c)
 end
 
 ---@class Zone
+---@field minX integer
+---@field minZ integer
+---@field maxX integer
+---@field maxZ integer
+---@field level integer
 local Zone = {}
 Zone.__index = Zone
 
@@ -58,11 +60,7 @@ end
 
 function Zone:contains(coord)
   if coord == nil then return false end
-  return coord.level == self.level
-    and coord.x >= self.minX
-    and coord.x <= self.maxX
-    and coord.z >= self.minZ
-    and coord.z <= self.maxZ
+  return coord.level == self.level and coord.x >= self.minX and coord.x <= self.maxX and coord.z >= self.minZ and coord.z <= self.maxZ
 end
 
 Coords.Zone = Zone

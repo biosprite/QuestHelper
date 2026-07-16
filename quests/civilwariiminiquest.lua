@@ -6,28 +6,28 @@ return {
   requirements = {
     quests = {
       { title = "Civil War I (miniquest)" },
-      { title = "Daughter of Chaos" }
+      { title = "Daughter of Chaos" },
     },
     other = {
       {
-        text = "Completed one Wilderness Flash Event as part of the Walk on the Wildy Side I achievement"
-      }
-    }
+        text = "Completed one Wilderness Flash Event as part of the Walk on the Wildy Side I achievement",
+      },
+    },
   },
   rewards = { other = { "Small XP lamp", "Infernal Puzzle Box Tier 4." } },
   steps = {
     {
       id = "s11598",
       text = "Talk to Anne Dimitri who is just north of Quercus in the Wilderness. (Chat OK)",
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       id = "s11600",
       text = "Talk to Nikkel west of the PvP hatch, west of Quercus (Chat 1-~).",
-      trackerValue = 1
+      trackerValue = 1,
     },
     { id = "s11601", text = "Speak with Anne Dimitri and watch the cutscene.", trackerValue = 2 },
-    { id = "s11602", text = "Miniquest complete!", trackerValue = 3 }
+    { id = "s11602", text = "Miniquest complete!", trackerValue = 3 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

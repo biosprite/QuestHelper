@@ -18,28 +18,32 @@ return {
       { title = "A Fairy Tale III: Battle at Ork's Rift" },
       { title = "Rocking Out" },
       { title = "A Tail of Two Cats" },
-      { title = "Fight Arena" }
+      { title = "Fight Arena" },
     },
     other = {
-      { text = "Completed easy, medium, and hard Fremennik achievements" }
-    }
+      { text = "Completed easy, medium, and hard Fremennik achievements" },
+    },
   },
   itemsRequired = {
-    { id = 15403, name = "Balmung" }
+    { id = 15403, name = "Balmung" },
   },
   recommended = {
     items = {
-      { id = 51275, name = "Enchanted Lyre" }
-    }
+      { id = 51275, name = "Enchanted Lyre" },
+    },
   },
   rewards = {
-    other = { "Antique lamp (30,000 XP - requires level 75)", "Enhanced Balmung", "Access to additional rewards requiring 90 Strength and 90 Prayer." }
+    other = {
+      "Antique lamp (30,000 XP - requires level 75)",
+      "Enhanced Balmung",
+      "Access to additional rewards requiring 90 Strength and 90 Prayer.",
+    },
   },
   steps = {
     {
       id = "s11159",
       text = "Talk to Thorvald the Warrior north of Rellekka inside Skulgrimen's Battle Gear. (Chat 3)",
-      trackerValue = 0
+      trackerValue = 0,
     },
     { id = "s11160", text = "Climb down the ladder.", trackerValue = 1 },
     { id = "s11161", text = "Items needed: Balmung", trackerValue = 2 },
@@ -47,7 +51,7 @@ return {
     {
       id = "s11163",
       text = "With the Balmung in your inventory, chop down the Blossoming tree north-west of the bridge south of Rellekka.",
-      trackerValue = 4
+      trackerValue = 4,
     },
     { id = "s11164", text = "Take the chest from tree stump.", trackerValue = 5 },
     { id = "s11165", text = "Return and talk to Koschei.", trackerValue = 6 },
@@ -62,12 +66,12 @@ return {
     {
       id = "s11174",
       text = "For additional completion, talk to Kharshai. (Chat 4-3-1)",
-      trackerValue = 15
+      trackerValue = 15,
     },
     {
       id = "s11175",
       text = "Interact blue jewel (Chat 2) (Requires 90 Strength)",
-      trackerValue = 16
+      trackerValue = 16,
     },
     { id = "s11176", text = "Talk to Kharshai. (Chat 4-3)", trackerValue = 17 },
     { id = "s11177", text = "Talk to Kharshai again. (Chat 4-3-2)", trackerValue = 18 },
@@ -76,9 +80,9 @@ return {
     {
       id = "s11180",
       text = "Repeat the steps once again but make a new memory instead (blue) and the miniquest will be completed",
-      trackerValue = 21
+      trackerValue = 21,
     },
-    { id = "s11181", text = "Miniquest complete!", trackerValue = 22 }
+    { id = "s11181", text = "Miniquest complete!", trackerValue = 22 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

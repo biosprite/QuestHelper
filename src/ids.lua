@@ -72,9 +72,7 @@ local function resolveWithFallback(domain, name)
   if domain == "NPC" then
     local base = stripNpcSuffix(name)
     if base then
-      local okId, bv = pcall(
-        function() return (config.NPC and config.NPC[base]) and id.NPC[base] or nil end
-      )
+      local okId, bv = pcall(function() return (config.NPC and config.NPC[base]) and id.NPC[base] or nil end)
       if okId and bv ~= nil then
         Ids.unresolved["NPC:" .. name] = nil
         return bv
@@ -108,9 +106,7 @@ end
 
 function Ids.logReport()
   local r = Ids.report()
-  if #r > 0 and log then
-    log("[quest-helper] " .. #r .. " UNRESOLVED id(s): " .. table.concat(r, ", "))
-  end
+  if #r > 0 and log then log("[quest-helper] " .. #r .. " UNRESOLVED id(s): " .. table.concat(r, ", ")) end
   return r
 end
 

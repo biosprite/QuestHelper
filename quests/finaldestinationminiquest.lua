@@ -9,13 +9,13 @@ return {
       { title = "Tuai Leit's Own (miniquest)" },
       { title = "Harbinger (miniquest)" },
       { title = "Ghosts from the Past (miniquest)" },
-      { title = "Damage Control (miniquest)" }
-    }
+      { title = "Damage Control (miniquest)" },
+    },
   },
   recommended = {
     items = {
-      { name = "Food and combat equipment" }
-    }
+      { name = "Food and combat equipment" },
+    },
   },
   enemies = {
     { name = "Enemies with life points and attacks that scale to your level." },
@@ -23,16 +23,22 @@ return {
     { name = "6 zombies (level 93)" },
     { name = "2 skeletons (level 93)" },
     { name = "2 zyclopes (level 93)" },
-    { name = "Captain Cora" }
+    { name = "Captain Cora" },
   },
   rewards = {
-    other = { "2,000 chimes", "10 taijitu", "1 large combat XP lamp (Attack, Strength, Defence, Constitution, Ranged, Magic, Necromancy, Prayer, or Summoning)", "Goshima teleport tablet unlocked in the Waiko Reward Shop", "Title [Name] of the Arc" }
+    other = {
+      "2,000 chimes",
+      "10 taijitu",
+      "1 large combat XP lamp (Attack, Strength, Defence, Constitution, Ranged, Magic, Necromancy, Prayer, or Summoning)",
+      "Goshima teleport tablet unlocked in the Waiko Reward Shop",
+      "Title [Name] of the Arc",
+    },
   },
   steps = {
     {
       id = "s11790",
       text = "Talk to Lookout Ekahi (if you have just completed the previous miniquests you may need to relog for the chat option to show up). (Chat 1-OK-1)",
-      trackerValue = 0
+      trackerValue = 0,
     },
     { id = "s11791", text = "Fire the cannon.", trackerValue = 1 },
     { id = "s11792", text = "Climb the ladder.", trackerValue = 2 },
@@ -48,15 +54,15 @@ return {
     {
       id = "s11802",
       text = "Run southwest to the destroyed colony. Cora will talk to you again.",
-      trackerValue = 12
+      trackerValue = 12,
     },
     {
       id = "s11803",
       text = "Jiangshi will appear between the colony and the gates, talk to Jiangshi.",
-      trackerValue = 13
+      trackerValue = 13,
     },
     { id = "s11804", text = "Talk to Captain Cora.", trackerValue = 14 },
-    { id = "s11805", text = "Miniquest Complete!", trackerValue = 15 }
+    { id = "s11805", text = "Miniquest Complete!", trackerValue = 15 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

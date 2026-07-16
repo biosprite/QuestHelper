@@ -7,64 +7,68 @@ return {
     other = {
       { text = "30 Crafting for boosted rewards" },
       { text = "55 Agility for boosted rewards" },
-      { text = "80 Woodcutting for boosted rewards" }
-    }
+      { text = "80 Woodcutting for boosted rewards" },
+    },
   },
   recommended = {
     items = {
       { name = "Be prepared to ice skate through a series of ice-sliding puzzles." },
       { name = "Lumbridge Teleport runes" },
       {
-        name = "Amulet of glory, Runecrafting guild teleport tablet, Wicked hood or fairy ring teleport for Wizards' Tower"
+        name = "Amulet of glory, Runecrafting guild teleport tablet, Wicked hood or fairy ring teleport for Wizards' Tower",
       },
-      { id = 7218, name = "Summer pie or Agility potion (if you don't meet the requirements for Agility)" }
-    }
+      { id = 7218, name = "Summer pie or Agility potion (if you don't meet the requirements for Agility)" },
+    },
   },
   rewards = {
-    other = { "500 XP lamp", "The opportunity to discover hidden wisdom (requires 30 Crafting, 55 Agility, 80 Woodcutting)" }
+    other = { "500 XP lamp", "The opportunity to discover hidden wisdom (requires 30 Crafting, 55 Agility, 80 Woodcutting)" },
   },
   steps = {
     {
       id = "s5362",
       dialog = { "You mentioned a quest?", "[Accept Quest]", "How do I get to the Land of Snow?", "Actually, never mind." },
       highlights = {
-        { id = 13295, coords = { 3204, 3241, 0 }, kind = "npc", name = "Explorer Jack" }
+        { id = 13295, coords = { 3204, 3241, 0 }, kind = "npc", name = "Explorer Jack" },
       },
       text = "Talk to Explorer Jack who is located in a house west of the Lumbridge (lodestone: Lumbridge) General Store. (Chat 2-OK-1-3)",
-      trackerValue = 0
+      trackerValue = 0,
     },
     {
       id = "s5363",
       highlights = {
-        { coords = { 3102, 3156, 0 }, kind = "tile" }
+        { coords = { 3102, 3156, 0 }, kind = "tile" },
       },
       text = "Go to the Wizards' Tower which is located south of Draynor Village (lodestone: Draynor).",
-      trackerValue = 1
+      trackerValue = 1,
     },
     {
       id = "s5364",
       dialog = { "I'm a friend of Explorer Jack and need teleporting." },
       highlights = {
-        { id = 18841, coords = { 3092, 3156, 1 }, kind = "npc", name = "Wizard Isidor" }
+        { id = 18841, coords = { 3092, 3156, 1 }, kind = "npc", name = "Wizard Isidor" },
       },
       text = "Talk to Wizard Isidor who is in the west room on the 2nd floor^([US]) of the tower. (Chat 2)",
-      trackerValue = 2
+      trackerValue = 2,
     },
     {
       id = "s5365",
-      info = { "Players can move diagonally on ice.", "This guide does not work for everyone, some people have encountered puzzle rooms in a different order.", "If the puzzle is too difficult to solve, either teleport out and then come back or log out (this will allow you to begin from the entrance of the room) and start over." },
+      info = {
+        "Players can move diagonally on ice.",
+        "This guide does not work for everyone, some people have encountered puzzle rooms in a different order.",
+        "If the puzzle is too difficult to solve, either teleport out and then come back or log out (this will allow you to begin from the entrance of the room) and start over.",
+      },
       text = "Notes in Additional Info",
-      trackerValue = 3
+      trackerValue = 3,
     },
     {
       id = "s5366",
       highlights = {
         { coords = { 2093, 5796, 0 }, kind = "tile" },
         { coords = { 2093, 5795, 0 }, kind = "tile" },
-        { coords = { 2093, 5794, 0 }, kind = "tile" }
+        { coords = { 2093, 5794, 0 }, kind = "tile" },
       },
       text = "To get to the cave from the start, go:",
-      trackerValue = 4
+      trackerValue = 4,
     },
     { id = "s5367", text = "South", trackerValue = 5 },
     { id = "s5368", text = "North-East", trackerValue = 6 },
@@ -76,15 +80,17 @@ return {
     { id = "s5374", text = "South-east to the next room.", trackerValue = 12 },
     {
       id = "s5375",
-      info = { "This is the second puzzle room. It contains an optional activity that grants 2,000 Crafting experience, requiring 30 Crafting, which additionally completes part of the Caving into the Gains achievement." },
+      info = {
+        "This is the second puzzle room. It contains an optional activity that grants 2,000 Crafting experience, requiring 30 Crafting, which additionally completes part of the Caving into the Gains achievement.",
+      },
       text = "Second cavern (Solution; *Yellow: Skip, Purple: With crafting xp)*",
-      trackerValue = 13
+      trackerValue = 13,
     },
     {
       id = "s5376",
       info = { "Also completes part of the Caving into the Gains achievement." },
       text = "To get the Crafting experience:",
-      trackerValue = 14
+      trackerValue = 14,
     },
     { id = "s5377", text = "East", trackerValue = 15 },
     { id = "s5378", text = "North-West", trackerValue = 16 },
@@ -94,10 +100,10 @@ return {
     {
       id = "s5382",
       highlights = {
-        { coords = { 2011, 5697, 0 }, kind = "tile" }
+        { coords = { 2011, 5697, 0 }, kind = "tile" },
       },
       text = "East, click cave paintings on southern wall to receive the *bonus Crafting XP*.",
-      trackerValue = 20
+      trackerValue = 20,
     },
     { id = "s5383", text = "North off the ramp", trackerValue = 21 },
     { id = "s5384", text = "West", trackerValue = 22 },
@@ -105,8 +111,8 @@ return {
     { id = "s5386", text = "South-East", trackerValue = 24 },
     {
       id = "s5387",
-      text = "Skip the next direction (East) and continue from \"South-West\"",
-      trackerValue = 25
+      text = 'Skip the next direction (East) and continue from "South-West"',
+      trackerValue = 25,
     },
     { id = "s5388", text = "To skip the Crafting experience:", trackerValue = 26 },
     { id = "s5389", text = "East", trackerValue = 27 },
@@ -123,9 +129,11 @@ return {
     { id = "s5400", text = "East", trackerValue = 38 },
     {
       id = "s5401",
-      info = { "On member worlds, it is possible to climb the roots onto the risen platform and study the wall for *10,000 Agility experience*; players will need Level 55 Agility to do so, which can be boosted. Completing the optional activity yields *Agility experience* and completes part of the Caving into the Gains achievement." },
+      info = {
+        "On member worlds, it is possible to climb the roots onto the risen platform and study the wall for *10,000 Agility experience*; players will need Level 55 Agility to do so, which can be boosted. Completing the optional activity yields *Agility experience* and completes part of the Caving into the Gains achievement.",
+      },
       text = "Fourth cavern (Solution; *Yellow: Skip, Purple: With agility xp*)",
-      trackerValue = 39
+      trackerValue = 39,
     },
     { id = "s5402", text = "North-East", trackerValue = 40 },
     { id = "s5403", text = "North", trackerValue = 41 },
@@ -136,7 +144,7 @@ return {
     {
       id = "s5408",
       text = "If getting the agility experience: (Solution: Go down blue path then follow purple to exit)",
-      trackerValue = 46
+      trackerValue = 46,
     },
     { id = "s5409", text = "South", trackerValue = 47 },
     { id = "s5410", text = "East", trackerValue = 48 },
@@ -146,10 +154,10 @@ return {
       id = "s5413",
       highlights = {
         { coords = { 2041, 5697, 0 }, kind = "tile" },
-        { coords = { 2043, 5697, 0 }, kind = "tile" }
+        { coords = { 2043, 5697, 0 }, kind = "tile" },
       },
       text = "Climb up the root and study the wall facing south.",
-      trackerValue = 51
+      trackerValue = 51,
     },
     { id = "s5414", text = "Relog to start the section from the beginning", trackerValue = 52 },
     { id = "s5415", text = "Fifth Cavern (Solution)", trackerValue = 53 },
@@ -163,7 +171,7 @@ return {
     {
       id = "s5423",
       text = "You will move to the next room and immediately get pushed back by the yeti's scream. This is required to be able to move the blocks.",
-      trackerValue = 61
+      trackerValue = 61,
     },
     { id = "s5424", text = "South-East", trackerValue = 62 },
     { id = "s5425", text = "East", trackerValue = 63 },
@@ -222,15 +230,15 @@ return {
     {
       id = "s5478",
       highlights = {
-        { coords = { 1998, 5726, 0 }, kind = "tile" }
+        { coords = { 1998, 5726, 0 }, kind = "tile" },
       },
       text = "Squeeze-through crevice.",
-      trackerValue = 116
+      trackerValue = 116,
     },
     {
       id = "s5479",
       text = "Go east, squeeze-through crevice (optionally, you can clear the wall just south of the crevice for *20,000 Woodcutting experience* if you have level *80 Woodcutting*).",
-      trackerValue = 117
+      trackerValue = 117,
     },
     { id = "s5480", text = "Study the nearby wall.", trackerValue = 118 },
     { id = "s5481", text = "Shout in the pipe.", trackerValue = 119 },
@@ -247,12 +255,12 @@ return {
       id = "s5491",
       dialog = { "About Myths of the White Lands...", "[Any option]" },
       highlights = {
-        { id = 13295, coords = { 3204, 3241, 0 }, kind = "npc", name = "Explorer Jack" }
+        { id = 13295, coords = { 3204, 3241, 0 }, kind = "npc", name = "Explorer Jack" },
       },
       text = "Return to Explorer Jack in Lumbridge (lodestone: Lumbridge). (Chat 2-~)",
-      trackerValue = 129
+      trackerValue = 129,
     },
-    { id = "s5492", text = "Quest complete!", trackerValue = 130 }
+    { id = "s5492", text = "Quest complete!", trackerValue = 130 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }

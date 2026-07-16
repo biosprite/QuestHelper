@@ -8,14 +8,14 @@ return {
     quests = {
       { title = "Rune Mysteries" },
       { title = "Druidic Ritual" },
-      { title = "Shilo Village" }
+      { title = "Shilo Village" },
     },
     skills = {
       { boostable = true, level = 36, skill = "Agility" },
       { boostable = true, level = 25, skill = "Crafting" },
       { boostable = true, level = 18, skill = "Herblore" },
-      { boostable = true, level = 30, skill = "Smithing" }
-    }
+      { boostable = true, level = 30, skill = "Smithing" },
+    },
   },
   itemsRequired = {
     { id = 2353, name = "Steel bar", quantity = 4 },
@@ -28,7 +28,7 @@ return {
     { id = 2347, name = "Hammer" },
     { id = 1980, name = "Empty cup" },
     { id = 1931, name = "Pot" },
-    { id = 4456, name = "Bowl of hot water" }
+    { id = 4456, name = "Bowl of hot water" },
   },
   recommended = {
     items = {
@@ -38,7 +38,7 @@ return {
       { id = 11762, name = "Teleports to Taverley or Falador", quantity = 2 },
       { id = 14763, name = "Teleports to Camelot or Catherby", quantity = 2 },
       {
-        name = "Fishing and Mining Guild Teleport for Dwarven Mine with skills necklace, 4 or more charges"
+        name = "Fishing and Mining Guild Teleport for Dwarven Mine with skills necklace, 4 or more charges",
       },
       { id = 14768, name = "Teleports to Ardougne", quantity = 2 },
       { name = "Teleports to Port Khazard", quantity = 2 },
@@ -60,19 +60,25 @@ return {
           { id = 32646, name = "Crystal pickaxe" },
           { id = 29522, name = "Imcando pickaxe" },
           { id = 14107, name = "Sacred clay pickaxe" },
-          { id = 14099, name = "Volatile clay pickaxe" }
-        }
-      }
-    }
+          { id = 14099, name = "Volatile clay pickaxe" },
+        },
+      },
+    },
   },
   enemies = {
     { name = "Slagilith (level 92)" },
-    { name = "3x Dwarf gang members (level 44)" }
+    { name = "3x Dwarf gang members (level 44)" },
   },
   rewards = {
     questPoints = 0,
     experience = {},
-    other = { "2 Quest Points", "2 x 10,000 Experience Lamps (Any skill over level 30)", "1 x A Steel Keyring", "The ability to make Guthix Rest tea.", "Gnome Glider in Feldip Hills." }
+    other = {
+      "2 Quest Points",
+      "2 x 10,000 Experience Lamps (Any skill over level 30)",
+      "1 x A Steel Keyring",
+      "The ability to make Guthix Rest tea.",
+      "Gnome Glider in Feldip Hills.",
+    },
   },
   sections = {
     { steps = { "talkToYanni" }, name = "Starting off" },
@@ -84,13 +90,13 @@ return {
         { id = 4456, name = "Bowl of hot water" },
         { id = 249, name = "Guam leaf", quantity = 2 },
         { name = "Marrentill" },
-        { name = "Harralander" }
+        { name = "Harralander" },
       },
       recommended = {
         { id = 1609, name = "Opal", quantity = 2 },
         { id = 1611, name = "Jade", quantity = 2 },
         { id = 1613, name = "Red topaz", quantity = 2 },
-        { id = 995, name = "Coins", quantity = 3000 }
+        { id = 995, name = "Coins", quantity = 3000 },
       },
       steps = {
         "talkToJungleForester",
@@ -114,9 +120,9 @@ return {
         "talkToTindel",
         "talkToRantz",
         "talkToGnormadium",
-        "fixAllLamps"
+        "fixAllLamps",
       },
-      name = "A few small favours"
+      name = "A few small favours",
     },
     {
       requirements = {
@@ -124,11 +130,11 @@ return {
         { id = 2351, name = "Iron bar" },
         { id = 2353, name = "Steel bar" },
         { id = 2347, name = "Hammer" },
-        { id = 1931, name = "Pot" }
+        { id = 1931, name = "Pot" },
       },
       recommended = {
         { id = -1, name = "Combat gear to fight Slagilith and the dwarf gang members", quantity = -1 },
-        { name = "Any pickaxe to kill Slagilith" }
+        { name = "Any pickaxe to kill Slagilith" },
       },
       steps = {
         "talkToGnormadiumAgain",
@@ -167,84 +173,84 @@ return {
         "returnToAggie",
         "returnToBrian",
         "returnToForester",
-        "returnToYanni"
+        "returnToYanni",
       },
-      name = "Completing the favours"
-    }
+      name = "Completing the favours",
+    },
   },
   stepDefs = {
     cutJade = {
       id = "cutJade",
       requires = {
         { id = 1755, name = "Chisel" },
-        { id = 1627, name = "Uncut jade" }
+        { id = 1627, name = "Uncut jade" },
       },
-      text = "Cut the uncut jade."
+      text = "Cut the uncut jade.",
     },
     cutOpal = {
       id = "cutOpal",
       requires = {
         { id = 1755, name = "Chisel" },
-        { id = 1625, name = "Uncut opal" }
+        { id = 1625, name = "Uncut opal" },
       },
-      text = "Cut the uncut opal."
+      text = "Cut the uncut opal.",
     },
     cutSaph = {
       id = "cutSaph",
       requires = {
         { id = 1755, name = "Chisel" },
-        { id = 1623, name = "Uncut sapphire" }
+        { id = 1623, name = "Uncut sapphire" },
       },
-      text = "Cut the uncut sapphire."
+      text = "Cut the uncut sapphire.",
     },
     cutTopaz = {
       id = "cutTopaz",
       requires = {
         { id = 1755, name = "Chisel" },
-        { id = 1629, name = "Uncut red topaz" }
+        { id = 1629, name = "Uncut red topaz" },
       },
-      text = "Cut the uncut red topaz."
+      text = "Cut the uncut red topaz.",
     },
     enterGoblinCave = {
       id = "enterGoblinCave",
       highlights = {
-        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" }
+        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" },
       },
-      text = "Enter the cave south east of the Fishing Guild."
+      text = "Enter the cave south east of the Fishing Guild.",
     },
     enterGoblinCaveAgain = {
       id = "enterGoblinCaveAgain",
       highlights = {
-        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" }
+        { coords = { 2624, 3393, 0 }, kind = "object", name = "MCANNONCAVE" },
       },
       requires = {
         { name = "Pigeon cages", quantity = 5 },
         { id = 4428, name = "Animate rock scroll" },
-        { name = "Any pickaxe to kill Slagilith" }
+        { name = "Any pickaxe to kill Slagilith" },
       },
-      text = "Enter the cave south east of the Fishing Guild. Be prepared to fight the Slagilith(level 92, takes reduced damage from anything other than pickaxes)."
+      text = "Enter the cave south east of the Fishing Guild. Be prepared to fight the Slagilith(level 92, takes reduced damage from anything other than pickaxes).",
     },
     finishWithPhantuwti = {
       id = "finishWithPhantuwti",
       dialog = { "I've fixed the weather vane!" },
       highlights = {
-        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" }
+        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" },
       },
       substeps = {
         { id = "goFromRoofToPhantuwti" },
-        { id = "goDownLadderToPhantuwti" }
+        { id = "goDownLadderToPhantuwti" },
       },
-      text = "Return to Phantuwti in the south west house of Seers' Village."
+      text = "Return to Phantuwti in the south west house of Seers' Village.",
     },
     firePotLid = {
       id = "firePotLid",
       highlights = {
-        { coords = { 3085, 3407, 0 }, kind = "object", name = "FAI_BARBARIAN_POTTERY_OVEN" }
+        { coords = { 3085, 3407, 0 }, kind = "object", name = "FAI_BARBARIAN_POTTERY_OVEN" },
       },
       requires = {
-        { id = 4438, name = "Unfired pot lid" }
+        { id = 4438, name = "Unfired pot lid" },
       },
-      text = "Fire the unfired pot lid."
+      text = "Fire the unfired pot lid.",
     },
     fixAllLamps = {
       id = "fixAllLamps",
@@ -256,254 +262,254 @@ return {
         {
           highlights = {
             { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
-            { id = 1611, kind = "item" }
+            { id = 1611, kind = "item" },
           },
           requires = {
-            { id = 1611, name = "Jade" }
+            { id = 1611, name = "Jade" },
           },
-          text = "Put a jade into the north east landing light."
+          text = "Put a jade into the north east landing light.",
         },
         {
           highlights = {
             { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
-            { id = 1613, kind = "item" }
+            { id = 1613, kind = "item" },
           },
           requires = {
-            { id = 1613, name = "Red topaz" }
+            { id = 1613, name = "Red topaz" },
           },
-          text = "Put a red topaz into the landing light."
+          text = "Put a red topaz into the landing light.",
         },
         {
           highlights = {
             { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
-            { id = 1609, kind = "item" }
+            { id = 1609, kind = "item" },
           },
           requires = {
-            { id = 1609, name = "Opal" }
+            { id = 1609, name = "Opal" },
           },
-          text = "Put an opal into the landing light."
+          text = "Put an opal into the landing light.",
         },
         {
           highlights = {
             { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
-            { id = 1607, kind = "item" }
+            { id = 1607, kind = "item" },
           },
           requires = {
-            { id = 1607, name = "Sapphire" }
+            { id = 1607, name = "Sapphire" },
           },
-          text = "Put a sapphire into the landing light."
+          text = "Put a sapphire into the landing light.",
         },
         {
           highlights = {
             { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
-            { id = 1611, kind = "item" }
+            { id = 1611, kind = "item" },
           },
           requires = {
-            { id = 1611, name = "Jade" }
+            { id = 1611, name = "Jade" },
           },
-          text = "Put a jade into the landing light."
+          text = "Put a jade into the landing light.",
         },
         {
           highlights = {
             { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
-            { id = 1613, kind = "item" }
+            { id = 1613, kind = "item" },
           },
           requires = {
-            { id = 1613, name = "Red topaz" }
+            { id = 1613, name = "Red topaz" },
           },
-          text = "Put a red topaz into the landing light."
+          text = "Put a red topaz into the landing light.",
         },
         {
           highlights = {
             { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
-            { id = 1609, kind = "item" }
+            { id = 1609, kind = "item" },
           },
           requires = {
-            { id = 1609, name = "Opal" }
+            { id = 1609, name = "Opal" },
           },
-          text = "Put an opal into the landing light."
+          text = "Put an opal into the landing light.",
         },
         {
           highlights = {
             { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
-            { id = 1607, kind = "item" }
+            { id = 1607, kind = "item" },
           },
           requires = {
-            { id = 1607, name = "Sapphire" }
+            { id = 1607, name = "Sapphire" },
           },
-          text = "Put a sapphire into the landing light."
+          text = "Put a sapphire into the landing light.",
         },
         {
           highlights = {
-            { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" }
+            { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
           },
-          text = "Take a jade from the north east landing light."
+          text = "Take a jade from the north east landing light.",
         },
         {
           highlights = {
-            { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" }
+            { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
           },
-          text = "Take a red topaz from the landing light."
+          text = "Take a red topaz from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" }
+            { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
           },
-          text = "Take an opal from the landing light."
+          text = "Take an opal from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" }
+            { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
           },
-          text = "Take a sapphire from the landing light."
+          text = "Take a sapphire from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" }
+            { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
           },
-          text = "Take a jade from the landing light."
+          text = "Take a jade from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" }
+            { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
           },
-          text = "Take a red topaz from the landing light."
+          text = "Take a red topaz from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" }
+            { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
           },
-          text = "Take an opal from the landing light."
+          text = "Take an opal from the landing light.",
         },
         {
           highlights = {
-            { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" }
+            { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
           },
-          text = "Take a sapphire from the landing light."
-        }
+          text = "Take a sapphire from the landing light.",
+        },
       },
-      text = "Take the gems out of each of the gnome lamps, cut them, then put back in the cut gem."
+      text = "Take the gems out of each of the gnome lamps, cut them, then put back in the cut gem.",
     },
     getPigeonCages = {
       id = "getPigeonCages",
       highlights = {
-        { coords = { 2618, 3325, 0 }, kind = "tile" }
+        { coords = { 2618, 3325, 0 }, kind = "tile" },
       },
       requires = {
-        { name = "Pigeon cages", quantity = 5 }
+        { name = "Pigeon cages", quantity = 5 },
       },
-      text = "Get 5 pigeon cages from behind Jerico's house in central East Ardougne."
+      text = "Get 5 pigeon cages from behind Jerico's house in central East Ardougne.",
     },
     goBackUpLadder = {
       id = "goBackUpLadder",
       highlights = {
-        { coords = { 2699, 3476, 0 }, kind = "object", name = "KR_LADDER_DIRECTIONAL" }
+        { coords = { 2699, 3476, 0 }, kind = "object", name = "KR_LADDER_DIRECTIONAL" },
       },
       substeps = {
         { id = "goBackUpToRoof" },
         { id = "useVane1" },
         { id = "useVane2" },
-        { id = "useVane3" }
+        { id = "useVane3" },
       },
-      text = "Go back up to the Seers' roof and fix the vane."
+      text = "Go back up to the Seers' roof and fix the vane.",
     },
     goBackUpToRoof = {
       id = "goBackUpToRoof",
       highlights = {
-        { coords = { 2715, 3472, 1 }, kind = "object", name = "FAVOUR_SEER_LADDER" }
+        { coords = { 2715, 3472, 1 }, kind = "object", name = "FAVOUR_SEER_LADDER" },
       },
-      text = "Go back up to the Seers' roof and fix the vane."
+      text = "Go back up to the Seers' roof and fix the vane.",
     },
     goDownFromRoof = {
       id = "goDownFromRoof",
       dialog = { "Yes." },
       highlights = {
-        { coords = { 2715, 3472, 3 }, kind = "object", name = "FAVOUR_ROOF_TRAPDOOR" }
+        { coords = { 2715, 3472, 3 }, kind = "object", name = "FAVOUR_ROOF_TRAPDOOR" },
       },
-      text = "Climb down from the roof."
+      text = "Climb down from the roof.",
     },
     goDownLadderToPhantuwti = {
       id = "goDownLadderToPhantuwti",
       highlights = {
-        { coords = { 2699, 3476, 1 }, kind = "object", name = "KR_LADDERTOP_DIRECTIONAL" }
+        { coords = { 2699, 3476, 1 }, kind = "object", name = "KR_LADDERTOP_DIRECTIONAL" },
       },
-      text = "Return to Phantuwti."
+      text = "Return to Phantuwti.",
     },
     goDownLadderToSeers = {
       id = "goDownLadderToSeers",
       highlights = {
-        { coords = { 2715, 3470, 1 }, kind = "object", name = "KR_LADDERTOP" }
+        { coords = { 2715, 3470, 1 }, kind = "object", name = "KR_LADDERTOP" },
       },
-      text = "Repair the vane parts on the anvil in north Seers' Village."
+      text = "Repair the vane parts on the anvil in north Seers' Village.",
     },
     goDownToHammerspike = {
       id = "goDownToHammerspike",
       highlights = {
-        { coords = { 3019, 3450, 0 }, kind = "object", name = "FAI_DWARF_TRAPDOOR_DOWN" }
+        { coords = { 3019, 3450, 0 }, kind = "object", name = "FAI_DWARF_TRAPDOOR_DOWN" },
       },
-      text = "Go into the Dwarven Mine and talk to Hammerspike Stoutbeard in the west side."
+      text = "Go into the Dwarven Mine and talk to Hammerspike Stoutbeard in the west side.",
     },
     goDownToHammerspikeAgain = {
       id = "goDownToHammerspikeAgain",
       highlights = {
-        { coords = { 3019, 3450, 0 }, kind = "object", name = "FAI_DWARF_TRAPDOOR_DOWN" }
+        { coords = { 3019, 3450, 0 }, kind = "object", name = "FAI_DWARF_TRAPDOOR_DOWN" },
       },
-      text = "Return to the Dwarven Mine and talk to Hammerspike Stoutbeard in the west side."
+      text = "Return to the Dwarven Mine and talk to Hammerspike Stoutbeard in the west side.",
     },
     goDownToJohanhus = {
       id = "goDownToJohanhus",
       highlights = {
-        { coords = { 3166, 3252, 0 }, kind = "object", name = "HAM_MULTI_TRAPDOOR" }
+        { coords = { 3166, 3252, 0 }, kind = "object", name = "HAM_MULTI_TRAPDOOR" },
       },
-      text = "Enter the H.A.M hideout west of Lumbridge and talk to Johanhus Ulsbrecht in there."
+      text = "Enter the H.A.M hideout west of Lumbridge and talk to Johanhus Ulsbrecht in there.",
     },
     goFromRoofToPhantuwti = {
       id = "goFromRoofToPhantuwti",
       dialog = { "Yes." },
       highlights = {
-        { coords = { 2715, 3472, 3 }, kind = "object", name = "FAVOUR_ROOF_TRAPDOOR" }
+        { coords = { 2715, 3472, 3 }, kind = "object", name = "FAVOUR_ROOF_TRAPDOOR" },
       },
-      text = "Return to Phantuwti."
+      text = "Return to Phantuwti.",
     },
     goUpLadder = {
       id = "goUpLadder",
       highlights = {
-        { coords = { 2699, 3476, 0 }, kind = "object", name = "KR_LADDER_DIRECTIONAL" }
+        { coords = { 2699, 3476, 0 }, kind = "object", name = "KR_LADDER_DIRECTIONAL" },
       },
-      text = "Go up the ladder nearby."
+      text = "Go up the ladder nearby.",
     },
     goUpToRoof = {
       id = "goUpToRoof",
       highlights = {
-        { coords = { 2715, 3472, 1 }, kind = "object", name = "FAVOUR_SEER_LADDER" }
+        { coords = { 2715, 3472, 1 }, kind = "object", name = "FAVOUR_SEER_LADDER" },
       },
-      text = "Go up to the roof."
+      text = "Go up to the roof.",
     },
     goUpToSanfew = {
       id = "goUpToSanfew",
       highlights = {
-        { coords = { 2899, 3429, 0 }, kind = "object", name = "SPIRALSTAIRS" }
+        { coords = { 2899, 3429, 0 }, kind = "object", name = "SPIRALSTAIRS" },
       },
-      text = "Talk to Sanfew upstairs in the Taverley herblore store."
+      text = "Talk to Sanfew upstairs in the Taverley herblore store.",
     },
     killGangMembers = {
       id = "killGangMembers",
       highlights = {
         { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_GANGSTER_DWARF" },
         { kind = "npc", name = "FAVOUR_GANGSTER_DWARF_2" },
-        { kind = "npc", name = "FAVOUR_GANGSTER_DWARF_3" }
+        { kind = "npc", name = "FAVOUR_GANGSTER_DWARF_3" },
       },
-      text = "Kill 3 dwarf gang members until Hammerspike gives in. One dwarf gang member should appear after each kill."
+      text = "Kill 3 dwarf gang members until Hammerspike gives in. One dwarf gang member should appear after each kill.",
     },
     killSlagilith = {
       id = "killSlagilith",
       recommended = {
-        { name = "Any pickaxe to kill Slagilith" }
+        { name = "Any pickaxe to kill Slagilith" },
       },
       highlights = {
-        { coords = { 2617, 9837, 0 }, kind = "npc", name = "SLAGILITH" }
+        { coords = { 2617, 9837, 0 }, kind = "npc", name = "SLAGILITH" },
       },
-      text = "Kill the Slagilith. They take reduced damage from anything other than a pickaxe."
+      text = "Kill the Slagilith. They take reduced damage from anything other than a pickaxe.",
     },
     makeGuthixRest = {
       id = "makeGuthixRest",
@@ -512,15 +518,15 @@ return {
         { id = 4456, name = "Bowl of hot water" },
         { id = 249, name = "Guam leaf", quantity = 2 },
         { name = "Marrentill" },
-        { name = "Harralander" }
+        { name = "Harralander" },
       },
       substeps = {
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
-          text = "Use a bowl of hot water on an empty cup."
+          text = "Use a bowl of hot water on an empty cup.",
         },
         {
           requires = {
@@ -529,527 +535,552 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
-          text = "Use 2 guams, a marrentill and a harralander on the cup."
-        }
+          text = "Use 2 guams, a marrentill and a harralander on the cup.",
+        },
       },
-      text = "Make Guthix rest by adding a harralander to a vial of water, then adding a marrentill."
+      text = "Make Guthix rest by adding a harralander to a vial of water, then adding a marrentill.",
     },
     pickUpPot = {
       id = "pickUpPot",
       requires = {
-        { id = 1931, name = "Pot" }
+        { id = 1931, name = "Pot" },
       },
-      text = "Get a pot to put your lid on. There's one in the Barbarian Village helmet shop."
+      text = "Get a pot to put your lid on. There's one in the Barbarian Village helmet shop.",
     },
     readScroll = {
       id = "readScroll",
       requires = {
-        { id = 4428, name = "Animate rock scroll" }
+        { id = 4428, name = "Animate rock scroll" },
       },
-      text = "Read the animate rock scroll."
+      text = "Read the animate rock scroll.",
     },
     readScrollAgain = {
       id = "readScrollAgain",
       requires = {
-        { id = 4428, name = "Animate rock scroll" }
+        { id = 4428, name = "Animate rock scroll" },
       },
-      text = "Read the animate rock scroll again."
+      text = "Read the animate rock scroll again.",
     },
     returnDownToJohnahus = {
       id = "returnDownToJohnahus",
       highlights = {
-        { coords = { 3166, 3252, 0 }, kind = "object", name = "HAM_MULTI_TRAPDOOR" }
+        { coords = { 3166, 3252, 0 }, kind = "object", name = "HAM_MULTI_TRAPDOOR" },
       },
-      text = "Enter the H.A.M hideout west of Lumbridge and talk to Johanhus Ulsbrecht in there."
+      text = "Enter the H.A.M hideout west of Lumbridge and talk to Johanhus Ulsbrecht in there.",
     },
     returnToAggie = {
       id = "returnToAggie",
       dialog = { "Good news! Jimmy has been released!" },
       highlights = {
-        { coords = { 3086, 3258, 0 }, kind = "npc", name = "AGGIE" }
+        { coords = { 3086, 3258, 0 }, kind = "npc", name = "AGGIE" },
       },
-      text = "Return to Aggie in Draynor Village."
+      text = "Return to Aggie in Draynor Village.",
     },
     returnToApothecary = {
       id = "returnToApothecary",
       dialog = { "Talk about One Small Favour." },
       highlights = {
-        { coords = { 3196, 3404, 0 }, kind = "npc", name = "APOTHECARY" }
+        { coords = { 3196, 3404, 0 }, kind = "npc", name = "APOTHECARY" },
       },
       requires = {
-        { id = 4436, name = "Airtight pot" }
+        { id = 4436, name = "Airtight pot" },
       },
-      text = "Return to the Apothecary in west Varrock."
+      text = "Return to the Apothecary in west Varrock.",
     },
     returnToArhein = {
       id = "returnToArhein",
       dialog = { "What did you want me to do again?", "I have the weather report for you." },
       highlights = {
-        { coords = { 2804, 3432, 0 }, kind = "npc", name = "ARHEIN" }
+        { coords = { 2804, 3432, 0 }, kind = "npc", name = "ARHEIN" },
       },
       requires = {
-        { id = 4435, name = "Weather report" }
+        { id = 4435, name = "Weather report" },
       },
-      text = "Talk to Arhein in Catherby."
+      text = "Talk to Arhein in Catherby.",
     },
     returnToBleemadge = {
       id = "returnToBleemadge",
       dialog = { "Hey there, did you get your T.R.A.S.H?" },
       highlights = {
-        { coords = { 2847, 3498, 0 }, kind = "tile" }
+        { coords = { 2847, 3498, 0 }, kind = "tile" },
       },
-      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain."
+      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain.",
     },
     returnToBrian = {
       id = "returnToBrian",
       dialog = { "I've returned with good news." },
       highlights = {
-        { coords = { 3027, 3249, 0 }, kind = "npc", name = "BRIAN" }
+        { coords = { 3027, 3249, 0 }, kind = "npc", name = "BRIAN" },
       },
-      text = "Return to Brian in the Port Sarim axe shop."
+      text = "Return to Brian in the Port Sarim axe shop.",
     },
     returnToCromperty = {
       id = "returnToCromperty",
       dialog = { "Chat.", "I have that iron oxide you asked for!" },
       highlights = {
-        { coords = { 2684, 3323, 0 }, kind = "tile" }
+        { coords = { 2684, 3323, 0 }, kind = "tile" },
       },
       requires = {
-        { id = 4427, name = "Iron oxide" }
+        { id = 4427, name = "Iron oxide" },
       },
-      text = "Return to Wizard Cromperty in north east Ardougne."
+      text = "Return to Wizard Cromperty in north east Ardougne.",
     },
     returnToForester = {
       id = "returnToForester",
       dialog = { "Good news, I have your sharpened axe!" },
       highlights = {
         { coords = { 2861, 2942, 0 }, kind = "npc", name = "JUNGLEFORESTER_F" },
-        { kind = "npc", name = "JUNGLEFORESTER_M" }
+        { kind = "npc", name = "JUNGLEFORESTER_M" },
       },
       requires = {
-        { id = 4444, name = "Sharpened axe" }
+        { id = 4444, name = "Sharpened axe" },
       },
-      text = "Return to a Jungle Forester south of Shilo Village. CKR fairy ring or take cart from Brimhaven."
+      text = "Return to a Jungle Forester south of Shilo Village. CKR fairy ring or take cart from Brimhaven.",
     },
     returnToHammerspike = {
       id = "returnToHammerspike",
       highlights = {
-        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" }
+        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" },
       },
       substeps = {
-        { id = "goDownToHammerspikeAgain" }
+        { id = "goDownToHammerspikeAgain" },
       },
-      text = "Return to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine."
+      text = "Return to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine.",
     },
     returnToHorvik = {
       id = "returnToHorvik",
       dialog = { "I have the tincture and the breathing salts." },
       highlights = {
-        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" }
+        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" },
       },
       requires = {
         { name = "Pigeon cages", quantity = 5 },
         { id = 4442, name = "Breathing salts" },
-        { id = 4416, name = "Herbal tincture" }
+        { id = 4416, name = "Herbal tincture" },
       },
-      text = "Return to Horvik in the armour shop north east of the Varrock square."
+      text = "Return to Horvik in the armour shop north east of the Varrock square.",
     },
     returnToJohnahus = {
       id = "returnToJohnahus",
       dialog = { "You're in luck, I've managed to swing that chicken deal for you." },
       highlights = {
-        { coords = { 3171, 9619, 0 }, kind = "npc", name = "FAVOUR_JOHANHUS_ULSBRECHT" }
+        { coords = { 3171, 9619, 0 }, kind = "npc", name = "FAVOUR_JOHANHUS_ULSBRECHT" },
       },
       substeps = {
-        { id = "returnDownToJohnahus" }
+        { id = "returnDownToJohnahus" },
       },
-      text = "Return to Johanhus Ulsbrecht in the south of the H.A.M hideout."
+      text = "Return to Johanhus Ulsbrecht in the south of the H.A.M hideout.",
     },
     returnToPhantuwti = {
       id = "returnToPhantuwti",
-      dialog = { "I've released Petra, she should have returned.", "I'll run you through if you don't give me that weather report.", "Why can't you get a clear picture?" },
+      dialog = {
+        "I've released Petra, she should have returned.",
+        "I'll run you through if you don't give me that weather report.",
+        "Why can't you get a clear picture?",
+      },
       highlights = {
-        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" }
+        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" },
       },
       substeps = {
-        { id = "returnToPhantuwti2" }
+        { id = "returnToPhantuwti2" },
       },
-      text = "Return to Phantuwti in the south west house of Seers' Village."
+      text = "Return to Phantuwti in the south west house of Seers' Village.",
     },
     returnToPhantuwti2 = {
       id = "returnToPhantuwti2",
-      dialog = { "I'll run you through if you don't give me that weather report.", "Why can't you get a clear picture?", "Which special Seers tools do you mean?", "What do you mean, 'special combination of items'?" },
-      highlights = {
-        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" }
+      dialog = {
+        "I'll run you through if you don't give me that weather report.",
+        "Why can't you get a clear picture?",
+        "Which special Seers tools do you mean?",
+        "What do you mean, 'special combination of items'?",
       },
-      text = "Return to Phantuwti in the south west house of Seers' Village."
+      highlights = {
+        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" },
+      },
+      text = "Return to Phantuwti in the south west house of Seers' Village.",
     },
     returnToRantz = {
       id = "returnToRantz",
       dialog = { "Ok, I've helped that Gnome, he shouldn't bother you anymore." },
       highlights = {
-        { coords = { 2631, 2975, 0 }, kind = "npc", name = "RANTZ" }
+        { coords = { 2631, 2975, 0 }, kind = "npc", name = "RANTZ" },
       },
       requires = {
-        { id = 4425, name = "Stodgy mattress" }
+        { id = 4425, name = "Stodgy mattress" },
       },
-      text = "Return to Rantz in the Feldip Hills. AKS fairy ring or Feldip Hills Teleport."
+      text = "Return to Rantz in the Feldip Hills. AKS fairy ring or Feldip Hills Teleport.",
     },
     returnToSanfew = {
       id = "returnToSanfew",
       dialog = { "Hi there, the Gnome Pilot has agreed to take you to see the ogres!" },
       highlights = {
-        { coords = { 2899, 3429, 1 }, kind = "npc", name = "SANFEW" }
+        { coords = { 2899, 3429, 1 }, kind = "npc", name = "SANFEW" },
       },
       substeps = {
-        { id = "returnUpToSanfew" }
+        { id = "returnUpToSanfew" },
       },
-      text = "Return to Sanfew upstairs in the Taverley herblore store."
+      text = "Return to Sanfew upstairs in the Taverley herblore store.",
     },
     returnToSeth = {
       id = "returnToSeth",
       highlights = {
-        { coords = { 3228, 3291, 0 }, kind = "npc", name = "FAVOUR_SETH_GROATS" }
+        { coords = { 3228, 3291, 0 }, kind = "npc", name = "FAVOUR_SETH_GROATS" },
       },
       requires = {
-        { id = 4443, name = "Chicken cage", quantity = 5 }
+        { id = 4443, name = "Chicken cage", quantity = 5 },
       },
-      text = "Return to Seth Groats in the farm north east of Lumbridge, across the river."
+      text = "Return to Seth Groats in the farm north east of Lumbridge, across the river.",
     },
     returnToTassie = {
       id = "returnToTassie",
       highlights = {
-        { coords = { 3085, 3409, 0 }, kind = "npc", name = "FAVOUR_TASSIE_SLIPCAST" }
+        { coords = { 3085, 3409, 0 }, kind = "npc", name = "FAVOUR_TASSIE_SLIPCAST" },
       },
-      text = "Return to Tassie Slipcast in the Barbarian Village pottery building."
+      text = "Return to Tassie Slipcast in the Barbarian Village pottery building.",
     },
     returnToTindel = {
       id = "returnToTindel",
       dialog = { "I have the mattress." },
       highlights = {
-        { coords = { 2678, 3153, 0 }, kind = "npc", name = "TINDEL_MARCHANT" }
+        { coords = { 2678, 3153, 0 }, kind = "npc", name = "TINDEL_MARCHANT" },
       },
       requires = {
-        { id = 4426, name = "Comfy mattress" }
+        { id = 4426, name = "Comfy mattress" },
       },
-      text = "Return to Tindel Marchant in Port Khazard."
+      text = "Return to Tindel Marchant in Port Khazard.",
     },
     returnToYanni = {
       id = "returnToYanni",
       dialog = { "Here's the red mahogany you asked for." },
       highlights = {
-        { coords = { 2836, 2983, 0 }, kind = "npc", name = "SHILOANTIQUES" }
+        { coords = { 2836, 2983, 0 }, kind = "npc", name = "SHILOANTIQUES" },
       },
       requires = {
-        { id = 4445, name = "Red mahogany log" }
+        { id = 4445, name = "Red mahogany log" },
       },
-      text = "Return to Yanni Salika in Shilo Village."
+      text = "Return to Yanni Salika in Shilo Village.",
     },
     returnUpToSanfew = {
       id = "returnUpToSanfew",
       highlights = {
-        { coords = { 2899, 3429, 0 }, kind = "object", name = "SPIRALSTAIRS" }
+        { coords = { 2899, 3429, 0 }, kind = "object", name = "SPIRALSTAIRS" },
       },
-      text = "Return to Sanfew upstairs in the Taverley herblore store."
+      text = "Return to Sanfew upstairs in the Taverley herblore store.",
     },
     searchVane = {
       id = "searchVane",
       highlights = {
-        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" }
+        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
       },
       substeps = {
         { id = "goUpLadder" },
-        { id = "goUpToRoof" }
+        { id = "goUpToRoof" },
       },
-      text = "Right-click search the weathervane on top of the Seers' building."
+      text = "Right-click search the weathervane on top of the Seers' building.",
     },
     searchVaneAgain = {
       id = "searchVaneAgain",
       highlights = {
-        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" }
+        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
       },
-      text = "Right-click search the weathervane on top of the Seers' building again."
+      text = "Right-click search the weathervane on top of the Seers' building again.",
     },
     searchWall = {
       id = "searchWall",
       highlights = {
-        { coords = { 2621, 9835, 0 }, kind = "object", name = "FAVOUR_LADY_IN_WALL" }
+        { coords = { 2621, 9835, 0 }, kind = "object", name = "FAVOUR_LADY_IN_WALL" },
       },
-      text = "Right-click search the sculpture in the wall in the north east corner of the cave."
+      text = "Right-click search the sculpture in the wall in the north east corner of the cave.",
     },
     spinPotLid = {
       id = "spinPotLid",
       highlights = {
-        { coords = { 3087, 3409, 0 }, kind = "object", name = "POTTERYWHEEL" }
+        { coords = { 3087, 3409, 0 }, kind = "object", name = "POTTERYWHEEL" },
       },
       requires = {
-        { id = 1761, name = "Soft clay" }
+        { id = 1761, name = "Soft clay" },
       },
-      text = "Spin the clay into a pot lid."
+      text = "Spin the clay into a pot lid.",
     },
     standNextToSculpture = {
       id = "standNextToSculpture",
       highlights = {
-        { coords = { 2616, 9835, 0 }, kind = "tile" }
+        { coords = { 2616, 9835, 0 }, kind = "tile" },
       },
       requires = {
-        { id = 4428, name = "Animate rock scroll" }
+        { id = 4428, name = "Animate rock scroll" },
       },
       substeps = {
-        { id = "readScroll" }
+        { id = "readScroll" },
       },
-      text = "Use the animate rock scroll next to the sculpture in the north east cavern."
+      text = "Use the animate rock scroll next to the sculpture in the north east cavern.",
     },
     talkToAggie = {
       id = "talkToAggie",
-      dialog = { "Could I ask you about being a character witness?", "Let me guess, you're going to ask me to do you a favour?", "Oh, okay, I'll see if I can find Jimmy." },
-      highlights = {
-        { coords = { 3086, 3258, 0 }, kind = "npc", name = "AGGIE" }
+      dialog = {
+        "Could I ask you about being a character witness?",
+        "Let me guess, you're going to ask me to do you a favour?",
+        "Oh, okay, I'll see if I can find Jimmy.",
       },
-      text = "Talk to Aggie in Draynor Village."
+      highlights = {
+        { coords = { 3086, 3258, 0 }, kind = "npc", name = "AGGIE" },
+      },
+      text = "Talk to Aggie in Draynor Village.",
     },
     talkToApoth = {
       id = "talkToApoth",
-      dialog = { "Talk about One Small Favour.", "Oh, ok, I guess it's not that far to the Barbarian Village.", "I guess I can go to the Barbarian Village." },
-      highlights = {
-        { coords = { 3196, 3404, 0 }, kind = "npc", name = "APOTHECARY" }
+      dialog = {
+        "Talk about One Small Favour.",
+        "Oh, ok, I guess it's not that far to the Barbarian Village.",
+        "I guess I can go to the Barbarian Village.",
       },
-      text = "Talk to the Apothecary in west Varrock."
+      highlights = {
+        { coords = { 3196, 3404, 0 }, kind = "npc", name = "APOTHECARY" },
+      },
+      text = "Talk to the Apothecary in west Varrock.",
     },
     talkToArhein = {
       id = "talkToArhein",
       dialog = { "I need to talk T.R.A.S.H. to you.", "Yes, Ok, I'll do it!" },
       highlights = {
-        { coords = { 2804, 3432, 0 }, kind = "npc", name = "ARHEIN" }
+        { coords = { 2804, 3432, 0 }, kind = "npc", name = "ARHEIN" },
       },
-      text = "Talk to Arhein in Catherby."
+      text = "Talk to Arhein in Catherby.",
     },
     talkToBleemadge = {
       id = "talkToBleemadge",
       dialog = { "I have a special tea here for you from Sanfew!" },
       highlights = {
-        { coords = { 2847, 3498, 0 }, kind = "tile" }
+        { coords = { 2847, 3498, 0 }, kind = "tile" },
       },
       requires = {
-        { id = 4423, name = "Guthix rest(3)" }
+        { id = 4423, name = "Guthix rest(3)" },
       },
       substeps = {
-        { id = "talkToBleemadgeNoTea" }
+        { id = "talkToBleemadgeNoTea" },
       },
-      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain."
+      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain.",
     },
     talkToBleemadgeNoTea = {
       id = "talkToBleemadgeNoTea",
       dialog = { "How was that tea?", "Ok, I'll go and get you some T.R.A.S.H." },
       highlights = {
-        { coords = { 2847, 3498, 0 }, kind = "tile" }
+        { coords = { 2847, 3498, 0 }, kind = "tile" },
       },
-      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain."
+      text = "Right-click talk to Captain Bleemadge on White Wolf Mountain.",
     },
     talkToBrian = {
       id = "talkToBrian",
       dialog = { "Do you sharpen axes?", "Look, can you sharpen this cursed axe or what?", "Ok, ok, I'll do it! I'll go and see Aggie." },
       highlights = {
-        { coords = { 3027, 3249, 0 }, kind = "npc", name = "BRIAN" }
+        { coords = { 3027, 3249, 0 }, kind = "npc", name = "BRIAN" },
       },
       requires = {
-        { id = 4415, name = "Blunt axe" }
+        { id = 4415, name = "Blunt axe" },
       },
-      text = "Talk to Brian in the Port Sarim axe shop."
+      text = "Talk to Brian in the Port Sarim axe shop.",
     },
     talkToCromperty = {
       id = "talkToCromperty",
-      dialog = { "Chat.", "I need to talk to you about a girl stuck in some rock!", "Oh! Ok, one more 'small favour' isn't going to kill me...I hope!" },
-      highlights = {
-        { coords = { 2684, 3323, 0 }, kind = "tile" }
+      dialog = {
+        "Chat.",
+        "I need to talk to you about a girl stuck in some rock!",
+        "Oh! Ok, one more 'small favour' isn't going to kill me...I hope!",
       },
-      text = "Talk to Wizard Cromperty in north east Ardougne."
+      highlights = {
+        { coords = { 2684, 3323, 0 }, kind = "tile" },
+      },
+      text = "Talk to Wizard Cromperty in north east Ardougne.",
     },
     talkToFred = {
       id = "talkToFred",
       dialog = { "I need to talk to you about Jimmy." },
       highlights = {
-        { coords = { 3190, 3273, 0 }, kind = "npc", name = "FRED_THE_FARMER" }
+        { coords = { 3190, 3273, 0 }, kind = "npc", name = "FRED_THE_FARMER" },
       },
-      text = "Talk to Fred the Farmer north of Lumbridge."
+      text = "Talk to Fred the Farmer north of Lumbridge.",
     },
     talkToGnormadium = {
       id = "talkToGnormadium",
       dialog = { "Rantz said I should help you finish this project.", "Yes, I'll take a look at them." },
       highlights = {
-        { coords = { 2542, 2968, 0 }, kind = "npc", name = "GNORMADIUM_AVLAFRIM_TALK" }
+        { coords = { 2542, 2968, 0 }, kind = "npc", name = "GNORMADIUM_AVLAFRIM_TALK" },
       },
-      text = "Talk to Gnormadium Avlafrim west of Rantz."
+      text = "Talk to Gnormadium Avlafrim west of Rantz.",
     },
     talkToGnormadiumAgain = {
       id = "talkToGnormadiumAgain",
       dialog = { "I've fixed all the lights!" },
       highlights = {
-        { coords = { 2542, 2968, 0 }, kind = "npc", name = "GNORMADIUM_AVLAFRIM_TALK" }
+        { coords = { 2542, 2968, 0 }, kind = "npc", name = "GNORMADIUM_AVLAFRIM_TALK" },
       },
-      text = "Talk to Gnormadium Avlafrim again."
+      text = "Talk to Gnormadium Avlafrim again.",
     },
     talkToHammerspike = {
       id = "talkToHammerspike",
       dialog = { "Have you always been a gangster?", "Ok, another favour...I think I can manage that." },
       highlights = {
-        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" }
+        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" },
       },
       substeps = {
-        { id = "goDownToHammerspike" }
+        { id = "goDownToHammerspike" },
       },
-      text = "Talk to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine."
+      text = "Talk to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine.",
     },
     talkToHammerspikeFinal = {
       id = "talkToHammerspikeFinal",
       highlights = {
-        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" }
+        { coords = { 2968, 9811, 0 }, kind = "npc", name = "FAVOUR_HAMMERSPIKE_STOUTBEARD" },
       },
-      text = "Return to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine after killing his dwarf gang members."
+      text = "Return to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine after killing his dwarf gang members.",
     },
     talkToHorvik = {
       id = "talkToHorvik",
       dialog = { "Hi, I need to talk to you about chicken cages!", "Ok, I guess one good turn deserves another." },
       highlights = {
-        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" }
+        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" },
       },
       requires = {
-        { id = 2353, name = "Steel bar", quantity = 3 }
+        { id = 2353, name = "Steel bar", quantity = 3 },
       },
-      text = "Talk to Horvik in the armour shop north east of the Varrock square."
+      text = "Talk to Horvik in the armour shop north east of the Varrock square.",
     },
     talkToHorvikFinal = {
       id = "talkToHorvikFinal",
       dialog = { "I have the five pigeon cages you asked for!" },
       highlights = {
-        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" }
+        { coords = { 3229, 3437, 0 }, kind = "npc", name = "HORVIK_THE_ARMOURER" },
       },
       requires = {
-        { name = "Pigeon cages", quantity = 5 }
+        { name = "Pigeon cages", quantity = 5 },
       },
-      text = "Talk to Horvik once more in the armour shop north east of the Varrock square."
+      text = "Talk to Horvik once more in the armour shop north east of the Varrock square.",
     },
     talkToJohanhus = {
       id = "talkToJohanhus",
-      dialog = { "I'm looking for Jimmy the Chisel.", "And I suppose you need me to do you a favour?", "Ok, Jimmy has to be worth more than a few scrawny chickens!" },
+      dialog = {
+        "I'm looking for Jimmy the Chisel.",
+        "And I suppose you need me to do you a favour?",
+        "Ok, Jimmy has to be worth more than a few scrawny chickens!",
+      },
       highlights = {
-        { coords = { 3171, 9619, 0 }, kind = "npc", name = "FAVOUR_JOHANHUS_ULSBRECHT" }
+        { coords = { 3171, 9619, 0 }, kind = "npc", name = "FAVOUR_JOHANHUS_ULSBRECHT" },
       },
       substeps = {
-        { id = "goDownToJohanhus" }
+        { id = "goDownToJohanhus" },
       },
-      text = "Talk to Johanhus Ulsbrecht in the south of the H.A.M hideout."
+      text = "Talk to Johanhus Ulsbrecht in the south of the H.A.M hideout.",
     },
     talkToJungleForester = {
       id = "talkToJungleForester",
       dialog = { "I need to talk to you about red mahogany.", "Okay, I'll take your axe to get it sharpened." },
       highlights = {
         { coords = { 2861, 2942, 0 }, kind = "npc", name = "JUNGLEFORESTER_F" },
-        { kind = "npc", name = "JUNGLEFORESTER_M" }
+        { kind = "npc", name = "JUNGLEFORESTER_M" },
       },
-      text = "Talk to a Jungle Forester south of Shilo Village."
+      text = "Talk to a Jungle Forester south of Shilo Village.",
     },
     talkToPetra = {
       id = "talkToPetra",
       highlights = {
-        { coords = { 2617, 9837, 0 }, kind = "npc", name = "FAVOUR_PETRA" }
+        { coords = { 2617, 9837, 0 }, kind = "npc", name = "FAVOUR_PETRA" },
       },
-      text = "Talk to Petra Fiyed."
+      text = "Talk to Petra Fiyed.",
     },
     talkToPhantuwti = {
       id = "talkToPhantuwti",
       dialog = { "Hi, can you give me a weather forecast?", "What can I do to help?", "Yes, Ok, I'll do it." },
       highlights = {
-        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" }
+        { coords = { 2702, 3473, 0 }, kind = "npc", name = "FAVOUR_PHANTUWTI_FARSIGHT" },
       },
-      text = "Talk to Phantuwti in the south west house of Seers' Village."
+      text = "Talk to Phantuwti in the south west house of Seers' Village.",
     },
     talkToRantz = {
       id = "talkToRantz",
       dialog = { "I need to talk to you about a mattress.", "Ok, I'll see what I can do." },
       highlights = {
-        { coords = { 2631, 2969, 0 }, kind = "npc", name = "RANTZ" }
+        { coords = { 2631, 2969, 0 }, kind = "npc", name = "RANTZ" },
       },
-      text = "Talk to Rantz in the Feldip Hills. AKS fairy ring or Feldip Hills Teleport."
+      text = "Talk to Rantz in the Feldip Hills. AKS fairy ring or Feldip Hills Teleport.",
     },
     talkToSanfew = {
       id = "talkToSanfew",
       dialog = { "Do you accept dwarves?", "A dwarf I know wants to become an initiate.", "Yep, it's a deal." },
       highlights = {
-        { coords = { 2899, 3429, 1 }, kind = "npc", name = "SANFEW" }
+        { coords = { 2899, 3429, 1 }, kind = "npc", name = "SANFEW" },
       },
       substeps = {
-        { id = "goUpToSanfew" }
+        { id = "goUpToSanfew" },
       },
-      text = "Talk to Sanfew upstairs in the Taverley herblore store."
+      text = "Talk to Sanfew upstairs in the Taverley herblore store.",
     },
     talkToSeth = {
       id = "talkToSeth",
       dialog = { "Oh, ok! I guess it's not that much further to Varrock!" },
       highlights = {
-        { coords = { 3228, 3291, 0 }, kind = "npc", name = "FAVOUR_SETH_GROATS" }
+        { coords = { 3228, 3291, 0 }, kind = "npc", name = "FAVOUR_SETH_GROATS" },
       },
-      text = "Talk to Seth Groats in the farm north east of Lumbridge, across the river."
+      text = "Talk to Seth Groats in the farm north east of Lumbridge, across the river.",
     },
     talkToTassie = {
       id = "talkToTassie",
       dialog = { "Ok, I'll deal with Hammerspike!" },
       highlights = {
-        { coords = { 3085, 3409, 0 }, kind = "npc", name = "FAVOUR_TASSIE_SLIPCAST" }
+        { coords = { 3085, 3409, 0 }, kind = "npc", name = "FAVOUR_TASSIE_SLIPCAST" },
       },
-      text = "Talk to Tassie Slipcast in the Barbarian Village pottery building."
+      text = "Talk to Tassie Slipcast in the Barbarian Village pottery building.",
     },
     talkToTindel = {
       id = "talkToTindel",
       dialog = { "Wizard Cromperty sent me to get some iron oxide.", "Ask about iron oxide.", "Okay, I'll do it!" },
       highlights = {
-        { coords = { 2678, 3153, 0 }, kind = "npc", name = "TINDEL_MARCHANT" }
+        { coords = { 2678, 3153, 0 }, kind = "npc", name = "TINDEL_MARCHANT" },
       },
-      text = "Talk to Tindel Marchant in Port Khazard."
+      text = "Talk to Tindel Marchant in Port Khazard.",
     },
     talkToYanni = {
       id = "talkToYanni",
       dialog = { "Is there anything else interesting to do around here?", "Yes." },
       highlights = {
-        { coords = { 2836, 2983, 0 }, kind = "npc", name = "SHILOANTIQUES" }
+        { coords = { 2836, 2983, 0 }, kind = "npc", name = "SHILOANTIQUES" },
       },
-      text = "Talk to Yanni Salika in Shilo Village. CKR fairy ring or take cart from Brimhaven."
+      text = "Talk to Yanni Salika in Shilo Village. CKR fairy ring or take cart from Brimhaven.",
     },
     useHammerOnVane = {
       id = "useHammerOnVane",
       highlights = {
         { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
-        { id = 2347, kind = "item" }
+        { id = 2347, kind = "item" },
       },
       requires = {
-        { id = 2347, name = "Hammer" }
+        { id = 2347, name = "Hammer" },
       },
-      text = "Use a hammer on the weathervane."
+      text = "Use a hammer on the weathervane.",
     },
     usePotLidOnPot = {
       id = "usePotLidOnPot",
       requires = {
         { id = 1931, name = "Pot" },
-        { id = 4440, name = "Pot lid" }
+        { id = 4440, name = "Pot lid" },
       },
-      text = "Use the pot lid on a pot."
+      text = "Use the pot lid on a pot.",
     },
     useVane1 = {
       id = "useVane1",
       highlights = {
-        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" }
+        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
       },
       requires = {
-        { id = 4432, name = "Ornament" }
+        { id = 4432, name = "Ornament" },
       },
-      text = "Use the ornament on the weathervane."
+      text = "Use the ornament on the weathervane.",
     },
     useVane123OnAnvil = {
       id = "useVane123OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
@@ -1058,7 +1089,7 @@ return {
         { id = 2347, name = "Hammer" },
         { id = 2353, name = "Steel bar" },
         { id = 2351, name = "Iron bar" },
-        { id = 2349, name = "Bronze bar" }
+        { id = 2349, name = "Bronze bar" },
       },
       substeps = {
         { id = "goDownFromRoof" },
@@ -1068,108 +1099,108 @@ return {
         { id = "useVane3OnAnvil" },
         { id = "useVane12OnAnvil" },
         { id = "useVane13OnAnvil" },
-        { id = "useVane23OnAnvil" }
+        { id = "useVane23OnAnvil" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane12OnAnvil = {
       id = "useVane12OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
         { id = 2353, name = "Steel bar" },
-        { id = 2349, name = "Bronze bar" }
+        { id = 2349, name = "Bronze bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane13OnAnvil = {
       id = "useVane13OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
         { id = 2351, name = "Iron bar" },
-        { id = 2349, name = "Bronze bar" }
+        { id = 2349, name = "Bronze bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane1OnAnvil = {
       id = "useVane1OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
-        { id = 2353, name = "Steel bar" }
+        { id = 2353, name = "Steel bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane2 = {
       id = "useVane2",
       highlights = {
-        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" }
+        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
       },
       requires = {
-        { id = 4430, name = "Directionals" }
+        { id = 4430, name = "Directionals" },
       },
-      text = "Use the directionals on the weathervane."
+      text = "Use the directionals on the weathervane.",
     },
     useVane23OnAnvil = {
       id = "useVane23OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
         { id = 2351, name = "Iron bar" },
-        { id = 2349, name = "Bronze bar" }
+        { id = 2349, name = "Bronze bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane2OnAnvil = {
       id = "useVane2OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
-        { id = 2349, name = "Bronze bar" }
+        { id = 2349, name = "Bronze bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
     },
     useVane3 = {
       id = "useVane3",
       highlights = {
-        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" }
+        { coords = { 2702, 3476, 3 }, kind = "object", name = "OSF_WEATHERVANE" },
       },
       requires = {
-        { id = 4434, name = "Weathervane pillar" }
+        { id = 4434, name = "Weathervane pillar" },
       },
-      text = "Use the weathervane pillar on the weathervane."
+      text = "Use the weathervane pillar on the weathervane.",
     },
     useVane3OnAnvil = {
       id = "useVane3OnAnvil",
       highlights = {
-        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" }
+        { coords = { 2712, 3495, 0 }, kind = "object", name = "ANVIL" },
       },
       requires = {
         { name = "Broken vane part" },
         { id = 2347, name = "Hammer" },
-        { id = 2351, name = "Iron bar" }
+        { id = 2351, name = "Iron bar" },
       },
-      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village."
-    }
+      text = "Repair the vane parts on an anvil. You can find one in the north of Seers' Village.",
+    },
   },
   steps = {
     { id = "talkToYanni", trackerValue = 0 },
@@ -1182,48 +1213,48 @@ return {
         {
           id = "talkToJohanhus",
           when = {
-            { box = { 3140, 9600, 3190, 9655, 0 } }
-          }
+            { box = { 3140, 9600, 3190, 9655, 0 } },
+          },
         },
-        { id = "goDownToJohanhus", when = {} }
+        { id = "goDownToJohanhus", when = {} },
       },
-      trackerValue = 25
+      trackerValue = 25,
     },
     {
       rules = {
         {
           id = "talkToJohanhus",
           when = {
-            { box = { 3140, 9600, 3190, 9655, 0 } }
-          }
+            { box = { 3140, 9600, 3190, 9655, 0 } },
+          },
         },
-        { id = "goDownToJohanhus", when = {} }
+        { id = "goDownToJohanhus", when = {} },
       },
-      trackerValue = 30
+      trackerValue = 30,
     },
     {
       rules = {
         {
           id = "talkToJohanhus",
           when = {
-            { box = { 3140, 9600, 3190, 9655, 0 } }
-          }
+            { box = { 3140, 9600, 3190, 9655, 0 } },
+          },
         },
-        { id = "goDownToJohanhus", when = {} }
+        { id = "goDownToJohanhus", when = {} },
       },
-      trackerValue = 35
+      trackerValue = 35,
     },
     {
       rules = {
         {
           id = "talkToJohanhus",
           when = {
-            { box = { 3140, 9600, 3190, 9655, 0 } }
-          }
+            { box = { 3140, 9600, 3190, 9655, 0 } },
+          },
         },
-        { id = "goDownToJohanhus", when = {} }
+        { id = "goDownToJohanhus", when = {} },
       },
-      trackerValue = 40
+      trackerValue = 40,
     },
     { id = "talkToFred", trackerValue = 45 },
     { id = "talkToSeth", trackerValue = 50 },
@@ -1237,32 +1268,32 @@ return {
         {
           id = "talkToHammerspike",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspike", when = {} }
+        { id = "goDownToHammerspike", when = {} },
       },
-      trackerValue = 70
+      trackerValue = 70,
     },
     {
       rules = {
         {
           id = "talkToSanfew",
           when = {
-            { box = { 2893, 3423, 2903, 3433, 1 } }
-          }
+            { box = { 2893, 3423, 2903, 3433, 1 } },
+          },
         },
-        { id = "goUpToSanfew", when = {} }
+        { id = "goUpToSanfew", when = {} },
       },
-      trackerValue = 75
+      trackerValue = 75,
     },
     {
       rules = {
         {
           id = "talkToBleemadge",
           when = {
-            { has = 4423 }
-          }
+            { has = 4423 },
+          },
         },
         {
           requires = {
@@ -1271,36 +1302,36 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
           text = "Use 2 guams, a marrentill and a harralander on the cup.",
           when = {
             {
               any = {
                 { has = { 4464, 4466, 4468 } },
-                { has = 4460 }
-              }
-            }
-          }
+                { has = 4460 },
+              },
+            },
+          },
         },
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
           text = "Use a bowl of hot water on an empty cup.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 80
+      trackerValue = 80,
     },
     {
       rules = {
         {
           id = "talkToBleemadge",
           when = {
-            { has = 4423 }
-          }
+            { has = 4423 },
+          },
         },
         {
           requires = {
@@ -1309,36 +1340,36 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
           text = "Use 2 guams, a marrentill and a harralander on the cup.",
           when = {
             {
               any = {
                 { has = { 4464, 4466, 4468 } },
-                { has = 4460 }
-              }
-            }
-          }
+                { has = 4460 },
+              },
+            },
+          },
         },
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
           text = "Use a bowl of hot water on an empty cup.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 81
+      trackerValue = 81,
     },
     {
       rules = {
         {
           id = "talkToBleemadge",
           when = {
-            { has = 4423 }
-          }
+            { has = 4423 },
+          },
         },
         {
           requires = {
@@ -1347,36 +1378,36 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
           text = "Use 2 guams, a marrentill and a harralander on the cup.",
           when = {
             {
               any = {
                 { has = { 4464, 4466, 4468 } },
-                { has = 4460 }
-              }
-            }
-          }
+                { has = 4460 },
+              },
+            },
+          },
         },
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
           text = "Use a bowl of hot water on an empty cup.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 82
+      trackerValue = 82,
     },
     {
       rules = {
         {
           id = "talkToBleemadge",
           when = {
-            { has = 4423 }
-          }
+            { has = 4423 },
+          },
         },
         {
           requires = {
@@ -1385,36 +1416,36 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
           text = "Use 2 guams, a marrentill and a harralander on the cup.",
           when = {
             {
               any = {
                 { has = { 4464, 4466, 4468 } },
-                { has = 4460 }
-              }
-            }
-          }
+                { has = 4460 },
+              },
+            },
+          },
         },
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
           text = "Use a bowl of hot water on an empty cup.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 83
+      trackerValue = 83,
     },
     {
       rules = {
         {
           id = "talkToBleemadge",
           when = {
-            { has = 4423 }
-          }
+            { has = 4423 },
+          },
         },
         {
           requires = {
@@ -1423,28 +1454,28 @@ return {
             { name = "Marrentill" },
             { name = "Harralander" },
             { id = 4460, name = "Cup of hot water" },
-            { id = 4464, name = "Herb tea mix" }
+            { id = 4464, name = "Herb tea mix" },
           },
           text = "Use 2 guams, a marrentill and a harralander on the cup.",
           when = {
             {
               any = {
                 { has = { 4464, 4466, 4468 } },
-                { has = 4460 }
-              }
-            }
-          }
+                { has = 4460 },
+              },
+            },
+          },
         },
         {
           requires = {
             { id = 4456, name = "Bowl of hot water" },
-            { id = 1980, name = "Empty cup" }
+            { id = 1980, name = "Empty cup" },
           },
           text = "Use a bowl of hot water on an empty cup.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 84
+      trackerValue = 84,
     },
     { id = "talkToBleemadgeNoTea", trackerValue = 86 },
     { id = "talkToArhein", trackerValue = 88 },
@@ -1454,12 +1485,12 @@ return {
         {
           id = "searchWall",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
-        { id = "enterGoblinCave", when = {} }
+        { id = "enterGoblinCave", when = {} },
       },
-      trackerValue = 95
+      trackerValue = 95,
     },
     { id = "talkToCromperty", trackerValue = 100 },
     { id = "talkToTindel", trackerValue = 105 },
@@ -1470,16 +1501,16 @@ return {
         {
           id = "talkToGnormadiumAgain",
           when = {
-            { eq = 255, varbit = "FIXEDLANDINGLIGHTS" }
-          }
+            { eq = 255, varbit = "FIXEDLANDINGLIGHTS" },
+          },
         },
         {
           highlights = {
             { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
-            { id = 1607, kind = "item" }
+            { id = 1607, kind = "item" },
           },
           requires = {
-            { id = 1607, name = "Sapphire" }
+            { id = 1607, name = "Sapphire" },
           },
           text = "Put a sapphire into the landing light.",
           when = {
@@ -1493,10 +1524,10 @@ return {
                 { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT2_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT2_TAKEN" },
-                { has = 1607 }
-              }
-            }
-          }
+                { has = 1607 },
+              },
+            },
+          },
         },
         {
           id = "cutSaph",
@@ -1510,14 +1541,14 @@ return {
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT2_FIXED" },
-                { eq = 1, varbit = "SAPPHIRELIGHT2_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "SAPPHIRELIGHT2_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" }
+            { coords = { 2545, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
           },
           text = "Take a sapphire from the landing light.",
           when = {
@@ -1529,18 +1560,18 @@ return {
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
-                { eq = 1, varbit = "OPALLIGHT2_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OPALLIGHT2_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
-            { id = 1609, kind = "item" }
+            { id = 1609, kind = "item" },
           },
           requires = {
-            { id = 1609, name = "Opal" }
+            { id = 1609, name = "Opal" },
           },
           text = "Put an opal into the landing light.",
           when = {
@@ -1553,10 +1584,10 @@ return {
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT2_TAKEN" },
-                { has = 1609 }
-              }
-            }
-          }
+                { has = 1609 },
+              },
+            },
+          },
         },
         {
           id = "cutOpal",
@@ -1569,14 +1600,14 @@ return {
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
-                { eq = 1, varbit = "OPALLIGHT2_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OPALLIGHT2_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" }
+            { coords = { 2548, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
           },
           text = "Take an opal from the landing light.",
           when = {
@@ -1587,18 +1618,18 @@ return {
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
-                { eq = 1, varbit = "TOPAZLIGHT2_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TOPAZLIGHT2_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
-            { id = 1613, kind = "item" }
+            { id = 1613, kind = "item" },
           },
           requires = {
-            { id = 1613, name = "Red topaz" }
+            { id = 1613, name = "Red topaz" },
           },
           text = "Put a red topaz into the landing light.",
           when = {
@@ -1610,10 +1641,10 @@ return {
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT2_TAKEN" },
-                { has = 1613 }
-              }
-            }
-          }
+                { has = 1613 },
+              },
+            },
+          },
         },
         {
           id = "cutTopaz",
@@ -1625,14 +1656,14 @@ return {
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_FIXED" },
-                { eq = 1, varbit = "TOPAZLIGHT2_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TOPAZLIGHT2_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" }
+            { coords = { 2551, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
           },
           text = "Take a red topaz from the landing light.",
           when = {
@@ -1642,18 +1673,18 @@ return {
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
-                { eq = 1, varbit = "JADELIGHT2_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "JADELIGHT2_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
-            { id = 1611, kind = "item" }
+            { id = 1611, kind = "item" },
           },
           requires = {
-            { id = 1611, name = "Jade" }
+            { id = 1611, name = "Jade" },
           },
           text = "Put a jade into the landing light.",
           when = {
@@ -1664,10 +1695,10 @@ return {
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
                 { eq = 1, varbit = "JADELIGHT2_TAKEN" },
-                { has = 1611 }
-              }
-            }
-          }
+                { has = 1611 },
+              },
+            },
+          },
         },
         {
           id = "cutJade",
@@ -1678,14 +1709,14 @@ return {
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
-                { eq = 1, varbit = "JADELIGHT2_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "JADELIGHT2_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" }
+            { coords = { 2554, 2969, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
           },
           text = "Take a jade from the landing light.",
           when = {
@@ -1694,18 +1725,18 @@ return {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
-                { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "SAPPHIRELIGHT1_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
-            { id = 1607, kind = "item" }
+            { id = 1607, kind = "item" },
           },
           requires = {
-            { id = 1607, name = "Sapphire" }
+            { id = 1607, name = "Sapphire" },
           },
           text = "Put a sapphire into the landing light.",
           when = {
@@ -1715,10 +1746,10 @@ return {
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
                 { eq = 1, varbit = "SAPPHIRELIGHT1_TAKEN" },
-                { has = 1607 }
-              }
-            }
-          }
+                { has = 1607 },
+              },
+            },
+          },
         },
         {
           id = "cutSaph",
@@ -1728,14 +1759,14 @@ return {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_FIXED" },
-                { eq = 1, varbit = "SAPPHIRELIGHT1_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "SAPPHIRELIGHT1_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" }
+            { coords = { 2545, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_SAPPHIRE_1" },
           },
           text = "Take a sapphire from the landing light.",
           when = {
@@ -1743,18 +1774,18 @@ return {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
-                { eq = 1, varbit = "OPALLIGHT1_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OPALLIGHT1_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
-            { id = 1609, kind = "item" }
+            { id = 1609, kind = "item" },
           },
           requires = {
-            { id = 1609, name = "Opal" }
+            { id = 1609, name = "Opal" },
           },
           text = "Put an opal into the landing light.",
           when = {
@@ -1763,10 +1794,10 @@ return {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
                 { eq = 1, varbit = "OPALLIGHT1_TAKEN" },
-                { has = 1609 }
-              }
-            }
-          }
+                { has = 1609 },
+              },
+            },
+          },
         },
         {
           id = "cutOpal",
@@ -1775,32 +1806,32 @@ return {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
-                { eq = 1, varbit = "OPALLIGHT1_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "OPALLIGHT1_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" }
+            { coords = { 2548, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_OPAL_1" },
           },
           text = "Take an opal from the landing light.",
           when = {
             {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
-                { eq = 1, varbit = "TOPAZLIGHT1_FIXED" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TOPAZLIGHT1_FIXED" },
+              },
+            },
+          },
         },
         {
           highlights = {
             { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
-            { id = 1613, kind = "item" }
+            { id = 1613, kind = "item" },
           },
           requires = {
-            { id = 1613, name = "Red topaz" }
+            { id = 1613, name = "Red topaz" },
           },
           text = "Put a red topaz into the landing light.",
           when = {
@@ -1808,10 +1839,10 @@ return {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
                 { eq = 1, varbit = "TOPAZLIGHT1_TAKEN" },
-                { has = 1613 }
-              }
-            }
-          }
+                { has = 1613 },
+              },
+            },
+          },
         },
         {
           id = "cutTopaz",
@@ -1819,53 +1850,53 @@ return {
             {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_FIXED" },
-                { eq = 1, varbit = "TOPAZLIGHT1_TAKEN" }
-              }
-            }
-          }
+                { eq = 1, varbit = "TOPAZLIGHT1_TAKEN" },
+              },
+            },
+          },
         },
         {
           highlights = {
-            { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" }
+            { coords = { 2551, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_REDTOPAZ_1" },
           },
           text = "Take a red topaz from the landing light.",
           when = {
-            { eq = 1, varbit = "JADELIGHT1_FIXED" }
-          }
+            { eq = 1, varbit = "JADELIGHT1_FIXED" },
+          },
         },
         {
           highlights = {
             { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
-            { id = 1611, kind = "item" }
+            { id = 1611, kind = "item" },
           },
           requires = {
-            { id = 1611, name = "Jade" }
+            { id = 1611, name = "Jade" },
           },
           text = "Put a jade into the north east landing light.",
           when = {
             {
               all = {
                 { eq = 1, varbit = "JADELIGHT1_TAKEN" },
-                { has = 1611 }
-              }
-            }
-          }
+                { has = 1611 },
+              },
+            },
+          },
         },
         {
           id = "cutJade",
           when = {
-            { eq = 1, varbit = "JADELIGHT1_TAKEN" }
-          }
+            { eq = 1, varbit = "JADELIGHT1_TAKEN" },
+          },
         },
         {
           highlights = {
-            { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" }
+            { coords = { 2554, 2974, 0 }, kind = "object", name = "OSF_MULTI_LANDINGLIGHT_JADE_1" },
           },
           text = "Take a jade from the north east landing light.",
-          when = {}
-        }
+          when = {},
+        },
       },
-      trackerValue = 120
+      trackerValue = 120,
     },
     { id = "talkToGnormadiumAgain", trackerValue = 125 },
     { id = "returnToRantz", trackerValue = 130 },
@@ -1876,120 +1907,120 @@ return {
         {
           id = "killSlagilith",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "readScroll",
           when = {
-            { box = { 2616, 9835, 2619, 9835, 0 } }
-          }
+            { box = { 2616, 9835, 2619, 9835, 0 } },
+          },
         },
         {
           id = "standNextToSculpture",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
         {
           id = "enterGoblinCaveAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "getPigeonCages", when = {} }
+        { id = "getPigeonCages", when = {} },
       },
-      trackerValue = 145
+      trackerValue = 145,
     },
     {
       rules = {
         {
           id = "killSlagilith",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "readScroll",
           when = {
-            { box = { 2616, 9835, 2619, 9835, 0 } }
-          }
+            { box = { 2616, 9835, 2619, 9835, 0 } },
+          },
         },
         {
           id = "standNextToSculpture",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
         {
           id = "enterGoblinCaveAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "getPigeonCages", when = {} }
+        { id = "getPigeonCages", when = {} },
       },
-      trackerValue = 150
+      trackerValue = 150,
     },
     {
       rules = {
         {
           id = "talkToPetra",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "readScrollAgain",
           when = {
-            { box = { 2616, 9835, 2619, 9835, 0 } }
-          }
+            { box = { 2616, 9835, 2619, 9835, 0 } },
+          },
         },
         {
           id = "standNextToSculpture",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
         {
           id = "enterGoblinCaveAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "getPigeonCages", when = {} }
+        { id = "getPigeonCages", when = {} },
       },
-      trackerValue = 152
+      trackerValue = 152,
     },
     {
       rules = {
         {
           id = "talkToPetra",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
         {
           id = "readScrollAgain",
           when = {
-            { box = { 2616, 9835, 2619, 9835, 0 } }
-          }
+            { box = { 2616, 9835, 2619, 9835, 0 } },
+          },
         },
         {
           id = "standNextToSculpture",
           when = {
-            { box = { 2560, 9792, 2623, 9855, 0 } }
-          }
+            { box = { 2560, 9792, 2623, 9855, 0 } },
+          },
         },
         {
           id = "enterGoblinCaveAgain",
           when = {
-            { UNSUPPORTED = true }
-          }
+            { UNSUPPORTED = true },
+          },
         },
-        { id = "getPigeonCages", when = {} }
+        { id = "getPigeonCages", when = {} },
       },
-      trackerValue = 155
+      trackerValue = 155,
     },
     { id = "returnToPhantuwti", trackerValue = 160 },
     { id = "returnToPhantuwti2", trackerValue = 165 },
@@ -1999,54 +2030,54 @@ return {
         {
           id = "searchVane",
           when = {
-            { box = { 2695, 3469, 2716, 3476, 3 } }
-          }
+            { box = { 2695, 3469, 2716, 3476, 3 } },
+          },
         },
         {
           id = "goUpToRoof",
           when = {
-            { box = { 2698, 3468, 2717, 3476, 1 } }
-          }
+            { box = { 2698, 3468, 2717, 3476, 1 } },
+          },
         },
-        { id = "goUpLadder", when = {} }
+        { id = "goUpLadder", when = {} },
       },
-      trackerValue = 175
+      trackerValue = 175,
     },
     {
       rules = {
         {
           id = "useHammerOnVane",
           when = {
-            { box = { 2695, 3469, 2716, 3476, 3 } }
-          }
+            { box = { 2695, 3469, 2716, 3476, 3 } },
+          },
         },
         {
           id = "goUpToRoof",
           when = {
-            { box = { 2698, 3468, 2717, 3476, 1 } }
-          }
+            { box = { 2698, 3468, 2717, 3476, 1 } },
+          },
         },
-        { id = "goUpLadder", when = {} }
+        { id = "goUpLadder", when = {} },
       },
-      trackerValue = 176
+      trackerValue = 176,
     },
     {
       rules = {
         {
           id = "searchVaneAgain",
           when = {
-            { box = { 2695, 3469, 2716, 3476, 3 } }
-          }
+            { box = { 2695, 3469, 2716, 3476, 3 } },
+          },
         },
         {
           id = "goUpToRoof",
           when = {
-            { box = { 2698, 3468, 2717, 3476, 1 } }
-          }
+            { box = { 2698, 3468, 2717, 3476, 1 } },
+          },
         },
-        { id = "goUpLadder", when = {} }
+        { id = "goUpLadder", when = {} },
       },
-      trackerValue = 177
+      trackerValue = 177,
     },
     {
       rules = {
@@ -2058,10 +2089,10 @@ return {
                 { eq = 1, varbit = "ORNAMENTFIXED" },
                 { eq = 1, varbit = "DIRECTIONALSFIXED" },
                 { has = 4434 },
-                { box = { 2695, 3469, 2716, 3476, 3 } }
-              }
-            }
-          }
+                { box = { 2695, 3469, 2716, 3476, 3 } },
+              },
+            },
+          },
         },
         {
           id = "useVane2",
@@ -2070,10 +2101,10 @@ return {
               all = {
                 { eq = 1, varbit = "ORNAMENTFIXED" },
                 { has = 4430 },
-                { box = { 2695, 3469, 2716, 3476, 3 } }
-              }
-            }
-          }
+                { box = { 2695, 3469, 2716, 3476, 3 } },
+              },
+            },
+          },
         },
         {
           id = "useVane1",
@@ -2081,16 +2112,16 @@ return {
             {
               all = {
                 { has = 4432 },
-                { box = { 2695, 3469, 2716, 3476, 3 } }
-              }
-            }
-          }
+                { box = { 2695, 3469, 2716, 3476, 3 } },
+              },
+            },
+          },
         },
         {
           id = "goDownFromRoof",
           when = {
-            { box = { 2695, 3469, 2716, 3476, 3 } }
-          }
+            { box = { 2695, 3469, 2716, 3476, 3 } },
+          },
         },
         {
           id = "goBackUpToRoof",
@@ -2100,31 +2131,31 @@ return {
                 {
                   any = {
                     { eq = 1, varbit = "DIRECTIONALSFIXED" },
-                    { has = 4430 }
-                  }
+                    { has = 4430 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ORNAMENTFIXED" },
-                    { has = 4432 }
-                  }
+                    { has = 4432 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ROTATINGPILLARFIXED" },
-                    { has = 4434 }
-                  }
+                    { has = 4434 },
+                  },
                 },
-                { box = { 2698, 3468, 2717, 3476, 1 } }
-              }
-            }
-          }
+                { box = { 2698, 3468, 2717, 3476, 1 } },
+              },
+            },
+          },
         },
         {
           id = "goDownLadderToSeers",
           when = {
-            { box = { 2698, 3468, 2717, 3476, 1 } }
-          }
+            { box = { 2698, 3468, 2717, 3476, 1 } },
+          },
         },
         {
           id = "goBackUpLadder",
@@ -2134,24 +2165,24 @@ return {
                 {
                   any = {
                     { eq = 1, varbit = "DIRECTIONALSFIXED" },
-                    { has = 4430 }
-                  }
+                    { has = 4430 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ORNAMENTFIXED" },
-                    { has = 4432 }
-                  }
+                    { has = 4432 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ROTATINGPILLARFIXED" },
-                    { has = 4434 }
-                  }
-                }
-              }
-            }
-          }
+                    { has = 4434 },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "useVane3OnAnvil",
@@ -2161,18 +2192,18 @@ return {
                 {
                   any = {
                     { eq = 1, varbit = "DIRECTIONALSFIXED" },
-                    { has = 4430 }
-                  }
+                    { has = 4430 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ORNAMENTFIXED" },
-                    { has = 4432 }
-                  }
-                }
-              }
-            }
-          }
+                    { has = 4432 },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "useVane1OnAnvil",
@@ -2182,18 +2213,18 @@ return {
                 {
                   any = {
                     { eq = 1, varbit = "ORNAMENTFIXED" },
-                    { has = 4432 }
-                  }
+                    { has = 4432 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ROTATINGPILLARFIXED" },
-                    { has = 4434 }
-                  }
-                }
-              }
-            }
-          }
+                    { has = 4434 },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "useVane2OnAnvil",
@@ -2203,18 +2234,18 @@ return {
                 {
                   any = {
                     { eq = 1, varbit = "DIRECTIONALSFIXED" },
-                    { has = 4430 }
-                  }
+                    { has = 4430 },
+                  },
                 },
                 {
                   any = {
                     { eq = 1, varbit = "ROTATINGPILLARFIXED" },
-                    { has = 4434 }
-                  }
-                }
-              }
-            }
-          }
+                    { has = 4434 },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           id = "useVane13OnAnvil",
@@ -2222,10 +2253,10 @@ return {
             {
               any = {
                 { eq = 1, varbit = "ORNAMENTFIXED" },
-                { has = 4432 }
-              }
-            }
-          }
+                { has = 4432 },
+              },
+            },
+          },
         },
         {
           id = "useVane12OnAnvil",
@@ -2233,10 +2264,10 @@ return {
             {
               any = {
                 { eq = 1, varbit = "ROTATINGPILLARFIXED" },
-                { has = 4434 }
-              }
-            }
-          }
+                { has = 4434 },
+              },
+            },
+          },
         },
         {
           id = "useVane23OnAnvil",
@@ -2244,32 +2275,32 @@ return {
             {
               any = {
                 { eq = 1, varbit = "DIRECTIONALSFIXED" },
-                { has = 4430 }
-              }
-            }
-          }
+                { has = 4430 },
+              },
+            },
+          },
         },
-        { id = "useVane123OnAnvil", when = {} }
+        { id = "useVane123OnAnvil", when = {} },
       },
-      trackerValue = 180
+      trackerValue = 180,
     },
     {
       rules = {
         {
           id = "goDownLadderToPhantuwti",
           when = {
-            { box = { 2698, 3468, 2717, 3476, 1 } }
-          }
+            { box = { 2698, 3468, 2717, 3476, 1 } },
+          },
         },
         {
           id = "goFromRoofToPhantuwti",
           when = {
-            { box = { 2695, 3469, 2716, 3476, 3 } }
-          }
+            { box = { 2695, 3469, 2716, 3476, 3 } },
+          },
         },
-        { id = "finishWithPhantuwti", when = {} }
+        { id = "finishWithPhantuwti", when = {} },
       },
-      trackerValue = 185
+      trackerValue = 185,
     },
     { id = "returnToArhein", trackerValue = 190 },
     { id = "returnToBleemadge", trackerValue = 195 },
@@ -2278,72 +2309,72 @@ return {
         {
           id = "returnToSanfew",
           when = {
-            { box = { 2893, 3423, 2903, 3433, 1 } }
-          }
+            { box = { 2893, 3423, 2903, 3433, 1 } },
+          },
         },
-        { id = "returnUpToSanfew", when = {} }
+        { id = "returnUpToSanfew", when = {} },
       },
-      trackerValue = 200
+      trackerValue = 200,
     },
     {
       rules = {
         {
           id = "returnToHammerspike",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspikeAgain", when = {} }
+        { id = "goDownToHammerspikeAgain", when = {} },
       },
-      trackerValue = 205
+      trackerValue = 205,
     },
     {
       rules = {
         {
           id = "killGangMembers",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspikeAgain", when = {} }
+        { id = "goDownToHammerspikeAgain", when = {} },
       },
-      trackerValue = 210
+      trackerValue = 210,
     },
     {
       rules = {
         {
           id = "killGangMembers",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspikeAgain", when = {} }
+        { id = "goDownToHammerspikeAgain", when = {} },
       },
-      trackerValue = 215
+      trackerValue = 215,
     },
     {
       rules = {
         {
           id = "killGangMembers",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspikeAgain", when = {} }
+        { id = "goDownToHammerspikeAgain", when = {} },
       },
-      trackerValue = 220
+      trackerValue = 220,
     },
     {
       rules = {
         {
           id = "talkToHammerspikeFinal",
           when = {
-            { box = { 2960, 9696, 3062, 9854, 0 } }
-          }
+            { box = { 2960, 9696, 3062, 9854, 0 } },
+          },
         },
-        { id = "goDownToHammerspikeAgain", when = {} }
+        { id = "goDownToHammerspikeAgain", when = {} },
       },
-      trackerValue = 225
+      trackerValue = 225,
     },
     { id = "returnToTassie", trackerValue = 230 },
     {
@@ -2351,8 +2382,8 @@ return {
         {
           id = "returnToApothecary",
           when = {
-            { has = 4436 }
-          }
+            { has = 4436 },
+          },
         },
         {
           id = "usePotLidOnPot",
@@ -2360,26 +2391,26 @@ return {
             {
               all = {
                 { has = 4440 },
-                { has = 1931 }
-              }
-            }
-          }
+                { has = 1931 },
+              },
+            },
+          },
         },
         {
           id = "pickUpPot",
           when = {
-            { has = 4440 }
-          }
+            { has = 4440 },
+          },
         },
         {
           id = "firePotLid",
           when = {
-            { has = 4438 }
-          }
+            { has = 4438 },
+          },
         },
-        { id = "spinPotLid", when = {} }
+        { id = "spinPotLid", when = {} },
       },
-      trackerValue = 235
+      trackerValue = 235,
     },
     { id = "returnToHorvik", trackerValue = 240 },
     { id = "talkToHorvikFinal", trackerValue = 245 },
@@ -2389,17 +2420,17 @@ return {
         {
           id = "returnToJohnahus",
           when = {
-            { box = { 3140, 9600, 3190, 9655, 0 } }
-          }
+            { box = { 3140, 9600, 3190, 9655, 0 } },
+          },
         },
-        { id = "returnDownToJohnahus", when = {} }
+        { id = "returnDownToJohnahus", when = {} },
       },
-      trackerValue = 255
+      trackerValue = 255,
     },
     { id = "returnToAggie", trackerValue = 260 },
     { id = "returnToBrian", trackerValue = 265 },
     { id = "returnToForester", trackerValue = 270 },
-    { id = "returnToYanni", trackerValue = 275 }
+    { id = "returnToYanni", trackerValue = 275 },
   },
-  spec = "1.0"
+  spec = "1.0",
 }
