@@ -1,12 +1,9 @@
 -- Item possession requirement.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
 local unpack = table.unpack
 
----@class (exact) ItemRequirement: Requirement
----@field super Requirement
----@field new fun(name: string, ids: integer[], quantity: integer?): ItemRequirement
+---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
 ---@field equippedOnly boolean
 ---@field qty integer
@@ -18,7 +15,8 @@ local unpack = table.unpack
 ---@field displayItemId boolean?
 ---@field private _noAggregate boolean?
 ---@field private _indeterminate boolean
-local ItemRequirement = Class(Requirement)
+local ItemRequirement = setmetatable({}, Requirement)
+ItemRequirement.__index = ItemRequirement
 
 local inventoryProvider = function(_objId) return nil end
 
@@ -26,18 +24,26 @@ function ItemRequirement.setInventoryProvider(fn) inventoryProvider = fn end
 
 function ItemRequirement.getInventoryProvider() return inventoryProvider end
 
-function ItemRequirement:init(name, ids, quantity)
-  ItemRequirement.super.init(self, name or "")
+---@generic T
+---@param self T
+---@param name string
+---@param ids integer[]
+---@param quantity integer?
+function ItemRequirement:new(name, ids, quantity)
+  local i = Requirement.new(self, name)
+
   if type(ids) == "table" then
-    self.ids = ids
+    i.ids = ids
   else
-    self.ids = { ids }
+    i.ids = { ids }
   end
-  self.qty = quantity or 1
-  self.notConsumed = false
-  self.equippedOnly = false
-  self.tooltip = nil
-  self._indeterminate = false
+  i.qty = quantity or 1
+  i.notConsumed = false
+  i.equippedOnly = false
+  i.tooltip = nil
+  i._indeterminate = false
+
+  return i
 end
 
 function ItemRequirement:addAlternates(...)
@@ -129,7 +135,7 @@ function ItemRequirement:setTooltip(t)
 end
 
 function ItemRequirement:quantity(n)
-  local copy = ItemRequirement.new(self.text, { unpack(self.ids) }, n)
+  local copy = ItemRequirement:new(self.text, { unpack(self.ids) }, n)
   copy.notConsumed = self.notConsumed
   copy.equippedOnly = self.equippedOnly
   copy.tooltip = self.tooltip

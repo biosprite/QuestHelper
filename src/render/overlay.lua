@@ -1,10 +1,10 @@
 -- World overlay renderer.
 local Class = require("src/class")
 
----@class (exact) Overlay
+---@class Overlay
 ---@field new fun(...): Overlay
 ---@field layer ui.Layer?
----@field markers any[]
+---@field markerCanvas ui.Canvas?
 ---@field arrows any[]
 ---@field labels any[]
 ---@field itemIcons any[]
@@ -42,7 +42,6 @@ local ITEM_ICON_PX = 30
 
 function Overlay:init()
   self.layer = nil
-  self.markers = {}
   self.arrows = {}
   self.labels = {}
   self.itemIcons = {}
@@ -89,67 +88,46 @@ end
 
 function Overlay:ensureLayer()
   if self.layer or self.disabled then return self.layer ~= nil end
-  local ok, err = pcall(function()
-    local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
-    if not parent then error("game area component not loaded") end
-    self.gameAreaW, self.gameAreaH = parent.width, parent.height
-    self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
+  -- GAME_AREA since we want the overlay to be actually in game
+  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
+  if not parent then error("game area component not loaded") end
+  self.gameAreaW, self.gameAreaH = parent.width, parent.height
+  self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
 
-    self.layer:SetPos(0, 0)
-    self.layer:SetSize(0, 0, 1.0, 1.0)
-    for i = 1, POOL_SIZE do
-      local m = ui.Rectangle.new(self.layer)
-      m:SetSize(MARKER_PX, MARKER_PX)
+  self.layer:SetPos(0, 0)
+  self.layer:SetSize(0, 0, 1.0, 1.0)
+  local m = ui.Canvas.new(self.layer)
+  m:SetSize(0, 0, 1, 1)
+  self.markerCanvas = m
+  m:Clear()
 
-      pcall(function() m.fill = true end)
-      m.colour = Vector4.new(1.0, 1.0, 0.0, 0.5)
-      m.hidden = true
-      self.markers[i] = m
-    end
-
-    local arrowRes = nil
-    pcall(function() arrowRes = Plugin.resources.questarrow end)
-    if arrowRes == nil then pcall(function() arrowRes = Plugin.resources.images.questarrow end) end
-    if log then
-      local keys = {}
-      pcall(function()
-        for k in pairs(Plugin.resources) do
-          keys[#keys + 1] = tostring(k)
-        end
-      end)
-      log("[arrowdbg] questarrow present=" .. tostring(arrowRes ~= nil) .. " | Plugin.resources keys: " .. table.concat(keys, ","))
-    end
-    for i = 1, POOL_SIZE do
-      local a = ui.Sprite.new(self.layer)
-      a:SetSize(ARROW_W, ARROW_H)
-      if arrowRes ~= nil then pcall(function() a.sprite = arrowRes end) end
-      a.hidden = true
-      self.arrows[i] = a
-    end
-
-    for i = 1, POOL_SIZE do
-      local t = ui.Text.new(self.layer)
-      t:SetSize(90, 14)
-      pcall(function() t.font = id.Font.MUSEO_SANS_15PT_REGULAR end)
-      pcall(function() t.clickthrough = true end)
-      t.hidden = true
-      self.labels[i] = t
-    end
-
-    for i = 1, POOL_SIZE do
-      local s = ui.Sprite.new(self.layer)
-      s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
-      pcall(function() s.clickthrough = true end)
-      s.hidden = true
-      self.itemIcons[i] = s
-    end
-    pcall(function() self.layer:MoveToFront() end)
-  end)
-  if not ok then
-    self.disabled = true
-    self:warnOnce(err)
-    return false
+  local arrowRes = Plugin.resources.questarrow
+  for i = 1, POOL_SIZE do
+    local a = ui.Sprite.new(self.layer)
+    a:SetSize(ARROW_W, ARROW_H)
+    a.sprite = arrowRes
+    a.hidden = true
+    self.arrows[i] = a
   end
+
+  for i = 1, POOL_SIZE do
+    local t = ui.Text.new(self.layer)
+    t:SetSize(90, 14)
+    t.font = id.Font.MUSEO_SANS_15PT_REGULAR
+    t.clickthrough = true
+    t.hidden = true
+    self.labels[i] = t
+  end
+
+  for i = 1, POOL_SIZE do
+    local s = ui.Sprite.new(self.layer)
+    s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
+    s.clickthrough = true
+    s.hidden = true
+    self.itemIcons[i] = s
+  end
+  self.layer:MoveToFront()
+
   return true
 end
 
@@ -164,12 +142,7 @@ function Overlay:beginFrame(dt)
   self.boxAlpha = 0.28 + 0.42 * p
   self.arrowAlpha = 0.40 + 0.60 * p
   self.bobY = math.sin(self.time * 3) * 6
-end
-
-function Overlay:nextMarker()
-  if not self:ensureLayer() then return nil end
-  self.index = self.index + 1
-  return self.markers[self.index]
+  if self.markerCanvas then self.markerCanvas:Clear() end
 end
 
 function Overlay:nextArrow()
@@ -225,7 +198,7 @@ function Overlay:drawDistanceLabel(x, y, targetCoord)
   local lx = x + MARKER_PX / 2 + 4
   if w > 0 and lx > w - 96 then lx = x - MARKER_PX / 2 - 94 end
   t:SetPos(lx, y - 7)
-  pcall(function() t.content = "<col=00FFFF>" .. d .. " tiles</col>" end)
+  t.content = "<col=00FFFF>" .. d .. " tiles</col>"
   t.hidden = false
 end
 
@@ -238,7 +211,7 @@ function Overlay:drawArrow(coord)
     return false
   end
   arrow:SetPos(p.x - ARROW_W / 2, p.y - ARROW_H - (self.bobY or 0))
-  pcall(function() arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0) end)
+  arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
   arrow.hidden = false
   return true
 end
@@ -248,34 +221,40 @@ local function rgb(c)
   return c[1], c[2], c[3]
 end
 
+---@param coord CoordGrid
+---@param colour { r: number, g: number, b: number}?
 function Overlay:markTile(coord, colour)
-  if coord == nil then return end
+  if not coord then return end
   local built = self:ensureLayer()
-  local ok, screen = pcall(ScreenConvert.CoordGridToScreen, coord, 0)
-  if not self._diag and log then
-    self._diag = true
-    log(
-      string.format(
-        "[overlaydbg] built=%s proj_ok=%s screen=%s gameArea=%sx%s",
-        tostring(built),
-        tostring(ok),
-        (ok and screen) and (math.floor(screen.x) .. "," .. math.floor(screen.y)) or "nil",
-        tostring(self.gameAreaW),
-        tostring(self.gameAreaH)
-      )
-    )
-  end
   if not built then return end
-  local marker = self:nextMarker()
-  if marker == nil then return end
-  if not ok or screen == nil then
-    marker.hidden = true
-    return
-  end
+
+  local fineMid = coord:ToCoordFine(true)
+  local fineBL = CoordFine.new(fineMid)
+  local fineBR = CoordFine.new(fineMid)
+  local fineTL = CoordFine.new(fineMid)
+  local fineTR = CoordFine.new(fineMid)
+
+  fineBL.position = fineBL.position + Vector3.new(-255.0, 0.0, -255.0)
+  fineBR.position = fineBR.position + Vector3.new(255.0, 0.0, -255.0)
+  fineTL.position = fineTL.position + Vector3.new(-255.0, 0.0, 255.0)
+  fineTR.position = fineTR.position + Vector3.new(255.0, 0.0, 255.0)
+  local posBL = ScreenConvert.CoordFineToScreen(fineBL, 0)
+  local posBR = ScreenConvert.CoordFineToScreen(fineBR, 0)
+  local posTL = ScreenConvert.CoordFineToScreen(fineTL, 0)
+  local posTR = ScreenConvert.CoordFineToScreen(fineTR, 0)
+
   local cr, cg, cb = rgb(colour)
-  pcall(function() marker.colour = Vector4.new(cr, cg, cb, self.boxAlpha or 0.5) end)
-  marker:SetPos(screen.x - MARKER_PX / 2, screen.y - MARKER_PX / 2)
-  marker.hidden = false
+  local col = Vector4.new(cr, cg, cb, 1)
+
+  if posBL ~= nil and posBR ~= nil and posTL ~= nil and posTR ~= nil then
+    self.markerCanvas:AddLine(posBL.x, posBL.y, posBR.x, posBR.y, 2, col)
+    self.markerCanvas:AddLine(posBL.x, posBL.y, posTL.x, posTL.y, 2, col)
+    self.markerCanvas:AddLine(posTL.x, posTL.y, posTR.x, posTR.y, 2, col)
+    self.markerCanvas:AddLine(posTR.x, posTR.y, posBR.x, posBR.y, 2, col)
+
+    self.markerCanvas:AddTriangle(posBL.x + 2, posBL.y - 2, posTL.x + 2, posTL.y + 2, posTR.x - 2, posTR.y + 2, 0x00000060)
+    self.markerCanvas:AddTriangle(posBL.x + 2, posBL.y - 2, posBR.x - 2, posBR.y - 2, posTR.x - 2, posTR.y + 2, 0x00000060)
+  end
 end
 
 function Overlay:markEntity(entity, colour)
@@ -301,45 +280,34 @@ function Overlay:probeLog(coord, ok, screen)
 end
 
 function Overlay:markTarget(coord, colour)
-  if coord == nil then return end
+  if not coord then return end
   if not self:ensureLayer() then return end
+
   local cr, cg, cb = rgb(colour)
-  local ok, screen = pcall(ScreenConvert.CoordGridToScreen, coord, 0)
-  self:probeLog(coord, ok, screen)
-  local marker = self:nextMarker()
-  if marker == nil then return end
+  local screen = ScreenConvert.CoordGridToScreen(coord, 0)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
   local m = 24
   local edgeAlpha = 0.55 + 0.35 * ((self.boxAlpha or 0.5) - 0.28) / 0.42
 
-  if not ok or screen == nil then
+  if not screen then
     local ex, ey = self:farTargetEdge(coord, w, h, m)
-    if ex == nil then
-      marker.hidden = true
-      return
-    end
-    pcall(function() marker.colour = Vector4.new(cr, cg, cb, edgeAlpha) end)
-    marker:SetPos(ex - MARKER_PX / 2, ey - MARKER_PX / 2)
-    marker.hidden = false
     self:drawDistanceLabel(ex, ey, coord)
     return
   end
 
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen then
-    pcall(function() marker.colour = Vector4.new(cr, cg, cb, self.boxAlpha or 0.5) end)
-    marker:SetPos(screen.x - MARKER_PX / 2, screen.y - MARKER_PX / 2)
+    self:markTile(coord, colour)
     self:drawArrow(coord)
     self:drawItemIcon(screen)
   else
     local cx = (w > 0) and math.max(m, math.min(w - m, screen.x)) or screen.x
     local cy = (h > 0) and math.max(m, math.min(h - m, screen.y)) or screen.y
     pcall(function() marker.colour = Vector4.new(cr, cg, cb, edgeAlpha) end)
-    marker:SetPos(cx - MARKER_PX / 2, cy - MARKER_PX / 2)
+    -- marker:SetPos(cx - MARKER_PX / 2, cy - MARKER_PX / 2)
     self:drawDistanceLabel(cx, cy, coord)
   end
-  marker.hidden = false
 end
 
 function Overlay:farTargetEdge(coord, w, h, m)
@@ -361,10 +329,8 @@ function Overlay:farTargetEdge(coord, w, h, m)
 end
 
 function Overlay:endFrame()
-  for i = self.index + 1, POOL_SIZE do
-    local m = self.markers[i]
-    if m then m.hidden = true end
-  end
+  if self.markerCanvas then self.markerCanvas:Clear() end
+
   for i = self.arrowIndex + 1, POOL_SIZE do
     local a = self.arrows[i]
     if a then a.hidden = true end

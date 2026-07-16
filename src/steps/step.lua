@@ -1,20 +1,29 @@
--- Base Step.
-local Class = require("src/class")
-
 ---@class Step
----@field new fun(helper: Helper, text: string): Step
-local Step = Class()
+---@field helper Helper
+---@field text string
+---@field coord CoordGrid? -- Never set on the base class, just here to satisfy types
+---@field requirements Requirement[]
+---@field recommended Requirement[]
+---@field dialogSteps Step[]
+---@field substeps Step[]
+local Step = {}
+Step.__index = Step
 
-function Step:init(helper, text)
-  self.helper = helper
-  self.text = type(text) == "table" and text or { text or "" }
-  self.requirements = {}
-  self.recommended = {}
-  self.dialogSteps = {}
-  self.substeps = {}
-  self.iconItemId = nil
-  self.conditionToHide = nil
-  self.id = nil
+---@generic T
+---@param self T
+---@param helper Helper
+---@param text string?
+---@return T
+function Step:new(helper, text)
+  local s = setmetatable({}, { __index = self })
+
+  s.helper = helper
+  s.text = text or ""
+  s.requirements = {}
+  s.recommended = {}
+  s.dialogSteps = {}
+  s.substeps = {}
+  return s
 end
 
 function Step:refresh() end
@@ -81,13 +90,13 @@ function Step:setTalkerName(name)
   self._talkerName = name
   return self
 end
-function Step:setExpectedPreviousLine(...) return self end
+function Step:setExpectedPreviousLine() return self end
 function Step:addTeleport(...)
   self._teleports = { ... }
   return self
 end
-function Step:puzzleWrapStep(...) return self end
-function Step:puzzleWrapStepWithDefaultText(...) return self end
+function Step:puzzleWrapStep() return self end
+function Step:puzzleWrapStepWithDefaultText() return self end
 function Step:setLinePoints(...)
   self._linePoints = { ... }
   return self
@@ -206,18 +215,18 @@ function Step:getActiveStep() return self end
 ---@param _ Overlay
 function Step:render(_) end
 
-function Step:getText() return self.text end
+function Step:getText() return { self.text } end
 
-local function isBuilder(k)
-  return type(k) == "string" and (k:match("^set") or k:match("^add") or k:match("^with") or k:match("^hide") or k:match("^show"))
-end
-setmetatable(Step, {
-  __index = function(_, k)
-    if isBuilder(k) then
-      return function(self) return self end
-    end
-    return nil
-  end,
-})
+-- local function isBuilder(k)
+--   return type(k) == "string" and (k:match("^set") or k:match("^add") or k:match("^with") or k:match("^hide") or k:match("^show"))
+-- end
+-- setmetatable(Step, {
+--   __index = function(_, k)
+--     if isBuilder(k) then
+--       return function(self) return self end
+--     end
+--     return nil
+--   end,
+-- })
 
 return Step

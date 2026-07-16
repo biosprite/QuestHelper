@@ -2,7 +2,6 @@
 
 -- Disable all vars, meaning steps will not be automatically advancing
 VARS_DISABLED = false
-PersistentDB:Clear()
 
 -- TODO: not sure
 VARCLIENT_VALUE_ENABLED = true
@@ -27,23 +26,25 @@ manager:register("quest", {
   implementation = "class",
 })
 
+manager:registerTableQuests(require("src/data/questroster"))
+
 local Containers = require("src/game/containers")
 Containers.backpack:setInterfaceId(1473)
 Containers.backpack:save()
 Containers.toolbelt:setInterfaceId(1944)
 Containers.toolbelt:save()
 
-if manager.debug then
-  local _log = log
-  log = function(...)
-    _log(...)
-    local parts = {}
-    for i = 1, select("#", ...) do
-      parts[i] = tostring((select(i, ...)))
-    end
-    pcall(function() manager.console:capture(table.concat(parts, " ")) end)
-  end
-end
+-- if manager.debug then
+--   local _log = log
+--   log = function(...)
+--     _log(...)
+--     local parts = {}
+--     for i = 1, select("#", ...) do
+--       parts[i] = tostring((select(i, ...)))
+--     end
+--     pcall(function() manager.console:capture(table.concat(parts, " ")) end)
+--   end
+-- end
 
 manager:start()
 

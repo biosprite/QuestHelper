@@ -1,10 +1,11 @@
 -- DetailedQuestStep: a step with a world location to highlight.
-local Class = require("src/class")
 local Step = require("src/steps/step")
 
----@class DetailedQuestStep: Step
----@field super Step
-local DetailedQuestStep = Class(Step)
+---@class DetailedStep: Step
+---@field coord CoordGrid?
+---@field tileMarkers any[]?
+local DetailedStep = setmetatable({}, { __index = Step })
+DetailedStep.__index = DetailedStep
 
 local function isRequirement(x) return type(x) == "table" and (type(x.check) == "function" or type(x.getDisplayText) == "function") end
 
@@ -20,42 +21,51 @@ local function appendRequirements(dst, list)
   end
 end
 
-function DetailedQuestStep:init(helper, a, b, ...)
+---@generic T
+---@param self T
+---@param helper Helper
+---@param a string
+---@param b any
+---@param ... unknown
+---@return T
+function DetailedStep:new(helper, a, b, ...)
   local coord, text, reqs
   if type(a) == "string" then
-    coord, text, reqs = nil, a, { b, ... }
+    text, coord, reqs = a, b, { ... }
   else
-    coord, text, reqs = a, b, { ... }
+    --TODO:?
+    text, coord, reqs = a, b, { ... }
   end
-  DetailedQuestStep.super:init(helper, text)
-  self.coord = coord
-  appendRequirements(self.requirements, reqs)
-  self.tileMarkers = {}
+  local s = Step.new(self, helper, text)
+  s.coord = coord
+  appendRequirements(s.requirements, reqs)
+  s.tileMarkers = {}
+  return s
 end
 
-function DetailedQuestStep:addRequirement(req)
+function DetailedStep:addRequirement(req)
   appendRequirements(self.requirements, { req })
   return self
 end
 
-function DetailedQuestStep:addItemRequirements(reqs)
+function DetailedStep:addItemRequirements(reqs)
   appendRequirements(self.requirements, reqs)
   return self
 end
 
-function DetailedQuestStep:addTileMarker(coord)
+function DetailedStep:addTileMarker(coord)
   self.tileMarkers[#self.tileMarkers + 1] = coord
   return self
 end
 
-function DetailedQuestStep:addTileMarkers(...)
+function DetailedStep:addTileMarkers(...)
   for _, c in ipairs({ ... }) do
     self:addTileMarker(c)
   end
   return self
 end
 
-function DetailedQuestStep:setWorldPoint(coord)
+function DetailedStep:setWorldPoint(coord)
   self.coord = coord
   return self
 end
@@ -66,7 +76,7 @@ local function safe(fn)
 end
 
 local GROUND_ITEM_RADIUS = 30
-function DetailedQuestStep:groundItemTile()
+function DetailedStep:groundItemTile()
   if self.coord == nil or self.locIds ~= nil or self.npcIds ~= nil then return nil end
   if type(ObjStackList) ~= "table" then return nil end
   local lvl = self.coord.level or 0
@@ -110,11 +120,11 @@ function DetailedQuestStep:groundItemTile()
   return best
 end
 
-function DetailedQuestStep:render(overlay)
+function DetailedStep:render(overlay)
   if self.coord then overlay:markTarget(self:groundItemTile() or self.coord) end
   for _, c in ipairs(self.tileMarkers) do
     overlay:markTarget(c)
   end
 end
 
-return DetailedQuestStep
+return DetailedStep

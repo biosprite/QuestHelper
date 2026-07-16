@@ -1,16 +1,22 @@
-local Class = require("src/class")
 local Section = require("src/section")
 
 ---@class Helper
----@field new fun(...): Helper
 ---@field name string
----@field topStep Step The active root step. This step can have children (leafs), e.g. with conditional steps
+---@field topStep Step? The active root step. This step can have children (leafs), e.g. with conditional steps
 ---@field steps Step[]
-local Helper = Class()
+local Helper = {}
+Helper.__index = Helper
 
-function Helper:init()
-  self.steps = {}
-  self.name = "Helper"
+---@generic T
+---@param self T
+---@param name any
+---@return T
+function Helper:new(name)
+  local h = setmetatable({}, self)
+  h.steps = {}
+  h.name = name
+
+  return h
 end
 
 ---@return boolean
@@ -18,6 +24,17 @@ function Helper:start() return true end
 function Helper:stop() end
 function Helper:advance(_) end
 function Helper:tick() end
+
+---@return Requirement[]
+function Helper:getGeneralRequirements() return {} end
+---@return ItemRequirement[]
+function Helper:getRequiredItems() return {} end
+---@return ItemRequirement[]
+function Helper:getRecommendedItems() return {} end
+---@return Requirement[]
+function Helper:getCombatRequirements() return {} end
+---@return Reward[]
+function Helper:getRewards() return {} end
 
 function Helper:getCurrentLeaf()
   if not self.topStep then return nil end
@@ -31,23 +48,20 @@ function Helper:render(overlay)
 end
 
 function Helper:getSections()
-  local arr = {}
+  local ordered = {}
   local keys = {}
 
-  -- Collect all keys from self.steps
   for k in pairs(self.steps) do
     table.insert(keys, k)
   end
 
-  -- Sort keys numerically (ascending order)
   table.sort(keys)
 
-  -- Insert values in order of sorted keys
   for _, k in ipairs(keys) do
-    table.insert(arr, self.steps[k])
+    ordered[#ordered + 1] = self.steps[k]
   end
 
-  return { Section.new("Walkthrough", arr, {}, {}) }
+  return { Section:new("Walkthrough", ordered, {}, {}) }
 end
 
 return Helper

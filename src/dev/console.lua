@@ -58,7 +58,7 @@ function Console:ensureBuilt()
   if self.built then return true end
   if self.disabled then return false end
   local ok, err = pcall(function()
-    local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
+    local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP)
     if parent == nil then error("game area component not loaded") end
     self.container = ui.GroupBox.new(parent --[[@as ui.ComponentCollection]])
     pcall(function() self.container.stylesheetID = id.StyleSheet.GROUPBOX_CONTENT_PANEL end)

@@ -3,8 +3,6 @@ local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
 ---@class (exact) ChatMessageRequirement: Requirement
----@field new fun(...): ChatMessageRequirement
----@field super Requirement
 ---@field substring string
 ---@field substrings string[]
 ---@field chatTypes string[]
@@ -12,19 +10,26 @@ local Requirement = require("src/requirements/requirement")
 ---@field Dialog fun(...): ChatMessageRequirement
 ---@field private _ref string
 ---@field private _allowMesbox boolean?
-local ChatMessageRequirement = Class(Requirement)
+local ChatMessageRequirement = setmetatable({}, Requirement)
 
-function ChatMessageRequirement:init(substring, chatTypes, text)
+---@generic T
+---@param self T
+---@param substring string | string[]
+---@param chatTypes any[]
+---@param text string
+function ChatMessageRequirement:new(substring, chatTypes, text)
   local subs = (type(substring) == "table") and substring or { substring }
 
-  self.substrings = {}
+  local c = Requirement.new(self, text or substring)
+
+  c.substrings = {}
   for i, s in ipairs(subs) do
-    self.substrings[i] = tostring(s or "")
+    c.substrings[i] = tostring(s or "")
   end
-  self.substring = self.substrings[1] or ""
-  ChatMessageRequirement.super.init(self, text or self.substring)
-  self.chatTypes = chatTypes
-  self.seen = false
+
+  c.substring = c.substrings[1] or ""
+  c.chatTypes = chatTypes
+  c.seen = false
 end
 
 function ChatMessageRequirement:matchesType(chatType)
@@ -66,7 +71,7 @@ function ChatMessageRequirement:check() return self.seen end
 local function DialogRequirement(...)
   local texts = { ... }
   if #texts == 1 and type(texts[1]) == "table" then texts = texts[1] end
-  return ChatMessageRequirement.new(texts, { 116, 0 }, texts[1])
+  return ChatMessageRequirement:new(texts, { 116, 0 }, texts[1])
 end
 
 ChatMessageRequirement.Dialog = DialogRequirement

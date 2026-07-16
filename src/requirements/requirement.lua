@@ -1,7 +1,7 @@
 -- Base Requirement type.
 local Class = require("src/class")
 
----@class (exact) Requirement
+---@class Requirement
 ---@field text string
 ---@field tooltip string
 ---@field conditionToHide any?
@@ -11,13 +11,20 @@ local Class = require("src/class")
 ---@field private _talkerName string?
 ---@field private _showConds any[]? -- TODO: figure these out
 ---@field private _hideConds any[]?
-local Requirement = Class()
+local Requirement = {}
+Requirement.__index = Requirement
 
-function Requirement:init(text)
-  self.text = text or ""
+---@generic T
+---@param self T
+---@param text string
+---@return T
+function Requirement:new(text)
+  local r = setmetatable({}, self)
+  r.text = text or ""
 
-  self.conditionToHide = nil
-  self.considerForFilter = true
+  r.conditionToHide = nil
+  r.considerForFilter = true
+  return r
 end
 
 function Requirement:register(_) end
