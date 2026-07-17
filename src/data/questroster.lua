@@ -94,7 +94,7 @@ return {
     name = "Animal Magnetism",
     implementation = "table",
     path = "quests/animalmagnetism",
-    configName = "ANMA_BASE_1",
+    configName = "ANIMAL_MAGNETISM",
   },
   {
     name = "Another Slice Of Ham",
@@ -160,7 +160,7 @@ return {
     name = "Beneath Scabaras' Sands",
     implementation = "table",
     path = "quests/beneathscabarassands",
-    configName = "QUEST_DESERT_DEALING_WITH_SCABARASARAS_MAIN",
+    configName = "DEALING_WITH_SCABARAS",
   },
   {
     name = "Benedict's World Tour (miniquest)",

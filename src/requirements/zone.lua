@@ -1,16 +1,18 @@
 -- Zone presence requirement.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) ZoneRequirement: Requirement
----@field super Requirement
----@field new fun(...): ZoneRequirement
+---@class ZoneRequirement: Requirement
 ---@field zones Zone[]
 ---@field zone Zone
 ---@field checkNotIn boolean
-local ZoneRequirement = Class(Requirement)
+local ZoneRequirement = setmetatable({}, Requirement)
+ZoneRequirement.__index = ZoneRequirement
 
-function ZoneRequirement:init(...)
+---@generic T
+---@param self T
+---@param ... unknown
+---@return T
+function ZoneRequirement:new(...)
   local zones, checkNotIn, text = {}, false, nil
   for i = 1, select("#", ...) do
     local a = select(i, ...)
@@ -22,10 +24,13 @@ function ZoneRequirement:init(...)
       text = a
     end
   end
-  ZoneRequirement.super.init(self, text or "")
-  self.zones = zones
-  self.zone = zones[1]
-  self.checkNotIn = checkNotIn
+
+  local z = Requirement.new(self, text or "")
+  z.zones = zones
+  z.zone = zones[1]
+  z.checkNotIn = checkNotIn
+
+  return z
 end
 
 function ZoneRequirement:playerCoord()

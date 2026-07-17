@@ -1,7 +1,7 @@
 ---@class Step
 ---@field helper Helper
 ---@field text string
----@field coord CoordGrid? -- Never set on the base class, just here to satisfy types
+---@field coord CoordGrid? -- TODO: Never set on the base class, just here to satisfy types
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field dialogSteps Step[]

@@ -27,6 +27,8 @@ function Helper:tick() end
 
 ---@return Requirement[]
 function Helper:getGeneralRequirements() return {} end
+---@return Requirement[]
+function Helper:getSkillRequirements() return {} end
 ---@return ItemRequirement[]
 function Helper:getRequiredItems() return {} end
 ---@return ItemRequirement[]
@@ -35,6 +37,8 @@ function Helper:getRecommendedItems() return {} end
 function Helper:getCombatRequirements() return {} end
 ---@return Reward[]
 function Helper:getRewards() return {} end
+---@return boolean
+function Helper:isComplete() return false end
 
 function Helper:getCurrentLeaf()
   if not self.topStep then return nil end

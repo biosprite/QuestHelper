@@ -1,20 +1,33 @@
 -- Variable (varbit / varplayer) requirement.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
-local VarCache = require("src/game/varcache")
 
----@class (exact) VarRequirement: Requirement
----@field super Requirement
----@field new fun(...): VarRequirement
----@field getter fun(...): any
----@field value integer | string
----@field op string
----@field varName string?
+---@alias VarOP
+---|">="
+---| ">"
+---| "<="
+---| "<"
+---| "=="
+---| "~="
+
+---@class VarRequirement: Requirement
+---@field wanted integer | string?
+---@field op VarOP?
+---@field configName string?
+---@field baseVarConfigName string?  It's possible that the given var is a varbit, hence we must store the basevar too
+---@field bitMask integer?  In case a varbit was given
+---@field bitShift integer? In case a varbit was given
+---@field value integer | string?
 ---@field bit integer?
-local VarRequirement = Class(Requirement)
+---@field type string?
+local VarRequirement = setmetatable({}, Requirement)
+VarRequirement.__index = VarRequirement
 
+---@param actual string | integer
+---@param expected string | integer
+---@param op VarOP
+---@return boolean
 local function compare(actual, expected, op)
-  if actual == nil then return false end
+  if not actual then return false end
   if op == ">=" then
     return actual >= expected
   elseif op == ">" then
@@ -30,46 +43,87 @@ local function compare(actual, expected, op)
   end
 end
 
-function VarRequirement:init(getter, value, op, text)
-  VarRequirement.super.init(self, text or "")
-  self.getter = getter
-  self.value = value or 0
-  self.op = op or "=="
-end
+---Calculate the shift of a bitmask
+---@param mask integer
+---@return integer
+local function shift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
 
-function VarRequirement:check()
-  local ok, v = pcall(self.getter)
-  if not ok then return false end
-  return compare(v, self.value, self.op)
-end
+---@generic T
+---@param self T
+---@param wanted string | integer? The expected value
+---@param type "VarPlayer" | "VarClient"
+---@param op VarOP?
+---@param configName string?
+---@param text string?
+---@return T
+function VarRequirement:new(configName, wanted, op, type, text)
+  local r = Requirement.new(self, text or "")
 
-function VarRequirement.fromVarType(varType, value, op, text)
-  return VarRequirement.new(function() return varType.value end, value, op, text)
-end
+  type = type or "VarPlayer"
+  r.type = type
+  r.value = wanted or 0
+  r.op = op or "=="
+  r.configName = configName
 
-local function readPlayer(name) return VarCache.valueByName(name) end
+  if configName then
+    local typed = var[type]
+    if not typed then return r end
 
-function VarRequirement.player(name, value, op, text)
-  local r = VarRequirement.new(function() return readPlayer(name) end, value, op, text)
-  r.varName = name
+    local v = typed[configName]
+    if not v then return r end
+
+    r.value = v.value
+
+    if v.isVarBit then
+      r.baseVarConfigName = v.baseVar and v.baseVar.configName
+      r.bitMask = v.varBitMask
+      r.bitShift = shift(r.bitMask)
+    end
+  end
+
   return r
 end
 
-function VarRequirement.playerBit(name, bit, isSet, text)
-  local r = VarRequirement.new(function()
-    local v = readPlayer(name)
-    if v == nil then return nil end
-    local on = (math.floor(v / (2 ^ bit)) % 2) == 1
-    return on and 1 or 0
-  end, (isSet ~= false) and 1 or 0, "==", text)
+function VarRequirement:register(ref)
+  if not self.configName then return end
 
-  r.varName = name
-  r.bit = bit
+  Event.VarTransmit.Subscribe(ref, function(e)
+    if e.var.configName == self.configName then
+      self.value = e.newValue
+      return
+    end
+
+    if not self.baseVarConfigName or e.var.configName ~= self.baseVarConfigName then return end
+    -- we have the basevar, just need to translate it to the varbit
+
+    local val = (e.newValue & self.bitMask) >> self.bitShift
+    self.value = val
+  end)
+end
+
+function VarRequirement:unregister(ref)
+  if not self.configName then return end
+
+  Event.VarTransmit.Unsubscribe(ref)
+end
+
+function VarRequirement:check() return compare(self.value, self.wanted, self.op) end
+
+---@param varType VarType
+---@param value string | integer
+---@param op VarOP
+---@param text string
+---@return VarRequirement
+function VarRequirement:fromVarType(varType, value, op, text)
+  local cfg = varType and varType.configName or nil
+  return VarRequirement:new(cfg, value, op, text)
+end
+
+function VarRequirement:player(configName, wanted, op, text)
+  local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
   return r
 end
 
-function VarRequirement.client(name, value, op, text)
-  return VarRequirement.new(function() return VarCache.clientValue(name) end, value, op, text)
-end
+function VarRequirement:client(configName, wanted, op, text) return VarRequirement:new(configName, wanted, op, "VarClient", text) end
 
 return VarRequirement

@@ -1,5 +1,4 @@
 -- Free-inventory-slot requirement: passes when the backpack has at least N empty slots.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
 local BACKPACK_SLOTS = 28
@@ -7,15 +6,21 @@ local BACKPACK_SLOTS = 28
 ---@class (exact) FreeInventorySlotRequirement: Requirement
 ---@field needed integer
 ---@field super Requirement
-local FreeInventorySlotRequirement = Class(Requirement)
-require("src/requirements/tolerant").apply(FreeInventorySlotRequirement, Requirement)
+local FreeInventorySlotRequirement = setmetatable({}, Requirement)
+FreeInventorySlotRequirement.__index = FreeInventorySlotRequirement
 
 local occupiedProvider = function() return nil end
 function FreeInventorySlotRequirement.setBackpackProvider(fn) occupiedProvider = fn end
 
-function FreeInventorySlotRequirement:init(n)
-  FreeInventorySlotRequirement.super.init(self, tostring(n or 0) .. " free inventory slots")
-  self.needed = tonumber(n) or 0
+---@generic T
+---@param self T
+---@param n integer
+---@return T
+function FreeInventorySlotRequirement:new(n)
+  local f = Requirement.new(self, tostring(n or 0) .. " free inventory slots")
+  f.needed = tonumber(n) or 0
+
+  return f
 end
 
 local function free()

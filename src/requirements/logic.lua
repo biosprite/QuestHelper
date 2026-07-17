@@ -1,28 +1,42 @@
 -- Logic combinators for Requirements.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) Composite: Requirement
----@field super Requirement
----@field new fun(...): Composite
----@field logic any -- TODO: types
----@field label any
----@field parts any
----@field latch boolean
+---@alias LogicType
+---| "AND"
+---| "OR"
+---| "NOR"
+---| "NAND"
+
+---@class Composite: Requirement
+---@field logic LogicType
+---@field label string
+---@field parts Requirement[]
+---@field latch boolean If set, will remember the requirement result (one time pass)
 ---@field passed boolean
-local Composite = Class(Requirement)
+local Composite = {} -- metatable is set at the bottom
+Composite.__index = Composite
 
-function Composite:init(logic, parts, latch)
+---@generic T
+---@param self T
+---@param logic string
+---@param parts any
+---@param latch any
+---@return T
+function Composite:new(logic, parts, latch)
   parts = parts or {}
-
   local label
+  --TODO: fix up name & parts types
   if type(parts[1]) == "string" then label = table.remove(parts, 1) end
-  Composite.super.init(self, label or "")
-  self.logic = logic
-  self.label = label
-  self.parts = parts
-  self.latch = latch or false
-  self.passed = false
+
+  local c = Requirement.new(self, label or "")
+
+  c.logic = logic
+  c.label = label
+  c.parts = parts
+  c.latch = latch or false
+  c.passed = false
+
+  return c
 end
 
 local function countPasses(parts)
@@ -73,20 +87,20 @@ local Logic = {}
 
 local function collect(...)
   local n = select("#", ...)
-  if n == 1 and type((...)) == "table" and (...).check == nil then return (...) end
+  if n == 1 and type((...)) == "table" and not (...).check then return (...) end
   return { ... }
 end
 
-function Logic.and_(...) return Composite.new("AND", collect(...)) end
-function Logic.or_(...) return Composite.new("OR", collect(...)) end
-function Logic.nor_(...) return Composite.new("NOR", collect(...)) end
-function Logic.nand_(...) return Composite.new("NAND", collect(...)) end
-function Logic.not_(r) return Composite.new("NOR", { r }) end
+function Logic.and_(...) return Composite:new("AND", collect(...)) end
+function Logic.or_(...) return Composite:new("OR", collect(...)) end
+function Logic.nor_(...) return Composite:new("NOR", collect(...)) end
+function Logic.nand_(...) return Composite:new("NAND", collect(...)) end
+function Logic.not_(r) return Composite:new("NOR", { r }) end
 
-function Logic.once_and_(...) return Composite.new("AND", collect(...), true) end
-function Logic.once_or_(...) return Composite.new("OR", collect(...), true) end
-function Logic.once_nor_(...) return Composite.new("NOR", collect(...), true) end
-function Logic.once_nand_(...) return Composite.new("NAND", collect(...), true) end
+function Logic.once_and_(...) return Composite:new("AND", collect(...), true) end
+function Logic.once_or_(...) return Composite:new("OR", collect(...), true) end
+function Logic.once_nor_(...) return Composite:new("NOR", collect(...), true) end
+function Logic.once_nand_(...) return Composite:new("NAND", collect(...), true) end
 
 local function isBuilder(k)
   return type(k) == "string"
@@ -110,7 +124,7 @@ end
 setmetatable(Composite, {
   __index = function(_, k)
     local v = Requirement[k]
-    if v ~= nil then return v end
+    if not v then return v end
     if isBuilder(k) then
       return function(self) return self end
     end

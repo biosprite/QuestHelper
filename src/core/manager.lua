@@ -1,6 +1,6 @@
 -- QuestManager: top-level controller wiring quests to client events.
-local Class = require("src/class")
 local Console = require("src/dev/console")
+local FreeInvSlot = require("src/requirements/freeinvslot")
 local InvFinder = require("src/dev/invfinder")
 local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
@@ -13,8 +13,7 @@ local ItemReq = require("src/requirements/item")
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
 
----@class (exact) Manager
----@field new fun(): Manager
+---@class Manager
 ---@field entries table<EntryType, Entry[]>
 ---@field activeHelper Helper?
 ---@field started boolean
@@ -25,29 +24,35 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field sidebar Sidebar
 ---@field console Console
 ---@field debug boolean
----@field loaders table<ImplementationType, any>
+---@field loaders table<ImplementationType, Helper>
 ---
 ---@field private _dwellTile any?
 ---@field private _dwellHeld number
 ---@field private _dwellSeen any[]
 ---@field private _dwellCount number
-local Manager = Class()
+local Manager = {}
+Manager.__index = Manager
 
-function Manager:init()
-  self.entries = {}
-  self.activeHelper = nil
-  self.started = false
-  self.overlay = Overlay.new()
+---@generic T
+---@param self T
+---@return T
+function Manager:new()
+  local m = setmetatable({}, self)
 
-  self.widget = WidgetHighlight.new()
+  m.entries = {}
+  m.activeHelper = nil
+  m.started = false
+  m.overlay = Overlay.new()
 
-  self.invhl = InvHighlight.new()
+  m.widget = WidgetHighlight.new()
 
-  self._dwellTile, self._dwellHeld, self._dwellSeen, self._dwellCount = nil, 0, {}, 0
+  m.invhl = InvHighlight.new()
 
-  self.surveyor = nil
+  m._dwellTile, m._dwellHeld, m._dwellSeen, m._dwellCount = nil, 0, {}, 0
 
-  self.loaders = {
+  m.surveyor = nil
+
+  m.loaders = {
     table = require("src/core/tablespec"),
     data = require("src/core/dataspec"),
   }
@@ -60,13 +65,13 @@ function Manager:init()
     return nil
   end)
 
-  pcall(function()
-    require("src/requirements/freeinvslot").setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
-  end)
-  self.sidebar = Sidebar.new()
-  self.console = Console.new()
+  FreeInvSlot.setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
+  m.sidebar = Sidebar:new()
+  m.console = Console.new()
 
-  self.debug = false
+  m.debug = false
+
+  return m
 end
 
 ---@param type EntryType
@@ -173,7 +178,7 @@ function Manager:selectEntry(type, idx)
   self:startActive()
 
   PersistentDB:SetString(SAVE_KEY_NAME, h.name)
-  PersistentDB:SetString(SAVE_KEY_TYPE, h.name)
+  PersistentDB:SetString(SAVE_KEY_TYPE, type)
   self.sidebar:update(self.activeHelper)
   return true
 end
@@ -214,6 +219,7 @@ end
 function Manager:stopActive()
   if self.activeHelper and self.started then
     self.activeHelper:stop()
+    self.activeHelper = nil
     self.started = false
   end
 end
