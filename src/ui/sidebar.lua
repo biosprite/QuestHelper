@@ -258,10 +258,8 @@ end
 ---@param leaf Step?
 ---@return boolean
 local function stepIsCurrent(step, leaf)
-  if step == nil or leaf == nil then return false end
+  if not step or not leaf then return false end
   if step == leaf then return true end
-
-  if not step.getActiveStep then return false end
 
   return (step:getActiveStep()) == leaf
 end
@@ -275,14 +273,16 @@ addOverview = function(add, helper, leaf)
 
   local stepNo, curIdx, curSection = 0, nil, nil
   for si, p in ipairs(sections) do
-    for _, s in pairs(p.steps or {}) do
+    for _, s in pairs(p.steps) do
       stepNo = stepNo + 1
-      if curIdx == nil and stepIsCurrent(s, leaf) then
+      if stepIsCurrent(s, leaf) then
         curIdx = stepNo
         curSection = si
+        goto currFound
       end
     end
   end
+  ::currFound::
 
   local multi = #sections > 1
   local idx = 0
@@ -589,6 +589,8 @@ end
 ---@return SidebarLine[]
 function Sidebar.overviewLines(helper)
   if not helper then return { { kind = Kind.ITEM, text = "No helper selected." } } end
+
+  if helper:isComplete() then return { { kind = Kind.SECTION_CUR, text = "Quest completed!" } } end
   return buildOverviewLines(helper)
 end
 

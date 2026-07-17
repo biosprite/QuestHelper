@@ -1,28 +1,38 @@
 -- One item container (backpack / equipment / toolbelt / bank).
-local Class = require("src/class")
 local IfaceWalk = require("src/render/ifacewalk")
 
-local Container = Class()
+---@class Container
+local Container = {}
+Container.__index = Container
 
 local function safe(fn)
   local ok, v = pcall(fn)
   if ok then return v end
 end
 
-function Container:init(name, saveKey)
-  self.name = name
-  self.saveKey = saveKey or ("container_" .. name .. "_iface")
-  self.mapKey = "container_" .. name .. "_map"
-  self.interfaceId = nil
-  self.map = {}
-  self.ready = false
-  self.everReady = false
-  self.maxComps = 600
+---@generic T
+---@param self T
+---@param name string
+---@param saveKey string?
+---@return T
+function Container:new(name, saveKey)
+  local c = setmetatable({}, self)
 
-  self.additive = false
+  c.name = name
+  c.saveKey = saveKey or ("container_" .. name .. "_iface")
+  c.mapKey = "container_" .. name .. "_map"
+  c.interfaceId = nil
+  c.map = {}
+  c.ready = false
+  c.everReady = false
+  c.maxComps = 600
 
-  self.persist = false
-  self._savedSig = nil
+  c.additive = false
+
+  c.persist = false
+  c._savedSig = nil
+
+  return c
 end
 
 function Container:setInterfaceId(id)

@@ -404,6 +404,8 @@ function QuestSpec:getSkillRequirements()
 end
 
 function QuestSpec:getGeneralRequirements()
+  if self.cachedRequirements then return self.cachedRequirements end
+
   local rq, out = self.data.requirements or {}, {}
   for _, q in ipairs(rq.quests or {}) do
     out[#out + 1] = QuestReq:fromName(q.title or q.id or "")
@@ -417,16 +419,22 @@ function QuestSpec:getGeneralRequirements()
       out[#out + 1] = infoReq(o.text or o)
     end
   end
+
+  self.cachedRequirements = out
   return out
 end
 
 function QuestSpec:getCombatRequirements()
+  if self.cachedCombatRequirements then return self.cachedCombatRequirements end
+
   local out = {}
   for _, e in ipairs(self.data.enemies or {}) do
     local t = e.name or tostring(e)
     if e.level then t = t .. " (level " .. e.level .. ")" end
     out[#out + 1] = infoReq(t)
   end
+
+  self.cachedCombatRequirements = out
   return out
 end
 
