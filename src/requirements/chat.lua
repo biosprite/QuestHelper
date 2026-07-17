@@ -1,5 +1,4 @@
 -- Chat / dialog text requirement (event-driven, latching).
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
 ---@class (exact) ChatMessageRequirement: Requirement
@@ -7,7 +6,6 @@ local Requirement = require("src/requirements/requirement")
 ---@field substrings string[]
 ---@field chatTypes string[]
 ---@field seen boolean
----@field Dialog fun(...): ChatMessageRequirement
 ---@field private _ref string
 ---@field private _allowMesbox boolean?
 local ChatMessageRequirement = setmetatable({}, Requirement)

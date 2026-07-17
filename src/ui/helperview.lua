@@ -1,6 +1,5 @@
 -- Composed, scrollable renderer for the helper guidance panels.
 local Class = require("src/class")
-local Resize = require("src/ui/resize")
 local UIUtil = require("src/ui/util")
 
 ---@class HelperView
@@ -21,6 +20,9 @@ local X_ITEM = PAD + 26
 local X_STEP = PAD + 14
 local X_STEPTX = PAD + 24
 local X_SECTX = PAD + 12
+local SPRITE_SIZE = 20
+
+local FONT = id.Font.MUSEO_SANS_15PT_REGULAR
 
 local C = {
   title = { 1.0, 0.85, 0.30, 1.0 },
@@ -65,6 +67,7 @@ function HelperView.planLayout(lines, width)
 
   local function rect(x, ry, w, h, rgba) ops[#ops + 1] = { t = "rect", x = x, y = ry, w = w, h = h, rgba = rgba } end
   local function text(x, ry, s, rgba) ops[#ops + 1] = { t = "text", x = x, y = ry, w = W - x - PAD, h = LINE_H, s = s, rgba = rgba } end
+  local function icon(x, ry, w, h, i) ops[#ops + 1] = { t = "icon", x = x, y = ry, w = w, h = h, icon = i } end
 
   local function run(x, s, rgba)
     for _, ln in ipairs(UIUtil.wrap(s, charsAfter(W, x))) do
@@ -73,8 +76,15 @@ function HelperView.planLayout(lines, width)
     end
   end
 
+  local skillRowX = 0
+
   for _, line in ipairs(lines or {}) do
     local k, s = line.kind, line.text or ""
+
+    -- if previous one was skill row
+    if k ~= "skill" and skillRowX ~= 0 then y = y + SPRITE_SIZE end
+    -- reset X when no skill row
+    if k ~= "skill" then skillRowX = 0 end
 
     if k == "blank" then
       y = y + 6
@@ -121,6 +131,22 @@ function HelperView.planLayout(lines, width)
         y = y + LINE_H
       end
       y = y + STEP_GAP
+    elseif k == "skill" then
+      local textX = skillRowX + PAD + SPRITE_SIZE + 2
+      local w = utils.CalcTextWidth(FONT, s)
+      local endX = textX + w
+
+      if endX > innerW then
+        skillRowX = 0
+        textX = PAD + SPRITE_SIZE + 2
+        endX = textX + w
+        y = y + SPRITE_SIZE
+      end
+
+      icon(skillRowX + PAD, y, SPRITE_SIZE, SPRITE_SIZE, line.icon)
+      local col = metColour(line.met)
+      text(textX, y, s, col)
+      skillRowX = endX + PAD
     elseif k == "done" then
       run(X_STEPTX, s, C.step_done)
       y = y + STEP_GAP
@@ -149,33 +175,29 @@ function ScrollPanel:init(parent, topOffset)
   local view = ui.Layer.new(parent)
   view:SetSize(-(18 + TRACK_W), -(top + 24), 1.0, 1.0)
   view:SetPos(6, top)
-  pcall(function() view.clickthrough = false end)
+  view.clickthrough = false
   self.view = view
   self.children = {}
   self.offset = 0
   self.contentH = 0
   local sp = self
-  pcall(function()
-    view:Subscribe(ui.Hook.ONSCROLLWHEEL, function(_c, delta) sp:wheel(delta) end)
-  end)
+  view:Subscribe(ui.Hook.ONSCROLLWHEEL, function(_c, delta) sp:wheel(delta) end)
 
-  pcall(function()
-    local track = ui.Rectangle.new(parent)
-    track:SetSize(TRACK_W, -(top + 24), 0.0, 1.0)
-    track:SetPos(-(TRACK_W + TRACK_PAD), top, 1.0, 0.0)
-    pcall(function() track.fill = true end)
-    pcall(function() track.colour = V4({ 0.16, 0.18, 0.24, 0.55 }) end)
-    pcall(function() track.clickthrough = true end)
-    self.track = track
+  local track = ui.Rectangle.new(parent)
+  track:SetSize(TRACK_W, -(top + 24), 0.0, 1.0)
+  track:SetPos(-(TRACK_W + TRACK_PAD), top, 1.0, 0.0)
+  pcall(function() track.fill = true end)
+  pcall(function() track.colour = V4({ 0.16, 0.18, 0.24, 0.55 }) end)
+  pcall(function() track.clickthrough = true end)
+  self.track = track
 
-    local thumb = ui.Rectangle.new(parent)
-    thumb:SetSize(TRACK_W, MIN_THUMB)
-    thumb:SetPos(-(TRACK_W + TRACK_PAD), top, 1.0, 0.0)
-    thumb.fill = true
-    thumb.colour = V4({ 0.62, 0.52, 0.30, 0.95 })
-    thumb.clickthrough = false
-    self.thumb = thumb
-  end)
+  local thumb = ui.Rectangle.new(parent)
+  thumb:SetSize(TRACK_W, MIN_THUMB)
+  thumb:SetPos(-(TRACK_W + TRACK_PAD), top, 1.0, 0.0)
+  thumb.fill = true
+  thumb.colour = V4({ 0.62, 0.52, 0.30, 0.95 })
+  thumb.clickthrough = false
+  self.thumb = thumb
 end
 
 function ScrollPanel:viewH()
@@ -193,7 +215,7 @@ function ScrollPanel:clampAndApply()
   local maxOff = math.max(0, self.contentH - self:viewH())
   if self.offset > maxOff then self.offset = maxOff end
   if self.offset < 0 then self.offset = 0 end
-  pcall(function() self.view:SetScrollPos(0, self.offset) end)
+  self.view:SetScrollPos(0, self.offset)
   self:updateThumb()
 end
 
@@ -215,7 +237,7 @@ end
 
 function ScrollPanel:wheel(delta)
   local d = tonumber(delta) or 0
-  self.offset = self.offset - d * 40
+  self.offset = self.offset + d * 40
   self:clampAndApply()
 end
 
@@ -234,19 +256,25 @@ function ScrollPanel:render(ops, contentH)
       r:SetSize(op.w, op.h)
       r:SetPos(op.x, op.y)
 
-      pcall(function() r.fill = true end)
-      pcall(function() r.colour = V4(op.rgba) end)
-      pcall(function() r.clickthrough = true end)
+      r.fill = true
+      r.colour = V4(op.rgba)
+      r.clickthrough = true
       self.children[#self.children + 1] = r
     elseif op.t == "text" then
       local t = ui.Text.new(self.view)
       t:SetSize(op.w, op.h)
       t:SetPos(op.x, op.y)
-      pcall(function() t.content = op.s end)
-      pcall(function() t.font = id.Font.MUSEO_SANS_15PT_REGULAR end)
-      pcall(function() t.colour = V4(op.rgba) end)
-      pcall(function() t.clickthrough = true end)
+      t.content = op.s
+      t.font = FONT
+      t.colour = V4(op.rgba)
+      t.clickthrough = true
       self.children[#self.children + 1] = t
+    elseif op.t == "icon" then
+      local i = ui.Sprite.new(self.view)
+      i:SetSize(op.w, op.h)
+      i:SetPos(op.x, op.y)
+      i.spriteID = op.icon or 0
+      self.children[#self.children + 1] = i
     end
   end
   self.contentH = contentH or 0

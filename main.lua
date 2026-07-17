@@ -8,7 +8,7 @@ VARCLIENT_VALUE_ENABLED = true
 
 local Manager = require("src/core/manager")
 
-local manager = Manager.new()
+local manager = Manager:new()
 
 --Load quests etc here
 

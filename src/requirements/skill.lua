@@ -1,20 +1,27 @@
 -- Skill level requirement.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) SkillRequirement: Requirement
----@field super Requirement
----@field new fun(...): SkillRequirement
+---@class SkillRequirement: Requirement
 ---@field skillType SkillType
 ---@field level integer
 ---@field boostable boolean
-local SkillRequirement = Class(Requirement)
+local SkillRequirement = setmetatable({}, Requirement)
+SkillRequirement.__index = SkillRequirement
 
-function SkillRequirement:init(skillType, level, boostable, text)
-  SkillRequirement.super.init(self, text or "")
-  self.skillType = skillType
-  self.level = level
-  self.boostable = boostable or false
+---@generic T
+---@param self T
+---@param skillType SkillType
+---@param level integer
+---@param boostable boolean
+---@param text string
+---@return T
+function SkillRequirement:new(skillType, level, boostable, text)
+  local s = Requirement.new(self, text or skillType)
+  s.skillType = skillType
+  s.level = level
+  s.boostable = boostable or false
+
+  return s
 end
 
 function SkillRequirement:check()
@@ -23,6 +30,7 @@ function SkillRequirement:check()
   return current ~= nil and current >= self.level
 end
 
+---@enum SKILLS
 local SKILLS = {
   "Attack",
   "Defence",
@@ -54,23 +62,23 @@ local SKILLS = {
   "Archaeology",
   "Necromancy",
 }
+
 local NAME_OF
 local function skillName(st)
-  if NAME_OF == nil then
+  if not NAME_OF then -- build on first pass
     NAME_OF = {}
-    if SkillType then
-      for _, n in ipairs(SKILLS) do
-        local v = SkillType[n:upper()]
-        if v ~= nil then NAME_OF[v] = n end
-      end
+    for _, n in ipairs(SKILLS) do
+      local v = SkillType[n:upper()]
+      if v then NAME_OF[v] = n end
     end
   end
+
   return NAME_OF[st] or tostring(st)
 end
 
 function SkillRequirement:getDisplayText()
   if self.text and self.text ~= "" then return self.text end
-  return string.format("Level %s %s", tostring(self.level), skillName(self.skillType))
+  return formatStr("Level {} {}", tostring(self.level), skillName(self.skillType))
 end
 
 return SkillRequirement

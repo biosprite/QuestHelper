@@ -1,16 +1,26 @@
 -- ConditionalStep: the branch/state-machine step.
-local Class = require("src/class")
 local Step = require("src/steps/step")
 
 ---@class ConditionalStep: Step
 ---@field super Step
-local ConditionalStep = Class(Step)
+---@field branches {req: Requirement, step: Step}[]
+---@field defaultStep Step?
+local ConditionalStep = setmetatable({}, Step)
+ConditionalStep.__index = ConditionalStep
 
-function ConditionalStep:init(helper, defaultStep, text)
-  ConditionalStep.super.init(self, helper, text)
-  self.defaultStep = defaultStep
-  self.branches = {}
-  self._current = nil
+---@generic T
+---@param self T
+---@param helper Helper
+---@param defaultStep Step
+---@param text string?
+---@return T
+function ConditionalStep:new(helper, defaultStep, text)
+  local c = Step.new(self, helper, text or "")
+  c.defaultStep = defaultStep
+  c.branches = {}
+  c._current = nil
+
+  return c
 end
 
 function ConditionalStep:addStep(req, step)

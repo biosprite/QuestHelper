@@ -1,17 +1,22 @@
 -- NPC presence requirement.
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) NpcRequirement: Requirement
----@field super Requirement
----@field new fun(...): NpcRequirement
+---@class NpcRequirement: Requirement
 ---@field ids integer[]
 ---@field zone Zone?
-local NpcRequirement = Class(Requirement)
+local NpcRequirement = setmetatable({}, Requirement)
+NpcRequirement.__index = NpcRequirement
 
 local function isZone(v) return type(v) == "table" and type(v.contains) == "function" end
 
-function NpcRequirement:init(a, b, c)
+---@generic T
+---@param self T
+---@param a string | integer[]
+---@param b string | integer[]
+---@param c any
+---@return T
+function NpcRequirement:new(a, b, c)
+  --TODO: fix up params and names, let's not make it so dynamic
   local name, ids, zone
   if type(a) == "string" then
     name, ids, zone = a, b, c
@@ -19,24 +24,25 @@ function NpcRequirement:init(a, b, c)
     ids, zone = a, b
     if type(c) == "string" then name = c end
   end
-  NpcRequirement.super.init(self, name or "")
-  self.ids = type(ids) == "table" and ids or { ids }
-  self.zone = isZone(zone) and zone or nil
+
+  local n = Requirement.new(self, name or "")
+
+  n.ids = type(ids) == "table" and ids or { ids }
+  n.zone = isZone(zone) and zone or nil
+
+  return n
 end
 
 function NpcRequirement:check()
   for _, id in ipairs(self.ids) do
-    if id then
-      local ok, found = pcall(NPCList.ByConfigID, id)
-      if ok and found then
-        for _, npc in ipairs(found) do
-          if self.zone == nil then return true end
-          local c = npc and npc.coordGrid
-          if c and self.zone:contains(c) then return true end
-        end
-      end
+    local found = NPCList.ByConfigID(id)
+    for _, npc in ipairs(found) do
+      if not self.zone then return true end
+
+      if self.zone:contains(npc.coordGrid) then return true end
     end
   end
+
   return false
 end
 

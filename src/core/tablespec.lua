@@ -1,9 +1,8 @@
 -- QuestSpec: the synthesis-spec interpreter (docs/quest.schema.json). A readable flat guide —
 local ChatReq = require("src/requirements/chat")
-local Class = require("src/class")
 local ConditionalStep = require("src/steps/conditionalstep")
 local Coords = require("src/coords")
-local DetailedQuestStep = require("src/steps/detailedqueststep")
+local DetailedQuestStep = require("src/steps/detailedstep")
 local Ids = require("src/ids")
 local ItemReq = require("src/requirements/item")
 local ItemSets = require("src/data/itemsets")
@@ -45,7 +44,7 @@ local function itemReqOf(it)
   if type(it) == "string" then
     local def = ItemSets[it]
     if def ~= nil then return itemReqOf(def) end
-    return ItemReq.new(it, resolveId(it, "item"), 1) -- unknown ref: treat as a plain item name
+    return ItemReq:new(it, resolveId(it, "item"), 1) -- unknown ref: treat as a plain item name
   end
   if type(it.oneOf) == "table" then
     local of = {}
@@ -61,7 +60,7 @@ local function itemReqOf(it)
     end
     return L.and_(it.name or "", unpack(af))
   end
-  return ItemReq.new(it.name or "", resolveId(it.id or it.name, "item"), it.quantity)
+  return ItemReq:new(it.name or "", resolveId(it.id or it.name, "item"), it.quantity)
 end
 
 local OPS = { "eq", "gte", "lte", "gt", "lt" }
@@ -139,14 +138,13 @@ function QuestSpec:_cond(c)
   end
   local vn = c.varbit or c.var
   if vn ~= nil then
-    if c.bit ~= nil then return VarReq.playerBit(tostring(vn), c.bit, (c.eq == nil or c.eq ~= 0)) end
     local op, val = "==", 1
     for _, k in ipairs(OPS) do
       if c[k] ~= nil then
         op, val = OPSYM[k], c[k]
       end
     end
-    return VarReq.player(tostring(vn), val, op)
+    return VarReq:player(tostring(vn), val, op)
   end
   if c.has ~= nil then
     if type(c.has) == "table" then
@@ -156,32 +154,33 @@ function QuestSpec:_cond(c)
         if r ~= nil then ids[#ids + 1] = r end
       end
       if #ids == 0 then return unsupportedReq() end
-      return ItemReq.new("", ids, c.quantity or 1)
+      return ItemReq:new("", ids, c.quantity or 1)
     end
-    return ItemReq.new("", resolveId(c.has, "item"), c.quantity or 1)
+    return ItemReq:new("", resolveId(c.has, "item"), c.quantity or 1)
   end
-  if c.quest ~= nil then return QuestReq.new(tostring(c.quest)) end
-  if c.npc ~= nil then return NpcReq.new(resolveId(c.npc, "npc")) end
+  if c.quest ~= nil then return QuestReq:byName(tostring(c.quest)) end
+  if c.npc ~= nil then return NpcReq:new(resolveId(c.npc, "npc")) end
   if type(c.box) == "table" then
     local b = c.box
-    return ZoneReq.new(Coords.Zone.new(wp(b[1], b[2], b[5] or 0), wp(b[3], b[4], b[5] or 0)))
+    return ZoneReq:new(Coords.Zone.new(wp(b[1], b[2], b[5] or 0), wp(b[3], b[4], b[5] or 0)))
   end
   if type(c.near) == "table" then
     local n, r = c.near, (c.near[4] or 1)
-    return ZoneReq.new(Coords.Zone.new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
+    return ZoneReq:new(Coords.Zone.new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
   end
   if c.dialog ~= nil then
-    if type(c.dialog) == "table" then return self:track(ChatReq.Dialog(c.dialog)) end
-    return self:track(ChatReq.Dialog(tostring(c.dialog)))
+    if type(c.dialog) == "table" then return self:track(ChatReq:Dialog(c.dialog)) end
+    return self:track(ChatReq:Dialog(tostring(c.dialog)))
   end
   if c.widget ~= nil then
     local t = c.widget
     if type(t) ~= "table" then t = { t } end
-    return WidgetReq.new(unpack(t))
+    return WidgetReq:new(unpack(t))
   end
   if c.skill ~= nil and c.level ~= nil then
     local st = SkillType and SkillType[tostring(c.skill):upper()]
-    if st then return SkillReq.new(st, c.level, false) end
+    if not st then log("could not find skill for " .. c.skill) end
+    if st then return SkillReq:new(st, c.level, false, tostring(c.level)) end
   end
   if c.ref ~= nil then
     local m = require(c.ref)
@@ -214,13 +213,13 @@ function QuestSpec:_leaf(node)
   end
   local step
   if #npcIds > 0 then
-    step = NpcStep.new(self, npcIds, coord, text)
+    step = NpcStep:new(self, text, npcIds, coord)
   elseif objId ~= nil then
-    step = ObjectStep.new(self, objId, coord, text)
+    step = ObjectStep:new(self, objId, coord, text)
   elseif coord then
-    step = DetailedQuestStep.new(self, coord, text)
+    step = DetailedQuestStep:new(self, text, coord)
   else
-    step = DetailedQuestStep.new(self, text)
+    step = DetailedQuestStep:new(self, text)
   end
   if icon then step:addIcon(icon) end
   for _, m in ipairs(markers) do
@@ -294,7 +293,7 @@ function QuestSpec:_fromRules(rules, baseAction)
       branches[#branches + 1] = { cond = cond, step = step }
     end
   end
-  local cs = ConditionalStep.new(self, default, baseAction and baseAction.text or nil)
+  local cs = ConditionalStep:new(self, default, baseAction and baseAction.text or nil)
   for _, b in ipairs(branches) do
     cs:addStep(b.cond, b.step)
   end
@@ -338,7 +337,6 @@ function QuestSpec:loadSteps()
     if s.trackerValue ~= nil then steps[s.trackerValue] = self:_step(s) end
   end
 
-  log("steps loaded: " .. tostring(#steps))
   return steps
 end
 
@@ -374,7 +372,7 @@ function QuestSpec:getSections()
       steps[#steps + 1] = self.steps[k]
     end
     if #steps == 0 then return {} end
-    return { Section.new("Walkthrough", steps) }
+    return { Section:new("Walkthrough", steps) }
   end
   local out = {}
   for _, sec in ipairs(secs) do
@@ -383,20 +381,32 @@ function QuestSpec:getSections()
       local st = self:_byId(sid)
       if st then steps[#steps + 1] = st end
     end
-    out[#out + 1] = Section.new(sec.name or "", steps, items(sec.requirements), items(sec.recommended))
+    out[#out + 1] = Section:new(sec.name or "", steps, items(sec.requirements), items(sec.recommended))
   end
+  return out
+end
+
+function QuestSpec:getSkillRequirements()
+  if self.cachedSkillReqs then return self.cachedSkillReqs end
+
+  local rq, out = self.data.requirements or {}, {}
+  for _, sk in ipairs(rq.skills or {}) do
+    local st = SkillType and SkillType[tostring(sk.skill):upper()]
+
+    if not st then log("could not find skill for " .. sk.skill) end
+    out[#out + 1] = st and SkillReq:new(st, sk.level, sk.boostable or false, tostring(sk.level))
+      or infoReq(sk.text or ((sk.level or "?") .. " " .. tostring(sk.skill)))
+
+    self.cachedSkillReqs = out
+  end
+
   return out
 end
 
 function QuestSpec:getGeneralRequirements()
   local rq, out = self.data.requirements or {}, {}
-  for _, sk in ipairs(rq.skills or {}) do
-    local st = SkillType and SkillType[tostring(sk.skill):upper()]
-    out[#out + 1] = st and SkillReq.new(st, sk.level, sk.boostable or false, sk.text)
-      or infoReq(sk.text or ((sk.level or "?") .. " " .. tostring(sk.skill)))
-  end
   for _, q in ipairs(rq.quests or {}) do
-    out[#out + 1] = QuestReq.new(q.title or q.id or "")
+    out[#out + 1] = QuestReq:fromName(q.title or q.id or "")
   end
   for _, o in ipairs(rq.other or {}) do
     local req = (type(o.when) == "table") and self:_when(o.when) or nil

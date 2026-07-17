@@ -1,9 +1,9 @@
 -- Sidebar: three independent draggable/resizable on-screen windows —
 -- a helper picker list, a "current step" panel, and a "helper steps" overview panel.
-local Class = require("src/class")
 local HelperView = require("src/ui/helperview")
 local Lodestones = require("src/data/lodestones")
 local Resize = require("src/ui/resize")
+local Util = require("src/ui/util")
 
 ---@enum Kind
 local Kind = {
@@ -11,6 +11,7 @@ local Kind = {
   STEP = "step",
   HEADER = "header",
   ITEM = "item",
+  SKILL = "skill",
   BLANK = "blank",
 
   SECTION = "section",
@@ -91,6 +92,7 @@ end
 
 ---@class ReqRow
 ---@field text string
+---@field icon integer?
 ---@field met boolean?
 
 ---@param reqs (Requirement|Requirement[])[]
@@ -102,8 +104,11 @@ local function reqRows(reqs, dim)
   ---@param req Requirement
   local function consider(req)
     if not isReq(req) or not isVisible(req) then return end
-    local met = (not dim) and metState(req) or nil
-    rows[#rows + 1] = { text = tostring(req:getDisplayText()), met = met }
+
+    local met = dim and nil or metState(req)
+
+    local skillIcon = Util.skillToSpriteId(req.skillType)
+    rows[#rows + 1] = { text = tostring(req:getDisplayText()), met = met, icon = skillIcon }
   end
 
   for _, r in ipairs(reqs or {}) do
@@ -128,6 +133,20 @@ local function addReqSection(add, header, reqs)
   add(Kind.HEADER, header)
   for _, r in ipairs(rows) do
     add(Kind.ITEM, r.text, r.met)
+  end
+end
+
+---@param add fun(kind: Kind, text: string, met: boolean?)
+---@param addIcon fun(kind: Kind, text: string, icon: integer, met: boolean?)
+---@param header string
+---@param reqs (Requirement|Requirement[])[]
+local function addSkillReqSection(add, addIcon, header, reqs)
+  local rows = reqRows(reqs, false)
+  if #rows == 0 then return end
+  add(Kind.BLANK, "")
+  add(Kind.HEADER, header)
+  for _, r in ipairs(rows) do
+    addIcon(Kind.SKILL, r.text, r.icon, r.met)
   end
 end
 
@@ -202,20 +221,27 @@ local function buildOverviewLines(helper)
   ---@param text string
   ---@param met boolean?
   local function add(kind, text, met) lines[#lines + 1] = { kind = kind, text = text, met = met } end
+  local function addIcon(kind, text, icon, met) lines[#lines + 1] = { kind = kind, text = text, icon = icon, met = met } end
 
   addReqSection(add, "General requirements", helper:getGeneralRequirements())
+  addSkillReqSection(add, addIcon, "Skill Requirements", helper:getSkillRequirements())
   addReqSection(add, "Required items", helper:getRequiredItems())
   addReqSection(add, "Recommended", helper:getRecommendedItems())
 
   addInfoSection(add, "Enemies to defeat", helper:getCombatRequirements())
   addInfoSection(add, "Rewards", helper:getRewards())
 
-  local leaf = helper:getCurrentLeaf()
-  addOverview(add, helper, leaf)
+  if helper:isComplete() then
+    add(Kind.SECTION_DONE, "Quest complete!")
+  else
+    local leaf = helper:getCurrentLeaf()
+    addOverview(add, helper, leaf)
+  end
 
   while lines[1] and lines[1].kind == Kind.BLANK do
     table.remove(lines, 1)
   end
+
   return lines
 end
 
@@ -439,12 +465,17 @@ local function makeWindow(parent, idp, title, dx, dy, dw, dh)
   local gb = ui.GroupBox.new(parent)
   gb.stylesheetID = id.StyleSheet.GROUPBOX_MAIN_MODAL
   gb.clickthrough = false
+  local pos = PersistentDB:GetStructuredData("wd" .. title or "" .. "pos") or { x = 0, y = 0 }
+  gb:SetPos(pos.x, pos.y)
 
   local header = ui.Rectangle.new(gb)
   header:SetSize(-8, 18, 1.0)
   header:SetPos(4, 4)
   header.dragConfig.draggedComponent = parent
-  header:Subscribe(ui.Hook.ONDRAGCOMPLETE, function(_, _, x, y) gb:SetPos(x, y) end)
+  header:Subscribe(ui.Hook.ONDRAGCOMPLETE, function(_, _, x, y)
+    gb:SetPos(x, y)
+    PersistentDB:SetStructuredData("wd" .. title or "" .. "pos", { x = x, y = y })
+  end)
   header.clickthrough = false
 
   local accent = ui.Rectangle.new(gb)
@@ -504,7 +535,6 @@ end
 --------------------------------------------------------------------------
 
 ---@class Sidebar
----@field new fun(...): Sidebar
 ---@field disabled boolean
 ---@field built boolean
 ---@field helperNames string[]
@@ -524,7 +554,8 @@ end
 ---@field _stepsSig string?
 ---@field _plainMode boolean?
 ---@field _warned boolean
-local Sidebar = Class()
+local Sidebar = {}
+Sidebar.__index = Sidebar
 
 Sidebar.KIND = Kind
 Sidebar.QUEST_STATE = QUEST_STATE
@@ -561,28 +592,34 @@ function Sidebar.overviewLines(helper)
   return buildOverviewLines(helper)
 end
 
-function Sidebar:init()
-  self.disabled = false
-  self.built = false
-  self.helperNames = {}
-  self.helpers = {}
-  self.onSelect = nil
-  self.onStepNav = nil
-  self.stateProvider = defaultStateProvider
-  self.listWin = nil
-  self.guideWin = nil
-  self.stepsWin = nil
-  self._guideSig = nil
-  self._stepsSig = nil
-  self._warned = false
+---@generic T
+---@param self T
+---@return T
+function Sidebar:new()
+  local s = setmetatable({}, self)
+  s.disabled = false
+  s.built = false
+  s.helperNames = {}
+  s.helpers = {}
+  s.onSelect = nil
+  s.onStepNav = nil
+  s.stateProvider = defaultStateProvider
+  s.listWin = nil
+  s.guideWin = nil
+  s.stepsWin = nil
+  s._guideSig = nil
+  s._stepsSig = nil
+  s._warned = false
 
-  self.query = ""
-  self.filterIdx, self.orderIdx = 1, 1
+  s.query = ""
+  s.filterIdx, s.orderIdx = 1, 1
 
   local f = PersistentDB:GetInt("ql_filter2")
-  if f and Sidebar.FILTERS[f] then self.filterIdx = f end
+  if f and Sidebar.FILTERS[f] then s.filterIdx = f end
   local o = PersistentDB:GetInt("ql_order2")
-  if o and Sidebar.ORDERS[o] then self.orderIdx = o end
+  if o and Sidebar.ORDERS[o] then s.orderIdx = o end
+
+  return s
 end
 
 ---@param names string[]
@@ -815,15 +852,18 @@ function Sidebar:refreshPanel(win, sigKey, linesFn, helper)
   local lines = linesFn(helper)
   local parts = {}
   for _, l in ipairs(lines) do
-    parts[#parts + 1] = (l.kind or "") .. (l.text or "") .. tostring(l.met)
+    if not type(l.text) == "table" and not type(l.met) == "table" then
+      parts[#parts + 1] = (l.kind or "") .. (l.text or "") .. tostring(l.met)
+    end
   end
   local sig = table.concat(parts, "\30") .. "|" .. tostring(math.floor(width / 4))
 
-  if sig ~= self[sigKey] then
-    local ops, height = HelperView.planLayout(lines, width)
-    win.panel:render(ops, height)
-    self[sigKey] = sig
-  end
+  --TODO: make key for overview
+  -- if sig ~= self[sigKey] then
+  local ops, height = HelperView.planLayout(lines, width)
+  win.panel:render(ops, height)
+  self[sigKey] = sig
+  -- end
 
   win.panel:updateThumb()
   win.container.hidden = false

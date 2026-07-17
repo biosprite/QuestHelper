@@ -1,16 +1,42 @@
 -- Quest-prerequisite requirement: "player has completed <quest>".
-local Class = require("src/class")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) QuestRequirement: Requirement
----@field super Requirement
----@field new fun(...): QuestRequirement
+---@class QuestRequirement: Requirement
 ---@field questConfigName string
-local QuestRequirement = Class(Requirement)
+local QuestRequirement = setmetatable({}, Requirement)
+QuestRequirement.__index = QuestRequirement
 
-function QuestRequirement:init(questConfigName, text)
-  QuestRequirement.super.init(self, text or questConfigName)
-  self.questConfigName = questConfigName
+---@generic T
+---@param self T
+---@param questConfigName string
+---@param text string
+---@return T
+function QuestRequirement:new(questConfigName, text)
+  local q = Requirement.new(self, text or questConfigName)
+  q.questConfigName = questConfigName or ""
+
+  local c = config.Quest[questConfigName or ""]
+  if not c then log("[quest-req] invalid quest config name passed") end
+
+  return q
+end
+
+--TODO: improve perf
+function QuestRequirement:fromName(name)
+  local configName
+  for i = 0, 1000 do
+    local idFromNum = id.Quest.FromID(i)
+    local passed, specificQuest = pcall(function(id) return config.Quest[id] end, idFromNum)
+    if not passed then goto loopend end
+
+    if specificQuest.name == name then
+      configName = specificQuest.configName
+      break
+    end
+    ::loopend::
+  end
+
+  return self:new(configName, name)
 end
 
 ---@return "completed" | "in_progress" | "not_started" | "unknown"

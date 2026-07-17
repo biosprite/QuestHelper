@@ -2,24 +2,20 @@
 local Helper = require("src/core/helper")
 
 ---@class QuestHelper: Helper
----@field tickCallbacks fun()[]
 ---@field eventRequirements Requirement[]
 ---
 ---@field questConfigName string?
----@field questConfig any? -- TODO: we have no typing yet
----@field currentVarValue integer?
----@field varDirty boolean
+---@field questConfig QuestType?
+---@field currentVarValue integer? The master var value, changed upon Event.VarTransmit
 ---@field masterQuestVar MasterQuestVarPlayer?
----@field varNameOverride string?
----@field varEventSourced boolean?
----@field manualNav boolean?
 ---
+---@field private _varQuestEndState integer
 ---@field private _initialized boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
----@field private _saveKey string?
+---@field private _saveKey string? We save the current step. Top-level steps are boudn to vars, but substeps are not
 ---@field private _overrideIdx integer? If set, will always advance to this step
----@field private _pendingDeltas any[]
+---@field private _pendingDeltas string[]
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
@@ -35,35 +31,40 @@ function QuestHelper:new(name, configName)
   q.name = name
   q.questConfigName = configName
   q.eventRequirements = {}
-  q.tickCallbacks = {}
-  q.varDirty = true
   q._initialized = false
   q.currentVarValue = 0
 
-  if configName then q.questConfig = config.Quest[configName] end
-  if q.questConfig then
-    local vars = q.questConfig.masterQuestVars
-    if not vars or #vars ~= 1 then
-      log(formatStr("[quest-helper] no vars found for quest {}", name))
-      return nil
-    end
-    q.masterQuestVar = vars[1]
-    q.currentVarValue = q.masterQuestVar.varPlayer.value
-    Event.VarTransmit.Subscribe("var-" .. name, function(e)
-      if e.var.configName == q.masterQuestVar.varPlayer.configName then
-        q.currentVarValue = e.newValue
-        q.varDirty = true
-        q:tick()
-      end
-    end)
+  if not configName then
+    log(formatStr("[quest-helper] WARN: quest {} provided no config, automatic tracking will not work", name))
+    return q
   end
 
-  return q
-end
+  q.questConfig = config.Quest[configName]
 
-function QuestHelper:onTick(fn)
-  self.tickCallbacks[#self.tickCallbacks + 1] = fn
-  return self
+  if not q.questConfig then
+    log(formatStr("[quest-helper] WARN: quest {} provided invalid config, automatic tracking will not work", name))
+    return q
+  end
+
+  local vars = q.questConfig.masterQuestVars
+  if not vars or #vars ~= 1 then
+    log(formatStr("[quest-helper] no vars found for quest {}, automatic tracking will not work", name))
+    return q
+  end
+
+  q.masterQuestVar = vars[1]
+  q.currentVarValue = q.masterQuestVar.varPlayer.value
+  q._varQuestEndState = q.masterQuestVar.endState
+  log(formatStr("-- [debug] val: {}, end: {}, name: {}", q.currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
+
+  Event.VarTransmit.Subscribe("var-" .. name, function(e)
+    if e.var.configName == q.masterQuestVar.varPlayer.configName then
+      q.currentVarValue = e.newValue
+      q:syncToVar()
+    end
+  end)
+
+  return q
 end
 
 function QuestHelper:setupZones() end
@@ -76,24 +77,7 @@ function QuestHelper:loadSteps() return {} end
 
 ---Gets the var to currently track. Falls back to the master quest var
 ---@return nil
-function QuestHelper:getVar()
-  if self.varNameOverride then
-    -- TODO
-  end
-
-  return self.currentVarValue
-end
-
----@return ItemRequirement[]
-function QuestHelper:getItemRequirements() return {} end
-
----@return ItemRequirement[]
-function QuestHelper:getItemRecommended() return {} end
-
----@return Requirement[]
-function QuestHelper:getGeneralRequirements() return {} end
-
-function QuestHelper:getCombatRequirements() return {} end
+function QuestHelper:getVar() return self.currentVarValue end
 
 ---@return Reward[]
 function QuestHelper:getRewards() return {} end
@@ -120,10 +104,14 @@ end
 
 ---@return boolean
 function QuestHelper:start()
-  log("in start")
+  if self._initialized then
+    self:tick()
+    return true
+  end
   self:initializeRequirements()
   self:setupConfig()
   self:setupSteps()
+  self._saveKey = "mq_" .. self.name:gsub("%W", ""):lower()
 
   self.steps = self:loadSteps()
   log("loaded steps")
@@ -132,9 +120,12 @@ function QuestHelper:start()
   self._stepKeys = {}
   for k in pairs(self.steps) do
     self._stepKeys[#self._stepKeys + 1] = k
-    log(formatStr("SK: {} -> {}", #self._stepKeys, k))
   end
   table.sort(self._stepKeys)
+
+  for k, v in pairs(self._stepKeys) do
+    log(formatStr("SK: {} -> {}", k, v))
+  end
 
   -- make a reverse list to quickly go from var -> step
   self._keyIndex = {}
@@ -154,7 +145,6 @@ function QuestHelper:start()
   -- end
   --
   -- self.manualNav = distinct > 1
-  self._saveKey = "mq_" .. self.name:gsub("%W", ""):lower()
 
   -- check if we have an override
   -- TODO: why would we? Vars are source of truth when booting up?
@@ -172,6 +162,7 @@ function QuestHelper:start()
   -- end
   -- self:_collectStart()
 
+  self:tick() -- faster startup
   return true
 end
 
@@ -233,7 +224,16 @@ end
 function QuestHelper:activateTopStep()
   if self.topStep then self.topStep:shutDown() end
 
-  self.topStep = self.steps[self.currentVarValue]
+  if not self._overrideIdx and self._varQuestEndState and (self.currentVarValue >= self._varQuestEndState) then
+    log("[quest-helper] Quest Complete!")
+    return
+  end
+
+  -- default the variable 'source of truth', use override if given
+  local v = self.currentVarValue
+  if self._overrideIdx then v = self._stepKeys[self._overrideIdx] or v end
+
+  self.topStep = self.steps[v]
   if self.topStep then
     self.topStep:startUp()
   else
@@ -278,14 +278,6 @@ function QuestHelper:_collectFlush(fromLabel, toLabel, dir)
   PersistentDB:SetString(DQVARLOG_KEY, (prev .. line .. "\n"):sub(-DQVARLOG_CAP))
 end
 
-function QuestHelper:_topFor(v)
-  local steps, keys = self.steps, self._stepKeys
-  local exact = steps[v]
-  if exact then return exact end
-  if type(v) == "number" and keys and keys[1] and v < keys[1] then return steps[keys[1]] end
-  return nil
-end
-
 ---Advance the current quest
 ---@param delta integer How many steps to go forwards (positive) or backwards (negative). Defaults to +1
 function QuestHelper:advance(delta)
@@ -314,23 +306,29 @@ function QuestHelper:stepPos()
   return self._overrideIdx or self._keyIndex[self:getVar()] or 0, #keys
 end
 
----Processes each tick, will cause all the callbacks to run,
----update the var and process side effects thereof
-function QuestHelper:tick()
-  for _, fn in ipairs(self.tickCallbacks) do
-    pcall(fn)
-  end
-
+---Sync the top step with the master variable
+---Called when this variable changes, and thus discards the manual
+---substep tracking
+function QuestHelper:syncToVar()
   if not self.steps then return end
+  self._overrideIdx = nil
+  self:activateTopStep()
+end
 
-  if self.varDirty then
-    self._overrideIdx = nil
-    PersistentDB:Delete(self._saveKey)
+---A tick for a Quest should only cause the active step to check for updates,
+---since the automatic var detection checks for top-level changes
+function QuestHelper:tick()
+  -- check if the override, if given, would result in a different top step
+  if self._overrideIdx and self.topStep ~= self.steps[self._stepKeys[self._overrideIdx]] then
     self:activateTopStep()
-    self.varDirty = false
-  elseif self.topStep then
-    self.topStep:refresh()
+    return
   end
+
+  if self.topStep then self.topStep:refresh() end
+end
+
+function QuestHelper:isComplete()
+  return self.currentVarValue and self._varQuestEndState and (self.currentVarValue >= self._varQuestEndState)
 end
 
 function QuestHelper:stop()

@@ -1,31 +1,24 @@
 -- WidgetRequirement: "is this text showing on an interface?"
-local Class = require("src/class")
 local IfaceWalk = require("src/render/ifacewalk")
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) WidgetRequirement: Requirement
----@field super Requirement
----@field new fun(...): WidgetRequirement
-local WidgetRequirement = Class(Requirement)
-require("src/requirements/tolerant").apply(WidgetRequirement, Requirement)
-
-local safe = function(fn)
-  local ok, v = pcall(fn)
-  if ok then return v end
-end
+---@class WidgetRequirement: Requirement
+local WidgetRequirement = setmetatable({}, Requirement)
+WidgetRequirement.__index = WidgetRequirement
 
 local SOURCES, restored = {}, false
 local KEY = "widget_scan_ifaces"
 local function ensure()
   if restored then return end
   restored = true
-  local s = safe(function() return PersistentDB:GetString(KEY) end)
-  if type(s) == "string" then
-    for n in s:gmatch("(-?%d+)") do
-      SOURCES[#SOURCES + 1] = tonumber(n)
-    end
+  local s = PersistentDB:GetString(KEY)
+  if not s then return end
+
+  for n in s:gmatch("(-?%d+)") do
+    SOURCES[#SOURCES + 1] = tonumber(n)
   end
 end
+
 function WidgetRequirement.addSource(interfaceId)
   ensure()
   for _, x in ipairs(SOURCES) do
