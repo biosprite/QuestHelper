@@ -42,7 +42,10 @@ function Helper:isComplete() return false end
 
 function Helper:getCurrentLeaf()
   if not self.topStep then return nil end
-  return self.topStep:getActiveStep()
+  local a = self.topStep:getActiveStep()
+
+  log(formatStr("active step: {}", a.text))
+  return a
 end
 
 ---@param overlay Overlay

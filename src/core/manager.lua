@@ -204,7 +204,6 @@ function Manager:selectByNameAndType(type, name)
 end
 
 function Manager:startActive()
-  log("in startactive")
   if not self.activeHelper or self.started then return end
 
   local success = self.activeHelper:start()

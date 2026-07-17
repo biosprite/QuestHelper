@@ -2,47 +2,47 @@
 local Container = require("src/game/container")
 local MoneyPouch = require("src/game/moneypouch")
 
-local M = {}
+local Containers = {}
 
-M.backpack = Container.new("backpack", "invInterfaceId")
-M.equipment = Container.new("equipment")
-M.toolbelt = Container.new("toolbelt")
-M.toolbelt.additive = true
-M.equipment.persist = true
-M.bank = Container.new("bank")
-M.bank.maxComps = 2000
-M.bank.persist = true
+Containers.backpack = Container:new("backpack", "invInterfaceId")
+Containers.equipment = Container:new("equipment")
+Containers.toolbelt = Container:new("toolbelt")
+Containers.toolbelt.additive = true
+Containers.equipment.persist = true
+Containers.bank = Container:new("bank")
+Containers.bank.maxComps = 2000
+Containers.bank.persist = true
 
-M.carried = { M.backpack, M.equipment, M.toolbelt }
-M.all = { M.backpack, M.equipment, M.toolbelt, M.bank }
+Containers.carried = { Containers.backpack, Containers.equipment, Containers.toolbelt }
+Containers.all = { Containers.backpack, Containers.equipment, Containers.toolbelt, Containers.bank }
 
-function M.refreshCarried()
-  for _, c in ipairs(M.carried) do
+function Containers.refreshCarried()
+  for _, c in ipairs(Containers.carried) do
     c:refresh()
   end
   MoneyPouch.refresh()
 end
 
-function M.refreshBank() M.bank:refresh() end
+function Containers.refreshBank() Containers.bank:refresh() end
 
-function M.restoreAll()
-  for _, c in ipairs(M.all) do
+function Containers.restoreAll()
+  for _, c in ipairs(Containers.all) do
     c:restore()
 
     if c.additive or c.persist then c:restoreMap() end
   end
 end
 
-function M.carriedSignature()
+function Containers.carriedSignature()
   local s = 0
-  for _, c in ipairs(M.carried) do
+  for _, c in ipairs(Containers.carried) do
     s = s * 31 + c:signature()
   end
   return s * 31 + MoneyPouch.signature()
 end
 
-function M.count(objId, scope)
-  scope = scope or M.carried
+function Containers.count(objId, scope)
+  scope = scope or Containers.carried
   local total, anyReady, pendingUnread = 0, false, false
   for _, c in ipairs(scope) do
     if c.ready then
@@ -53,7 +53,7 @@ function M.count(objId, scope)
     end
   end
 
-  if scope == M.carried then
+  if scope == Containers.carried then
     local pouch = MoneyPouch.count(objId)
     if pouch ~= nil then
       total = total + pouch
@@ -66,11 +66,11 @@ function M.count(objId, scope)
   return 0
 end
 
-function M.carriedWired()
-  for _, c in ipairs(M.carried) do
+function Containers.carriedWired()
+  for _, c in ipairs(Containers.carried) do
     if c.interfaceId ~= nil then return true end
   end
   return false
 end
 
-return M
+return Containers

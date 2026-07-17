@@ -12,30 +12,28 @@ QuestRequirement.__index = QuestRequirement
 ---@param text string
 ---@return T
 function QuestRequirement:new(questConfigName, text)
+  questConfigName = questConfigName or ""
   local q = Requirement.new(self, text or questConfigName)
-  q.questConfigName = questConfigName or ""
+  q.questConfigName = questConfigName
 
-  local c = config.Quest[questConfigName or ""]
-  if not c then log("[quest-req] invalid quest config name passed") end
+  local c = config.Quest[questConfigName]
+  if not c then log("[quest-req] invalid quest config name passed: " .. questConfigName) end
 
   return q
 end
 
---TODO: improve perf
+local FROM_NAME = {}
+for i = 0, 1000 do
+  local idFromNum = id.Quest.FromID(i)
+  local passed, specificQuest = pcall(function(id) return config.Quest[id] end, idFromNum)
+  if not passed then goto continue end
+
+  FROM_NAME[specificQuest.name] = specificQuest.configName
+  ::continue::
+end
+
 function QuestRequirement:fromName(name)
-  local configName
-  for i = 0, 1000 do
-    local idFromNum = id.Quest.FromID(i)
-    local passed, specificQuest = pcall(function(id) return config.Quest[id] end, idFromNum)
-    if not passed then goto loopend end
-
-    if specificQuest.name == name then
-      configName = specificQuest.configName
-      break
-    end
-    ::loopend::
-  end
-
+  local configName = FROM_NAME[name]
   return self:new(configName, name)
 end
 
