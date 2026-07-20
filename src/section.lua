@@ -15,8 +15,8 @@ Section.__index = Section
 ---@return Section
 function Section:new(header, steps, requirements, recommended)
   return setmetatable({
-    header = header,
-    steps = steps,
+    header = header or "?",
+    steps = steps or {},
     requirements = requirements or {},
     recommended = recommended or {},
   }, { __index = self })

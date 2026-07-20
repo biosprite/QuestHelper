@@ -64,7 +64,6 @@ return {
       "Boon of Apmeken: Gives any nearby players a 1% experience boost for one hour via any emote",
       "Boon of Crondis: 2% chance of gathering an additional material while skilling",
       "Boon of Scabaras: Completing any clue scroll gives a 1% chance of finishing the trail",
-      "2 Treasure Hunter keys (Ironman accounts will not receive these)",
     },
   },
   steps = {

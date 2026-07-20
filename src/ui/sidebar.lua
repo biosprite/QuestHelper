@@ -5,7 +5,6 @@ local Lodestones = require("src/data/lodestones")
 local Resize = require("src/ui/resize")
 local Util = require("src/ui/util")
 
----@enum Kind
 local Kind = {
   TITLE = "title",
   STEP = "step",
@@ -65,12 +64,6 @@ local STATE_RANK = {
 --------------------------------------------------------------------------
 -- Requirement helpers
 --------------------------------------------------------------------------
-
----@class Requirement
----@field check fun(self: Requirement): boolean
----@field indeterminate (fun(self: Requirement): boolean)?
----@field shouldDisplay (fun(self: Requirement): boolean)?
----@field getDisplayText fun(self: Requirement): string
 
 ---@param req any
 ---@return boolean
@@ -168,7 +161,7 @@ end
 
 local addOverview
 
----@param helper Helper
+---@param helper HelperInfo
 ---@return SidebarLine[]
 local function buildCurrentLines(helper)
   local lines = {}
@@ -213,7 +206,7 @@ local function buildCurrentLines(helper)
   return lines
 end
 
----@param helper Helper
+---@param helper HelperInfo
 ---@return SidebarLine[]
 local function buildOverviewLines(helper)
   local lines = {}
@@ -231,12 +224,8 @@ local function buildOverviewLines(helper)
   addInfoSection(add, "Enemies to defeat", helper:getCombatRequirements())
   addInfoSection(add, "Rewards", helper:getRewards())
 
-  if helper:isComplete() then
-    add(Kind.SECTION_DONE, "Quest complete!")
-  else
-    local leaf = helper:getCurrentLeaf()
-    addOverview(add, helper, leaf)
-  end
+  local leaf = helper:getCurrentLeaf()
+  addOverview(add, helper, leaf)
 
   while lines[1] and lines[1].kind == Kind.BLANK do
     table.remove(lines, 1)
@@ -265,7 +254,7 @@ local function stepIsCurrent(step, leaf)
 end
 
 ---@param add fun(kind: Kind, text: string, met: boolean?)
----@param helper Helper
+---@param helper HelperInfo
 ---@param leaf Step?
 addOverview = function(add, helper, leaf)
   local sections = helper:getSections()
@@ -468,15 +457,15 @@ local function makeWindow(parent, idp, title, dx, dy, dw, dh)
   local pos = PersistentDB:GetStructuredData("wd" .. title or "" .. "pos") or { x = 0, y = 0 }
   gb:SetPos(pos.x, pos.y)
 
-  local header = ui.Rectangle.new(gb)
-  header:SetSize(-8, 18, 1.0)
-  header:SetPos(4, 4)
-  header.dragConfig.draggedComponent = parent
-  header:Subscribe(ui.Hook.ONDRAGCOMPLETE, function(_, _, x, y)
-    gb:SetPos(x, y)
-    PersistentDB:SetStructuredData("wd" .. title or "" .. "pos", { x = x, y = y })
-  end)
-  header.clickthrough = false
+  -- local header = ui.Rectangle.new(gb)
+  -- header:SetSize(-8, 18, 1.0)
+  -- header:SetPos(4, 4)
+  -- header.dragConfig.draggedComponent = parent
+  -- header:Subscribe(ui.Hook.ONDRAGCOMPLETE, function(_, _, x, y)
+  --   gb:SetPos(x, y)
+  --   PersistentDB:SetStructuredData("wd" .. title or "" .. "pos", { x = x, y = y })
+  -- end)
+  -- header.clickthrough = false
 
   local accent = ui.Rectangle.new(gb)
   accent:SetSize(-8, 1, 1.0)
@@ -506,7 +495,7 @@ local function makeWindow(parent, idp, title, dx, dy, dw, dh)
   resize.colour = Vector4.new(GOLD_ACCENT[1], GOLD_ACCENT[2], GOLD_ACCENT[3], 0.9)
   resize.clickthrough = true
   resize:MoveToFront()
-  header:MoveToFront()
+  --  header:MoveToFront()
 
   Resize.restore(gb, idp, dw, dh, 160, 120)
   Resize.attachResize(gb, resize, 160, 120, idp)
@@ -573,7 +562,7 @@ Sidebar.pickerRows = pickerRows
 Sidebar.helperState = helperState
 Sidebar.stateSignature = stateSignature
 
----@param helper Helper?
+---@param helper HelperInfo?
 ---@return SidebarLine[]
 function Sidebar.currentLines(helper)
   if not helper then
@@ -585,12 +574,11 @@ function Sidebar.currentLines(helper)
   return buildCurrentLines(helper)
 end
 
----@param helper Helper?
+---@param helper HelperInfo?
 ---@return SidebarLine[]
 function Sidebar.overviewLines(helper)
   if not helper then return { { kind = Kind.ITEM, text = "No helper selected." } } end
 
-  if helper:isComplete() then return { { kind = Kind.SECTION_CUR, text = "Quest completed!" } } end
   return buildOverviewLines(helper)
 end
 
@@ -657,7 +645,7 @@ function Sidebar:makePickerControls(win)
   search.enabled = true
   search.clickthrough = false
   search.inputMode = ui.InputFieldKeyHandlingMode.DEFAULT
-  search.caretRGBA = 0xFFCC66FF
+  search.caretRGBA = 0xFF0000FF
   search.emptyText = "Search..."
   search:MoveToFront()
 
@@ -820,7 +808,7 @@ function Sidebar:makeNavChip(win, label, x, delta)
   return { rect = rect, text = text }
 end
 
----@param helper Helper?
+---@param helper HelperInfo?
 function Sidebar:updateStepNav(helper)
   local win = self.guideWin
   if not win then return end
@@ -843,8 +831,8 @@ end
 
 ---@param win SidebarWindow?
 ---@param sigKey "_guideSig"|"_stepsSig"
----@param linesFn fun(helper: Helper?): SidebarLine[]
----@param helper Helper?
+---@param linesFn fun(helper: HelperInfo?): SidebarLine[]
+---@param helper HelperInfo?
 function Sidebar:refreshPanel(win, sigKey, linesFn, helper)
   if not (win and win.panel) then return end
 

@@ -2,6 +2,7 @@
 local Requirement = require("src/requirements/requirement")
 
 ---@class QuestRequirement: Requirement
+---@field name string
 ---@field questConfigName string
 local QuestRequirement = setmetatable({}, Requirement)
 QuestRequirement.__index = QuestRequirement
@@ -9,15 +10,20 @@ QuestRequirement.__index = QuestRequirement
 ---@generic T
 ---@param self T
 ---@param questConfigName string
----@param text string
+---@param name string
 ---@return T
-function QuestRequirement:new(questConfigName, text)
+function QuestRequirement:new(questConfigName, name)
   questConfigName = questConfigName or ""
-  local q = Requirement.new(self, text or questConfigName)
+  local q = Requirement.new(self, name or questConfigName)
   q.questConfigName = questConfigName
+  q.name = name or questConfigName
 
   local c = config.Quest[questConfigName]
-  if not c then log("[quest-req] invalid quest config name passed: " .. questConfigName) end
+  if not c then
+    log("[quest-req] invalid quest config name passed: " .. questConfigName)
+  else
+    q.name = c.name
+  end
 
   return q
 end

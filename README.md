@@ -13,6 +13,7 @@
 - [ ] Implement missing requirements (some are there but might not be fully functional - haven't tested yet)
 - [ ] Continue removing the `Class` function
 - [ ] Implement more quests in the Class-based way to figure out what we still need
+- [ ] Fix the bug that overlay stays after step is done
 
 **Render**
 
@@ -20,8 +21,13 @@
 
 **UI**
 
-- [ ] General refactor to make it easier to work with
+- [x] General refactor to make it easier to work with
     - We can use `utils.CalcTextWidth`
     - Should quest list and quest overview screen be separated? 3 screens seems like a lot
-- [ ] Allow the 'meta section' to be collapsed
-- [ ] Allow clicking on prereq quests to go to them
+- [x] Allow the 'meta section' to be collapsed
+- [x] Allow clicking on prereq quests to go to them (done apart for the dragconfig bug)
+- [ ] Limit quest length in header or scale to fit
+- [ ] Write sprites in rewards (e.g. XP)
+- [ ] Improve performance of Overview UI (perhaps tracking IDs and only updating when necessary)
+- [ ] Scroll upon step completion
+

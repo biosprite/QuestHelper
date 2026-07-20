@@ -1,4 +1,5 @@
 local Section = require("src/section")
+local Types = require("src/types")
 
 ---@class Helper
 ---@field name string
@@ -19,14 +20,32 @@ function Helper:new(name)
   return h
 end
 
+---Static helper function to get some basic info to display in
+---the UI without having to fully load and parse the helper
+---@param _ any
+---@return HelperInfo
+function Helper.getHelperInfo(_)
+  return {
+    name = "Unknown",
+    alphabeticName = "Unknown",
+    state = Types.HelperState.UNKNOWN,
+  }
+end
+
 ---@return boolean
 function Helper:start() return true end
 function Helper:stop() end
-function Helper:advance(_) end
 function Helper:tick() end
+
+function Helper:getAlphabeticName() return self.name end
+
+---@return HelperState
+function Helper:getState() return Types.HelperState.UNKNOWN end
 
 ---@return Requirement[]
 function Helper:getGeneralRequirements() return {} end
+---@return QuestRequirement[]
+function Helper:getQuestRequirements() return {} end
 ---@return Requirement[]
 function Helper:getSkillRequirements() return {} end
 ---@return ItemRequirement[]
@@ -39,12 +58,13 @@ function Helper:getCombatRequirements() return {} end
 function Helper:getRewards() return {} end
 ---@return boolean
 function Helper:isComplete() return false end
+---@return boolean
+function Helper:isStarted() return false end
 
 function Helper:getCurrentLeaf()
   if not self.topStep then return nil end
   local a = self.topStep:getActiveStep()
 
-  log(formatStr("active step: {}", a.text))
   return a
 end
 
