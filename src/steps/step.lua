@@ -28,11 +28,7 @@ end
 
 function Step:refresh() end
 
-function Step:getActiveText()
-  local t = (type(self.text) == "table") and self.text[1] or nil
-  if t ~= nil and t ~= "" then return t end
-  return nil
-end
+function Step:getActiveText() return self.text end
 
 function Step:addDialogStep(...)
   for _, d in ipairs({ ... }) do

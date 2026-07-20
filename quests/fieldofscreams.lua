@@ -20,7 +20,6 @@ return {
       "10,000 spooky tokens (capable of surpassing the soft cap of 150,000 spooky tokens)",
       "Emotes from the previous Halloween events (if not unlocked)",
       "Ability to hand in clan confections for further rewards",
-      "2 Treasure Hunter keys (Ironman accounts will not receive these)",
     },
   },
   steps = {

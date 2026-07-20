@@ -28,6 +28,6 @@ function CooksAssistant:loadSteps()
   return steps
 end
 
-function CooksAssistant:getItemRequirements() return self.itemReqs end
+function CooksAssistant:getRequiredItems() return self.itemReqs end
 
 return CooksAssistant

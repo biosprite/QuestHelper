@@ -18,7 +18,6 @@ return {
       "500 Herblore experience as a lamp",
       "Duckling pet",
       "Access to Paddlington via Monty the rubber duckie or Waddle Willow",
-      "2 Treasure Hunter keys (Ironman accounts will not receive these)",
     },
   },
   steps = {

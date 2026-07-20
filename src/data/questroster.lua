@@ -319,11 +319,17 @@ return {
     configName = "CONTACT_MASTER",
   },
   {
-    name = "Cook's Assistant (OLD)",
-    implementation = "table",
-    path = "quests/cooksassistant",
+    name = "Cook's Assistant",
+    implementation = "class",
+    path = "quests-new/cooks-assistant",
     configName = "COOKS_ASSISTANT",
   },
+  -- {
+  --   name = "Cook's Assistant (OLD)",
+  --   implementation = "table",
+  --   path = "quests/cooksassistant",
+  --   configName = "COOKS_ASSISTANT",
+  -- },
   {
     name = "Corporate Egg-spionage",
     implementation = "table",

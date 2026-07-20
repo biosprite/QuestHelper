@@ -4,7 +4,8 @@ local FreeInvSlot = require("src/requirements/freeinvslot")
 local InvFinder = require("src/dev/invfinder")
 local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
-local Sidebar = require("src/ui/sidebar")
+local QuestHelper = require("src/core/helpers/quest")
+local UI = require("src/ui-new/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
 local Containers = require("src/game/containers")
@@ -66,7 +67,7 @@ function Manager:new()
   end)
 
   FreeInvSlot.setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
-  m.sidebar = Sidebar:new()
+  --m.sidebar = Sidebar:new()
   m.console = Console.new()
 
   m.debug = false
@@ -87,7 +88,7 @@ function Manager:register(type, entry)
 end
 
 ---@param entries Entry[]
-function Manager:registerTableQuests(entries)
+function Manager:registerQuests(entries)
   for _, q in ipairs(entries) do
     self:register("quest", q)
   end
@@ -179,7 +180,8 @@ function Manager:selectEntry(type, idx)
 
   PersistentDB:SetString(SAVE_KEY_NAME, h.name)
   PersistentDB:SetString(SAVE_KEY_TYPE, type)
-  self.sidebar:update(self.activeHelper)
+  --self.sidebar:update(self.activeHelper)
+  UI:selectHelper(h)
   return true
 end
 
@@ -221,22 +223,41 @@ function Manager:stopActive()
     self.activeHelper = nil
     self.started = false
   end
+  PersistentDB:Delete(SAVE_KEY_NAME)
+  PersistentDB:Delete(SAVE_KEY_TYPE)
 end
 
 function Manager:start()
-  local names = self:names()
+  local infos = {}
+  for type, entries in pairs(self.entries) do
+    infos[type] = {}
 
-  -- TODO: expand when we implement more than quests
-  self.sidebar:setHelpers(names["quest"], function(i) self:selectEntry("quest", i) end, self.entries["quest"])
+    if type == "quest" then
+      for _, e in
+        ipairs(entries --[[@as Quest[] ]] or {})
+      do
+        table.insert(infos[type], QuestHelper.getHelperInfo(e.configName))
+      end
+      goto continue
+    end
+
+    -- Implement area tasks etc here
+
+    log(formatStr("[manager] could not provide helper info for type {} - will not be available in UI", type))
+
+    ::continue::
+  end
+
+  UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:stopActive() end)
 
   -- init sidebar
-  self.sidebar.onStepNav = function(delta)
-    local h = self.activeHelper
-    if h and self.started then
-      h:advance(delta)
-      self.sidebar:update(h)
-    end
-  end
+  -- self.sidebar.onStepNav = function(delta)
+  --   local h = self.activeHelper
+  --   if h and self.started then
+  --     h:advance(delta)
+  --     self.sidebar:update(h)
+  --   end
+  -- end
 
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
@@ -244,15 +265,6 @@ function Manager:start()
 
   Containers.restoreAll()
   Containers.refreshCarried()
-
-  if self.debug then
-    -- if not self.inspector then self.inspector = require("src/dev/inspector").new() end
-    -- self.inspector:register()
-
-    if self.widget.debugTexts and #self.widget.debugTexts > 0 and self.widget.interfaceId == nil then
-      self.ifaceFinder = require("src/dev/ifacefinder").new(self.widget.debugTexts, { widget = self.widget })
-    end
-  end
 
   if self.debug or not Containers.carriedWired() then self.invFinder = InvFinder.new({ autowire = not Containers.carriedWired() }) end
 
@@ -273,10 +285,9 @@ function Manager:start()
 
     Containers.refreshCarried()
     Containers.refreshBank()
-    self.sidebar:update(self.activeHelper)
+    --self.sidebar:update(self.activeHelper)
 
     if self.debug then self.console:update() end
-    if self.ifaceFinder then self.ifaceFinder:tick() end
 
     -- TODO: should extract this into subfucntion of inv
     local bp = Containers.backpack
@@ -304,7 +315,7 @@ function Manager:start()
       self._invFrame = 0
       local before = Containers.carriedSignature()
       Containers.refreshCarried()
-      if Containers.carriedSignature() ~= before then self.sidebar:update(self.activeHelper) end
+      if Containers.carriedSignature() ~= before then UI:refresh() end
     end
 
     self.overlay:beginFrame(e.timeDeltaSecs)
@@ -378,7 +389,7 @@ function Manager:stop()
   self:stopActive()
   -- if self.inspector then self.inspector:unregister() end
   -- TODO: shouldn't we just destroy?
-  self.sidebar:setVisible(false)
+  --self.sidebar:setVisible(false)
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.Draw.Unsubscribe("questhelper:draw")

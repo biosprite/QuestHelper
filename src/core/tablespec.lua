@@ -11,7 +11,7 @@ local NpcReq = require("src/requirements/npc")
 local NpcStep = require("src/steps/npcstep")
 local ObjectStep = require("src/steps/objectstep")
 local QuestHelper = require("src/core/helpers/quest")
-local QuestReq = require("src/requirements/questreq")
+local QuestReq = require("src/requirements/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local SkillReq = require("src/requirements/skill")
@@ -403,26 +403,26 @@ function QuestSpec:getSkillRequirements()
   return out
 end
 
-function QuestSpec:getGeneralRequirements()
-  if self.cachedRequirements then return self.cachedRequirements end
-
-  local rq, out = self.data.requirements or {}, {}
-  for _, q in ipairs(rq.quests or {}) do
-    out[#out + 1] = QuestReq:fromName(q.title or q.id or "")
-  end
-  for _, o in ipairs(rq.other or {}) do
-    local req = (type(o.when) == "table") and self:_when(o.when) or nil
-    if req then
-      req.text = o.text
-      out[#out + 1] = req
-    else
-      out[#out + 1] = infoReq(o.text or o)
-    end
-  end
-
-  self.cachedRequirements = out
-  return out
-end
+-- function QuestSpec:getGeneralRequirements()
+--   if self.cachedRequirements then return self.cachedRequirements end
+--
+--   local rq, out = self.data.requirements or {}, {}
+--   for _, q in ipairs(rq.quests or {}) do
+--     out[#out + 1] = QuestReq:fromName(q.title or q.id or "")
+--   end
+--   for _, o in ipairs(rq.other or {}) do
+--     local req = (type(o.when) == "table") and self:_when(o.when) or nil
+--     if req then
+--       req.text = o.text
+--       out[#out + 1] = req
+--     else
+--       out[#out + 1] = infoReq(o.text or o)
+--     end
+--   end
+--
+--   self.cachedRequirements = out
+--   return out
+-- end
 
 function QuestSpec:getCombatRequirements()
   if self.cachedCombatRequirements then return self.cachedCombatRequirements end
