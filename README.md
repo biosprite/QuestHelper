@@ -30,4 +30,4 @@
 - [ ] Write sprites in rewards (e.g. XP)
 - [ ] Improve performance of Overview UI (perhaps tracking IDs and only updating when necessary)
 - [ ] Scroll upon step completion
-
+- [ ] (Re-)implement resizing or reuse the old one on the new UI
