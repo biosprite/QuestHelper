@@ -121,6 +121,7 @@ end
 
 ---@class OverviewUI
 ---@field root ui.GroupBox
+---@field title ui.Layer
 ---@field content ui.Layer
 ---@field helper Helper
 ---@field scrollbar ui.Rectangle?
@@ -145,15 +146,63 @@ function OverviewUI:init(root, helper, unloadHelper, selectHelper)
   self._lines = {}
   self._contentOffset = 0
 
+  local title = ui.Layer.new(root)
+  title:SetSize(0, HEADER_H, 1)
+  self.title = title
+  self:buildTitle()
+
   local content = ui.Layer.new(root)
   content:SetSize(-PAD_X * 2, 0, 1, 1)
-  content:SetX(PAD_X)
+  content:SetPos(PAD_X, HEADER_H)
   content.clickthrough = true
   self.content = content
 
   self.content:Subscribe(ui.Hook.ONSCROLLWHEEL, function(_, delta) self:wheel(delta) end)
 
   self:refresh()
+end
+
+function OverviewUI:buildTitle()
+  local bg = ui.Rectangle.new(self.title)
+  bg:SetSize(0, 0, 1, 1)
+  bg.fill = true
+  bg.rgba = 0x0B1A21FF
+
+  local back = ui.Sprite.new(self.title)
+  back:SetSize(SPRITE_SIZE, SPRITE_SIZE)
+  back:SetPos(0, -SPRITE_SIZE / 2, 0, 0.5)
+  back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4
+  back.clickthrough = false
+  back:Subscribe(ui.Hook.ONCLICK, function() self.unloadHelper() end)
+  back:Subscribe(ui.Hook.ONMOUSEOVER, function() back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_3 end)
+  back:Subscribe(ui.Hook.ONMOUSELEAVE, function() back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
+
+  local meta = ui.Sprite.new(self.title)
+  meta:SetSize(SPRITE_SIZE, SPRITE_SIZE)
+  meta:SetPos(-SPRITE_SIZE, -SPRITE_SIZE / 2, 1, 0.5)
+  meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4
+  meta.rotationRadians = self._showMeta and 3 * math.pi / 2 or math.pi / 2
+  meta.clickthrough = false
+  meta:Subscribe(ui.Hook.ONCLICK, function()
+    self._showMeta = not self._showMeta
+    meta.rotationRadians = self._showMeta and 3 * math.pi / 2 or math.pi / 2
+    self:refresh()
+  end)
+  meta:Subscribe(ui.Hook.ONMOUSEOVER, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_3 end)
+  meta:Subscribe(ui.Hook.ONMOUSELEAVE, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
+
+  local title = ui.Text.new(self.title)
+  title:SetConfig(Layout.headerTxtCfg)
+  title:SetSize(0, Layout.headerTxtHeight, 1)
+  title:SetPos(0, -Layout.headerTxtHeight / 2, 0, 0.5)
+  title.alignHorizontal = ui.AlignMode.CENTRE
+  title.content = self.helper.name:upper():gsub("%s*%(MINIQUEST%)%s*", "")
+
+  local line = ui.Line.new(self.title)
+  line:SetSize(0, 0, 1)
+  line:SetPos(0, -1, 0, 1)
+  line.width = 1
+  line.colour = Layout.goldAccent
 end
 
 --TODO: probably we can improve performance dramatically by not refreshing everything, just editing what's changed
@@ -188,6 +237,7 @@ function OverviewUI:refresh()
   end
 
   self:buildLines()
+  self.title:MoveToFront()
 
   self:updateThumb()
 end
@@ -355,40 +405,6 @@ function OverviewUI:buildLines()
   local y = PAD_X
   local innerW = self.content.width
 
-  -- topbar: title, back button, show/hide meta button
-  local back = ui.Sprite.new(self.content)
-  back:SetSize(20, 20)
-  back:SetPos(0, 0)
-  back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4
-  --back.label = "B"
-  back.clickthrough = false
-  back:Subscribe(ui.Hook.ONCLICK, function() self.unloadHelper() end)
-  back:Subscribe(ui.Hook.ONMOUSEOVER, function() back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_3 end)
-  back:Subscribe(ui.Hook.ONMOUSELEAVE, function() back.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
-
-  local meta = ui.Sprite.new(self.content)
-  meta:SetSize(20, 20)
-  meta:SetPos(-20, 0, 1)
-  meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4
-  meta.rotationRadians = self._showMeta and 3 * math.pi / 2 or math.pi / 2
-  meta.clickthrough = false
-  meta:Subscribe(ui.Hook.ONCLICK, function()
-    self._showMeta = not self._showMeta
-    self:refresh()
-  end)
-  meta:Subscribe(ui.Hook.ONMOUSEOVER, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_3 end)
-  meta:Subscribe(ui.Hook.ONMOUSELEAVE, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
-
-  local title = ui.Text.new(self.content)
-  title:SetConfig(Layout.headerTxtCfg)
-  title:SetSize(0, Layout.headerTxtHeight, 1)
-  title.alignHorizontal = ui.AlignMode.CENTRE
-  title.content = self.helper.name:upper():gsub("%s*%(MINIQUEST%)%s*", "")
-
-  y = y + Layout.headerTxtHeight + HEADER_MARGIN_Y
-  self:buildLine("line", 0, y, { w = innerW, h = 1 }, Layout.goldAccent)
-  y = y + HEADER_MARGIN_Y
-
   for _, line in ipairs(self._lines) do
     local k, t = line.kind, line.text
     -- put skill rows on one line as much as possible
@@ -554,7 +570,7 @@ function OverviewUI:wheel(delta)
   self._contentOffset = newOffset
   --TODO: why does the scrollpos not work?
   --self.content:SetScrollPos(0, newOffset)
-  self.content:SetY(-newOffset)
+  self.content:SetY(-newOffset + HEADER_H)
 
   self:updateThumb()
 end
