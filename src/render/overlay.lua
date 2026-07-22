@@ -1,8 +1,6 @@
 -- World overlay renderer.
-local Class = require("src/class")
 
 ---@class Overlay
----@field new fun(...): Overlay
 ---@field layer ui.Layer?
 ---@field markerCanvas ui.Canvas?
 ---@field arrows any[]
@@ -29,7 +27,8 @@ local Class = require("src/class")
 ---@field private _iconDiag any?
 ---@field private _probeKey any?
 ---@field private _warned boolean
-local Overlay = Class()
+local Overlay = {}
+Overlay.__index = Overlay
 
 Overlay.CYAN = { 0.0, 1.0, 1.0 }
 Overlay.WARN = { 1.0, 0.55, 0.0 }
@@ -40,18 +39,25 @@ local ARROW_W, ARROW_H = 40, 52
 local ARROW_HEIGHT_FINE = 900
 local ITEM_ICON_PX = 30
 
-function Overlay:init()
-  self.layer = nil
-  self.arrows = {}
-  self.labels = {}
-  self.itemIcons = {}
-  self.index = 0
-  self.arrowIndex = 0
-  self.labelIndex = 0
-  self.itemIconIndex = 0
-  self.disabled = false
-  self._warned = false
-  self.origin = nil
+---@generic T
+---@param self T
+---@return T
+function Overlay:new()
+  local o = setmetatable({}, Overlay)
+
+  o.layer = nil
+  o.arrows = {}
+  o.labels = {}
+  o.itemIcons = {}
+  o.index = 0
+  o.arrowIndex = 0
+  o.labelIndex = 0
+  o.itemIconIndex = 0
+  o.disabled = false
+  o._warned = false
+  o.origin = nil
+
+  return o
 end
 
 function Overlay:setOrigin(coord) self.origin = coord end
@@ -172,7 +178,7 @@ function Overlay:drawItemIcon(screen)
   if s == nil then return end
   local assocOk = pcall(function() s:SetAssociatedObject(itemId) end)
   s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - MARKER_PX / 2 - ITEM_ICON_PX - 4)
-  pcall(function() s.hidden = false end)
+  s.hidden = false
 
   if not self._iconDiag and log then
     self._iconDiag = true
@@ -283,12 +289,10 @@ function Overlay:markTarget(coord, colour)
   if not coord then return end
   if not self:ensureLayer() then return end
 
-  local cr, cg, cb = rgb(colour)
   local screen = ScreenConvert.CoordGridToScreen(coord, 0)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
   local m = 24
-  local edgeAlpha = 0.55 + 0.35 * ((self.boxAlpha or 0.5) - 0.28) / 0.42
 
   if not screen then
     local ex, ey = self:farTargetEdge(coord, w, h, m)
@@ -304,8 +308,6 @@ function Overlay:markTarget(coord, colour)
   else
     local cx = (w > 0) and math.max(m, math.min(w - m, screen.x)) or screen.x
     local cy = (h > 0) and math.max(m, math.min(h - m, screen.y)) or screen.y
-    pcall(function() marker.colour = Vector4.new(cr, cg, cb, edgeAlpha) end)
-    -- marker:SetPos(cx - MARKER_PX / 2, cy - MARKER_PX / 2)
     self:drawDistanceLabel(cx, cy, coord)
   end
 end

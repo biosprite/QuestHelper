@@ -1,8 +1,7 @@
 -- Inventory item highlighter — the "use THIS item" cue.
-local Class = require("src/class")
 local IfaceWalk = require("src/render/ifacewalk")
 
----@class (exact) InvHighlight
+---@class InvHighlight
 ---@field new fun(...): InvHighlight
 ---@field maxComps number
 ---@field maxStatic number
@@ -14,22 +13,30 @@ local IfaceWalk = require("src/render/ifacewalk")
 ---@field private _warned table<string, boolean>
 ---@field private _diagN number
 ---@field private _lastSig string?
-local InvHighlight = Class()
+local InvHighlight = {}
+InvHighlight.__index = InvHighlight
 
 local CREATE_CAP = 64
 
-function InvHighlight:init(opts)
+---@generic T
+---@param self T
+---@param opts any
+---@return T
+function InvHighlight:new(opts)
+  local i = setmetatable({}, self)
   opts = opts or {}
-  self.maxComps = opts.maxComps or 600
+  i.maxComps = opts.maxComps or 600
 
-  self.maxStatic = opts.maxStatic or 200
-  self.byKey = {}
-  self.time = 0
-  self.disabled = false
-  self._created = 0
-  self._warned = {}
-  self._diagN = 0
-  self._lastSig = nil
+  i.maxStatic = opts.maxStatic or 200
+  i.byKey = {}
+  i.time = 0
+  i.disabled = false
+  i._created = 0
+  i._warned = {}
+  i._diagN = 0
+  i._lastSig = nil
+
+  return i
 end
 
 ---Print a warning to the console. Will only do this once per exact message

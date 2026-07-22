@@ -1,5 +1,4 @@
 -- QuestManager: top-level controller wiring quests to client events.
-local Console = require("src/dev/console")
 local FreeInvSlot = require("src/requirements/freeinvslot")
 local InvFinder = require("src/dev/invfinder")
 local InvHighlight = require("src/render/invhighlight")
@@ -23,7 +22,6 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field invhl InvHighlight
 ---@field surveyor any?
 ---@field sidebar Sidebar
----@field console Console
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
 ---
@@ -67,8 +65,6 @@ function Manager:new()
   end)
 
   FreeInvSlot.setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
-  --m.sidebar = Sidebar:new()
-  m.console = Console.new()
 
   m.debug = false
 
