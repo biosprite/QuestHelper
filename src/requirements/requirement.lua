@@ -58,10 +58,6 @@ function Requirement:setTooltip(t)
   self.tooltip = t
   return self
 end
-function Requirement:withTooltip(t)
-  self.tooltip = t
-  return self
-end
 function Requirement:appendToTooltip(t)
   self.tooltip = (self.tooltip or "") .. (t or "")
   return self

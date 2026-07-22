@@ -1,9 +1,7 @@
 -- Interface (widget) highlighter — e.g. the correct dialogue option.
-local Class = require("src/class")
 local IfaceWalk = require("src/render/ifacewalk")
 
----@class (exact) WidgetHighlight
----@field new fun(...): WidgetHighlight
+---@class  WidgetHighlight
 ---@field matchesAny fun(c: string, t: string[]): boolean
 ---@field optionIds integer[]
 ---@field interfaceId integer
@@ -21,7 +19,8 @@ local IfaceWalk = require("src/render/ifacewalk")
 ---@field private _warned boolean
 ---@field private _lastComp any
 ---@field private _lastSig string
-local WidgetHighlight = Class()
+local WidgetHighlight = {}
+WidgetHighlight.__index = WidgetHighlight
 
 local CREATE_CAP = 64
 
@@ -38,22 +37,29 @@ function WidgetHighlight.matchesAny(content, texts)
   return false
 end
 
-function WidgetHighlight:init(opts)
+---@generic T
+---@param self T
+---@param opts any
+---@return T
+function WidgetHighlight:new(opts)
   opts = opts or {}
-  self.optionIds = opts.optionIds or {}
-  self.interfaceId = opts.interfaceId
-  self.maxScan = opts.maxScan or 400
+  local w = setmetatable({}, self)
+  w.optionIds = opts.optionIds or {}
+  w.interfaceId = opts.interfaceId
+  w.maxScan = opts.maxScan or 400
 
-  self.rowMinH = opts.rowMinH or 8
-  self.rowMaxH = opts.rowMaxH or 40
-  self.rowMinX = opts.rowMinX or 1
+  w.rowMinH = opts.rowMinH or 8
+  w.rowMaxH = opts.rowMaxH or 40
+  w.rowMinX = opts.rowMinX or 1
 
-  self.byKey = {}
-  self.time = 0
-  self.disabled = false
-  self._created = 0
-  self._diag = false
-  self._warned = false
+  w.byKey = {}
+  w.time = 0
+  w.disabled = false
+  w._created = 0
+  w._diag = false
+  w._warned = false
+
+  return w
 end
 
 function WidgetHighlight:setOptionIds(ids) self.optionIds = ids or {} end

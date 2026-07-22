@@ -37,6 +37,7 @@ function ItemRequirement:new(name, ids, quantity)
   else
     i.ids = { ids }
   end
+
   i.qty = quantity or 1
   i.notConsumed = false
   i.equippedOnly = false
@@ -115,10 +116,7 @@ function ItemRequirement:showConditioned(...)
   self._showConds = { ... }
   return self
 end
-function ItemRequirement:withTooltip(t)
-  self.tooltip = t
-  return self
-end
+
 function ItemRequirement:appendToTooltip(t)
   self.tooltip = (self.tooltip or "") .. (t or "")
   return self
@@ -135,7 +133,7 @@ function ItemRequirement:setTooltip(t)
 end
 
 function ItemRequirement:quantity(n)
-  local copy = ItemRequirement:new(self.text, { unpack(self.ids) }, n)
+  local copy = ItemRequirement:new(self.text, self.ids, n)
   copy.notConsumed = self.notConsumed
   copy.equippedOnly = self.equippedOnly
   copy.tooltip = self.tooltip
