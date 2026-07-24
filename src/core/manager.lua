@@ -283,8 +283,6 @@ function Manager:start()
     Containers.refreshBank()
     --self.sidebar:update(self.activeHelper)
 
-    if self.debug then self.console:update() end
-
     -- TODO: should extract this into subfucntion of inv
     local bp = Containers.backpack
     if self.invFinder == nil and bp.interfaceId ~= nil and not bp.everReady then

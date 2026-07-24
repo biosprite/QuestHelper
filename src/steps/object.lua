@@ -1,5 +1,5 @@
 -- ObjectStep: highlight a scenery object (a "loc") to interact with.
-local DetailedStep = require("src/steps/detailedstep")
+local DetailedStep = require("src/steps/detailed")
 
 ---@class ObjectStep: DetailedStep
 ---@field locIds integer[]

@@ -24,21 +24,14 @@ end
 ---@generic T
 ---@param self T
 ---@param helper Helper
----@param a string
----@param b any
----@param ... unknown
+---@param text string
+---@param coord CoordGrid?
+---@param ... Requirement[]?
 ---@return T
-function DetailedStep:new(helper, a, b, ...)
-  local coord, text, reqs
-  if type(a) == "string" then
-    text, coord, reqs = a, b, { ... }
-  else
-    --TODO:?
-    text, coord, reqs = a, b, { ... }
-  end
+function DetailedStep:new(helper, text, coord, ...)
   local s = Step.new(self, helper, text)
   s.coord = coord
-  appendRequirements(s.requirements, reqs)
+  appendRequirements(s.requirements, { ... })
   s.tileMarkers = {}
   return s
 end

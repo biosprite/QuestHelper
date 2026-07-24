@@ -1,5 +1,5 @@
 -- NpcStep: highlight an NPC to talk to / interact with.
-local DetailedStep = require("src/steps/detailedstep")
+local DetailedStep = require("src/steps/detailed")
 
 ---@class NpcStep: DetailedStep
 ---@field npcIds integer[]

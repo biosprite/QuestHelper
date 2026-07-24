@@ -2,7 +2,7 @@
 local ChatReq = require("src/requirements/chat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local DetailedQuestStep = require("src/steps/detailed")
+local DetailedStep = require("src/steps/detailed")
 local Ids = require("src/ids")
 local ItemReq = require("src/requirements/item")
 local ItemSets = require("src/data/itemsets")
@@ -217,9 +217,9 @@ function QuestSpec:_leaf(node)
   elseif objId ~= nil then
     step = ObjectStep:new(self, objId, coord, text)
   elseif coord then
-    step = DetailedQuestStep:new(self, text, coord)
+    step = DetailedStep:new(self, text, coord)
   else
-    step = DetailedQuestStep:new(self, text)
+    step = DetailedStep:new(self, text)
   end
   if icon then step:addIcon(icon) end
   for _, m in ipairs(markers) do
