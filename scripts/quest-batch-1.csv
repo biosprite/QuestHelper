@@ -1,0 +1,1265 @@
+Quest;Quest Config;Main quest var;Entry type;Variable;Value/state;Flagged around main var;Description
+Broken Home;broken_home;quest_house;Main quest step;quest_house;0;;Start: talk to Maria, who is by the entrance to the Mansion to the North of the Dig
+Broken Home;broken_home;quest_house;Main quest step;quest_house;5;;A ghost is killing people inside the haunted mansion
+Broken Home;broken_home;quest_house;Main quest step;quest_house;45;;Talk to Maria to let her know what has happened
+Broken Home;broken_home;quest_house;Main quest step;quest_house;50;;I can replay this quest once each week for a large prismatic lamp
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;0;15-20;From Tiny Acorns not started
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;3;15-20;Received the Urist job and need to steal the toy baby dragon in Varrock market
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;6;15-20;Identified Urist's prized talisman as the distraction target
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;9;15-20;Stole Urist's talisman and can use it to distract him
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;10;15-20;Stole the toy baby dragon and can now demand the commissioned item
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;12;15-20;Collected Urist's banker's note refund and should return it with the toy dragon
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_acorns;15;15-20;Returned the refund and toy dragon to Darren and completed the second job
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_dragon;0;15-20;The toy baby dragon still needs to be carried or recovered normally
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_dragon;1;15-20;The toy baby dragon recovery flag is set after losing it mid-job
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_farmershard;0-5;25-30;Still missing some farmer flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_farmershard;6;25-30;Collected all farmer flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_goblinshard;0-5;25-30;Still missing some cave goblin flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_goblinshard;6;25-30;Collected all cave goblin flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_guardshard;0-5;25-30;Still missing some guard flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_guardshard;6;25-30;Collected all guard flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_hamshard;0-5;25-30;Still missing some H.A.M. flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_hamshard;6;25-30;Collected all H.A.M. flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;0;5-10;Main Buyers and Cellars path not started
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;1;5-10;Accepted Darren's first assignment
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;3;5-10;Heard Darren's first thieving test and advice
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;5;5-10;Completed the opening test and need level 5 Thieving or a return visit
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;7;5-10;Unlocked Darren's full plan for the chalice job
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;10;5-10;Learned Robin knows who owns the stolen chalice
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;15;5-10;Learned Father Urhney took the chalice into Lumbridge Swamp
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;20;5-10;Worked out Father Urhney must be distracted before the key can be stolen
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;22;5-10;Learned the fire distraction trick for Father Urhney's house
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;25;5-10;Stole Urhney's key and can now take the golden chalice
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_humble;30;5-10;Delivered the golden chalice to Darren and closed the first job
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_manshard;0-5;25-30;Still missing some citizen flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_manshard;6;25-30;Collected all citizen flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_marbles;0;25-30;Lost Her Marbles not started
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_marbles;1;25-30;"Active flame fragment hunt; keep pickpocketing and reporting progress to Robin or Darren"
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_marbles;2;25-30;Found all fragments, claimed the rewards, and finished Lost Her Marbles
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_marbles_reward;0;25-30;No final Robin reward is waiting for Lost Her Marbles
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_marbles_reward;1;25-30;All flame fragments are handed in and Robin has the final reward ready
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_mastershard;0-5;25-30;Still missing some master farmer flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_mastershard;6;25-30;Collected all master farmer flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;0;35-40;A Guild of Our Own not started
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;2;35-40;Darren is ready to brief you on infiltrating the Guild Registry in East Ardougne
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;5;35-40;Accepted the Guild Registry heist and need Darren's requirements
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;7;35-40;Learned you need a cosh, a lockpick, and Robin's help with a potion recipe
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;10;35-40;Got Robin's vial of stench recipe and need an activated potion for the heist
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;15;35-40;Used the setup to enter the Registry and can now rob the registrar for the clock key
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;20;35-40;Stole the cuckoo clock winding key from the registrar
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;22;35-40;Received the vault key from the guard and can now rob the vault
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;25;35-40;Stole the Guild Registry money and can now pay the fee with it
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_ourown;30;35-40;Paid the Registry with its own money and completed the Thieves' Guild caper line
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;0;;Quest start: talk to Darren Lightfinger in his cellar north of Lumbridge furnace
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;5;;Started Buyers and Cellars and took Darren's first pickpocketing test
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;10;;Returned the golden chalice to Darren and finished Buyers and Cellars
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;15;;Started From Tiny Acorns and took Darren's Urist job
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;20;;Returned the toy dragon and banker's note to Darren and finished From Tiny Acorns
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;25;;Started Lost Her Marbles and began collecting flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;30;;Turned in the flame fragments and finished Lost Her Marbles
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;35;;Started A Guild of Our Own and agreed to infiltrate the Guild Registry
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Main quest step;thigui_quest;40;;Paid the Guild Registry with its own money and finished A Guild of Our Own
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_recipe;0;35-40;Still need Robin's vial of stench recipe
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_recipe;1;35-40;Learned Robin's vial of stench recipe
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_rogueshard;0-5;25-30;Still missing some rogue flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_rogueshard;6;25-30;Collected all rogue flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_shardcount;0-31;25-30;This many flame fragments have been handed in to Darren so far
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_shardcount;32;25-30;All flame fragments have been handed in to Darren
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_shardlocations;0;25-30;Robin has not yet pointed out likely flame fragment sources
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_shardlocations;1;25-30;Robin has pointed out likely flame fragment sources
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_turnins;0;25-30;No partial flame fragment reward is waiting from Robin
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_turnins;1;25-30;A small partial flame fragment reward is waiting from Robin
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_turnins;2;25-30;A medium partial flame fragment reward is waiting from Robin
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_turnins;3;25-30;A large partial flame fragment reward is waiting from Robin
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_warriorshard;0-5;25-30;Still missing some warrior flame fragments
+Buyers and Cellars;buyers_and_cellars;thigui_quest;Extra var state;thigui_warriorshard;6;25-30;Collected all warrior flame fragments
+Clock Tower;clock_tower;cogquest;Main quest step;cogquest;0;;Quest start: speak to Brother Kojo at the Clock Tower which is located South of Ardougne
+Clock Tower;clock_tower;cogquest;Main quest step;cogquest;1-4;;To repair the clock I need to find the four coloured cogs and place them on the four correctly coloured spindles
+Clock Tower;clock_tower;cogquest;Main quest step;cogquest;5-7;;Spoke to Brother Kojo and claim my reward
+Clock Tower;clock_tower;cogquest;Main quest step;cogquest;8;;Completed quest
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_black_hint;0;;Still need to complete Clocktower Black Hint
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_black_hint;1;;I have found the Black Cog on fire! Maybe Brother Kojo can help
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_blackcog;2;;Have successfully placed the Black Cog on its spindle
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_blue_hint;0;;Still need to complete Clocktower Blue Hint
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_blue_hint;1;;I have found the Blue Cog in a locked cell. Maybe Brother Kojo can help
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_bluecog;0;;I haven't placed the Blue Cog on its spindle yet I have found the Blue Cog in a locked.
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_bluecog;1;0;Talk to Brother Kojo and claim my reward
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_redcog;0;;I haven't placed the Red Cog on its spindle yet
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_white_hint;0;;Still need to complete Clocktower White Hint
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_white_hint;1;;I have found the White Cog behind a locked gate. Maybe Brother Kojo can help
+Clock Tower;clock_tower;cogquest;Extra var state;clocktower_whitecog;2;;Have successfully placed the White Cog on its spindle
+Cook's Assistant;cooks_assistant;cookquest;Main quest step;cookquest;0;;Quest start: speak to the Cook in Lumbridge Castle kitchen
+Cook's Assistant;cooks_assistant;cookquest;Main quest step;cookquest;1;;Gather and hand in the milk, flour and egg
+Cook's Assistant;cooks_assistant;cookquest;Main quest step;cookquest;2;;Completed the quest
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_egg;0;1;Egg not handed in
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_egg;1;1;Egg handed in
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_flour;0;1;Flour not handed in
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_flour;1;1;Flour handed in
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_gotextra_rewards;0;2;Extra rewards still waiting
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_gotextra_rewards;1;2;Extra rewards claimed
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_milk;0;1;Milk not handed in
+Cook's Assistant;cooks_assistant;cookquest;Extra var state;cookquest_milk;1;1;Milk handed in
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;0;;Quest start: talk to Denulth, commander of the Guard at the Burthorpe training ground
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;5;;Once I am past that point I need to go north and look for the cave set into the wall of the cliff
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;10;;Sabbot the dwarf thinks there could be an underground route to the plateau
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;15;;Deliver her boots to Dunstan the smith at his house east of the castle in Burthorpe for repairs
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;30;;Dunstan has given me the boots to return to Freda
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;35;;Have a copy of the geological survey and should head to Sabbot's cave to find a good
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;40;;I have a pickaxe on my tool belt to clear the rocks covering the passageway
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;45;;I have opened up the passageway in Sabbot's cave, and I should explore it to the end to discover if it leads up to Death Plateau
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;50;;However, there is a troll there, and I should look into dealing with them before I report back
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;55;;Kill him, and quickly, before they alert any other trolls in the area
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;60;;Head back through the tunnel, teleport or some other means and report my findings to Denulth
+Death Plateau;death_plateau;death_quest;Main quest step;death_quest;65;;Have agreed to scout Death Plateau to try and find a new passage for the Imperial Guard
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;0;;Start: talk to Gideon Bede in the Saradominist church in north-east Varrock
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;1;;Heard Gideon's warning about Denath and the demonic tome
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;2;;Gideon Bede explained that the fugitive is Denath
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;3;;Three spirits watch over Silverlight in the crypt, and in order to reclaim the weapon, I must first pass their three trials.
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;4;;Finished the trials and returned to the spirits
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;5;;The spirits dispelled the barrier protecting Silverlight
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;6;;Returned to Gideon with Silverlight
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;7;;Returned with Silverlight, and found a message from Gideon
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;8;;With Gideon's help, I defeated Delrith and we escaped the Zamorakian crypt
+Demon Slayer;demon_slayer;dslay_quest;Main quest step;dslay_quest;9;;Spoke to Gideon, who thanked me for saving all of Varrock, and vowed to take more care
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_body;0;;Still need to complete Dslay Trial OF Body
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_body;1;;Completed the Trial of the Body
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_faith;0;;Still need to complete Dslay Trial OF Faith
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_faith;1;;The Trial of the Faith, in the crypt's northern chamber
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_mind;0;;Still need to complete Dslay Trial OF Mind
+Demon Slayer;demon_slayer;dslay_quest;Extra var state;dslay_trial_of_mind;1;;The Trial of the Mind, in the crypt's eastern chamber
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;0;;Quest start: talk to Osman in Al Kharid palace
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;5;;Tell him that Osman might have a plan
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;10;;Ozan and I need to go to Al Kharid palace's diamond vault and spoke to Osman
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;15;;We're back where we were! Ozan and I need to steal the Kharid-ib from Al Kharid Palace, but the real one this time
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;20;;Ozan suggested that I should talk with Shantay at Shantay Pass, south of Al Kharid Palace
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;25;;Head through Shantay Pass into the desert
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;30;;Talk to Ozan just south of Shantay Pass
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;35;;Ozan might have some ideas if I get stuck
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;40;;Collect Ozan, then head south-west from the Het sundial to see what has been uncovered
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;45;;I must search nearby the second sundial for the broken gnomon
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;50;;One of them is carrying the broken part of the second sundial
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;55;;Fix the second sundial
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;57;;Solve the second sundial, much like I did the first
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;60;;Collect Ozan and search for whatever was uncovered by the Apmeken sundial
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;65;;"Lost the third sundial's gnomon and the Kharid-ib in the quicksand; recover the gnomon."
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;67;;I've got to solve the third sundial - the one in the small underground chamber beneath the quicksand trap.
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;70;;Slowly lead Ozan through the long, dark tunnel leading away from the third sundial
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;75;;Ozan thinks the Kharid-ib was rolled up by one of them, so I need to start slicing them open
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;80;;When the Kharid-ib was freed from its disgusting prison, it let off another screech
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;85;;I should talk with Leela and Ozan by the fourth sundial to see what she's been up to while Ozan and I were in Al Kharid.
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;90;;Of course, the fourth sundial is also broken
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;92;;Solve the fourth and - hopefully - final sundial
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;95;;Ozan and I need to head where the final sundial pointed and confront the kidnappers
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;100;;Ozan and Leela will assist me from the sidelines
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;105;;With Apep and Heru defeated, I am free to rescue Prince Ali
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;110;;Talk with Osman in Al Kharid Palace about the prince's safe return
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;112;;Talk with Osman in Al Kharid Palace about what the future might bring
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;115;;Talk to Osman about any rewards I can claim for my part in rescuing Prince Ali
+Diamond in the Rough;ozan2;ozan2_main;Main quest step;ozan2_main;120;;Completed quest
+Dimension of Disaster;q200;q200;Main quest step;q200;0;;Quest start: talk to Aris in her tent south-west of Varrock square
+Dimension of Disaster;q200;q200;Main quest step;q200;5;;Give Aris a coin
+Dimension of Disaster;q200;q200;Main quest step;q200;10;;There's something odd about the coin she gave me
+Dimension of Disaster;q200;q200;Main quest step;q200;15;;Talk to the Aris about the double-headed coin
+Dimension of Disaster;q200;q200;Main quest step;q200;20;;Go to Varrock square and make a wish
+Dimension of Disaster;q200;q200;Main quest step;q200;30;;Enter the portal
+Dimension of Disaster;q200;q200;Main quest step;q200;35;;I must speak to the image of Zemouregal in New Varrock square
+Dimension of Disaster;q200;q200;Main quest step;q200;45;;Talk to Aris in her tent south-west of Varrock square
+Dimension of Disaster;q200;q200;Main quest step;q200;50;;Quest complete
+Druidic Ritual;druidic_ritual;druid_quest_2;Main quest step;druid_quest_2;0;;Quest start: speak to Kaqemeex at the Druids Circle north of Taverley
+Druidic Ritual;druidic_ritual;druid_quest_2;Main quest step;druid_quest_2;2;;Agreed to help Kaqemeex and were sent to assist Sanfew in Taverley
+Druidic Ritual;druidic_ritual;druid_quest_2;Main quest step;druid_quest_2;4;;Spoke to Sanfew and started gathering the three ritual ingredients for him
+Druidic Ritual;druidic_ritual;druid_quest_2;Main quest step;druid_quest_2;6;;Delivered the ingredients to Sanfew and received the potion for Kaqemeex
+Druidic Ritual;druidic_ritual;druid_quest_2;Main quest step;druid_quest_2;8;;Delivered the potion to Kaqemeex and completed the ritual
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_scales_delivered;0;4-6;The stone scales have not yet been handed to Sanfew
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_scales_delivered;1;4-6;Handed the stone scales to Sanfew
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_water_delivered;0;4-6;The vial of living water has not yet been handed to Sanfew
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_water_delivered;1;4-6;Handed the vial of living water to Sanfew
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_wyrmwood_delivered;0;4-6;The wandering wyrmwood leaf has not yet been handed to Sanfew
+Druidic Ritual;druidic_ritual;druid_quest_2;Extra var state;druid_wyrmwood_delivered;1;4-6;Handed the wandering wyrmwood leaf to Sanfew
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;0-5;;Investigate the strange fishing spot on the riverbank south of Draynor Village
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;10;;Tracked the nest debris to the next clue
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;15-20;;Talk to the druid on the bank of the River Lum, east of Draynor Manor
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;25;;I found both a vial of water and some duck food, which I have made into the duckspeak potion. I should talk to Breadstix to see what I should do next.
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;30;;Drink the duckspeak potion
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;35-45;;Investigate the Waddle Willow tree, and see if I can find any answers there
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;50-55;;Talk to whoever is invigilating my Inducktion into Paddlington
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;60-70;;Now that I've eaten the peas, I should talk to the Invigilatoad
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;75-85;;Now that I've found the ideal relaxation spot, I should talk to the Invigilatoad
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;90-100;;As I'm in the Paddlington sanctuary, I should look around to see if there is anything, or anyone, that can help me find the lost duckling's family.
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;105;;See if the duckling's family are on the top level of Paddlington
+Duck Quest;quest_duck;quest_duck_main;Main quest step;quest_duck_main;110;;Now that I'm a human again, I should catch up with Breadstix
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;0;;Quest start: he is defending an area north-west of the Fishing Guild against goblin attack
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;1;;Have repaired all the damaged stone walls.I should report back to Captain Lawgof
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;2;;Captain Lawgof has asked me to check up on his guards at the watchtower to the south of his camp
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;3;;I went to the watchtower where I found the remains of Gilob
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;4;;He sent me to find the goblin base, south-east of the camp
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;5;;Next, I need to find the dwarf child, Lollk
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;6;;I rescued Lollk and sent him back to the captain
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;7;;Captain Lawgof has asked me to fix the multicannon
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;8;;I've fixed the broken multicannon
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;9;;He needs to know what ammunition the multicannon fires
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;10;;Spoke to Captain Lawgof again
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;11;;I helped the dwarves keep out the goblins, and found the remains of their friend
+Dwarf Cannon;dwarf_cannon;mcannon;Main quest step;mcannon;12;;Quest complete
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing1_fixed;0;1-2;Wall section 1 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing1_fixed;1;1-2;Wall section 1 has been repaired
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing2_fixed;0;1-2;Wall section 2 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing2_fixed;1;1-2;Wall section 2 has been repaired
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing3_fixed;0;1-2;Wall section 3 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing3_fixed;1;1-2;Wall section 3 has been repaired
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing4_fixed;0;1-2;Wall section 4 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing4_fixed;1;1-2;Wall section 4 has been repaired
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing5_fixed;0;1-2;Wall section 5 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing5_fixed;1;1-2;Wall section 5 has been repaired
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing6_fixed;0;1-2;Wall section 6 is still damaged
+Dwarf Cannon;dwarf_cannon;mcannon;Extra var state;mcannon_railing6_fixed;1;1-2;Wall section 6 has been repaired
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;haunted;0;;Quest start: speak to Veronica outside Draynor Manor
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;haunted;1;;Find Ernest He went into Draynor Manor and hasn't returned
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;haunted;2;;In the manor, I've spoken to Professor Oddenstein and discovered that Ernest has been turned into a chicken. The machine to transform him back is broken and the house gremlins have scattered the parts about the manor and its grounds.
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;haunted;3;;Collected all the parts for the machine
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;ernest_gotextra_rewards;0;;Extra rewards not collected
+Ernest the Chicken;ernest_the_chicken;haunted;Main quest step;ernest_gotextra_rewards;1;;Extra rewards collected
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_lazy_guard;0;3-4;The lazy guard has not yet been plied with Khali brew
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_lazy_guard;1;3-4;Gave Khali brew to the lazy guard and left him drinking
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_lazy_guard;2;3-4;The lazy guard passed out from the Khali brew
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_locked_door_chat;0;2-3;You have not yet used the armour to get through the prison access door
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_locked_door_chat;1;2-3;Used the Khazard armour disguise to enter the prison area
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_to_get_disguise;0;0-3;You have not yet learned that Khazard armour is needed as a disguise
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_to_get_disguise;1;0-3;A local told you Khazard armour is needed to enter the prison area
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_to_go_away;0;0-2;The arena guards have not turned you away yet
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_to_go_away;1;0-2;The arena guards refused you entry
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_which_guard;0;2-4;Sammy has not yet identified the lazy guard with the cell keys
+Fight Arena;fight_arena;arenaquest;Extra var state;arena_told_which_guard;1;2-4;Sammy identified the bald lazy guard who carries the cell keys
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;0;;Quest start: speak to Lady Servil north-west of the fight arena
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;2;;Reached the arena and started looking for Lady Servil's husband and son
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;3;;Got Khazard armour and infiltrated the prison area in disguise
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;4;;Drugged the lazy guard, stole his keys, and prepared to free the Servils
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;6;;Freed Sammy and learned Sir Servil had been taken into the arena
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;8;;Defeated the ogre while protecting Sammy and Sir Servil
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;10;;Was imprisoned by Khazard and then forced to fight in the arena
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;11;;Defeated the colossal scorpion and were ordered to fight Bouncer next
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;12;;Defeated Bouncer and won freedom for Sammy and Sir Servil
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;13;;Escaped the arena after Khazard agreed to release the Servils
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;14;;Defeated General Khazard and could return to Lady Servil
+Fight Arena;fight_arena;arenaquest;Main quest step;arenaquest;15;;Quest complete: returned to Lady Servil after rescuing her family
+Fishing Contest;fishing_contest;fishingcompo;Main quest step;fishingcompo;0;;Quest start: talk to the Dwarves at the tunnel entrances on either side of White Wolf Mountain
+Fishing Contest;fishing_contest;fishingcompo;Main quest step;fishingcompo;2;;Fish at the spot by the willow tree and catch the biggest fish
+Fishing Contest;fishing_contest;fishingcompo;Main quest step;fishingcompo;3;;Fish at the spot by the pipes and catch the biggest fish
+Fishing Contest;fishing_contest;fishingcompo;Main quest step;fishingcompo;4;;Take the Trophy back to the Dwarf at the side of White Wolf Mountain and claim my reward
+Fishing Contest;fishing_contest;fishingcompo;Main quest step;fishingcompo;5;;Won the Hemenster Fishing Competition
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;0;;Quest start: speak to Gertrude west of Varrock
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;1;;Talk to Gertrude's sons, Shilop and Wilough, in Varrock Marketplace
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;2;;Gertrude suggested that Fluffs might like doogle sardines to eat and a bucket of milk to drink. Doogle sardines are made by wrapping a raw sardine in a doogle leaf. Gertrude has a doogle bush in her garden.
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;3;;I found Fluffs and fed her some milk but she still won't come back
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;4;;Fed Fluffs and started searching the house for the real problem
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;5;;Returned the kittens to Fluffs and headed back to Gertrude
+Gertrude's Cat;gertrudes_cat;fluffs;Main quest step;fluffs;6;;Completed quest
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_gertrude_suggested_stuff;0;2-3;Gertrude has not suggested supplies yet
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_gertrude_suggested_stuff;1;2-3;Gertrude suggested milk and doogle sardines
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_interacted_with_cat;0;2;Fluffs has not been found yet
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_interacted_with_cat;1;2;Found Fluffs in the hideout
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_think_is_thirsty;0;2;Still unsure what Fluffs wants
+Gertrude's Cat;gertrudes_cat;fluffs;Extra var state;fluffs_think_is_thirsty;1;2;Suspected Fluffs wanted food or milk
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;0;;Quest start: talk to Generals Wartface and Bentnoze in the Goblin Village
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;2;;Spoke to the Rusty Anchor's bartender, and he told me there is some kind of commotion
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;3;;Have some Orange Goblin Armour
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;4;;Have some Blue Goblin Armour
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;5;;Have some Brown Goblin Armour
+Goblin Diplomacy;goblin_diplomacy;gobdip_main;Main quest step;gobdip_main;6;;Completed quest
+Gower Quest;gower;gower_quest;Extra var state;gower_bank_standing_progress;0-999;55-65;Bankstanding is still below Max's required level 99 threshold
+Gower Quest;gower;gower_quest;Extra var state;gower_bank_standing_progress;1000;55-65;Reached Max's Bankstanding requirement for the third fragment
+Gower Quest;gower;gower_quest;Extra var state;gower_bkt_in_pub;0;75-80;Still need to deal with the life altar aftermath directly after the Black Knight Titan fight
+Gower Quest;gower;gower_quest;Extra var state;gower_bkt_in_pub;1;75-80;The Black Knight Titan has been sent to Gielinor and you should return to the Gowers at the life altar
+Gower Quest;gower;gower_quest;Extra var state;gower_black_hole_first_visit;0;35-40;Have not yet entered the Black Hole Experience
+Gower Quest;gower;gower_quest;Extra var state;gower_black_hole_first_visit;1;35-40;Entered the Black Hole Experience and need to work out how to escape it
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_1;0;55-65;This piece of romantic advice for Romeo has not been collected
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_1;1;55-65;Collected this piece of romantic advice for Romeo
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_2;0;55-65;This piece of romantic advice for Romeo has not been collected
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_2;1;55-65;Collected this piece of romantic advice for Romeo
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_3;0;55-65;This piece of romantic advice for Romeo has not been collected
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_3;1;55-65;Collected this piece of romantic advice for Romeo
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_4;0;55-65;This piece of romantic advice for Romeo has not been collected
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_4;1;55-65;Collected this piece of romantic advice for Romeo
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_5;0;55-65;This piece of romantic advice for Romeo has not been collected
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_advice_5;1;55-65;Collected this piece of romantic advice for Romeo
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_1;0;55-65;This artist has not been served tea yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_1;1;55-65;Served tea to this artist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_2;0;55-65;This artist has not been served tea yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_2;1;55-65;Served tea to this artist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_3;0;55-65;This artist has not been served tea yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_3;1;55-65;Served tea to this artist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_4;0;55-65;This artist has not been served tea yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_4;1;55-65;Served tea to this artist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_5;0;55-65;This artist has not been served tea yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_drink_5;1;55-65;Served tea to this artist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_examine;0-2;55-65;Still scouting the Wise Old Man's bank before recruiting the full team
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_examine;3;55-65;Finished scouting the bank and can recruit the crew
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_guthix_progress;0-1;55-65;Guthix has not been lined up to remove the vault guard yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_guthix_progress;2;55-65;Spoke to Guthix about helping with the heist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_guthix_progress;3;55-65;Need to find Guthix a performing job before he will help
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_guthix_progress;4;55-65;Guthix is recruited and ready to lure the guard away
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_guthix_progress;5;55-65;Guthix has removed the guard from the vault entrance
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_main;0;55-65;Lucien has not started explaining the first altar-fragment heist yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_main;1;55-65;Learned the first fragment is in the Wise Old Man's bank and started planning the heist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_main;2-6;55-65;The heist is underway and the team is being used to get deeper into the bank
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_main;7;55-65;The first altar fragment was stolen from the Wise Old Man's bank
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_penguin_progress;0-2;55-65;Still need a lockpicker for the Wise Old Man's strongbox
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_penguin_progress;3;55-65;Found someone to pick the strongbox lock
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_penguin_progress;4;55-65;The strongbox lock has been opened
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_romeo_progress;0-1;55-65;Romeo has not been lined up to distract the receptionist yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_romeo_progress;2;55-65;Spoke to Romeo about distracting the receptionist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_romeo_progress;3;55-65;Gathering romantic advice for Romeo from the GWD bosses
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_romeo_progress;4;55-65;Romeo is recruited and ready to distract the receptionist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_romeo_progress;5;55-65;Romeo has finished dealing with the receptionist
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_tim_progress;0-1;55-65;Tim and Crunchy have not been lined up to handle the vault door yet
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_tim_progress;2;55-65;Spoke to Tim and Crunchy about blowing the vault door
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_tim_progress;3;55-65;Serving tea to the artists so Tim and Crunchy will help
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_tim_progress;4;55-65;Tim and Crunchy are recruited and ready to handle the vault door
+Gower Quest;gower;gower_quest;Extra var state;gower_heist_tim_progress;5;55-65;Tim and Crunchy have finished with the vault door
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_mission_piece_2;0;55-65;Have not yet started recovering the second altar fragment from the GE maintenance room
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_mission_piece_2;1;55-65;Started the Grand Exchange maintenance-room search for the second altar fragment
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_mission_piece_3;0;55-65;Have not yet started the search for the third altar fragment
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_mission_piece_3;1;55-65;Thok pointed you toward the Room of Beating to investigate the third fragment
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_mission_piece_3;2;55-65;Learned Max has the third altar fragment and set up his skill requirements
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece1_added;0;55-65;The first altar fragment has not been added to the life altar yet
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece1_added;1;55-65;Added the first altar fragment to the life altar
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece2_added;0;55-65;The second altar fragment has not been added to the life altar yet
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece2_added;1;55-65;Added the second altar fragment to the life altar
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece3_added;0;55-65;The third altar fragment has not been added to the life altar yet
+Gower Quest;gower;gower_quest;Extra var state;gower_life_altar_piece3_added;1;55-65;Added the third altar fragment to the life altar
+Gower Quest;gower;gower_quest;Extra var state;gower_pipe_puzzle_complete;0;55-65;The Grand Exchange pipe puzzle is not complete yet
+Gower Quest;gower;gower_quest;Extra var state;gower_pipe_puzzle_complete;1;55-65;Repaired the Grand Exchange pipeline and recovered the second altar fragment
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;0;;Quest start: speak to Andrew at the Gower cabbage farm
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;8;;Learned the cabbages have stopped growing and agreed to investigate
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;10;;Made the cabbagespeak amulet from parts found on the farm
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;15;;Spoke to the cabbages and learned they wanted partyhats before helping
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;20;;Ian Gower gave you cabbage-sized partyhats for the field cabbages
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;25;;Handed over the partyhats and won the cabbages over
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;30;;Crispy revealed the cabbages come from Behind the Scenes
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;35;;Got a disk of returning from Andrew
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;40;;Passed through the black hole and reached Behind the Scenes
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;45;;Met Thordur after crossing the black hole
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;50;;Entered Behind the Scenes proper through Thordur's door
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;55;;Learned the life altar exploded and stopped new cabbages from growing
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;65;;Recovered the three altar fragments and restored the life altar
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;70;;Triggered the Black Knight Titan trap after restoring the life altar
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;75;;Defeated the Black Knight Titan
+Gower Quest;gower;gower_quest;Main quest step;gower_quest;80;;Quest complete: resolved the life altar crisis and finished with the Gowers
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_1;0;80;This post-quest reward lamp has not been claimed yet
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_1;1;80;Claimed this post-quest reward lamp
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_2;0;80;This post-quest reward lamp has not been claimed yet
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_2;1;80;Claimed this post-quest reward lamp
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_3;0;80;This post-quest reward lamp has not been claimed yet
+Gower Quest;gower;gower_quest;Extra var state;gower_reward_lamp_3;1;80;Claimed this post-quest reward lamp
+Gower Quest;gower;gower_quest;Extra var state;gower_riding_progress;0-999;55-65;Riding is still below Max's required level 99 threshold
+Gower Quest;gower;gower_quest;Extra var state;gower_riding_progress;1000;55-65;Reached Max's Riding requirement for the third fragment
+Gower Quest;gower;gower_quest;Extra var state;gower_sailing_progress;0-999;55-65;Sailing is still below Max's required level 99 threshold
+Gower Quest;gower;gower_quest;Extra var state;gower_sailing_progress;1000;55-65;Reached Max's Sailing requirement for the third fragment
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;0;;Quest start: speak to Dororan, the dwarf just outside the barbarian village
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;10;;I met an unhappy dwarf named Dororan just outside the barbarian village
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;15;;Ring from Jeffery
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;20;;Dororan wants me to engrave the words 'Gudrun the Fair, Gudrun the Fiery' onto the gold ring with a chisel
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;25;;Show the engraved ring to Dororan, outside the barbarian village
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;30;;He asked that I not reveal that he is a dwarf just yet
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;35;;He can be found at the longhouse in the barbarian village
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;40;;He told me to ask Gudrun in the barbarian village what someone called Gunnar would think
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;45;;Gudrun suggested I see if Dororan, outside the barbarian village, can think of anything to help convince Gunthor
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;65;;Check how he's getting on
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;70;;Take the poem to Gudrun in the barbarian village and ask her to read it to her father
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;75;;Spoke to Gudrun in the barbarian village once I'm ready for her to read the poem to her father
+Gunnar's Ground;gunnars_ground;romcom_quest;Main quest step;romcom_quest;100;;Spoke to Gudrun or Dororan in the barbarian village about how the recital went
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;0;;Quest start: speak to Sir Ceril Carnillean at the house due West of Ardougne Zoo
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;2;;The Cult who were responsible live in a cave South of the Carnillean Mansion near the start of the forest
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;3;;He told me a pack of lies about the Carnilleans, then asked me to join the cult
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;4;;He gave me some poison to put into the family's food
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;4-5;;Found a way to follow
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;5;;Report back to Clivet
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;6;;Alomone told me to find a spell scroll that is hidden somewhere within the Carnillean household
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;7-8;;Take the scroll to Alomone so they can perform the ceremony to revive Hazeel and get my reward
+Hazeel Cult;hazeel_cult;hazeelcultquest;Main quest step;hazeelcultquest;9;;Completed quest
+Hazeel Cult;hazeel_cult;hazeelcultquest;Extra var state;hazeelcult;0;0;I spoke to Sir Ceril Carnillean at his house, and agreed to help him investigate the theft of a family heirloom.
+Hazeel Cult;hazeel_cult;hazeelcultquest;Extra var state;hazeelcult;1;0;I spoke to Sir Ceril Carnillean at his house, and agreed to help him investigate the theft of a family heirloom.
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;0;;Quest start: speak to Adam at his house in Wendlewick
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;3;;Told Adam about the vision and agreed to investigate strange events around Wendlewick
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;6;;Finished investigating Raz and Gefen's leads and reported the findings to Adam
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;9;;Spoke to Farmer Rachel and learned her sheep were vanishing mysteriously
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;12;;Followed the blood trail from the farm to the blighted cave and encountered Anya
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;15;;Spoke to Anya and learned she claims to be fighting the Sanguine, not serving it
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;18;;Esther agreed to help create a potion that resists the Sanguine
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;21;;Gathered the potion ingredients and brought them back to Esther
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;24;;Brewed the antisanguine in Esther's study
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;27;;Tested a small dose of antisanguine and got a violent failure
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;30;;Tested a large dose of antisanguine and got an explosive failure
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;33;;Tested a medium dose of antisanguine successfully
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;36;;Returned to Anya and planned the next move
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;39;;Found Liat and secured help forging a havensilver weapon
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;42;;Spoke to Gidon at the Highweald Forest mine
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;45;;Delivered the copper and tin ore that Liat needed
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;48;;Spoke to Liat again after bringing the ore
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;51;;Returned to Gidon after he exposed the mine's inner passage
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;54;;Mined havensilver ore and brought it back to Liat
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;57;;Learned how to forge a traditional havensilver greatsword
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;60;;Forged the havensilver greatsword
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;63;;Returned to the cave and regrouped with Anya, Adam, Esther, and Zeke
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;66;;Destroyed the Sanguine heart with the havensilver greatsword
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;69;;Spoke to Anya and Zeke outside the cave after the victory
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;72;;Reported the victory to Adam in Wendlewick
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Main quest step;quest_wendle_sanguine_main;75;;Quest complete: Wendlewick is safe from the Sanguine for now
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_gefen;0;6;Need to question Gefen at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_gefen;1;6;Gefen sent you to question Matthew, Jacob, and Miriam
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_gefen;2;6;Finished Gefen's lead and learned a mysterious woman recently arrived in town
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_jacob;0;6;Have not yet questioned Jacob at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_jacob;1;6;Questioned Jacob at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_matthew;0;6;Have not yet questioned Matthew at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_matthew;1;6;Questioned Matthew at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_miriam;0;6;Have not yet questioned Miriam at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_miriam;1;6;Questioned Miriam at the Burnt Lobster Tavern
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_raz;0;6;Need to visit Raz at her cabin in the Highweald Forest
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_raz;1;6;Raz sent you to inspect the drained animal by the river
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_raz;2;6;Inspected the carcass and need to report back to Raz
+Hearts of Sanguine;quest_wendle_sanguine;quest_wendle_sanguine_main;Extra var state;quest_wendle_sanguine_speak_to_raz;3;6;Finished Raz's lead and learned a vampyre may be involved
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;15;;Quest start: speak to Caelyn on the first floor of the house north of Edgeville bank
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;25;;Help Caelyn in Edgeville with preparing for the heist
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;40;;We should check out the basement at the Varrock museum gala
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;45;;We need to find someone on the first floor at the Varrock museum gala who is willing to start a distraction .
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;50;;We need to find more drink for the Drunken Dwarf at the Varrock museum gala
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;55;;We need to ask the Drunken Dwarf at the Varrock museum gala to start a distraction
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;60;;We should head down into the basement at the Varrock museum gala whilst the guards are distracted .
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;65;;We need to remove the defences around the display case in the basement at the Varrock museum gala by disabling the power sources .
+Heartstealer;heartstealer;heartstealer_state;Main quest step;heartstealer_state;85;;We should grab the ruby from the display case in the basement at the Varrock museum gala whilst the defences are down
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_east_lever;0;;Still need to complete Heartstealer Basement East Lever
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_east_lever;1;;We disabled the power source in the eastern wing
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_north_lever;0;;Still need to complete Heartstealer Basement North Lever
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_north_lever;1;;We disabled the power source in the north wing
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_west_lever;0;;Still need to complete Heartstealer Basement West Lever
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_basement_west_lever;1;;We disabled the power source in the west wing
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_cheese_obtained;0;;We need to find a cheese platter for Mr. Mordaut
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_cheese_obtained;1;;Completed Heartstealer Cheese Obtained
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_dance_battle_drink_token;0;;Still need to complete Heartstealer Dance Battle Drink Token
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_dance_battle_drink_token;1;;We obtained a drink token from the Masked woman
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_mordaut_drink_token;0;;We need to find a cheese platter for Mr. Mordaut
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_mordaut_drink_token;1;;We need to find a cheese platter for Mr. Mordaut
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_mordaut_requested_cheese;0;;We need to find a cheese platter for Mr. Mordaut
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_mordaut_requested_cheese;1;;We need to find a cheese platter for Mr. Mordaut
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_own_drink_token;0;;Still need to complete Heartstealer Own Drink Token
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_own_drink_token;1;;We obtained a drink token from a Bartender
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_pickpocketed_drink_token;0;;Still need to complete Heartstealer Pickpocketed Drink Token
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_pickpocketed_drink_token;1;;We stole a drink token from an Attendee
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_casing_complete;0;;Still need to complete Heartstealer Task Casing Complete
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_casing_complete;1;;I made a copy of the gala plans
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_disguises_complete;0;;Still need to complete Heartstealer Task Disguises Complete
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_disguises_complete;1;;I obtained some disguises
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_smoke_bombs_complete;0;;Still need to complete Heartstealer Task Smoke Bombs Complete
+Heartstealer;heartstealer;heartstealer_state;Extra var state;heartstealer_task_smoke_bombs_complete;1;;I helped Caelyn create some smoke bombs
+Holy Grail;holy_grail;grail;Main quest step;grail;0;;Quest start: talk to King Arthur at Camelot Castle, north-west of Catherby
+Holy Grail;holy_grail;grail;Main quest step;grail;2;;Start my quest by speaking to Merlin in his study next to the Camelot library for directions to it
+Holy Grail;holy_grail;grail;Main quest step;grail;3;;Spoke to someone on a 'Holy Island' he can't remember
+Holy Grail;holy_grail;grail;Main quest step;grail;4-6;;To get the Magic Whistle I need to carry something from the Realm of the Fisher King to a Haunted House
+Holy Grail;holy_grail;grail;Main quest step;grail;7;;Found a weapon that can defeat him somehow
+Holy Grail;holy_grail;grail;Main quest step;grail;8;;King Arthur gave me a magic golden feather to help locate Sir Percival - I should use it to find him!
+Holy Grail;holy_grail;grail;Main quest step;grail;9;;Take it to Arthur
+Holy Grail;holy_grail;grail;Main quest step;grail;10;;Completed quest
+Holy Grail;holy_grail;grail;Extra var state;grail_killedblackknighttitan;0;;Still need to complete Grail Killedblackknighttitan
+Holy Grail;holy_grail;grail;Extra var state;grail_killedblackknighttitan;1;;I used Excalibur to defeat the Black Knight Titan.Now I must try to retrieve the Grail
+Imp Catcher;imp_catcher;imp;Main quest step;imp;0;;Quest start: speak to Wizard Mizgog on the first floor of the Wizards' Tower
+Imp Catcher;imp_catcher;imp;Main quest step;imp;1;;Started helping Mizgog recover his four stolen beads from the special imps
+Imp Catcher;imp_catcher;imp;Main quest step;imp;2;;Quest complete: recovered all four beads for Wizard Mizgog
+Imp Catcher;imp_catcher;imp;Extra var state;imp_black;1;1;Need to find the melancholic imp at the earth altar entrance
+Imp Catcher;imp_catcher;imp;Extra var state;imp_black;2;1;Found the melancholic imp and need to cheer him up
+Imp Catcher;imp_catcher;imp;Extra var state;imp_black;3;1;The melancholic imp is ready to cough up the bead if you speak to him again
+Imp Catcher;imp_catcher;imp;Extra var state;imp_black;4;1;The black melancholic bead is on the ground ready to be picked up
+Imp Catcher;imp_catcher;imp;Extra var state;imp_black;5;1;Recovered the black melancholic bead
+Imp Catcher;imp_catcher;imp;Extra var state;imp_note;0;1;Have not yet read Mizgog's note with the real bead locations
+Imp Catcher;imp_catcher;imp;Extra var state;imp_note;1;1;Read Mizgog's note and learned the four real altar locations
+Imp Catcher;imp_catcher;imp;Extra var state;imp_red;1;1;Need to find the sanguine imp at the air altar entrance
+Imp Catcher;imp_catcher;imp;Extra var state;imp_red;2;1;Found the sanguine imp and need to race him to burn off the bead's energy
+Imp Catcher;imp_catcher;imp;Extra var state;imp_red;3;1;The sanguine imp is ready to cough up the bead if you speak to him again
+Imp Catcher;imp_catcher;imp;Extra var state;imp_red;4;1;The red sanguine bead is on the ground ready to be picked up
+Imp Catcher;imp_catcher;imp;Extra var state;imp_red;5;1;Recovered the red sanguine bead
+Imp Catcher;imp_catcher;imp;Extra var state;imp_white;1;1;Need to find the phlegmatic imp at the water altar entrance
+Imp Catcher;imp_catcher;imp;Extra var state;imp_white;2;1;Found the phlegmatic imp and need to clear his sinuses with hot water
+Imp Catcher;imp_catcher;imp;Extra var state;imp_white;3;1;The phlegmatic imp is ready to cough up the bead if you speak to him again
+Imp Catcher;imp_catcher;imp;Extra var state;imp_white;4;1;The white phlegmatic bead is on the ground ready to be picked up
+Imp Catcher;imp_catcher;imp;Extra var state;imp_white;5;1;Recovered the white phlegmatic bead
+Imp Catcher;imp_catcher;imp;Extra var state;imp_yellow;1;1;Need to find the choleric imp at the fire altar entrance
+Imp Catcher;imp_catcher;imp;Extra var state;imp_yellow;2;1;Found the choleric imp and need to battle him
+Imp Catcher;imp_catcher;imp;Extra var state;imp_yellow;3;1;The choleric imp is ready to cough up the bead if you speak to him again
+Imp Catcher;imp_catcher;imp;Extra var state;imp_yellow;4;1;The yellow choleric bead is on the ground ready to be picked up
+Imp Catcher;imp_catcher;imp;Extra var state;imp_yellow;5;1;Recovered the yellow choleric bead
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;0;;Quest start: speak to Kili in the City of Um's smithy
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;5;;Met Kili and started discussing necromantic equipment upgrades
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;10;;Learned Kili is an Imcando dwarf and that the upgrades need specialised materials
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;13;;Need to make space and take Kili's tools from her
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;15;;Kili gave you her tools and asked you to ensoul them with a lesser ensoul ritual
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;20;;Ensouled Kili's tools with a lesser ensoul ritual
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;23;;Need to make space and take the empty soul urn from Kili
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;25;;Kili gave you the soul urn and asked you to fill it with weak souls
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;30;;Filled the soul urn and returned it to Kili
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;34;;Kili taught you how to perform the tier 20 equipment upgrade at her soul forge
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Main quest step;quest_necromancy_city_smith_main;35;;Quest complete: unlocked Kili's tier 20 necromancy equipment upgrade process
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Extra var state;quest_necromancy_city_smith_urn_full_mes;0;25-30;The urn-full message has not fired yet while collecting souls
+Kili Row;necromancy_city_smith;quest_necromancy_city_smith_main;Extra var state;quest_necromancy_city_smith_urn_full_mes;1;25-30;Triggered the urn-full message after collecting enough souls
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;0;;I can begin this quest by speaking to Nails Newton outside of the Taverley Tavern
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;5;;With the seal he'll be able to forge a note that will let all the food be released from storage for free
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;6;;Make some maggoty flour
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;9;;Make a manky crayfish
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;10;;Made the stinking potato
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;11;;Made the terrible pie
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;12;;I need to cook the terrible pie I made on an oven, such as the one in the Pick and Lute tavern in Taverley.
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;13;;In order to do this, I will give him a case of food poisoning from the horrible pie I have made. Having completed this pie, I should show it to Nails for his approval.
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;15;;In order to do this, I will give him a case of food poisoning from the horrible pie I have made. Having completed this pie, I should show it to Nails for his approval.
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;20;;In order to do this, I will give him a case of food poisoning from the horrible pie I have made. Having completed this pie, I should show it to Nails for his approval.
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;25;;Having poisoned Rolo with my terrifying affront to cookery, I now need to go upstairs and pick the lock on his chest.
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;30;;Take it to Foppish Pierre to get him to release the food to the public
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;30;;With the seal he'll be able to forge a note that will let all the food be released from storage for free
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;35;;Have convinced Foppish Pierre to release the food to the people of Taverley and the
+Let Them Eat Pie;let_them_eat_pie;ltep_quest;Main quest step;ltep_quest;40;;Have saved the people of Taverley and Burthorpe from starvation and the tyranny of
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;0;;Quest start: talk to King Arthur at Camelot Castle, north-west of Catherby
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;1;;Asked the other Knights if they have any advice for me on how I should go about doing this
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;2;;Gawain thinks this was the work of Morgan Le Faye who lives in an impenetrable fortress south of here full of renegade knights led by the evil Sir Mordred
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;3;;There might be a way to enter with a delivery by sea
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;4;;Summon the spirit Thrantax at a magic symbol as close to the Crystal as I can possibly find
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;5;;He used his magic to weaken the crystal so that a blow from Excalibur would be able to shatter it for good
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;6;;I freed Merlin by shattering the Crystal that trapped him
+Merlin's Crystal;merlins_crystal;arthur;Main quest step;arthur;7;;Completed quest
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;0;;Quest start: speak to Brother Samwell on the road to the temple north of Varrock Dig Site
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;5;;Spoke to Brother Samwell on the road to the temple north of Varrock Dig Site
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;6;;Found all the clues at the scene of the monks' murder
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;7;;Have interrogated the Odd Old Man
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;10;;See if the killer left a trail when they escaped
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;11;;I have spoken to Blaze Sharpeye, but I should keep searching for clues to who killed the elf
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;12;;Brother Samwell has suggested I seek out Wizard Valina at the Wizards' Tower - south of Draynor Village - so I can ask her about the clues I've found.
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;13;;Make sure I get as much information from her as possible
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;14;;Have gathered all the information from Wizard Valina
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;15;;Continue speaking to Brother Samwell to see what he thinks about the killings
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;20;;Talk to Icthlarin to find out why he is at the crime scene
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;25;;Continue speaking to Icthlarin and join his cause
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;30;;Help defeat the ambush of wights and then speak to Icthlarin
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;31;;Continue speaking to Icthlarin and figure out how Sliske is linked to the crime scenes
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;35;;Talk to Icthlarin about what to do next
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;40;;Used the invitation box in order to teleport to the Empyrean Citadel
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;45;;Talk to Icthlarin or some of the other people present at the citadel
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;46;;Talk to some of the followers at the citadel or tell Icthlarin I am ready to move on
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;50;;Watched Icthlarin enter the scene
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;55;;Work my way through the chambers in search of Death
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;60;;I entered a chamber with some kind of puzzle
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;65;;Light and Shadow told me how to use the shadow puzzle
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;70;;Now move on to the next chamber
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;71;;I entered the next chamber where I found a statue of Death
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;75;;I should solve the riddle given to me by the mask attached to the statue of Death in order to free Death .
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;80;;Used it to enter the inner sanctum of the citadel
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;85;;Rescue Death and return to Icthlarin to escape the citadel
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;90;;Talk to Death and Icthlarin and see what they will do now
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;95;;Talk to Brother Samwell about what happened
+Missing, Presumed Death;sliske1;sliske1_main;Main quest step;sliske1_main;100;;He gave me some rewards as thanks for helping him find the killer
+Missing, Presumed Death;sliske1;sliske1_main;Extra var state;sliske1_monks_clue1;1;;After investigating one of the bodies, I found that they were impaled with crystals
+Missing, Presumed Death;sliske1;sliske1_main;Extra var state;sliske1_monks_clue2;1;;After investigating under a plant near the bodies, I found a lost ring
+Missing, Presumed Death;sliske1;sliske1_main;Extra var state;sliske1_monks_clue3;1;;After investigating the area near the bodies, I found an arrow with a crystal tip sticking out of a tree.
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;0;;Quest start: talk to Brother Omad in the Monastery south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;10;;Found a secret cave that is hidden under a ring of stones in the forest south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;20;;I found the secret cave and gave back the blanket
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;30;;He is somewhere in the forest south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;40;;I found Brother Cedric in the forest south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;50;;I found Brother Cedric in the forest south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;60;;I found Brother Cedric in the forest south of Ardougne
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;70;;Brother Cedric said that I should tell Brother Omad that he is on the way
+Monk's Friend;monks_friend;drunkmonkquest;Main quest step;drunkmonkquest;80;;Completed quest
+Murder Mystery;murder_mystery;murderquest;Extra var state;fingerprints;0;1;Do not yet have the fingerprint evidence
+Murder Mystery;murder_mystery;murderquest;Extra var state;fingerprints;1;1;Collected fingerprint evidence that can identify the killer
+Murder Mystery;murder_mystery;murderquest;Main quest step;murderquest;0;;Quest start: speak to one of the guards at Sinclair Mansion
+Murder Mystery;murder_mystery;murderquest;Main quest step;murderquest;1;;Started investigating Lord Sinclair's murder and gathering evidence from the mansion
+Murder Mystery;murder_mystery;murderquest;Main quest step;murderquest;2;;Quest complete: identified the killer and gave the guards the evidence
+Murder Mystery;murder_mystery;murderquest;Extra var state;murderthread;0;1;No coloured thread evidence path is active yet
+Murder Mystery;murder_mystery;murderquest;Extra var state;murderthread;1;1;Following the first coloured thread lead
+Murder Mystery;murder_mystery;murderquest;Extra var state;murderthread;2;1;Following the second coloured thread lead
+Murder Mystery;murder_mystery;murderquest;Extra var state;murderthread;3;1;Following the third coloured thread lead
+Murder Mystery;murder_mystery;murderquest;Extra var state;murderthread;4;1;Collected the decisive coloured thread evidence
+Murder Mystery;murder_mystery;murderquest;Extra var state;poisonproof;0;1;Have not yet started proving poison was involved
+Murder Mystery;murder_mystery;murderquest;Extra var state;poisonproof;1;1;Started the poison evidence trail
+Murder Mystery;murder_mystery;murderquest;Extra var state;poisonproof;2;1;Found stronger evidence linking poison to the murder
+Murder Mystery;murder_mystery;murderquest;Extra var state;poisonproof;3;1;Obtained conclusive proof that poison was used
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;0;;Start: talk to Explorer Jack in Lumbridge after completing at least five Tasks
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;5-9;;Heard Explorer Jack's tale of riches in the Land of Snow
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;10-19;;Reached the Land of Snow and explored the caves
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;20-29;;Investigated the huge stones and blocked yeti chamber
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;30-39;;Reached the side entrance and found the megaphone clue
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;40-49;;Used the megaphone to get past the yeti
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;50-59;;Learned the riches were just yeti dung
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;60;;I was honest with Explorer Jack and told him the truth about the 'riches'
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;61;;I carried on the imps' prank and gave the dung to Explorer Jack
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;70;;I was honest with Explorer Jack and told him the truth about the 'riches'
+Myths of the White Lands;myths_of_the_white_lands;motwl_main;Main quest step;motwl_main;71;;I carried on the imps' prank and gave the dung to Explorer Jack
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;5;;Quest start: inspect the white-light portal north of Draynor
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;10;;Tried entering the portal and triggered the floating sword
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;15;;Arrived in Death's office after the sword attack
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;20;;Spoke to Death about the sword and necromantic aura
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;25;;Confront Rasial in the City of Um
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;30;;Talk to Death about Rasial
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;35;;Learned Rasial chose me as his necromancy apprentice
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;40;;Meet Lupe and Sostratus
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;45;;Meet Malignius and learn rituals
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;50;;Perform the communion ritual
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;55;;Brought Ted to Um with a communion ritual
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;60;;Unlocked a necromancy talent after defeating ghost trolls
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;65;;Discussed the fight ahead with Death and the Um residents
+Necromancy!;quest_necromancy_tutorial;quest_necromancy_tutorial_main;Main quest step;quest_necromancy_tutorial_main;70;;Completed the tutorial quest
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;0-10;;Quest start: headed to the Varrock Palace Throne Room
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;15;;Travel to the Vale in the Wilderness, north of the King's Road
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;20;;Speak to Bill
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;25;;Build the Workshop, as directed by Bill
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;30;;Spoke to Bill to find out what to do next
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;35;;Find Aster Dunnet
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;40;;Find Overseer Siv
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;45;;Find Father Flint
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;50;;Spoke to Bill at the Fort
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;55;;Build the Walls, as directed by Bill
+New Foundations;quest_fort_intro;quest_fort_intro;Main quest step;quest_fort_intro;60;;Spoke to Bill to find out what to do next
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;0;;Quest start: speak to the professor, in the Observatory reception, south-west of Ardougne
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;1;;Seems the observatory telescope needs repairing, due to the nearby goblins
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;2;;Seems the Observatory telescope needs repairing, due to the nearby goblins
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;3;;Seems the Observatory telescope needs repairing, due to the nearby goblins
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;4;;Seems the observatory telescope needs repairing due to the nearby goblins
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;5;;The professor was pleased to have all the pieces needed to fix the telescope
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;6;;He wants me to meet him there by travelling through the dungeon below it
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;6;;The professor has gone ahead to the Observatory
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;7;;Probably see what the assistant thinks of all this
+Observatory Quest;observatory;itgronigen;Main quest step;itgronigen;8;;Completed quest
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_broken_glass;0;10-99;Have not yet inspected the broken glass in Sister Anna's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_broken_glass;1;10-99;Inspected the broken glass in Sister Anna's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_catherina_alibi;0;10-99;Have not yet asked Sister Catherina for her alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_catherina_alibi;1;10-99;Learned Sister Catherina's alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_catherina_applicant;0;10-99;Have not yet discussed the applicant clue with Sister Catherina
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_catherina_applicant;1;10-99;Questioned Sister Catherina about the applicant clue
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_alibi;0;10-99;Have not yet asked Sister Cecilia for her alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_alibi;1;10-99;Learned Sister Cecilia's alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_details;0;31-99;Have not yet pressed Sister Cecilia for more details
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_details;1;31-99;Pressed Sister Cecilia for more details
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_hymn;0;10-99;Have not yet discussed Cecilia's hymn clue
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_hymn;1;10-99;Learned the hymn clue from Sister Cecilia
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_ripper;0;10-99;Have not yet discussed the ripper with Sister Cecilia
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cecilia_ripper;1;10-99;Questioned Sister Cecilia about the ripper
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cloth_fragment_cell;0;10-99;Have not yet inspected the cloth fragment in Sister Anna's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_cloth_fragment_cell;1;10-99;Inspected the cloth fragment in Sister Anna's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_debora_alibi;0;10-99;Have not yet asked Sister Debora for her alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_debora_alibi;1;10-99;Learned Sister Debora's alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_debora_retirement;0;10-99;Have not yet discussed Sister Debora's retirement
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_debora_retirement;1;10-99;Questioned Sister Debora about her retirement
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_alibi;0;10-99;Have not yet asked Sister Elena for her alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_alibi;1;10-99;Learned Sister Elena's alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_dislike_anna;0;10-99;Have not yet discussed Sister Elena's feelings about Anna
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_dislike_anna;1;10-99;Learned Sister Elena's feelings about Anna
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_food_stolen;0;10-99;Have not yet discussed the stolen food clue with Sister Elena
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_elena_food_stolen;1;10-99;Questioned Sister Elena about the stolen food clue
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_face;0;10-99;Have not yet inspected Sister Anna's face
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_face;1;10-99;Inspected Sister Anna's face for clues
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_feet;0;10-99;Have not yet inspected Sister Anna's feet
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_feet;1;10-99;Inspected Sister Anna's feet for clues
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_headwound;0;10-99;Have not yet examined Sister Anna's head wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_headwound;1;10-99;Examined Sister Anna's head wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_stabwound;0;10-99;Have not yet examined Sister Anna's stab wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_firstbody_stabwound;1;10-99;Examined Sister Anna's stab wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_letters;0;31-99;Have not yet found the letters in Sister Elena's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_letters;1;31-99;Found the letters in Sister Elena's cell
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_claws;0;31-99;Have not yet inspected the claw marks at the second crime scene
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_claws;1;31-99;Inspected the claw marks at the second crime scene
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_face;0;31-99;Have not yet inspected Sister Elena's face
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_face;1;31-99;Inspected Sister Elena's face for clues
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_feet;0;31-99;Have not yet inspected Sister Elena's feet
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_feet;1;31-99;Inspected Sister Elena's feet for clues
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_headwound;0;31-99;Have not yet examined Sister Elena's head wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_headwound;1;31-99;Examined Sister Elena's head wound
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_location;0;31-99;Have not yet checked the body's position in the basement
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_location;1;31-99;Checked the body's position in the basement
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_robecabinet;0;31-99;Have not yet inspected the robe cabinet near the second crime scene
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_robecabinet;1;31-99;Inspected the robe cabinet near the second crime scene
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_stabwounds;0;31-99;Have not yet examined Sister Elena's stab wounds
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secondbody_stabwounds;1;31-99;Examined Sister Elena's stab wounds
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secret_passage;0;31-99;Have not yet found the secret passage in the kitchen
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_secret_passage;1;31-99;Found the secret passage in the kitchen
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_affair;0;31-99;Have not yet questioned Valerio about the affair
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_affair;1;31-99;Questioned Valerio about the affair
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_alibi;0;10-99;Have not yet asked Valerio for his alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_alibi;1;10-99;Learned Valerio's alibi
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_history;0;10-99;Have not yet discussed Valerio's history
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_history;1;10-99;Learned Valerio's history with the abbey
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_song;0;10-99;Have not yet discussed Valerio's song clue
+One Piercing Note;one_piercing_note;opn_quest;Extra var state;opn_clue_valerio_song;1;10-99;Questioned Valerio about the song clue
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;0;;Quest start: speak to Sister Catherina outside the Abbey of Saint Elspeth Citharede
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;10;;Reported to Abbess Benita and began investigating Sister Anna's murder
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;30;;Finished the first investigation and returned to Abbess Benita
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;31;;Followed the scream and reached the abbey basement
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;50;;Finished the second investigation and reported back to Abbess Benita
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;61;;Brought Sister Catherina inside and found her murdered at the abbey gate
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;70;;Inspected Sister Catherina's body and returned to Abbess Benita
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;71;;Started the dummy trap by moving the candelabrum in the basement
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;72;;Added the cabbage head to the dummy applicant
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;73;;Dressed the dummy with robes from the robe cabinet
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;74;;Hid in the robe cabinet to wait for the killer
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;80;;Drew the killer out and began the chase through the abbey
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;83;;Caught up with the killer and followed her up the tower
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;84;;Reached the tower top confrontation with Sister Debora in danger
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;85;;Defeated the killer without letting her harm Sister Debora
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;92;;Decided the killer's fate and prepared to report back to Abbess Benita
+One Piercing Note;one_piercing_note;opn_quest;Main quest step;opn_quest;100;;Quest complete: returned to Abbess Benita and solved the murders
+Pirate's Treasure;pirates_treasure;hunt;Main quest step;hunt;0;;Quest start: speak to Redbeard Frank in Port Sarim
+Pirate's Treasure;pirates_treasure;hunt;Main quest step;hunt;1;;Agreed to smuggle Karamjan rum past customs
+Pirate's Treasure;pirates_treasure;hunt;Main quest step;hunt;2;;Successfully smuggled the rum back from Karamja
+Pirate's Treasure;pirates_treasure;hunt;Main quest step;hunt;3;;Read the treasure note and learned the dig location
+Pirate's Treasure;pirates_treasure;hunt;Main quest step;hunt;4;;Dug up the treasure and completed the quest
+Pirate's Treasure;pirates_treasure;hunt;Extra var state;bananaman;11;;Have hidden my rum in the crate and filled it with bananas
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;0;;Quest start: talk to Edmond who is in East Ardougne
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;1;;Get some Dwellberries for Alrena so she can make me a Gasmask.I'm told I'll find some
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;2;;Talk to Edmond about getting into West Ardougne
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;7;;Used Water to soften the ground in Edmond's garden before I can dig into it
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;8;;Find a way out of the sewers and into West Ardougne
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;9;;I've tied a rope to the sewer grill but I need help to pull it off
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;20;;Edmond told me to look out for an old family friend named Jethick
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;22;;I've spoken to Jethick, he thinks Elena was staying with the Rehnison Family, in a timber house to the north of the city
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;23;;Milli said it was to the south of the city
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;24;;I need clearance from either the Head Mourner or Bravek to get into the Plague House
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;27;;Bring Bravek the Hangover Cure when I work it out / Get into the Plague House and find Elena
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;28;;Go and spoke to Edmond again
+Plague City;plague_city;elenaquest;Main quest step;elenaquest;29;;Completed quest
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;0;;Quest start: talk to King Roald in Varrock Palace
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;1;;Head there and investigate what's happened to him
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;2;;He told me that there was an annoying dog below the temple, and has asked me to kill it for him
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;3;;Tell King Roald everything's fine with Drezel now I have killed that dog for him, and claim my reward
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;4;;I must return to the temple and find out what happened to the real Drezel, or the King will have me executed!
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;5;;Found the key to his cell and free him!
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;6;;Drezel has blessed for me some water from the River Salve
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;7;;Spoke to Drezel again
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;8;;Head downstairs to the monument like Drezel asked me to, and assess what damage has been done
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;10-59;;Bring Drezel 50 rune essences to undo the damage done by the Zamorakians and purify the Salve
+Priest in Peril;priest_in_peril;priestperil;Main quest step;priestperil;60;;Completed quest
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_baby_basilisk_given;0;4-6;Have not yet handed in the polished baby basilisk bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_baby_basilisk_given;1;4-6;Handed the polished baby basilisk bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_baby_blue_dragon_given;0;4-6;Have not yet handed in the polished baby blue dragon bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_baby_blue_dragon_given;1;4-6;Handed the polished baby blue dragon bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bat_given;0;4-6;Have not yet handed in the polished bat bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bat_given;1;4-6;Handed the polished bat bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bear_given;0;2-3;Have not yet handed in the polished bear bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bear_given;1;2-3;Handed the polished bear bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bonesack;0;6;Chose the ram skull helm reward instead of the bonesack
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_bonesack;1;6;Chose the bonesack reward from the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_cave_goblin_given;0;4-6;Have not yet handed in the polished cave goblin bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_cave_goblin_given;1;4-6;Handed the polished cave goblin bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_dagganoth_given;0;4-6;Have not yet handed in the polished dagganoth bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_dagganoth_given;1;4-6;Handed the polished dagganoth bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_desert_lizard_given;0;4-6;Have not yet handed in the polished desert lizard bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_desert_lizard_given;1;4-6;Handed the polished desert lizard bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_experiment_given;0;4-6;Have not yet handed in the polished experiment bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_experiment_given;1;4-6;Handed the polished experiment bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_fire_giant_given;0;4-6;Have not yet handed in the polished fire giant bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_fire_giant_given;1;4-6;Handed the polished fire giant bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ghoul_given;0;4-6;Have not yet handed in the polished ghoul bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ghoul_given;1;4-6;Handed the polished ghoul bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_bat_given;0;2-3;Have not yet handed in the polished giant bat bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_bat_given;1;2-3;Handed the polished giant bat bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_frog_given;0;2-3;Have not yet handed in the polished giant frog bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_frog_given;1;2-3;Handed the polished giant frog bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_rat_given;0;2-3;Have not yet handed in the polished giant rat bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_giant_rat_given;1;2-3;Handed the polished giant rat bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_goblin_given;0;2-3;Have not yet handed in the polished goblin bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_goblin_given;1;2-3;Handed the polished goblin bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ice_giant_given;0;4-6;Have not yet handed in the polished ice giant bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ice_giant_given;1;4-6;Handed the polished ice giant bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_jackal_given;0;4-6;Have not yet handed in the polished jackal bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_jackal_given;1;4-6;Handed the polished jackal bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_jogre_given;0;4-6;Have not yet handed in the polished jogre bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_jogre_given;1;4-6;Handed the polished jogre bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_mogre_given;0;4-6;Have not yet handed in the polished mogre bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_mogre_given;1;4-6;Handed the polished mogre bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_monkey_given;0;2-3;Have not yet handed in the polished monkey bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_monkey_given;1;2-3;Handed the polished monkey bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_moss_giant_given;0;4-6;Have not yet handed in the polished moss giant bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_moss_giant_given;1;4-6;Handed the polished moss giant bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ogre_given;0;4-6;Have not yet handed in the polished ogre bone
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Extra var state;rag_ogre_given;1;4-6;Handed the polished ogre bone to the Odd Old Man
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;0;;Quest start: speak to the Odd Old Man near the limestone mine west of Paterdomus
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;1;;Agreed to help the Odd Old Man complete his bone collection
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;2;;Learned how to clean bones and started collecting the first set
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;3;;Handed in the first set of polished bones and became due a reward
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;4;;Received the first reward and unlocked the museum wish list
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;5;;Finished the wish list and need to speak to the Odd Old Man again
+Rag and Bone Man;rag_and_bone_man;rag_quest_var;Main quest step;rag_quest_var;6;;Received the final reward for completing the full bone collection
+Recipe for Disaster;recipe_for_disaster;hundred_main_quest_var;Main quest step;hundred_main_quest_var;0;;Quest start: talk to The Cook in Lumbridge Castle
+Recipe for Disaster;recipe_for_disaster;hundred_main_quest_var;Main quest step;hundred_main_quest_var;1;;Spoke to the Cook in Lumbridge, who has asked for my help again in preparing a feast
+Recipe for Disaster;recipe_for_disaster;hundred_main_quest_var;Main quest step;hundred_main_quest_var;2;;Go into the Dining Room next to the kitchen and see what this Feast he was telling me about is like!
+Recipe for Disaster;recipe_for_disaster;hundred_main_quest_var;Main quest step;hundred_main_quest_var;4;;Follow the Culinaromancer into the portal and put an end to his schemes once and for all!
+Recipe for Disaster;recipe_for_disaster;hundred_main_quest_var;Main quest step;hundred_main_quest_var;5;;Spoke to the Cook in Lumbridge, who asked for my help again in preparing a feast for
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;0;;Quest start: talk to Ariane in the ruins beneath the Wizards' Tower, south of Draynor
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;3;;Talk to Ariane on a red vortex in the ruins beneath the Wizards' Tower, south of Draynor
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;5;;I should use the prepared fire rune on a red vortex and the prepared air rune on a grey vortex in the ruins beneath the Wizards' Tower.
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;10;;I can do this by using the glowing fire rune on the red chair and the glowing air rune on the grey chair
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;15;;Talk to Ariane in the ruins beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;16;;I should use the prepared runes on the appropriately-coloured vortices in the ruins beneath the Wizards' Tower.
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;20;;I can do this by using the glowing law, nature, chaos and cosmic runes in front of the appropriate statues
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;25;;Talk to Ariane in the ruins beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;30;;Try to trigger a memory in one of the ruined studies beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;35;;Talk to Ariane in the ruins beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;40;;Try to trigger a memory in one of the ruined library beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;45;;Talk to Ariane in the ruins beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;50;;Look for document fragments in the ruins beneath the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;60;;I should try to trigger a memory by using the wraith-runes on the floor of the old tower spellcasting chamber. I should read the document fragments to work out how the glowing runes should be arranged.
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;70;;Ariane has been struck by a magic blast and is in a coma
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;80;;Work out how to draw the soul fragments out of Ariane in the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;90;;Talk to Ariane on the roof of the Wizards' Tower
+Rune Memories;ariane2;ariane2_quest;Main quest step;ariane2_quest;120;;Quest complete
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;0;;Start: talk to Ariane in the entrance of the Wizards' Tower, south of Draynor
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;10;;Deal with the magic vortex that appeared in the Wizards' Tower library
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;20;;Talk to Ariane in the Wizards' Tower library
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;30;;Talk to Ariane outside the Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;40;;Talk to wizards in the Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;50;;Talk to Wizard Ellaron in the Wizards' Tower and find out how to get into the ruins of
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;60;;Look for a book about magic and music in the Wizards' Tower library
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;70;;Using information from the magic and music book and objects in the Wizards' Tower I should work out how to get the key to the ruins.
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;80;;Take the old tower key to Ariane, who is outside the Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;90;;I should open the door to the ruins of the old tower, which is on the east side of the Wizards' Tower island.
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;100;;Talk to Ariane, who is in the ruins of the old Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;101;;Find a way past the rune guardian in the ruins of the old Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;110;;Find a way across the gap in the stairwell in the ruins of the old Wizards' Tower
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;120;;Talk to Ariane in the spellcasting chamber in the old Wizards' Tower ruins
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;130;;I need to draw a magical vortex into Ariane's magic circle and keep it there until she has examined it. I can attract the vortex by casting spells at it.
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;140;;Talk to Ariane in the spellcasting chamber in the old Wizards' Tower ruins
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;150;;Realised Sedridor's ritual had to be delayed
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;160;;Delayed Sedridor and returned to Ariane
+Rune Mysteries;ariane1;ariane1_quest;Main quest step;ariane1_quest;170;;Quest complete
+Rune Mysteries;ariane1;ariane1_quest;Extra var state;ariane1_speak_to_traiborn_hint;1;0;Ariane asked me to speak to other wizards in case one of them knows something useful
+Rune Mysteries;ariane1;ariane1_quest;Extra var state;ariane1_spoken_to_ellaron;0;50;Ariane asked me to speak to Wizard Ellaron
+Rune Mysteries;ariane1;ariane1_quest;Extra var state;ariane1_spoken_to_traiborn;1;0;Ariane asked me to speak to other wizards in case one of them knows something useful
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;0;;Quest start: speak to Malignius Mortifer in the City of Um
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;5;;Started Malignius's lesson on the origins of necromancy
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;10;;Finished the basics lesson and received pure essence from Malignius
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;15;;Learned the necrotising ritual setup and headed to the ritual site
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;20;;Performed the ritual and turned pure essence into impure essence
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;22;;Met Rasial in the dark portal and unlocked necromancy runecrafting
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;25;;Crafted spirit runes with impure essence and returned ready to learn incantations
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Main quest step;quest_necromancy_origins_main;30;;Quest complete: learned Lesser Bone Shield and finished Malignius's lesson
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Extra var state;quest_necromancy_origins_rasial_state;0;5-22;Rasial is no longer present in the dark portal encounter
+Rune Mythos;quest_necromancy_origins;quest_necromancy_origins_main;Extra var state;quest_necromancy_origins_rasial_state;1;5-22;Rasial is waiting inside the dark portal encounter
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_a;0;2;The first sheep is still loose and needs herding to the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_a;1;2;Herded the first sheep into the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_a;2;2;"Killed the first sheep; its bones still need incinerating"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_a;3;2;"Transient pen state for the first sheep; script normalises this back to herded"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_a;4-7;2;Fully disposed of the first sheep and incinerated its bones
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_b;0;2;The second sheep is still loose and needs herding to the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_b;1;2;Herded the second sheep into the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_b;2;2;"Killed the second sheep; its bones still need incinerating"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_b;3;2;"Transient pen state for the second sheep; script normalises this back to herded"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_b;4-7;2;Fully disposed of the second sheep and incinerated its bones
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_c;0;2;The third sheep is still loose and needs herding to the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_c;1;2;Herded the third sheep into the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_c;2;2;"Killed the third sheep; its bones still need incinerating"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_c;3;2;"Transient pen state for the third sheep; script normalises this back to herded"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_c;4-7;2;Fully disposed of the third sheep and incinerated its bones
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_d;0;2;The fourth sheep is still loose and needs herding to the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_d;1;2;Herded the fourth sheep into the pen
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_d;2;2;"Killed the fourth sheep; its bones still need incinerating"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_d;3;2;"Transient pen state for the fourth sheep; script normalises this back to herded"
+Sheep Herder;sheep_herder;sheepherderquest;Extra var state;sheepherder_sheep_d;4-7;2;Fully disposed of the fourth sheep and incinerated its bones
+Sheep Herder;sheep_herder;sheepherderquest;Main quest step;sheepherderquest;0;;Quest start: speak to Councillor Halgrive near the Zoo in East Ardougne
+Sheep Herder;sheep_herder;sheepherderquest;Main quest step;sheepherderquest;1;;Accepted Halgrive's job and need protective clothing from Dr Orbon
+Sheep Herder;sheep_herder;sheepherderquest;Main quest step;sheepherderquest;2;;Bought the protective clothing and started disposing of the four diseased sheep
+Sheep Herder;sheep_herder;sheepherderquest;Main quest step;sheepherderquest;3;;Quest complete: reported back to Councillor Halgrive after destroying all four sheep
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;0;;Quest start: speak to Reldo in Varrock palace library
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;1;;Reldo says there is a quest hidden in one of the books in his library somewhere
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;2;;Ask Reldo in the Varrock palace library if he knows anything more about this
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;3;;Reldo told me that a Varrock fur trader, named Baraek, knows about the Phoenix Gang
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;4;;Find the leader of the Phoenix Gang and join
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;5;;Take the intelligence report back to Straven in the Phoenix Gang hideout.
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;6;;Joined the Phoenix Gang and gained access to its stash
+Shield of Arrav;shield_of_arrav;phoenixgang;Main quest step;phoenixgang;7;;I was able to retrieve both parts of the fabled Shield of Arrav
+Shield of Arrav;shield_of_arrav;phoenixgang;Extra var state;blackarmgang;1;;Talk to Katrine in the Black Arm Gang hideout in south-west Varrock
+Shield of Arrav;shield_of_arrav;phoenixgang;Extra var state;blackarmgang;2;4;Get two phoenix crossbows from the Phoenix Gang weapon stash and give them to Katrine
+Shield of Arrav;shield_of_arrav;phoenixgang;Extra var state;blackarmgang;3;;Joined Black Arm Gang
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;0;;Quest start: speak to Lucille in Rimmington
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;5;;Received the Restless Sleep potion and prepared to follow the Raptor into the dream world
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;10;;Drank the potion, found Waylan's soul, and started following the dreaming souls
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;15;;Tracked the souls into the caverns north-east of Rimmington
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;16;;Navigated the caverns while racing the Raptor to find Waylan
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;20;;Solved the cave-maze clues and the sea-creature song path
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;22;;Found the dreaming souls again as they led further into the depths
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;30;;Crossed the floor-symbol cave and kept following the dreaming souls
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;35;;Followed the souls deeper after they moved on again
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;45;;Found a way across the gap to continue through the sealed door route
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;55;;Jumped into the chasm after the dreaming souls and the Raptor
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;60;;Escaped the dragon's stomach and reached the source of the song
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;61-69;;Met Remora the siren and learned what was happening in the dream
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;70-74;;Escaped the Queen Black Dragon with the Raptor using Remora's necklace and returned to Lucille
+Song from the Depths;qbd1;qbd1_main;Main quest step;qbd1_main;75;;Quest complete: checked on Waylan and the other sleepers after escaping the dream
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;0-5;;Talk to the Suspicious Stranger in the City of Um
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;5;;Eavesdrop on the Suspicious Stranger's conversation
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;10;;Talk to Death in the City of Um and see if he knows about the Sanctum of Rebirth
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;15;;Talk to the Suspicious Stranger and see what she knows about the Sanctum of Rebirth
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;20;;Talk to Death in the City of Um and see if he can help with the Suspicious Stranger
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;25;;Talk to Malignius in the City of Um and see if he can help make me look undead
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;30;;Gather some items and bring them to Malignius in the City of Um
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;35;;Get the potion from Malignius in the City of Um
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;40;;I need to drink the potion near the Suspicious Stranger in the City of Um and find out what she knows about the Sanctum of Rebirth.
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;45;;Boarded the Suspicious Stranger's gondola for the Sanctum of Rebirth
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;50;;Talk to Icthlarin at the Sanctum of Rebirth, I can use the Suspicious Stranger's
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;55;;Talk to Icthlarin at the Sanctum of Rebirth, I can use the Suspicious Stranger's
+Soul Searching;quest_rebirth_sanctum;quest_rebirth_sanctum_main;Main quest step;quest_rebirth_sanctum_main;60;;Talk to Icthlarin at the Sanctum of Rebirth, I can use the Suspicious Stranger's
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;0;;Ozan can be found standing outside the Skullery in north-west Draynor Village
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;5;;Convince Khnum to let me join the Skulls - a collective of thieves and mercenaries
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;10;;Talk to Khnum and pass his theory test before he'll consider me to join his gang
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;15;;Now that I'm a Skulls recruit, I need to find out from Khnum what jobs they have in the works.
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;20;;Khnum has now set me a practical test
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;25;;Ozan has suggested that we should trail Khnum to the Skulls' HQ
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;30;;Ozan and I need to confront Khnum in Draynor's old jail in south-east Draynor Village,
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;35;;Use threats to interrogate Khnum in order to get him to spill the beans
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;40;;Now that Khnum is broken, I need to pump him for information about the kidnapping of Prince Ali .
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;45;;Ozan and I need to head south of the jail to confront the kidnappers
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;50;;Ozan, Leela and I need to defeat the three Skulls mercenaries on Draynor's shoreline
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;55;;Ozan, Leela and I need to figure out what to do next, now that the kidnappers have escaped with Prince Ali. I should talk to them on Draynor's shoreline, south of the old jail .
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;60;;Ozan and I need to travel together to Al Kharid, which is east of Draynor, beyond
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;65;;We need to get into Al Kharid palace and find Spymaster Osman
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;70;;Ozan has come up with a plan to break into the palace
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;72;;We made it as far as the bank roof, but we need to find a way into the palace from there
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;75;;When we reached the emir's bedroom window, Ozan thought he heard something worth listening to. We should make our way back up there .
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;80;;Ozan thinks we should steal the Kharid-ib ourselves
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;85;;In the diamond room is a complicated-looking security mechanism
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;90;;Now we have the diamond, Ozan and I must try to make our escape
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;95;;I'm not sure if we've entirely convinced Osman of our intentions, but he's asked us to recount our story to the emir ! If the emir doesn't believe us, we're done for.
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;100;;Osman now believes us, and is trying to think up a plan to rescue Prince Ali that does not conflict with the emir's final order. I should go to the palace throne room and talk to him .
+Stolen Hearts;ozan1;ozan1_main;Main quest step;ozan1_main;105;;Completed quest
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant1;0;50-60;Still need the Sorceress's Apprentice post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant1;1;50-60;Received the Sorceress's Apprentice post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant2;0;50-60;Still need Maysa the Hag's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant2;1;50-60;Received Maysa the Hag's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant3;0;50-60;Still need Netty's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant3;1;50-60;Received Netty's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant4;0;50-60;Still need Baba Yaga's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant4;1;50-60;Received Baba Yaga's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant5;0;50-60;Still need Kardia's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_member_enchant5;1;50-60;Received Kardia's post-quest broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;0;20-29;Have not started Hetty's newt-and-crates broom task
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;1;20-29;Spoke to Hetty and learned she wants a newt from her basement
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;2;20-29;Spoke to Gus about the mixed-up newt and toad crates
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;3;20-29;Working out the correct crate labels in Hetty's basement
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;4;20-29;Sorted the crate labels and need to take a newt to Hetty
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;5;20-29;Received broom ointment from Hetty and need to use it on Maggie's broom
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle1;6;20-29;Completed Hetty's broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2;0;20-29;Betty's basement creature puzzle is not solved yet
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2;1;20-29;Solved Betty's basement creature puzzle and can open the magical chest
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_enchant;0;20-29;Still need Betty's broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_enchant;1;20-29;Completed Betty's broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_info;0;20-29;Have not started Betty's wand-and-menagerie broom task
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_info;1;20-29;Need Lottie's help to learn how to retrieve Betty's basement wand
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_info;2-3;20-29;Learned the wand is locked in Betty's magical chest and need more instructions
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle2_info;4;20-29;Know the menagerie rules and need to solve Betty's basement creature puzzle
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle3;0;20-29;Still need Aggie's broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle3;1;20-29;Completed Aggie's broom enchantment
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle3_info;0;20-29;Have not started Aggie's sand-pattern broom task
+Swept Away;swept_away;swept_quest;Extra var state;swept_puzzle3_info;1;20-29;Know Aggie's sand-pattern rule: sweep away four lines to leave four small triangles
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;0-4;;Quest start: speak to Maggie north of Draynor Village
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;5-19;;Agreed to help Maggie and need to ask what part of the brew needs doing
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;20-29;;Took Maggie's broom and started getting it enchanted by Hetty, Betty, and Aggie
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;30-39;;Finished the three broom enchantments and need to return to Maggie
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;40-44;;Used the enchanted broom to stir Maggie's cauldron
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;45-49;;Reported back to Maggie that the potion is ready
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;50;;Quest complete: Maggie thanked you and offered bowls of goulash as your reward
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;51-59;;Quest complete: claimed some of Maggie's goulash reward
+Swept Away;swept_away;swept_quest;Main quest step;swept_quest;60;;Quest complete: finished Maggie's goulash reward
+That Old Black Magic;necromancy_city_band;quest_necromancy_city_band_main;Main quest step;quest_necromancy_city_band_main;0;;Quest start: speak to Lady Grey at the City of Um bandstand
+That Old Black Magic;necromancy_city_band;quest_necromancy_city_band_main;Main quest step;quest_necromancy_city_band_main;1;;Met Lady Grey and started helping the band recover each missing instrument
+That Old Black Magic;necromancy_city_band;quest_necromancy_city_band_main;Main quest step;quest_necromancy_city_band_main;2;;Quest complete: reunited the band and got them playing again
+My One and Only Lute;necromancy_city_band_guitar;quest_necromancy_city_band_guitar_subquest;Main quest step;quest_necromancy_city_band_guitar_subquest;0;;Quest start: ask Lady Grey about her missing guitar
+My One and Only Lute;necromancy_city_band_guitar;quest_necromancy_city_band_guitar_subquest;Main quest step;quest_necromancy_city_band_guitar_subquest;1;;Discussed Lady Grey's lost guitar and learned where to retrieve it
+My One and Only Lute;necromancy_city_band_guitar;quest_necromancy_city_band_guitar_subquest;Main quest step;quest_necromancy_city_band_guitar_subquest;2;;Defeated Dragith Nurn in the Lumbridge Catacombs and recovered the guitar
+My One and Only Lute;necromancy_city_band_guitar;quest_necromancy_city_band_guitar_subquest;Main quest step;quest_necromancy_city_band_guitar_subquest;3;;Returned Lady Grey's guitar and completed her sub-quest
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Main quest step;quest_necromancy_city_band_trumpet_subquest;0;;Quest start: ask Lady Grey where to find Murray the trumpeter
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Main quest step;quest_necromancy_city_band_trumpet_subquest;1;;Found Murray and learned he wants an Everlight trumpet
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Main quest step;quest_necromancy_city_band_trumpet_subquest;2;;Retrieved the trumpet and need to ensoul it so Murray accepts it
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Main quest step;quest_necromancy_city_band_trumpet_subquest;3;;Delivered Murray's new trumpet and completed his sub-quest
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Extra var state;quest_necromancy_city_band_trumpeter_hint;0;0;Still need Lady Grey's clue for how to lure Murray out
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Extra var state;quest_necromancy_city_band_trumpeter_hint;1;0;Know to use a speed-alteration ritual to make Murray appear
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Extra var state;quest_necromancy_city_band_trumpeter_state;0;0;Murray is not at the bandstand yet
+Skelly By Everlight;necromancy_city_band_trumpet;quest_necromancy_city_band_trumpet_subquest;Extra var state;quest_necromancy_city_band_trumpeter_state;1;0;Murray has appeared at the bandstand
+Flesh and Bone;necromancy_city_band;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_pianist_hint;0;0;Still need Lady Grey's clue for how to find Zommy
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_pianist_hint;1;0;Know Zommy will appear later with the Former Master Crafter
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_pianist_state;0;0;Zommy is not at the bandstand yet
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_pianist_state;1;0;Zommy has appeared at the bandstand
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_piano_keys_earned_black;0-35;2;Still need more black piano keys from the Former Master Crafter
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_piano_keys_earned_black;36;2;All 36 black piano keys have been made
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_piano_keys_earned_white;0-51;2;Still need more white piano keys from the Former Master Crafter
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Extra var state;quest_necromancy_city_band_piano_keys_earned_white;52;2;All 52 white piano keys have been made
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Main quest step;quest_necromancy_city_band_piano_subquest;0;;Quest start: ask Lady Grey about the missing pianist
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Main quest step;quest_necromancy_city_band_piano_subquest;1;;Found Zommy and learned the piano needs a full set of replacement keys
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Main quest step;quest_necromancy_city_band_piano_subquest;2;;Work with the Former Master Crafter to make replacement piano keys
+Flesh and Bone;necromancy_city_band_piano;quest_necromancy_city_band_piano_subquest;Main quest step;quest_necromancy_city_band_piano_subquest;3;;Returned the finished keys and repaired Zommy's piano
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum1_found;0;2;The first drum is still missing
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum1_found;1;2;Recovered the first drum
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum2_found;0;2;The second drum is still missing
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum2_found;1;2;Recovered the second drum
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum3_found;0;2;The third drum is still missing
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum3_found;1;2;Recovered the third drum
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum4_found;0;2;The fourth drum is still missing
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drum4_found;1;2;Recovered the fourth drum
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drummer_state;0;1;The Spirit of Rhythm is not at the bandstand yet
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drummer_state;1;1;The Spirit of Rhythm is at the bandstand
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Main quest step;quest_necromancy_city_band_drums_subquest;0;;Quest start: ask Lady Grey where to find the drummer
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Main quest step;quest_necromancy_city_band_drums_subquest;1;;Started hunting Hermod for the Spirit of Rhythm's animated drumsticks
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Main quest step;quest_necromancy_city_band_drums_subquest;2;;Using the drumsticks to track down and recover the four lost drums
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Main quest step;quest_necromancy_city_band_drums_subquest;3;;Returned all four drums and set the kit back up at the bandstand
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drumsticks_drop;0;1;Still need the animated drumsticks from Hermod
+Hermy and Bass;necromancy_city_band_drums;quest_necromancy_city_band_drums_subquest;Extra var state;quest_necromancy_city_band_drumsticks_drop;1;1;Found the drumsticks and should take them to Lady Grey
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;0;;Quest start: speak to Xenia in Lumbridge Graveyard
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;10;;Xenia, an old adventurer, said she had seen some Zamorakian cultists entering the catacombs beneath Lumbridge Church. She asked me to go with her into the catacombs to deal with them.
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;15;;Reached the first cultist with Xenia
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;25;;Defeated the first cultist
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;30;;Chose the first cultist's fate
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;35;;Defeated the second cultist
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;40;;Chose the second cultist's fate
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;45;;Defeated the third cultist
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;50;;Chose the third cultist's fate
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;55;;Freed the prisoner and escaped
+The Blood Pact;blood_pact;lumbcat_quest;Main quest step;lumbcat_quest;60;;Escaped the catacombs and regrouped with Xenia
+The Blood Pact;blood_pact;lumbcat_quest;Extra var state;lumbcat_killed_fighter;1;;I killed the third cultist
+The Blood Pact;blood_pact;lumbcat_quest;Extra var state;lumbcat_killed_mage;1;;I killed the second cultist
+The Blood Pact;blood_pact;lumbcat_quest;Extra var state;lumbcat_killed_ranger;1;;I killed the first cultist
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;0;;Quest start: speak to Sir Owen in the Edgeville Monastery garden
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;5;;Accepted Saradomin's mission and need the Black Knight captain disguise
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;10;;Spoke to Saradomin in disguise and were teleported to the Black Knights' Fortress
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;15;;Entered the fortress and bluffed your way up to the first floor
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;20;;Reached the first floor and kept the disguise intact
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;25;;Reached the second floor and gained access to the ritual chamber tower
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;30;;Brought Sir Owen to the ritual chamber in the tallest tower
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;35;;Completed the ritual and started opening the portal
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;40;;Entered the portal and reached the Black Knight campsite in the frozen tomb
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;45;;Defeated the attacking Black Knights at the campsite
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;50;;Looted a key and unlocked Dawn's cage
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;55;;Rescued Dawn and learned her name
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;60;;Spoke to Dawn again and heard more of her story
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;65;;Learned about the blood sacrifice and moved into the crypt
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;70;;Stepped on the pressure plate deeper in the tomb
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;75;;Opened the crypt portcullis
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;80;;Entered the artefact chamber with the Wand of Resurrection
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;85;;Spoke to Fern, the centaur guardian
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;90;;Defeated Fern and broke the first ward
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;95;;Reached the wand pedestal behind the first ward
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;100;;Solved the puzzle and broke the second ward
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;105;;Fed blood to the final ward with Sir Owen
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;110;;Spoke to Dawn after she stole the wand
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;115;;Followed Dawn to the arena for the final confrontation
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;120;;Defeated zombie Sir Owen and the other zombies
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;125;;Forced open the wardroom portcullis
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;130;;Returned to the crypt to pursue Dawn
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;135;;Confronted Dawn in the crypt before the boss fight
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;140;;Defeated Dawn and her undead army
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;145;;Recovered the Wand of Resurrection from Dawn's corpse
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;150;;Returned to Sir Owen's body with the wand
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;155;;Faced Saradomin and chose what to do with the wand
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;160;;Watched Saradomin resurrect Sir Owen and spoke with him
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;165;;Sir Owen and Fern departed after the resurrection
+The Death of Chivalry;owen1;owen1_main;Main quest step;owen1_main;170;;Quest complete: finished The Death of Chivalry
+The Death of Chivalry;owen1;owen1_main;Extra var state;owen1_saradomin;0;0;Saradomin has not appeared in the monastery garden
+The Death of Chivalry;owen1;owen1_main;Extra var state;owen1_saradomin;1;0;Saradomin has appeared in the monastery garden
+The Death of Chivalry;owen1;owen1_main;Extra var state;owen1_wand;1;155;Chose to give Saradomin the Wand of Resurrection
+The Death of Chivalry;owen1;owen1_main;Extra var state;owen1_wand;2;155;Refused to hand over the wand, so Saradomin took it by force
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;0;;Quest start: talk to Emir Ali in Al Kharid palace
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;5;;Talk to Emir Ali in Al Kharid Palace to see what this development with Menaphos is
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;10;;Talk to Emir Ali in Al Kharid palace to see what my role in this is
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;15;;Continue talking with Emir Ali in Al Kharid Palace about preparations
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;20;;Headed to the roof of Al Kharid Palace and spoke to Osman
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;25;;Ask Osman any questions I have about Menaphos
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;30;;Talk to Grand Vizier Hassan on the roof of Al Kharid Palace, and tell him I am ready
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;35;;The Pharaoh of Menaphos should have received our response by now, so Hassan and I should set off , from the roof of Al Kharid Palace . Hassan and I need to make our way to Menaphos on our magic carpets . Hassan has suggested we can do some sightseeing on our way, but if I wish to just get there quickly, I should talk to Hassan and he'll lead the way. We can land just outside of Menaphos's north gate .
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;40;;I guess I should either talk to Hassan or knock and see who's home
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;45;;Talk to Ambassador Jabari who is standing just inside Menaphos's north gate
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;50;;Follow Jabari and Hassan to where our living quarters will be during our stay in Menaphos
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;55;;She is who Hassan will predominantly be dealing with for this new trade deal
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;60;;Talk to the guards to see if they saw where the Jack of Spades ran off to
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;65;;Admiral Wadud suggested I locate Commander Akhomet of the Menaphite guard, to see if she has information on where this Jack of Spades might be. Akhomet is located at the entrance to Menaphos's Grand Pyramid .
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;70;;Commander Akhomet suggested the Jack of Spades hides out in Menaphos's Worker district
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;75;;Batal suggested I search the tombs beneath the city
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;80;;The Jack of Spades revealed himself to be Ozan in disguise! I should ask him what he's playing at
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;85;;Spoke to Ozan about why he so brazenly stole from Grand Vizier Ehsan, Admiral Wadud, Commander Akhomet and Batal
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;90;;Return each of them to their owners in the four main districts of Menaphos
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;95;;Now that I have returned all of the stolen items, I should return to my living
+The Jack of Spades;ozan3;ozan3_main;Main quest step;ozan3_main;100;;Completed quest
+The Knight's Sword;knights_sword;squire;Main quest step;squire;0;;Start: talk to the Squire in the courtyard of the White Knights' Castle in southern
+The Knight's Sword;knights_sword;squire;Main quest step;squire;1;;Learned Reldo might know about the Imcando dwarves
+The Knight's Sword;knights_sword;squire;Main quest step;squire;2;;Learned the Imcando dwarves like redberry pie
+The Knight's Sword;knights_sword;squire;Main quest step;squire;3;;Met Thurgo and raised the sword problem
+The Knight's Sword;knights_sword;squire;Main quest step;squire;4;;Obtained a picture of the lost sword for Thurgo
+The Knight's Sword;knights_sword;squire;Main quest step;squire;5;;Took the sword details back to Thurgo for forging
+The Knight's Sword;knights_sword;squire;Main quest step;squire;6;;Returned the finished sword to the Squire
+The Knight's Sword;knights_sword;squire;Main quest step;squire;7;;Completed quest
+The Knight's Sword;knights_sword;squire;Extra var state;squire_smithing_lamp_used;0;;I still need to rub my Smithing XP lamp
+The Knight's Sword;knights_sword;squire;Extra var state;squire_smithing_lamp_used;1;;Completed Squire Smithing Lamp Used
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;0;;Quest start: speak to Father Aereck in Lumbridge church
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;1;;Spoke to Father Aereck and was sent to Father Urhney
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;2;;Received the ghostspeak amulet from Father Urhney
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;3;;Spoke to the ghost and learned its skull was missing
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;4;;Recovered the ghost's skull
+The Restless Ghost;restless_ghost;prieststart;Main quest step;prieststart;5;;Completed quest by returning the skull to the coffin
+The Restless Ghost;restless_ghost;prieststart;Extra var state;restless_ghost_gotextra_rewards;0;5;Extra reward not claimed
+The Restless Ghost;restless_ghost;prieststart;Extra var state;restless_ghost_gotextra_rewards;1;5;Extra reward claimed
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;bolren_got_orbs;0;8;Still carrying the last two orbs after defeating the warlord
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;bolren_got_orbs;1;8;Handed the last two orbs back to Bolren and should speak to him for the reward
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_h;0;4;Still missing the tracker with the height coordinate
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_h;1;4;Learned the height coordinate from a gnome tracker
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_x;0;4;Have not yet dealt with the tracker who knew the x coordinate
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_x;1;4;Learned the x coordinate must be guessed because that tracker went mad
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_y;0;4;Still missing the tracker with the y coordinate
+Tree Gnome Village;tree_gnome_village;treequest;Extra var state;gnometracker_y;1;4;Learned the y coordinate from a gnome tracker
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;0;;Quest start: speak to Bolren in the centre of the Tree Gnome maze west of Port Khazard
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;1;;Spoke to Bolren and learned Khazard troops stole an orb of protection
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;2;;Spoke to Commander Montai and learned the orb is inside the Khazard stronghold
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;3;;Brought Montai logs to strengthen the gnome defences
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;4;;Secured the defences and started gathering tracker coordinates for the ballista
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;5;;Fired the ballista into the stronghold after finding the tracker coordinates
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;6;;Recovered the stolen orb of protection from inside the breached stronghold
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;7;;Returned the orb to Bolren and learned the remaining two were stolen in a new attack
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;8;;Defeated the warlord and reclaimed the two remaining orbs
+Tree Gnome Village;tree_gnome_village;treequest;Main quest step;treequest;9;;Quest complete: returned the orbs to Bolren and unlocked spirit tree travel
+Vampyre Slayer;vampyre_slayer;vampire_quest;Extra var state;vampire_killed;0;2;Count Draynor is still alive in the Draynor Manor basement
+Vampyre Slayer;vampyre_slayer;vampire_quest;Extra var state;vampire_killed;1;2;Killed Count Draynor and should report back to Morgan
+Vampyre Slayer;vampyre_slayer;vampire_quest;Main quest step;vampire_quest;0;;Quest start: speak to Morgan in Draynor Village
+Vampyre Slayer;vampyre_slayer;vampire_quest;Main quest step;vampire_quest;1;;Spoke to Morgan and learned a vampyre is attacking Draynor locals
+Vampyre Slayer;vampyre_slayer;vampire_quest;Main quest step;vampire_quest;2;;Found Dr Harlow in Varrock and started preparing to kill Count Draynor
+Vampyre Slayer;vampyre_slayer;vampire_quest;Main quest step;vampire_quest;3;;Quest complete: killed Count Draynor and made Draynor Village safe again
+Vampyre Slayer;vampyre_slayer;vampire_quest;Extra var state;vampire_stake_given;0;2;Still need to buy Dr Harlow a drink so he explains how to kill the vampyre
+Vampyre Slayer;vampyre_slayer;vampire_quest;Extra var state;vampire_stake_given;1;2;Dr Harlow explained the anti-vampyre kit: stake, hammer, and garlic
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_fireflies_caught;0;44;No fireflies caught yet for the forest lights
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_fireflies_caught;1-9;44;Still catching fireflies for the forest lights
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_fireflies_caught;10;44;Caught all 10 fireflies and can place them on the syruped trees
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;0;;Quest start: investigate the Land of Snow portal on White Wolf Mountain
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;5;;Met Violet on White Wolf Mountain and watched her flee through the portal
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;10;;Caught up with Violet after surviving her snowball gauntlet
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;11;;Found Violet safely and discovered her parents are yetis
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;12;;Started hearing Violet's parents explain how they raised her
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;15;;Agreed with Violet's parents to help take her to the festival
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;20;;Told Violet the good news that the trip is happening
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;25;;Started helping Violet pack for the journey
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;30;;Finished packing Violet's things for the festival
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;32;;Told Violet's parents that everyone is ready to leave
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;35;;Set out from Violet's home and began the journey proper
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;40;;Reached the dark forest and started helping frightened Violet through it
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;43;;Tried giving Violet a firefly, but she ate it
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;44;;Worked out the firefly plan and started coating the archways with maple syrup
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;45;;Lit the forest path well enough for Violet to keep moving
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;48;;Reached the clearing at the end of the dark path
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;50;;Found the headless ice golems and started making them new heads
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;55;;Finished the forest challenge and set off toward the icy lake
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;60;;Reached the lake and began solving how to cross the thin ice
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;65;;Built roaring targets for Violet and thickened the ice enough to reach the centre
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;70;;Found a barrel that can help Violet through the ice maze
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;75;;Made it safely across the lake and onto the final stretch
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;82;;Reached the steep slope just outside Yeti Town
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;85;;Started building a sled so Violet can reach Yeti Town in style
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;90;;Finished building and naming Violet's sled
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;95;;Rode the sled into Yeti Town and arrived in style
+Violet is Blue;xmas18;xmas18_quest_main;Main quest step;xmas18_quest_main;120;;Quest complete: introduced Violet to the other yeti children at the festival
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;0;85;Still need to choose a clear spot for the sled
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;1;85;Picked the build spot and now need suitable sled material
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;2;85;Found the main material and now need something to hold it together
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;3;85;Secured the frame and now need suitable sled runners
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;4;85;Added the runners and now need a light for the sled
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;5;85;Found the lantern and now need fuel to light it
+Violet is Blue;xmas18;xmas18_quest_main;Extra var state;xmas18_quest_stage_3_sled_progress;6;85;Finished the sled build and should talk to Violet about naming it
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;5;;Quest start: speak to Postie Pete at the base of White wolf mountain
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;10;;Head into the portal and see if I can help Pete out
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;15;;Visit Violet's house, just up the the hill, to wish her a merry Christmas
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;20;;Knock to see if Violet is home
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;25;;Spoke to Violet and her parents
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;30;;Violet wanted to show me her very own Christmas tree and then play some games
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;35;;Violet can tell me my clue again if I need it
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;40;;Violet rushed off out to the yard after explaining that we may be able to stop the snowmen getting away with her map
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;45;;Go out the gates to the abandoned farm where the snow imps mentioned they were last playing with the missing snow imp,
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;50;;Search the abandoned farm for the missing snow imp,
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;55;;See what the problem is in Yeti town
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;60;;See what the problem is in Yeti town
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;65;;Said we could help fix the town in time for Christmas by talking to his assistants
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;70;;Let know that we've helped out all the assistants and see what he wants us to do with the tree
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;75;;Spoke to before getting Violet back home
+Violet is Blue Too;vib2;vib2_quest_main;Main quest step;vib2_quest_main;100;;Violet returned home to find her very own Christmas tree as a gift from Taylor and Brad
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;0;;Quest start: speak to the bartender at the Rusty Anchor Tavern in Port Sarim
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;3;;Spoke to the bartender and got a free mug of dragonfire mead
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;6;;Drank the mead, passed out, and saw a vision of Havenhythe
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;9;;Asked about the vision and learned Sullivan has heard of Havenhythe
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;12;;Spoke to Sullivan, who also wants to travel to Havenhythe
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;15;;Convinced Captain Lorris to take the voyage to Havenhythe
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;18;;Arrived in Wendlewick and got directions to Adam from a local villager
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;21;;Spoke to Adam and learned about the plan to build a lodestone
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;24;;Met Shrine Tender Joanna at the Shrine of Inanna
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;27;;Prayed at Inanna's altar and received her blessing
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;30;;Returned to Joanna and discussed the blessing at the shrine
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;33;;Reported back to Adam and convinced him to support the lodestone
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;36;;Spoke to Zeke, who asked for help clearing juvenile boulder crabs
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;39;;Killed 10 juvenile boulder crabs and brought Zeke 10 chunks of limestone
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;42;;Spoke to Esther in the lighthouse and learned the best spot for the lodestone
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;45;;Built the lodestone north of the Wendlewick lighthouse
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;48;;Met the village leaders at the new lodestone and heard their thanks
+Visions of Havenhythe;quest_wendle_connections;quest_wendle_connections_main;Main quest step;quest_wendle_connections_main;51;;Quest complete: helped Wendlewick form closer ties with the outside world
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;0;;Quest start: talk to Almera in her house next to the Baxtorian Falls
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;1;;She said I could use the raft at the back of the house to try and find him
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;2;;The boy, Hudon's looking for treasure in the waterfall / Maybe I need to do a little research
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;3;;I found a book in the tourist office about Baxtorian
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;4;;From what I understand Glarial's pebble was hidden in a cave under the Tree Gnome Village by Golrie's ancestors
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;5;;Inside the tomb I found Glarial's amulet / Explore the caverns and see what I can find
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;6;;The door must have been keyed to Glarial's amulet
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;7;;The chalice is suspended in midair just out of reach
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;8;;Putting runes on the pillars activated some ancient magic
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;9;;Maybe I should try to finish casting the prehistoric spell
+Waterfall Quest;waterfall;waterfall_quest;Main quest step;waterfall_quest;10;;Using the Glarial's ashes as a counterweight, I was able to remove the treasure that had been left in the chalice. QUEST COMPLETE!
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;4;;Quest start: speak to Doric just outside the gates of Taverley
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;6;;Asked Doric what he needs me to do first
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;10;;I must bring the ore bag with me to hold the high-quality ore
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;15;;Create a bronze dagger and bronze sword using the ores I collected and then show them to Doric
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;20;;I have to get the assistance of a dwarf named Aksel in the Artisans' Workshop in Falador to finish the weapons and then present them to Sir Amik
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;25;;Present the weapons to Squire Cerlyn in Falador Castle on the ground floor
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;30;;Spoke to Squire Cerlyn in Falador Castle for an audience with Sir Amik
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;35;;Spoke to Doric about Boric's involvement in this
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;40;;Spoke to Doric and Boric to see if I can resolve the family conflict
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;45;;Spoke to Doric to find out what he plans to do next
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;50;;Smith the following and then hand them to Doric:
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Main quest step;pnr_quest;55;;Tell Doric the shop is ready to be reopened
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_armour_1_made;0;;This reopening task is still pending
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_armour_1_made;1;;This reopening task is done
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_armour_2_made;0;;This reopening task is still pending
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_armour_2_made;1;;This reopening task is done
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore1;0;;That ore still needs collecting
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore1;1;;That ore has been collected
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore2;0;;That ore still needs collecting
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore2;1;;That ore has been collected
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore3;0;;That ore still needs collecting
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore3;1;;That ore has been collected
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore4;0;;That ore still needs collecting
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_collected_ore4;1;;That ore has been collected
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_rock_cleared;0;;This reopening task is still pending
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_rock_cleared;1;;This reopening task is done
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_sign_made;0;;This reopening task is still pending
+What's Mine is Yours;whats_mine_is_yours;pnr_quest;Extra var state;pnr_sign_made;1;;This reopening task is done
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;0;;Quest start: talk to Harvey, the little boy standing by the long garden just west of Falador
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;1;;Found a way into the garden, where the boy's ball is
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;2;;Avoid the witch as I make my way to the shed, where the boy's ball is
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;3-4;;Avoid the witch as I make my way to the shed, where the boy's ball is
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;5;;Avoid the witch as I make my way to the shed, where the boy's ball is
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;6;;Now the shapeshifter is dead, I should return the boy's ball
+Witch's House;witchs_house;ballquest;Main quest step;ballquest;7;;Completed quest
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;0;;I can begin this quest by talking to Pikkupstix, who lives in Taverley
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;5;;Having spoken to Pikkupstix, I need to find Scalectrix and Bowloftrix, who are somewhere near the old dry well in west Taverley, opposite the watermill.
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;10;;Found Scalectrix near the old well in Taverley, and she has warned me that there
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;15;;Pikkupstix has sent me to look for some items to make a giant wolpertinger pouch
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;20;;Have taken all of the items I was requested to collect and brought them to Pikkupstix
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;25;;Took the pouch back to Pikkupstix for checking
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;30;;Pikkupstix has told me that the pouch is working correctly
+Wolf Whistle;wolf_whistle;wolf_quest_2;Main quest step;wolf_quest_2;35;;Have saved the druids in Taverley from a surprise attack by the trolls
+You Are It;trail;quest_trail_progress;Extra var state;quest_trail_charos_entrance_found;0;40-45;Hidden entrance not found yet
+You Are It;trail;quest_trail_progress;Extra var state;quest_trail_charos_entrance_found;1;40-45;Found the hidden entrance
+You Are It;trail;quest_trail_progress;Extra var state;quest_trail_charos_entrance_found;2;40-45;Secured a rope and opened a safe way down
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;0;;Quest start: investigate McGrubor's Wood
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;5;;Found the mysterious clue and met the double agent
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;10;;Accepted the clue scroll trail and set out to investigate it
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;15;;Showed the clue to Reldo, who signed it and revealed the next stage
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;20;;Solved the Lumbridge Castle clue and saw Uri's first memory
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;25;;Dug up the casket in Lumbridge graveyard and faced the double agent again
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;30;;Followed the map clue to the Rimmington house portal and saw another vision
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;35;;Found the hidden key in Draynor Manor and opened the duchess's casket
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;40;;Used the clue and necklace scan to find Charos's hidden chamber
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;45;;Entered the chamber and uncovered Charos's coffin and Uri's theft
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;50;;Questioned the double agent and learned a wishbringer must be destroyed
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;55;;Smashed the correct jade wishbringer and restored Uri
+You Are It;trail;quest_trail_progress;Main quest step;quest_trail_progress;60;;Quest complete: spoke to Uri and learned Charos cursed him
