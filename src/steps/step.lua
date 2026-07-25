@@ -211,7 +211,10 @@ function Step:getActiveStep() return self end
 ---@param _ Overlay
 function Step:render(_) end
 
-function Step:getText() return { self.text } end
+function Step:getText()
+  if type(self.text) == "table" then return self.text end
+  return { self.text }
+end
 
 -- local function isBuilder(k)
 --   return type(k) == "string" and (k:match("^set") or k:match("^add") or k:match("^with") or k:match("^hide") or k:match("^show"))

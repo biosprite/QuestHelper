@@ -48,6 +48,9 @@ end
 ---@return integer
 local function shift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
 
+-- Gives every self-registered VarRequirement a unique VarTransmit subscription ref.
+local subCounter = 0
+
 ---@generic T
 ---@param self T
 ---@param wanted string | integer? The expected value
@@ -61,7 +64,8 @@ function VarRequirement:new(configName, wanted, op, type, text)
 
   type = type or "VarPlayer"
   r.type = type
-  r.value = wanted or 0
+  r.wanted = wanted or 0 -- the expected value to compare against
+  r.value = 0 -- the live value (updated in check()/register)
   r.op = op or "=="
   r.configName = configName
 
@@ -79,6 +83,13 @@ function VarRequirement:new(configName, wanted, op, type, text)
       r.bitMask = v.varBitMask
       r.bitShift = shift(r.bitMask)
     end
+
+    -- Nothing calls register() on these branch conditions, so self-subscribe here
+    -- to keep self.value live. This is event-driven (fires only on var changes),
+    -- unlike reading .value each check() which crashes when done per-frame.
+    subCounter = subCounter + 1
+    r._ref = "varreq:" .. configName .. ":" .. subCounter
+    r:register(r._ref)
   end
 
   return r

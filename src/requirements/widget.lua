@@ -2,6 +2,11 @@
 local IfaceWalk = require("src/render/ifacewalk")
 local Requirement = require("src/requirements/requirement")
 
+local function safe(fn)
+  local ok, v = pcall(fn)
+  if ok then return v end
+end
+
 ---@class WidgetRequirement: Requirement
 local WidgetRequirement = setmetatable({}, Requirement)
 WidgetRequirement.__index = WidgetRequirement
@@ -68,33 +73,41 @@ end
 
 local function seenKey(texts) return "wtxt_" .. tostring(texts[1] or ""):sub(1, 64):gsub("%W", "_") end
 
+-- Requirement:new does not call init, so construct explicitly and set self.expected here.
+function WidgetRequirement:new(...)
+  local r = Requirement.new(self)
+  r:init(...)
+  return r
+end
+
 function WidgetRequirement:init(...)
   self.expected = stringsOf({ ... })
-  WidgetRequirement.super.init(self, self.expected[1] or "(widget)")
+  self.text = self.expected[1] or "(widget)"
   if #self.expected > 0 then
     self._seenKey = seenKey(self.expected)
-    local v = safe(function() return PersistentDB:GetInt(self._seenKey) end)
-    self._verified = (v == 1)
+    self._verified = (safe(function() return PersistentDB:GetInt(self._seenKey) end) == 1)
   end
   WidgetRequirement.pending[#WidgetRequirement.pending + 1] = self
 end
 
 function WidgetRequirement:indeterminate()
   ensure()
-  return #self.expected == 0 or #SOURCES == 0 or not self._verified
+  local expected = self.expected or {}
+  return #expected == 0 or #SOURCES == 0 or not self._verified
 end
 
 function WidgetRequirement:getDisplayText()
   ensure()
-  if #self.expected == 0 then return "[widget: presence-only check — needs per-case porting]" end
-  if #SOURCES == 0 then return "[widget: source an interface to verify — expects: " .. self.expected[1] .. "]" end
+  local expected = self.expected or {}
+  if #expected == 0 then return "[widget: presence-only check — needs per-case porting]" end
+  if #SOURCES == 0 then return "[widget: source an interface to verify — expects: " .. expected[1] .. "]" end
   if not self._verified then return "[widget: OSRS wording unverified in RS3 — expects: " .. self.expected[1] .. "]" end
   return self.text
 end
 
 function WidgetRequirement:check()
   ensure()
-  if #self.expected == 0 or #SOURCES == 0 then return false end
+  if not self.expected or #self.expected == 0 or #SOURCES == 0 then return false end
   for _, iface in ipairs(SOURCES) do
     local hit = false
     IfaceWalk.walk(iface, function(comp)
