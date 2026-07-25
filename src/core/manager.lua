@@ -40,7 +40,7 @@ function Manager:new()
   m.overlay = Overlay:new()
 
   -- RS3 dialogue interfaces: 1188 = "Choose an option" list, 1184 = NPC chat, 1191 = player chat.
-  m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
+  m.widget = WidgetHighlight:new({ interfaceId = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
 
   m.invhl = InvHighlight:new()
 

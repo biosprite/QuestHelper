@@ -2,8 +2,11 @@ local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
-local NpcStep = require("src/steps/npcstep")
+local NPCRequirement = require("src/requirements/npc")
+local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
+local Reward = require("src/rewards")
+local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
 local VarRequirement = require("src/requirements/var")
 
@@ -11,14 +14,37 @@ local VarRequirement = require("src/requirements/var")
 local BuyersAndCellars = QuestHelper:new("Buyers and Cellars", "BUYERS_AND_CELLARS")
 
 function BuyersAndCellars:setupRequirements()
-  -- TODO: add requirements and add them in the array below
+  local logs = ItemRequirement:new("Logs (can be obtained during quest)", id.Obj.LOGS)
+  self.itemReqs = { logs }
 
-  self.itemReqs = {}
+  local thieving = SkillRequirement:new(SkillType.THIEVING, 5)
+  self.skillReqs = { thieving }
 end
 
 function BuyersAndCellars:loadSteps()
   local steps = {}
-  steps[0] = DetailedStep:new(self, "Quest start: talk to Darren Lightfinger in his cellar north of Lumbridge furnace")
+
+  local darren = {
+    id.NPC.THIGUI_GUILDMASTER,
+    -- id.NPC.THIGUI_GM1,
+    -- id.NPC.THIGUI_GM2,
+    -- id.NPC.THIGUI_GM3,
+    -- id.NPC.THIGUI_GM4,
+  }
+
+  do
+    local default = DetailedStep:new(self, "Go to the Thieves' Guild north of the house with a furnace in Lumbridge")
+    default:addTileMarker(CoordGrid.new(0, 50, 51, 23, 4))
+
+    local cond = ConditionalStep:new(self, default, "Go to the Thieves' Guild and talk to Darren Lightfinger")
+
+    local speakDarren = NpcStep:new(self, "Talk to Guildmaster Darren Lightfinger", darren)
+    speakDarren:addDialogStep("What are you doing down here"):addDialogStep("And what is it you need done")
+    cond:addStep(NPCRequirement:new("Darren Lightfinger", darren), speakDarren)
+
+    steps[0] = cond
+  end
+
   do
     local default = DetailedStep:new(self, "Started Buyers and Cellars and took Darren's first pickpocketing test")
 
@@ -147,5 +173,12 @@ function BuyersAndCellars:loadSteps()
 end
 
 function BuyersAndCellars:getRequiredItems() return self.itemReqs end
+function BuyersAndCellars:getSkillRequirements() return self.skillReqs end
+function BuyersAndCellars:getRewards()
+  return {
+    Reward.experience("Thieving", 500),
+    Reward.unlock("Access to the Thieves' guild and collect Hanky points"),
+  }
+end
 
 return BuyersAndCellars
