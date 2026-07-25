@@ -534,9 +534,9 @@ return {
     {
       rules = {
         {
-          text = "Solve the door puzzle.",
+          ref = "src/steps/icsdoorpuzzle",
           when = {
-            { UNSUPPORTED = true },
+            { ref = "src/steps/icsdoorpuzzleopen" },
           },
         },
         {
@@ -570,9 +570,9 @@ return {
     {
       rules = {
         {
-          text = "Solve the door puzzle.",
+          ref = "src/steps/icsdoorpuzzle",
           when = {
-            { UNSUPPORTED = true },
+            { ref = "src/steps/icsdoorpuzzleopen" },
           },
         },
         {
