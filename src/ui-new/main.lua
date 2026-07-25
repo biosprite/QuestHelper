@@ -7,6 +7,7 @@ local Overview = require("src/ui-new/overview")
 local RIBBON_ID = "quest-helper"
 local MOUNT_EVENT = "questhelper:ui-mount"
 local PERSIST_EVENT = "questhelper:ui-persist"
+local VIS_KEY = "ui-visible"
 local MAIN_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
 local DETAIL_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 
@@ -16,8 +17,12 @@ local DETAIL_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 ---@field mainWindow table # prettyui.Window
 ---@field detailWindow table # prettyui.Window
 ---@field ribbon table? # prettyui.RibbonBar handle
+---@field dropdown table? # prettyui.Window used as the ribbon dropdown
+---@field visCheck table? # prettyui checkbox control inside the dropdown
 ---@field helpers HelperInfo[]
----@field visible boolean
+---@field mainVisible boolean
+---@field detailVisible boolean
+---@field dropdownOpen boolean
 ---@field mounted boolean
 ---@field onSelectHelper fun(type: string, name: string)
 ---@field private _pendingHelper Helper?
@@ -179,15 +184,14 @@ function UI:_mount()
   if not parent then return false end
   self.parent = parent
 
-  self.mainWindow = makeWindow(parent, "Quest Helper", "ui-main-pos", MAIN_DEFAULT, function() self:hide() end)
-  self.detailWindow = makeWindow(parent, "Current Step", "ui-detail-pos", DETAIL_DEFAULT, function() self:hide() end)
+  self.mainWindow = makeWindow(parent, "Quest Helper", "ui-main-pos", MAIN_DEFAULT, function() self:onWindowClosed("main") end)
+  self.detailWindow = makeWindow(parent, "Current Step", "ui-detail-pos", DETAIL_DEFAULT, function() self:onWindowClosed("detail") end)
   self.main = self.mainWindow.content
   self.detail = self.detailWindow.content
 
   Detail:init(self.detail)
 
   Event.Logic.Subscribe(PERSIST_EVENT, function()
-    if not self.visible then return end
     clampWindow(self.mainWindow, self.parent)
     clampWindow(self.detailWindow, self.parent)
     persistIfMoved(self.mainWindow)
@@ -210,39 +214,88 @@ function UI:_mount()
   return true
 end
 
+-- The ribbon button opens a small dropdown that toggles each window independently, instead of
+-- showing/hiding both together.
+local DROPDOWN_W, DROPDOWN_H = 190, 88
+
 function UI:initRibbon()
-  self.visible = true
+  -- Restore each window's visibility (first run: both shown).
+  local vis = PersistentDB:GetStructuredData(VIS_KEY)
+  self.mainVisible = (vis == nil) or (vis.main ~= false)
+  self.detailVisible = (vis == nil) or (vis.detail ~= false)
+  setHidden(self.mainWindow, not self.mainVisible)
+  setHidden(self.detailWindow, not self.detailVisible)
+
+  self.dropdownOpen = false
   self.ribbon = prettyui.RibbonBar.Register({
     id = RIBBON_ID,
     icon = id.Sprite.ICON_RIBBON_QUESTS_INACTIVE,
-    tooltip = "Toggle Quest Helper",
-    active = true,
+    tooltip = "Quest Helper",
+    active = false,
     onClick = function(_, active)
-      if active then
-        self:show()
-      else
-        self:hide()
-      end
+      if active then self:openDropdown() else self:closeDropdown() end
     end,
   })
-  self:show()
 end
 
-function UI:show()
-  self.visible = true
-  setHidden(self.mainWindow, false)
-  setHidden(self.detailWindow, false)
+-- Build the dropdown lazily, positioned next to the ribbon based on which edge it sits on.
+function UI:buildDropdown()
+  local pos = (prettyui.RibbonBar.GetPosition and prettyui.RibbonBar.GetPosition()) or "left"
+  local w, h, gap = DROPDOWN_W, DROPDOWN_H, 50
+  local opts = { width = w, height = h, minWidth = w, minHeight = h, onClose = function() self:closeDropdown() end }
+  if pos == "right" then
+    opts.x, opts.xAnchor = -(gap + w), 1.0
+    opts.y, opts.yAnchor = -math.floor(h / 2), 0.5
+  elseif pos == "top" then
+    opts.x, opts.xAnchor = -math.floor(w / 2), 0.5
+    opts.y, opts.yAnchor = gap, 0.0
+  else
+    opts.x, opts.xAnchor = gap, 0.0
+    opts.y, opts.yAnchor = -math.floor(h / 2), 0.5
+  end
+  self.dropdown = prettyui.Window.new(self.parent, opts)
+  -- No title bar and no stray close button; the ribbon button toggles it.
+  if self.dropdown.closeButton then pcall(function() self.dropdown.closeButton.hidden = true end) end
+  self.visCheck = self.dropdown:AddCheckboxButton({
+    { text = "Quest List", value = "main", selected = self.mainVisible },
+    { text = "Current Step", value = "detail", selected = self.detailVisible },
+  }, {
+    onChange = function(_, _, value, selected) self:setWindowVisible(value, selected) end,
+  })
+end
+
+function UI:openDropdown()
+  self.dropdownOpen = true
+  if not self.dropdown then self:buildDropdown() end
+  -- Reflect the current window states in case one was closed via its own X button.
+  if self.visCheck then
+    self.visCheck:SetSelected("main", self.mainVisible, false)
+    self.visCheck:SetSelected("detail", self.detailVisible, false)
+  end
+  self.dropdown:Show()
   if self.ribbon then self.ribbon:SetActive(true) end
 end
 
-function UI:hide()
-  if not self.visible then return end
-  self.visible = false
-  saveWindowPos(self.mainWindow)
-  saveWindowPos(self.detailWindow)
-  setHidden(self.mainWindow, true)
-  setHidden(self.detailWindow, true)
+function UI:closeDropdown()
+  self.dropdownOpen = false
+  if self.dropdown then self.dropdown.root.hidden = true end
   if self.ribbon then self.ribbon:SetActive(false) end
+end
+
+-- Show or hide one window and remember the choice.
+function UI:setWindowVisible(which, visible)
+  local win = (which == "detail") and self.detailWindow or self.mainWindow
+  if not win then return end
+  if which == "detail" then self.detailVisible = visible else self.mainVisible = visible end
+  setHidden(win, not visible)
+  PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
+end
+
+-- A window was closed via its own X button: remember it and tick it off in the dropdown.
+function UI:onWindowClosed(which)
+  if which == "detail" then self.detailVisible = false else self.mainVisible = false end
+  PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
+  if self.visCheck then self.visCheck:SetSelected(which, false, false) end
 end
 
 function UI:refresh()
@@ -279,6 +332,8 @@ function UI:destroy()
   saveWindowPos(self.mainWindow)
   saveWindowPos(self.detailWindow)
   if self.ribbon then self.ribbon:Destroy() self.ribbon = nil end
+  if self.dropdown then self.dropdown:Destroy() self.dropdown = nil end
+  self.visCheck = nil
   if self.mainWindow then self.mainWindow:Destroy() self.mainWindow = nil end
   if self.detailWindow then self.detailWindow:Destroy() self.detailWindow = nil end
   if self.parent then pcall(function() self.parent:Destroy() end) self.parent = nil end
