@@ -120,14 +120,12 @@ local function reqRows(reqs, dim)
 end
 
 ---@class OverviewUI
----@field root ui.GroupBox
+---@field root ui.Layer
 ---@field title ui.Layer
----@field content ui.Layer
+---@field scroll table # prettyui.Scrollbar (owns the scrollable content layer, track and thumb)
 ---@field helper Helper
----@field scrollbar ui.Rectangle?
 ---@field selectHelper fun(name: string)
 ---
----@field private _contentOffset integer?
 ---@field private _lines OverviewLine[]
 ---@field private _showMeta boolean
 local OverviewUI = {}
@@ -144,20 +142,23 @@ function OverviewUI:init(root, helper, unloadHelper, selectHelper)
 
   self._showMeta = self.helper:isComplete() or not self.helper:isStarted()
   self._lines = {}
-  self._contentOffset = 0
 
   local title = ui.Layer.new(root)
   title:SetSize(0, HEADER_H, 1)
   self.title = title
   self:buildTitle()
 
-  local content = ui.Layer.new(root)
-  content:SetSize(-PAD_X * 2, 0, 1, 1)
-  content:SetPos(PAD_X, HEADER_H)
-  content.clickthrough = true
-  self.content = content
-
-  self.content:Subscribe(ui.Hook.ONSCROLLWHEEL, function(_, delta) self:wheel(delta) end)
+  -- prettyui.Scrollbar owns the scrollable content layer, wheel handling, track and thumb.
+  -- Seed contentHeight above the viewport height so the bar is reserved (and content width
+  -- excludes it) while lines are measured; the true height is applied later via SetContentHeight.
+  self.scroll = prettyui.Scrollbar.new(root, {
+    x = PAD_X,
+    y = HEADER_H,
+    width = root.width - PAD_X * 2,
+    height = root.height - HEADER_H,
+    contentHeight = root.height - HEADER_H + 1,
+    scrollStep = 40,
+  })
 
   self:refresh()
 end
@@ -209,25 +210,9 @@ end
 --unsure on complexity with our current lines approach
 function OverviewUI:refresh()
   --not initted
-  if not self.content then return end
+  if not self.scroll then return end
 
-  self.content:DeleteAll()
-  if self.track then self.track:Destroy() end
-  if self.thumb then self.thumb:Destroy() end
-
-  local track = ui.Rectangle.new(self.root)
-  track:SetSize(6, -HEADER_H, 0, 1)
-  track:SetPos(-6, HEADER_H, 1)
-  track.fill = true
-  track.colour = Col.track
-  self.track = track
-
-  local thumb = ui.Rectangle.new(self.root)
-  thumb:SetSize(6, 20)
-  thumb:SetPos(-6, HEADER_H, 1)
-  thumb.fill = true
-  thumb.colour = Col.thumb
-  self.thumb = thumb
+  self.scroll.content:DeleteAll()
 
   if self._showMeta then self:addMeta() end
   if self.helper:isComplete() then
@@ -238,8 +223,6 @@ function OverviewUI:refresh()
 
   self:buildLines()
   self.title:MoveToFront()
-
-  self:updateThumb()
 end
 
 function OverviewUI:addMeta()
@@ -403,7 +386,7 @@ end
 function OverviewUI:buildLines()
   local skillRowX = 0
   local y = PAD_X
-  local innerW = self.content.width
+  local innerW = self.scroll.content.width
 
   for _, line in ipairs(self._lines) do
     local k, t = line.kind, line.text
@@ -480,8 +463,7 @@ function OverviewUI:buildLines()
     end
   end
 
-  self.content:SetHeight(y)
-  self.content:SetScrollSize(innerW, y)
+  self.scroll:SetContentHeight(y)
   self._lines = {}
 end
 
@@ -495,11 +477,11 @@ end
 ---@return integer y
 function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   if type == "text" then
-    local availableW = self.content.width - x
+    local availableW = self.scroll.content.width - x
     local lines, leftover = measureWrappedText(Layout.txtCfg.font, data, availableW)
     local lineH = LINE_H * lines
 
-    local t = ui.Text.new(self.content)
+    local t = ui.Text.new(self.scroll.content)
     t:SetConfig(Layout.txtCfg)
     t:SetPos(x, y)
     t.content = data
@@ -508,7 +490,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
     t.clickthrough = true
     t:SetSize(availableW, lineH)
     if onSelect then
-      local bg = ui.Rectangle.new(self.content)
+      local bg = ui.Rectangle.new(self.scroll.content)
       bg:SetSize((lines > 1 and availableW or leftover) + 2, lineH + 2)
       bg:SetPos(x - 1, y - 1)
       bg.colour = Vector4.new(1, 1, 1, 0.2)
@@ -516,7 +498,6 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
       bg.fill = true
 
       t:Subscribe(ui.Hook.ONCLICK, function()
-        log("hey")
         onSelect(data)
       end)
       t:Subscribe(ui.Hook.ONMOUSEOVER, function() bg.hidden = false end)
@@ -528,7 +509,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "rect" then
-    local r = ui.Rectangle.new(self.content)
+    local r = ui.Rectangle.new(self.scroll.content)
     r:SetSize(data.w, data.h)
     r:SetPos(x, y)
     r.fill = true
@@ -537,7 +518,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "line" then
-    local l = ui.Line.new(self.content)
+    local l = ui.Line.new(self.scroll.content)
     l:SetSize(data.w, 0)
     l:SetPos(x, y)
     l.width = data.h
@@ -546,7 +527,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "icon" then
-    local i = ui.Sprite.new(self.content)
+    local i = ui.Sprite.new(self.scroll.content)
     i:SetSize(SPRITE_SIZE, SPRITE_SIZE)
     i:SetPos(x, y)
     i.spriteID = data.icon
@@ -556,40 +537,6 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
 
   log("[overview-ui] invalid line type: " .. type)
   return x, y
-end
-
-function OverviewUI:wheel(delta)
-  delta = delta * 40
-  local newOffset = self._contentOffset + delta
-  local maxOff = math.max(0, self.content.height - self.root.height)
-  if newOffset > maxOff then
-    newOffset = maxOff
-  elseif newOffset < 0 then
-    newOffset = 0
-  end
-  self._contentOffset = newOffset
-  --TODO: why does the scrollpos not work?
-  --self.content:SetScrollPos(0, newOffset)
-  self.content:SetY(-newOffset + HEADER_H)
-
-  self:updateThumb()
-end
-
-function OverviewUI:updateThumb()
-  local vh, ch = self.root.height, self.content.height
-  local scrollable = ch > vh + 1 and vh > 0
-  self.track.hidden = not scrollable
-  self.thumb.hidden = not scrollable
-  if not scrollable then return end
-
-  local thumbH = math.floor(vh * self.track.height / ch)
-  if thumbH > vh then thumbH = vh end
-
-  local maxOff = ch - vh
-  local travel = self.track.height - thumbH
-  local ty = HEADER_H + (travel > 0 and math.floor((self._contentOffset / maxOff) * travel) or 0)
-  self.thumb:SetHeight(thumbH)
-  self.thumb:SetY(ty)
 end
 
 return OverviewUI

@@ -23,7 +23,7 @@ local CREATE_CAP = 64
 ---@param opts any
 ---@return T
 function InvHighlight:new(opts)
-  local i = setmetatable({}, self)
+  local i = setmetatable({}, InvHighlight)
   opts = opts or {}
   i.maxComps = opts.maxComps or 600
 

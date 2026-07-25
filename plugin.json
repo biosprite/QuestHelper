@@ -1,7 +1,7 @@
 {
     "name": "Quest Helper",
     "version": "0.1.0",
-    "dependencies": [],
+    "dependencies": ["prettyui"],
     "requiredPermissions": [],
     "optionalPermissions": [],
     "urls": {

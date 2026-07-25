@@ -381,6 +381,7 @@ end
 
 function Manager:stop()
   self:stopActive()
+  UI:destroy()
   -- if self.inspector then self.inspector:unregister() end
   -- TODO: shouldn't we just destroy?
   --self.sidebar:setVisible(false)
