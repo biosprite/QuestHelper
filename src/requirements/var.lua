@@ -100,7 +100,12 @@ function VarRequirement:register(ref)
 
   Event.VarTransmit.Subscribe(ref, function(e)
     if e.var.configName == self.configName then
-      self.value = e.newValue
+      -- Manual single-bit check on a varplayer: decode the bit from the raw value.
+      if self._manualBit then
+        self.value = (e.newValue & self.bitMask) >> self.bitShift
+      else
+        self.value = e.newValue
+      end
       return
     end
 
@@ -132,6 +137,21 @@ end
 
 function VarRequirement:player(configName, wanted, op, text)
   local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
+  return r
+end
+
+---A single-bit check on a varplayer, e.g. `{ bit = 14, eq = 1, var = "DRAGONQUESTVAR" }`.
+---@param configName string
+---@param bit integer bit index (0-based)
+---@param wanted integer expected bit value (0 or 1)
+---@param op VarOP?
+function VarRequirement:playerBit(configName, bit, wanted, op, text)
+  local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
+  r._manualBit = true
+  r.bitMask = 1 << bit
+  r.bitShift = bit
+  -- decode the construction-time raw value down to the single bit
+  if type(r.value) == "number" then r.value = (r.value & r.bitMask) >> r.bitShift end
   return r
 end
 
