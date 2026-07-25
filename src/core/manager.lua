@@ -43,7 +43,9 @@ function Manager:new()
   m.started = false
   m.overlay = Overlay.new()
 
-  m.widget = WidgetHighlight.new()
+  -- RS3 dialogue interfaces: 1188 = "Choose an option" list, 1184 = NPC chat, 1191 = player chat.
+  -- Colon call: :new is defined with an implicit self, so opts must be the 2nd arg.
+  m.widget = WidgetHighlight:new({ interfaceIds = { 1188, 1184, 1191 } })
 
   m.invhl = InvHighlight.new()
 
@@ -195,6 +197,10 @@ function Manager:selectByNameAndType(type, name)
 
   for i, e in ipairs(entries) do
     if e.name == name then return self:selectEntry(type, i) end
+    -- The list shows the config.Quest display name (see getHelperInfo), which can differ from the
+    -- roster entry name; match that too so clicking a quest still resolves.
+    local q = config.Quest[e.configName or ""]
+    if q and q.name == name then return self:selectEntry(type, i) end
   end
 
   log(formatStr("[manager] no named entry '{}' found for type {}", name, type))
@@ -223,6 +229,20 @@ function Manager:stopActive()
   PersistentDB:Delete(SAVE_KEY_TYPE)
 end
 
+-- A cheap signature of the active helper's skill-requirement met-states, so the overlay refreshes
+-- exactly when one flips (a skill-up crossing a required level) rather than only on var/inventory.
+function Manager:reqStateSig(h)
+  local parts = {}
+  local ok, reqs = pcall(function() return h.getSkillRequirements and h:getSkillRequirements() end)
+  if ok and type(reqs) == "table" then
+    for _, r in ipairs(reqs) do
+      local okc, met = pcall(function() return r.check and r:check() end)
+      parts[#parts + 1] = okc and tostring(met) or "?"
+    end
+  end
+  return table.concat(parts, ",")
+end
+
 function Manager:start()
   local infos = {}
   for type, entries in pairs(self.entries) do
@@ -232,7 +252,7 @@ function Manager:start()
       for _, e in
         ipairs(entries --[[@as Quest[] ]] or {})
       do
-        table.insert(infos[type], QuestHelper.getHelperInfo(e.configName))
+        table.insert(infos[type], QuestHelper.getHelperInfo(e.configName, e.name))
       end
       goto continue
     end
@@ -309,7 +329,12 @@ function Manager:start()
       self._invFrame = 0
       local before = Containers.carriedSignature()
       Containers.refreshCarried()
-      if Containers.carriedSignature() ~= before then UI:refresh() end
+      -- Refresh on inventory change OR when a skill req flips (skill-ups don't touch inventory/vars).
+      local reqSig = (self.activeHelper and self.started) and self:reqStateSig(self.activeHelper) or ""
+      if Containers.carriedSignature() ~= before or reqSig ~= self._reqSig then
+        self._reqSig = reqSig
+        UI:refresh()
+      end
     end
 
     self.overlay:beginFrame(e.timeDeltaSecs)
@@ -318,39 +343,24 @@ function Manager:start()
     self.overlay:setOrigin(pe.coordGrid)
     self:noteDwell(pe.coordGrid, e.timeDeltaSecs or 0.016)
 
-    -- From this point on we can only continue with a leaf
-    -- so we return early in case it's not available
-    if not self.activeHelper or not self.started then return end
-    local leaf = self.activeHelper:getCurrentLeaf()
-    if not leaf then return end
+    -- Draw the current leaf's targets when there is one. endFrame() runs every frame regardless, so
+    -- pooled arrows/labels/icons that weren't drawn this frame get hidden -- otherwise the world
+    -- arrow sticks at its last position once its target moves off-screen (or the step/quest ends).
+    local leaf = (self.activeHelper and self.started) and self.activeHelper:getCurrentLeaf() or nil
+    if leaf then
+      self.overlay:setIconItem(leaf.iconItemId)
+      self.activeHelper:render(self.overlay)
 
-    self.overlay:setIconItem(leaf.iconItemId)
-    self.activeHelper:render(self.overlay)
+      local texts = leaf.dialogSteps
+      if self.widget.debugTexts then texts = self.widget.debugTexts end
+      self.widget:highlightMatching(texts, e.timeDeltaSecs or nil)
 
-    local texts = leaf.dialogSteps
-    if self.widget.debugTexts then texts = self.widget.debugTexts end
+      local wanted = InvHighlight.wantedFor(leaf)
+      self.invhl:highlight(Containers.backpack and Containers.backpack.interfaceId, wanted, e and e.timeDeltaSecs or nil)
+    end
 
-    self.widget:highlightMatching(texts, e.timeDeltaSecs or nil)
-
-    local wanted = InvHighlight.wantedFor(leaf)
-    self.invhl:highlight(Containers.backpack and Containers.backpack.interfaceId, wanted, e and e.timeDeltaSecs or nil)
-
-    --TODO: what is surveyor
-    -- if self.surveyor == nil then
-    --   local ok, S = pcall(function() return require("src/render/surveyor") end)
-    --   self.surveyor = (ok and S) and S.new() or false
-    -- end
-    -- local sv = self.surveyor
-    -- if not sv then return end
-    -- local stepText
-    -- if self.active and self.started then
-    --   local leaf = self.active:getCurrentLeaf()
-    --   if leaf and type(leaf.text) == "table" then stepText = leaf.text[1] end
-    -- end
-    -- sv:update(e and e.timeDeltaSecs or 0.016, stepText)
+    self.overlay:endFrame()
   end)
-
-  self.overlay:endFrame()
 end
 
 ---I think this is a 'dev' function to help us see where the player stood still?
