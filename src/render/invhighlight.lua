@@ -167,6 +167,9 @@ function InvHighlight.wantedFor(step)
         end
       end
     end
+    -- A `{ kind = "item" }` highlight becomes the step's icon (Step:addIcon). That is
+    -- the "use this item now" cue, so highlight it in the backpack too.
+    if type(s.iconItemId) == "number" then wanted[s.iconItemId] = true end
   end
   scan(step)
 

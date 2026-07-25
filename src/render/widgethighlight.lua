@@ -4,7 +4,7 @@ local IfaceWalk = require("src/render/ifacewalk")
 ---@class  WidgetHighlight
 ---@field matchesAny fun(c: string, t: string[]): boolean
 ---@field optionIds integer[]
----@field interfaceId integer
+---@field interfaceIds integer[]
 ---@field maxScan integer
 ---@field rowMinH integer
 ---@field rowMaxH integer
@@ -24,7 +24,11 @@ WidgetHighlight.__index = WidgetHighlight
 
 local CREATE_CAP = 64
 
-local function norm(s) return (tostring(s or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower()) end
+local function norm(s)
+  -- strip RS3 formatting tags (<col=..>, <p=N>, <br>, ...) before comparing
+  s = tostring(s or ""):gsub("<[^>]*>", " ")
+  return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
+end
 
 function WidgetHighlight.matchesAny(content, texts)
   local c = norm(content)
@@ -45,7 +49,7 @@ function WidgetHighlight:new(opts)
   opts = opts or {}
   local w = setmetatable({}, WidgetHighlight)
   w.optionIds = opts.optionIds or {}
-  w.interfaceId = opts.interfaceId
+  w.interfaceIds = opts.interfaceIds or (opts.interfaceId and { opts.interfaceId }) or {}
   w.maxScan = opts.maxScan or 400
 
   w.rowMinH = opts.rowMinH or 8
@@ -63,7 +67,8 @@ function WidgetHighlight:new(opts)
 end
 
 function WidgetHighlight:setOptionIds(ids) self.optionIds = ids or {} end
-function WidgetHighlight:setInterfaceId(id) self.interfaceId = id end
+function WidgetHighlight:setInterfaceIds(ids) self.interfaceIds = ids or {} end
+function WidgetHighlight:setInterfaceId(id) self.interfaceIds = id and { id } or {} end
 
 function WidgetHighlight:warnOnce(msg)
   if not self._warned and log then
@@ -109,10 +114,17 @@ function WidgetHighlight:targets(texts)
     end
     return out
   end
-  if self.interfaceId == nil then return out end
+  for _, ifaceId in ipairs(self.interfaceIds) do
+    self:_scanInterface(ifaceId, texts, out)
+  end
+  return out
+end
 
+-- Walk one interface tree and append matching option rows to `out`.
+function WidgetHighlight:_scanInterface(ifaceId, texts, out)
+  if ifaceId == nil then return end
   local nodes, idxOf, childCount = {}, {}, {}
-  IfaceWalk.walk(self.interfaceId, function(comp, parent, visible, _depth)
+  IfaceWalk.walk(ifaceId, function(comp, parent, visible, _depth)
     local i = #nodes + 1
     idxOf[comp] = i
     if parent ~= nil then childCount[parent] = (childCount[parent] or 0) + 1 end
@@ -128,26 +140,28 @@ function WidgetHighlight:targets(texts)
     }
   end, { maxComps = self.maxScan })
 
-  local contains = {}
+  -- Highlight the matching component itself, or the nearest ancestor whose height
+  -- looks like a clickable option row. The old heuristic required kids>0, but RS3's
+  -- dialogue options are text leaves (no children), so nothing ever matched.
+  local picked = {}
   for _, n in ipairs(nodes) do
     if n.match then
       local cur = n.comp
-      while cur ~= nil and not contains[cur] do
-        contains[cur] = true
-        local pn = nodes[idxOf[cur]]
-        cur = pn and pn.parent or nil
+      while cur ~= nil do
+        local cn = nodes[idxOf[cur]]
+        if not cn then break end
+        local h = cn.h or 0
+        if cn.visible ~= false and h >= self.rowMinH and h <= self.rowMaxH and (cn.x or 0) >= self.rowMinX then
+          if not picked[cur] then
+            picked[cur] = true
+            out[#out + 1] = { comp = cur, x = cn.x, y = cn.y, w = cn.w, h = cn.h }
+          end
+          break
+        end
+        cur = cn.parent
       end
     end
   end
-
-  for _, n in ipairs(nodes) do
-    local kids = childCount[n.comp] or 0
-    local h = n.h or 0
-    if n.visible ~= false and kids > 0 and contains[n.comp] and h >= self.rowMinH and h <= self.rowMaxH and (n.x or 0) >= self.rowMinX then
-      out[#out + 1] = { comp = n.comp, x = n.x, y = n.y, w = n.w, h = n.h }
-    end
-  end
-  return out
 end
 
 function WidgetHighlight:showOnly(pairs_, dt)
@@ -175,11 +189,8 @@ end
 
 function WidgetHighlight:highlightMatching(texts, dt)
   if self.disabled then return end
-  if not texts or #texts == 0 or (#self.optionIds == 0 and self.interfaceId == nil) then
-    self:hideAll()
-    return
-  end
-  local matched = self:targets(texts)
+  local hasTargets = (#self.optionIds > 0 or #self.interfaceIds > 0)
+  local matched = (texts and #texts > 0 and hasTargets) and self:targets(texts) or {}
 
   if #matched == 0 then self:resetCache() end
   local shown = self:showOnly(matched, dt)
