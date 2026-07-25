@@ -277,8 +277,13 @@ end
 local function stepIsCurrent(step, leaf)
   if not step or not leaf then return false end
   if step == leaf then return true end
+  if step:getActiveStep() == leaf then return true end
 
-  return (step:getActiveStep()) == leaf
+  for _, sub in ipairs(step.substeps or {}) do
+    if sub == leaf or (sub.getActiveStep and sub:getActiveStep() == leaf) then return true end
+  end
+
+  return false
 end
 
 function OverviewUI:addSections()
