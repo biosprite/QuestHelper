@@ -1,4 +1,4 @@
--- Chat / dialog text requirement (event-driven, latching).
+-- Chat / dialog text requirement
 local Requirement = require("src/requirements/requirement")
 
 ---@class (exact) ChatMessageRequirement: Requirement
