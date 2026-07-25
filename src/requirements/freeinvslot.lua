@@ -3,7 +3,7 @@ local Requirement = require("src/requirements/requirement")
 
 local BACKPACK_SLOTS = 28
 
----@class (exact) FreeInventorySlotRequirement: Requirement
+---@class FreeInventorySlotRequirement: Requirement
 ---@field needed integer
 ---@field super Requirement
 local FreeInventorySlotRequirement = setmetatable({}, Requirement)
