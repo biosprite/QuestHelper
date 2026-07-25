@@ -250,7 +250,7 @@ return {
               all = {
                 { box = { 1866, 4625, 1885, 4655, 0 } },
                 { has = 6651 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_EAST" },
               },
             },
           },
@@ -262,7 +262,7 @@ return {
               all = {
                 { box = { 1866, 4625, 1885, 4655, 0 } },
                 { has = 6651 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_WEST" },
               },
             },
           },
@@ -274,7 +274,7 @@ return {
               all = {
                 { box = { 1857, 4635, 1865, 4643, 0 } },
                 { has = 6651 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_WEST" },
               },
             },
           },
@@ -399,9 +399,8 @@ return {
           when = {
             {
               all = {
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
                 { box = { 1866, 4625, 1885, 4655, 0 } },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_WEST" },
               },
             },
           },
@@ -411,9 +410,8 @@ return {
           when = {
             {
               all = {
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
                 { box = { 1866, 4625, 1885, 4655, 0 } },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_EAST" },
               },
             },
           },
@@ -424,7 +422,7 @@ return {
             {
               all = {
                 { box = { 1857, 4635, 1865, 4643, 0 } },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_WEST" },
               },
             },
           },
@@ -458,8 +456,8 @@ return {
           when = {
             {
               all = {
-                { UNSUPPORTED = true },
                 { box = { 1886, 4638, 1886, 4640, 0 } },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_EAST" },
               },
             },
           },
@@ -666,9 +664,9 @@ return {
             {
               all = {
                 { box = { 1866, 4625, 1885, 4655, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_WEST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -679,9 +677,9 @@ return {
             {
               all = {
                 { box = { 1866, 4625, 1885, 4655, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_B_EAST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -692,9 +690,9 @@ return {
             {
               all = {
                 { box = { 1886, 4638, 1886, 4640, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_8_EAST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -705,9 +703,9 @@ return {
             {
               all = {
                 { box = { 1890, 4637, 1892, 4641, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_8_EAST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -718,9 +716,9 @@ return {
             {
               all = {
                 { box = { 1890, 4637, 1892, 4641, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_8_EAST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -736,9 +734,9 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_8_EAST" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -749,9 +747,9 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_1_8" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -762,9 +760,9 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_3_5_WEST" },
               },
             },
           },
@@ -775,9 +773,9 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_5_6" },
               },
             },
           },
@@ -788,9 +786,9 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -801,9 +799,9 @@ return {
             {
               all = {
                 { box = { 1890, 4637, 1892, 4641, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -814,9 +812,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -832,9 +830,9 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
               },
             },
           },
@@ -850,9 +848,9 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_3_10_WEST" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -863,9 +861,9 @@ return {
             {
               all = {
                 { box = { 1891, 4659, 1918, 4667, 2 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -881,9 +879,9 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -894,9 +892,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -912,9 +910,9 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_3_UP" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -925,9 +923,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_3_UP" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -938,9 +936,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_3_UP" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -951,9 +949,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_3_UP" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_12_UP" },
               },
             },
           },
@@ -964,10 +962,10 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_11_12" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_10_11" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_3_UP" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
               },
             },
           },
@@ -978,9 +976,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_11_12" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_10_11" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_3_UP" },
               },
             },
           },
@@ -991,9 +989,8 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_6_11" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_3_UP" },
               },
             },
           },
@@ -1004,8 +1001,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_6_11" },
               },
             },
           },
@@ -1016,7 +1012,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_6_7" },
               },
             },
           },
@@ -1027,7 +1023,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_7_UP" },
               },
             },
           },
@@ -1038,7 +1034,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_1_7_UP" },
               },
             },
           },
@@ -1049,7 +1045,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_UP" },
               },
             },
           },
@@ -1060,7 +1056,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_7_9" },
               },
             },
           },
@@ -1133,7 +1129,8 @@ return {
             {
               all = {
                 { box = { 1911, 4611, 1917, 4615, 1 } },
-                { UNSUPPORTED = true },
+                -- puzzle solved: yellow beam exits east into the blue room
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
               },
             },
           },
@@ -1144,7 +1141,8 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                -- puzzle solved: yellow beam reaches the far-east segment
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
               },
             },
           },
@@ -1155,7 +1153,8 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                -- yellow beam has reached pillar 2_15 (last mirror placed at 2_11)
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_11_15" },
               },
             },
           },
@@ -1167,7 +1166,8 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                -- white beam runs south out of pillar 2_6 (mirror at 2_6 placed)
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_11" },
               },
             },
           },
@@ -1179,7 +1179,8 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                -- white beam runs west into pillar 2_6 (mirror at 2_7 placed)
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_7" },
               },
             },
           },
@@ -1192,7 +1193,8 @@ return {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
                 { has = 6639 },
-                { UNSUPPORTED = true },
+                -- white beam runs north out of pillar 2_9 (startColumnN: first mirror placed)
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_7_9" },
               },
             },
           },
@@ -1266,7 +1268,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_3_EAST" },
               },
             },
           },
@@ -1277,7 +1279,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_11_15" },
               },
             },
           },
@@ -1288,7 +1290,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_2_3" },
               },
             },
           },
@@ -1299,7 +1301,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_2_5" },
               },
             },
           },
@@ -1311,7 +1313,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_5_6" },
               },
             },
           },
@@ -1323,7 +1325,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_7" },
               },
             },
           },
@@ -1335,7 +1337,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_7_9" },
               },
             },
           },
@@ -1413,7 +1415,7 @@ return {
                     { box = { 1863, 4652, 1880, 4661, 0 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_SOUTH" },
               },
             },
           },
@@ -1424,7 +1426,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_SOUTH" },
               },
             },
           },
@@ -1440,7 +1442,7 @@ return {
                     { box = { 1863, 4652, 1880, 4661, 0 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_UP" },
               },
             },
           },
@@ -1451,7 +1453,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_UP" },
               },
             },
           },
@@ -1462,7 +1464,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_UP" },
               },
             },
           },
@@ -1473,7 +1475,7 @@ return {
             {
               all = {
                 { box = { 1891, 4659, 1918, 4667, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
               },
             },
           },
@@ -1489,7 +1491,7 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_1_UP" },
               },
             },
           },
@@ -1505,7 +1507,7 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
               },
             },
           },
@@ -1516,7 +1518,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
               },
             },
           },
@@ -1527,7 +1529,7 @@ return {
             {
               all = {
                 { box = { 1891, 4659, 1918, 4667, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_3_UP" },
               },
             },
           },
@@ -1538,7 +1540,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_3_UP" },
               },
             },
           },
@@ -1549,7 +1551,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_2_3_EAST" },
               },
             },
           },
@@ -1560,7 +1562,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_2_3" },
               },
             },
           },
@@ -1720,7 +1722,7 @@ return {
                     { box = { 1863, 4618, 1881, 4623, 0 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_13_UP" },
               },
             },
           },
@@ -1760,7 +1762,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 1, varbit = "MOURNING_TEMPLE_ROPE" },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_13_UP" },
               },
             },
           },
@@ -1771,7 +1773,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_13_UP" },
               },
             },
           },
@@ -1787,7 +1789,7 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_13_UP" },
               },
             },
           },
@@ -1823,7 +1825,7 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 1, varbit = "MOURNING_LIGHT_TEMPLE_3_1_8" },
               },
             },
           },
@@ -1868,7 +1870,7 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
               },
             },
           },
@@ -1879,7 +1881,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_3_2_3" },
               },
             },
           },
@@ -1990,7 +1992,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 4, varbit = "MOURNING_LIGHT_TEMPLE_2_5_6" },
               },
             },
           },
@@ -2001,7 +2003,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_7" },
               },
             },
           },
@@ -2104,8 +2106,8 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_1_14_EAST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_NORTH" },
               },
             },
           },
@@ -2116,9 +2118,11 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_1_14_EAST" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2129,9 +2133,11 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 3, varbit = "MOURNING_LIGHT_TEMPLE_1_10_14" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2142,9 +2148,11 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 0 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2155,9 +2163,11 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2173,9 +2183,11 @@ return {
                     { box = { 1853, 4608, 1918, 4634, 2 } },
                   },
                 },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2192,9 +2204,11 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_15_16" },
               },
             },
           },
@@ -2205,8 +2219,10 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_10_UP" },
               },
             },
           },
@@ -2217,7 +2233,9 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_12" },
                 { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_10_11" },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_11_15" },
               },
             },
           },
@@ -2228,7 +2246,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -2239,7 +2257,7 @@ return {
             {
               all = {
                 { box = { 1890, 4637, 1892, 4641, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -2250,7 +2268,7 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_3_6_11" },
               },
             },
           },
@@ -2261,7 +2279,7 @@ return {
             {
               all = {
                 { box = { 1853, 4635, 1918, 4673, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_UP" },
               },
             },
           },
@@ -2272,7 +2290,7 @@ return {
             {
               all = {
                 { box = { 1890, 4637, 1892, 4641, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_UP" },
               },
             },
           },
@@ -2283,7 +2301,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4634, 2 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_UP" },
               },
             },
           },
@@ -2294,7 +2312,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_UP" },
               },
             },
           },
@@ -2305,7 +2323,14 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { gte = 1, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
+                {
+                  any = {
+                  { gte = 1, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
+                  { gte = 1, varbit = "MOURNING_LIGHT_TEMPLE_2_15_UP" },
+                  { gte = 1, varbit = "MOURNING_LIGHT_TEMPLE_1_15_UP" },
+                  { gte = 1, varbit = "MOURNING_LIGHT_TEMPLE_2_15_WEST" },
+                  },
+                },
               },
             },
           },
@@ -2316,7 +2341,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_11_15" },
               },
             },
           },
@@ -2327,7 +2352,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_11" },
               },
             },
           },
@@ -2338,7 +2363,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_7" },
               },
             },
           },
@@ -2349,7 +2374,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_7_9" },
               },
             },
           },
@@ -2423,7 +2448,6 @@ return {
               all = {
                 {
                   any = {
-                    { UNSUPPORTED = true },
                     {
                       all = {
                         { box = { 1911, 4611, 1917, 4615, 1 } },
@@ -2433,6 +2457,7 @@ return {
                   },
                   once = true,
                 },
+                { eq = 5, varbit = "MOURNING_LIGHT_TEMPLE_1_16_UP" },
               },
             },
           },
@@ -2443,7 +2468,7 @@ return {
             {
               all = {
                 { box = { 1911, 4611, 1917, 4615, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
               },
             },
           },
@@ -2454,7 +2479,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_15_EAST" },
               },
             },
           },
@@ -2465,7 +2490,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_11_15" },
               },
             },
           },
@@ -2476,7 +2501,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_11" },
               },
             },
           },
@@ -2487,7 +2512,7 @@ return {
             {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
-                { UNSUPPORTED = true },
+                { eq = 2, varbit = "MOURNING_LIGHT_TEMPLE_2_5_6" },
               },
             },
           },
@@ -2499,7 +2524,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_6_7" },
               },
             },
           },
@@ -2511,7 +2536,7 @@ return {
               all = {
                 { box = { 1853, 4608, 1918, 4673, 1 } },
                 { eq = 0, varbit = "MOURNING_TEMPLE_MIRRORS_RESET_TRAY" },
-                { UNSUPPORTED = true },
+                { eq = 7, varbit = "MOURNING_LIGHT_TEMPLE_2_7_9" },
               },
             },
           },
@@ -2592,7 +2617,7 @@ return {
     bringCrystalToArianwyn = {
       id = "bringCrystalToArianwyn",
       highlights = {
-        { coords = { 2354, 3170, 0 }, kind = "tile" },
+        { coords = { 2354, 3170, 0 }, kind = "npc", id = "WTL_ARIANWYN" },
       },
       requires = {
         { id = 6650, name = "Blackened crystal" },
@@ -3724,7 +3749,7 @@ return {
     talkToArianwynAfterGivingCrystal = {
       id = "talkToArianwynAfterGivingCrystal",
       highlights = {
-        { coords = { 2354, 3170, 0 }, kind = "tile" },
+        { coords = { 2354, 3170, 0 }, kind = "npc", name = "WTL_ARIANWYN" },
       },
       text = "Talk to Arianwyn in Lletya.",
     },
@@ -3750,7 +3775,7 @@ return {
       id = "topStep",
       dialog = { "Yes." },
       highlights = {
-        { coords = { 2354, 3170, 0 }, kind = "tile" },
+        { coords = { 2352, 3172, 0 }, kind = "npc", name = "ROVING_FEMALE_WOODELF_TEMP_1" },
       },
       text = "Talk to Arianwyn in Lletya.",
     },
