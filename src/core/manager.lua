@@ -347,6 +347,12 @@ function Manager:start()
     -- pooled arrows/labels/icons that weren't drawn this frame get hidden -- otherwise the world
     -- arrow sticks at its last position once its target moves off-screen (or the step/quest ends).
     local leaf = (self.activeHelper and self.started) and self.activeHelper:getCurrentLeaf() or nil
+
+    if leaf ~= self._lastLeaf then
+      self._lastLeaf = leaf
+      UI:refresh()
+    end
+
     if leaf then
       self.overlay:setIconItem(leaf.iconItemId)
       self.activeHelper:render(self.overlay)
