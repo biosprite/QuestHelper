@@ -43,7 +43,7 @@ local ITEM_ICON_PX = 30
 ---@param self T
 ---@return T
 function Overlay:new()
-  local o = setmetatable({}, Overlay)
+  local o = setmetatable({}, self)
 
   o.layer = nil
   o.arrows = {}

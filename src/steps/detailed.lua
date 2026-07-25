@@ -3,7 +3,7 @@ local Step = require("src/steps/step")
 
 ---@class DetailedStep: Step
 ---@field coord CoordGrid?
----@field tileMarkers any[]?
+---@field tileMarkers CoordGrid[]?
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 

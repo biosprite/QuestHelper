@@ -25,10 +25,6 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
 ---
----@field private _dwellTile any?
----@field private _dwellHeld number
----@field private _dwellSeen any[]
----@field private _dwellCount number
 local Manager = {}
 Manager.__index = Manager
 
@@ -41,15 +37,12 @@ function Manager:new()
   m.entries = {}
   m.activeHelper = nil
   m.started = false
-  m.overlay = Overlay.new()
+  m.overlay = Overlay:new()
 
   -- RS3 dialogue interfaces: 1188 = "Choose an option" list, 1184 = NPC chat, 1191 = player chat.
-  -- Colon call: :new is defined with an implicit self, so opts must be the 2nd arg.
-  m.widget = WidgetHighlight:new({ interfaceIds = { 1188, 1184, 1191 } })
+  m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
 
-  m.invhl = InvHighlight.new()
-
-  m._dwellTile, m._dwellHeld, m._dwellSeen, m._dwellCount = nil, 0, {}, 0
+  m.invhl = InvHighlight:new()
 
   m.surveyor = nil
 
@@ -341,7 +334,6 @@ function Manager:start()
 
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
-    self:noteDwell(pe.coordGrid, e.timeDeltaSecs or 0.016)
 
     -- Draw the current leaf's targets when there is one. endFrame() runs every frame regardless, so
     -- pooled arrows/labels/icons that weren't drawn this frame get hidden -- otherwise the world
@@ -367,32 +359,6 @@ function Manager:start()
 
     self.overlay:endFrame()
   end)
-end
-
----I think this is a 'dev' function to help us see where the player stood still?
-function Manager:noteDwell(coord, dt)
-  if type(coord) ~= "table" then return end
-  local x, z, lvl = coord.x, coord.z, (coord.level or 0)
-  if type(x) ~= "number" or type(z) ~= "number" then return end
-  local key = x .. "," .. z .. "," .. lvl
-  if key == self._dwellTile then
-    self._dwellHeld = self._dwellHeld + (dt or 0.016)
-  else
-    self._dwellTile, self._dwellHeld = key, 0
-    return
-  end
-  if self._dwellHeld < 1.2 or self._dwellSeen[key] then return end
-  self._dwellSeen[key] = true
-  if self._dwellCount >= 40 then return end
-  self._dwellCount = self._dwellCount + 1
-  if log then
-    local stepText = "-"
-    if self.activeHelper and self.started then
-      local leaf = self.activeHelper:getCurrentLeaf()
-      if leaf and type(leaf.text) == "table" then stepText = tostring(leaf.text[1]) end
-    end
-    log(string.format("[dwell] tile=%s | step: %s", key, stepText))
-  end
 end
 
 function Manager:stop()

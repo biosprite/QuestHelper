@@ -2,7 +2,6 @@
 local IfaceWalk = require("src/render/ifacewalk")
 
 ---@class InvHighlight
----@field new fun(...): InvHighlight
 ---@field maxComps number
 ---@field maxStatic number
 ---@field byKey table<string,any>
@@ -20,10 +19,10 @@ local CREATE_CAP = 64
 
 ---@generic T
 ---@param self T
----@param opts any
+---@param opts {maxComps: integer, maxStatic: integer}?
 ---@return T
 function InvHighlight:new(opts)
-  local i = setmetatable({}, InvHighlight)
+  local i = setmetatable({}, self)
   opts = opts or {}
   i.maxComps = opts.maxComps or 600
 
