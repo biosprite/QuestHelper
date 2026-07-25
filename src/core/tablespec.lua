@@ -109,6 +109,21 @@ local function unsupportedReq()
   }
 end
 
+-- Resolve a `{ ref = "module/path" }` step/condition: the module returns a callable (function or
+-- __call table) that builds the object. A bad/failed ref returns nil so it degrades gracefully.
+local function resolveRef(spec, ref)
+  local ok, m = pcall(require, ref)
+  if not ok or m == nil then return nil end
+  local callable = type(m) == "function"
+  if not callable and type(m) == "table" then
+    local mt = getmetatable(m)
+    callable = mt ~= nil and type(mt.__call) == "function"
+  end
+  if not callable then return nil end
+  local ok2, r = pcall(m, spec)
+  return ok2 and r or nil
+end
+
 function QuestSpec:_cond(c)
   if type(c) ~= "table" then return nil end
   if c.UNSUPPORTED then return unsupportedReq() end
@@ -186,10 +201,7 @@ function QuestSpec:_cond(c)
     if not st then log("could not find skill for " .. c.skill) end
     if st then return SkillReq:new(st, c.level, false, tostring(c.level)) end
   end
-  if c.ref ~= nil then
-    local m = require(c.ref)
-    return m and m(self) or nil
-  end
+  if c.ref ~= nil then return resolveRef(self, c.ref) end
   return nil
 end
 
@@ -268,10 +280,7 @@ end
 function QuestSpec:_action(node)
   if type(node) ~= "table" then return nil end
   if node["goto"] ~= nil then return self:_shared(node["goto"]) end
-  if node.ref ~= nil then
-    local m = require(node.ref)
-    return m and m(self) or nil
-  end
+  if node.ref ~= nil then return resolveRef(self, node.ref) end
 
   if node.id ~= nil and node.text == nil and node.highlights == nil and node.rules == nil then
     local ref = self:_byId(node.id)
