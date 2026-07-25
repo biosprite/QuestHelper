@@ -22,13 +22,13 @@ return {
     name = "A Fairy Tale I: Growing Pains",
     implementation = "table",
     path = "quests/fairytalei",
-    configName = "FAIRYTALE_MULTI",
+    configName = "FAIRY_TALE_I",
   },
   {
     name = "A Fairy Tale II: Cure a Queen",
     implementation = "table",
     path = "quests/fairytaleii",
-    configName = "QUEENCURE_MULTI",
+    configName = "FAIRY_TALE_II",
   },
   {
     name = "A Fairy Tale III: Battle at Ork's Rift",
@@ -52,13 +52,13 @@ return {
     name = "A Souls Bane",
     implementation = "table",
     path = "quests/asoulsbane",
-    configName = "SOULBANE",
+    configName = "SOULS_BANE",
   },
   {
     name = "A Tail Of Two Cats",
     implementation = "table",
     path = "quests/atailoftwocats",
-    configName = "TWOCATS_VARBIT",
+    configName = "TAIL_OF_TWO_CATS",
   },
   {
     name = "A Void Dance",
@@ -100,7 +100,7 @@ return {
     name = "Another Slice Of Ham",
     implementation = "table",
     path = "quests/anothersliceofham",
-    configName = "SLICE_BASE",
+    configName = "ANOTHER_SLICE_OF_HAM",
   },
   {
     name = "As a First Resort",
@@ -136,7 +136,7 @@ return {
     name = "Barbarian Training",
     implementation = "table",
     path = "quests/barbariantraining",
-    configName = "BRUT_BASE_1",
+    configName = "BARBARIAN_TRAINING",
   },
   {
     name = "Battle of Forinthry",
@@ -172,13 +172,13 @@ return {
     name = "Between A Rock",
     implementation = "table",
     path = "quests/betweenarock",
-    configName = "DWARFROCK_MAIN",
+    configName = "BETWEEN_A_ROCK",
   },
   {
     name = "Big Chompy Bird Hunting",
     implementation = "table",
     path = "quests/bigchompybirdhunting",
-    configName = "BIG_CHOMPY_BIRD_PIRATES_TREASUREING",
+    configName = "BIG_CHOMPY_BIRD_HUNTING",
   },
   {
     name = "Biohazard",
@@ -256,7 +256,7 @@ return {
     name = "Castle Wars Balloon Flight",
     implementation = "table",
     path = "quests/castlewarsballoonflight",
-    configName = "CASTLEWARS_TIMER",
+    configName = "BALLOON_TRANSPORT_CASTLE_WARS",
   },
   {
     name = "Catapult Construction",
@@ -310,13 +310,13 @@ return {
     name = "Cold War",
     implementation = "table",
     path = "quests/coldwar",
-    configName = "PENG_VAR",
+    configName = "COLD_WAR",
   },
   {
     name = "Contact",
     implementation = "table",
     path = "quests/contact",
-    configName = "CONTACT_MASTER",
+    configName = "CONTACT",
   },
   {
     name = "Cook's Assistant",
@@ -340,7 +340,7 @@ return {
     name = "Crafting Guild Balloon Flight",
     implementation = "table",
     path = "quests/craftingguildballoonflight",
-    configName = "CRAFTING_STOCK",
+    configName = "BALLOON_TRANSPORT_CRAFTING_GUILD",
   },
   {
     name = "Creature Of Fenkenstrain",
@@ -364,7 +364,7 @@ return {
     name = "Curse Of The Empty Lord",
     implementation = "table",
     path = "quests/curseoftheemptylord",
-    configName = "DAGGANOTH_AREA_PROJECT",
+    configName = "CURSE_OF_THE_EMPTY_LORD",
   },
   {
     name = "Damage Control (miniquest)",
@@ -406,19 +406,19 @@ return {
     name = "Death To The Dorgeshuun",
     implementation = "table",
     path = "quests/deathtothedorgeshuun",
-    configName = "DTTD_BASE",
+    configName = "DEATH_TO_THE_DORGESHUUN",
   },
   {
     name = "Defender Of Varrock",
     implementation = "table",
     path = "quests/defenderofvarrock",
-    configName = "DOV_MAIN",
+    configName = "DEFENDER_OF_VARROCK",
   },
   {
     name = "Demon Slayer",
     implementation = "table",
     path = "quests/demonslayer",
-    configName = "DEMONSTART",
+    configName = "DEMON_SLAYER",
   },
   {
     name = "Desert Slayer Dungeon (miniquest)",
@@ -430,7 +430,7 @@ return {
     name = "Desert Treasure",
     implementation = "table",
     path = "quests/deserttreasure",
-    configName = "DESERT_TREASUREMAIN",
+    configName = "DESERT_TREASURE",
   },
   {
     name = "Desperate Creatures",
@@ -454,7 +454,7 @@ return {
     name = "Devious Minds",
     implementation = "table",
     path = "quests/deviousminds",
-    configName = "DEVIOUS_BASE",
+    configName = "DEVIOUS_MINDS",
   },
   {
     name = "Diamond in the Rough",
@@ -472,25 +472,25 @@ return {
     name = "Dimension of Disaster: Curse of Arrav",
     implementation = "table",
     path = "quests/dimensionofdisastercurseofarrav",
-    configName = "Q200_INTRO_COA",
+    configName = "Q200_COA",
   },
   {
     name = "Dimension of Disaster: Defender of Varrock",
     implementation = "table",
     path = "quests/dimensionofdisasterdefenderofvarrock",
-    configName = "Q200_INTRO_DOV",
+    configName = "Q200_DOV",
   },
   {
     name = "Dimension of Disaster: Demon Slayer",
     implementation = "table",
     path = "quests/dimensionofdisasterdemonslayer",
-    configName = "Q200_INTRO_DS",
+    configName = "Q200_DS",
   },
   {
     name = "Dimension of Disaster: Shield of Arrav",
     implementation = "table",
     path = "quests/dimensionofdisastershieldofarrav",
-    configName = "Q200_INTRO_SOA",
+    configName = "Q200_SOA",
   },
   {
     name = "Dishonour among Thieves",
@@ -526,7 +526,7 @@ return {
     name = "Doric's Task IV (miniquest)",
     implementation = "table",
     path = "quests/doricstaskivminiquest",
-    configName = "WHATS_MINE_IS_YOURS_DORIC_TASK12",
+    configName = "WHATS_MINE_IS_YOURS_DORIC_TASK4",
   },
   {
     name = "Doric's Task V (miniquest)",
@@ -562,13 +562,13 @@ return {
     name = "Dream Mentor",
     implementation = "table",
     path = "quests/dreammentor",
-    configName = "DREAM_MAIN",
+    configName = "DREAM_MENTOR",
   },
   {
     name = "Druidic Ritual",
     implementation = "table",
     path = "quests/druidicritual",
-    configName = "DRUIDQUEST",
+    configName = "DRUIDIC_RITUAL",
   },
   {
     name = "Duck Quest",
@@ -592,7 +592,7 @@ return {
     name = "Eagles' Peak",
     implementation = "table",
     path = "quests/eaglespeak",
-    configName = "EAGLEPEAK",
+    configName = "EAGLES_PEAK",
   },
   {
     name = "Eclipse of the Heart",
@@ -610,7 +610,7 @@ return {
     name = "Elemental Workshop I I",
     implementation = "table",
     path = "quests/elementalworkshopii",
-    configName = "ELEMENTAL_QUEST_2_BITS",
+    configName = "ELEMENTAL_WORKSHOP_II",
   },
   {
     name = "Elemental Workshop III",
@@ -628,19 +628,19 @@ return {
     name = "Enakhras Lament",
     implementation = "table",
     path = "quests/enakhraslament",
-    configName = "ENAKH_VARBITS",
+    configName = "ENAKHRAS_LAMENT",
   },
   {
     name = "Enchanted Key",
     implementation = "table",
     path = "quests/enchantedkey",
-    configName = "MAKINGHISTORY",
+    configName = "ENCHANTED_KEY",
   },
   {
     name = "Enlightened Journey",
     implementation = "table",
     path = "quests/enlightenedjourney",
-    configName = "ZEP_VAR",
+    configName = "ENLIGHTENED_JOURNEY",
   },
   {
     name = "Enter The Abyss",
@@ -736,7 +736,7 @@ return {
     name = "Forgettable Tale of a Drunken Dwarf",
     implementation = "table",
     path = "quests/forgettabletale",
-    configName = "FORGET_MAIN_VAR",
+    configName = "FORGETTABLE_TALE",
   },
   {
     name = "Forgiveness of a Chaos Dwarf",
@@ -760,7 +760,7 @@ return {
     name = "Garden Of Tranquillity",
     implementation = "table",
     path = "quests/gardenoftranquillity",
-    configName = "GARDEN_VARP_1",
+    configName = "GARDEN_OF_TRANQUILLITY",
   },
   {
     name = "Gertrudes Cat",
@@ -772,7 +772,7 @@ return {
     name = "Ghosts Ahoy",
     implementation = "table",
     path = "quests/ghostsahoy",
-    configName = "AHOY_VARBITS_1",
+    configName = "GHOSTS_AHOY",
   },
   {
     name = "Ghosts from the Past (miniquest)",
@@ -790,7 +790,7 @@ return {
     name = "Goblin Diplomacy",
     implementation = "table",
     path = "quests/goblindiplomacy",
-    configName = "GOBLINQUEST",
+    configName = "GOBLIN_DIPLOMACY",
   },
   {
     name = "Gower Quest",
@@ -814,7 +814,7 @@ return {
     name = "Grim Tales",
     implementation = "table",
     path = "quests/grimtales",
-    configName = "GRIM_MAIN",
+    configName = "GRIM_TALES",
   },
   {
     name = "Gunnar's Ground",
@@ -832,7 +832,7 @@ return {
     name = "Haunted Mine",
     implementation = "table",
     path = "quests/hauntedmine",
-    configName = "ERNEST_THE_CHICKEN_MINE",
+    configName = "HAUNTED_MINE",
   },
   {
     name = "Hazeel Cult",
@@ -904,7 +904,7 @@ return {
     name = "Horror From The Deep",
     implementation = "table",
     path = "quests/horrorfromthedeep",
-    configName = "DEEPHORROR",
+    configName = "HORROR_FROM_THE_DEEP",
   },
   {
     name = "Housing of Parliament",
@@ -916,13 +916,13 @@ return {
     name = "Hunt for Red Raktuber",
     implementation = "table",
     path = "quests/huntforredraktuber",
-    configName = "PIRATES_TREASURE_FOR_RED_RAKTUBER",
+    configName = "HUNT_FOR_RED_RAKTUBER",
   },
   {
     name = "Icthlarins Little Helper",
     implementation = "table",
     path = "quests/icthlarinslittlehelper",
-    configName = "ICS_LITTLE_MULTI",
+    configName = "ICTHLARINS_LITTLE_HELPER",
   },
   {
     name = "Imp Catcher",
@@ -940,7 +940,7 @@ return {
     name = "In Aid Of The Myreque",
     implementation = "table",
     path = "quests/inaidofthemyreque",
-    configName = "MYREQUE_2_MAIN_VAR",
+    configName = "IN_AID_OF_THE_MYREQUE",
   },
   {
     name = "In Memory of the Myreque (miniquest)",
@@ -958,7 +958,7 @@ return {
     name = "In Search Of The Myreque",
     implementation = "table",
     path = "quests/insearchofthemyreque",
-    configName = "MYREQUE4_2ND_VAR",
+    configName = "IN_SEARCH_OF_THE_MYREQUE",
   },
   {
     name = "It's Snow Bother",
@@ -1006,13 +1006,13 @@ return {
     name = "Kings Ransom",
     implementation = "table",
     path = "quests/kingsransom",
-    configName = "KR_VARP1",
+    configName = "KINGS_RANSOM",
   },
   {
     name = "Knight Waves",
     implementation = "table",
     path = "quests/knightwaves",
-    configName = "MAGICTRAINING6",
+    configName = "KNIGHT_WAVES_TRAINING_GROUNDS",
   },
   {
     name = "Koschei's Troubles (miniquest)",
@@ -1024,13 +1024,13 @@ return {
     name = "Lair Of Tarn Razorlor",
     implementation = "table",
     path = "quests/lairoftarnrazorlor",
-    configName = "LOTR",
+    configName = "LAIR_OF_TARN_RAZORLOR",
   },
   {
     name = "Land Of The Goblins",
     implementation = "table",
     path = "quests/landofthegoblins",
-    configName = "LOTG_BASE",
+    configName = "LAND_OF_THE_GOBLINS",
   },
   {
     name = "Legacy of Seergaze",
@@ -1072,7 +1072,7 @@ return {
     name = "Lunar Diplomacy",
     implementation = "table",
     path = "quests/lunardiplomacy",
-    configName = "LUNAR_QUEST",
+    configName = "LUNAR_DIPLOMACY",
   },
   {
     name = "Mahjarrat Memories (miniquest)",
@@ -1084,7 +1084,7 @@ return {
     name = "Making History",
     implementation = "table",
     path = "quests/makinghistory",
-    configName = "MAKINGHISTORY",
+    configName = "MAKING_HISTORY",
   },
   {
     name = "Meeting History",
@@ -1096,7 +1096,7 @@ return {
     name = "Merlins Crystal",
     implementation = "table",
     path = "quests/merlinscrystal",
-    configName = "MERLINSCRYSTALVAR",
+    configName = "MERLINS_CRYSTAL",
   },
   {
     name = "Missing My Mummy",
@@ -1126,7 +1126,7 @@ return {
     name = "Mountain Daughter",
     implementation = "table",
     path = "quests/mountaindaughter",
-    configName = "MDAUGHTER_VAR",
+    configName = "MOUNTAIN_DAUGHTER",
   },
   {
     name = "Mournings End Part I",
@@ -1138,7 +1138,7 @@ return {
     name = "Mournings End Part I I",
     implementation = "table",
     path = "quests/mourningsendpartii",
-    configName = "MOURNINGS_END_PART2",
+    configName = "MOURNINGS_END_PART_2",
   },
   {
     name = "Murder Mystery",
@@ -1156,7 +1156,7 @@ return {
     name = "My Arms Big Adventure",
     implementation = "table",
     path = "quests/myarmsbigadventure",
-    configName = "MY_ARMS_BIG_ADVENTURE_QUEST",
+    configName = "MY_ARMS_BIG_ADVENTURE",
   },
   {
     name = "Myths of the White Lands",
@@ -1174,13 +1174,13 @@ return {
     name = "Nature Spirit",
     implementation = "table",
     path = "quests/naturespirit",
-    configName = "SPIRITTREE_PERM",
+    configName = "NATURE_SPIRIT",
   },
   {
     name = "Necromancy!",
     implementation = "table",
     path = "quests/necromancy",
-    configName = "QUEST_NECROMANCY_TUTORIAL_3",
+    configName = "QUEST_NECROMANCY_TUTORIAL",
   },
   {
     name = "New Foundations",
@@ -1216,7 +1216,7 @@ return {
     name = "Olafs Quest",
     implementation = "table",
     path = "quests/olafsquest",
-    configName = "OLAF_VAR",
+    configName = "OLAFS",
   },
   {
     name = "Once Upon a Slime",
@@ -1306,7 +1306,7 @@ return {
     name = "Pirates Treasure",
     implementation = "table",
     path = "quests/piratestreasure",
-    configName = "_100_PIRATE_QUEST",
+    configName = "PIRATES_TREASURE",
   },
   {
     name = "Plague City",
@@ -1348,13 +1348,13 @@ return {
     name = "Rag and Bone Man",
     implementation = "table",
     path = "quests/ragandbonemani",
-    configName = "RAG_QUEST",
+    configName = "RAG_AND_BONE_MAN",
   },
   {
     name = "Rag And Bone Man I I",
     implementation = "table",
     path = "quests/ragandbonemanii",
-    configName = "RAG_QUEST",
+    configName = "RAG_AND_BONE_MAN",
   },
   {
     name = "Raksha, the Shadow Colossus",
@@ -1366,7 +1366,7 @@ return {
     name = "Rat Catchers",
     implementation = "table",
     path = "quests/ratcatchers",
-    configName = "MAIN_RATCATCHERS",
+    configName = "RATCATCHERS",
   },
   {
     name = "Rebuilding Edgeville (miniquest)",
@@ -1390,31 +1390,31 @@ return {
     name = "Recipe for Disaster: Freeing Evil Dave",
     implementation = "table",
     path = "quests/rfdevildave",
-    configName = "HUNDRED_DAVE",
+    configName = "RECIPE_FOR_DISASTER_DAVE",
   },
   {
     name = "Recipe for Disaster: Freeing King Awowogei",
     implementation = "table",
     path = "quests/rfdawowogei",
-    configName = "HUNDRED_ILM_VAR_1",
+    configName = "RECIPE_FOR_DISASTER_MONKEY",
   },
   {
     name = "Recipe for Disaster: Freeing Pirate Pete",
     implementation = "table",
     path = "quests/rfdpiratepete",
-    configName = "_100_PIRATE_QUEST",
+    configName = "RECIPE_FOR_DISASTER_PIRATE",
   },
   {
     name = "Recipe for Disaster: Freeing Sir Amik Varze",
     implementation = "table",
     path = "quests/rfdsiramikvarze",
-    configName = "_100_OGRE",
+    configName = "RECIPE_FOR_DISASTER_VARZE",
   },
   {
     name = "Recipe for Disaster: Freeing Skrach Uglogwee",
     implementation = "table",
     path = "quests/rfdskrachuglogwee",
-    configName = "_100_OGRE",
+    configName = "RECIPE_FOR_DISASTER_OGRE",
   },
   {
     name = "Recipe for Disaster: Freeing the Goblin Generals",
@@ -1432,13 +1432,13 @@ return {
     name = "Recipe for Disaster: Freeing the Mountain Dwarf",
     implementation = "table",
     path = "quests/rfddwarf",
-    configName = "HUNDRED_DWARF",
+    configName = "RECIPE_FOR_DISASTER_DWARF",
   },
   {
     name = "Recruitment Drive",
     implementation = "table",
     path = "quests/recruitmentdrive",
-    configName = "RECRUITMENTDRIVE",
+    configName = "RECRUITMENT_DRIVE",
   },
   {
     name = "Regicide",
@@ -1450,7 +1450,7 @@ return {
     name = "Remains of the Necrolord",
     implementation = "table",
     path = "quests/remainsofthenecrolord",
-    configName = "QUEST_NECROMANCY_NECROLORECRUITMENT_DRIVE",
+    configName = "QUEST_NECROMANCY_NECROLORD",
   },
   {
     name = "Requiem for a Dragon",
@@ -1486,7 +1486,7 @@ return {
     name = "Royal Trouble",
     implementation = "table",
     path = "quests/royaltrouble",
-    configName = "ROYAL_TROUBLEVARBITS",
+    configName = "ROYAL_TROUBLE",
   },
   {
     name = "Rum Deal",
@@ -1547,13 +1547,13 @@ return {
     name = "Shadow Of The Storm",
     implementation = "table",
     path = "quests/shadowofthestorm",
-    configName = "SHADOW_OF_THE_STORM_VARP",
+    configName = "SHADOW_OF_THE_STORM",
   },
   {
     name = "Sheep Herder",
     implementation = "table",
     path = "quests/sheepherder",
-    configName = "SHEEP_SHEARER_HERDER",
+    configName = "SHEEP_HERDER",
   },
   {
     name = "Sheep Shearer",
@@ -1565,7 +1565,7 @@ return {
     name = "Shield Of Arrav Black Arm Gang",
     implementation = "table",
     path = "quests/shieldofarravblackarmgang",
-    configName = "BLACKARMGANG",
+    configName = "SHIELD_OF_ARRAV",
   },
   {
     name = "Shield Of Arrav Phoenix Gang",
@@ -1626,7 +1626,7 @@ return {
     name = "Spirits Of The Elid",
     implementation = "table",
     path = "quests/spiritsoftheelid",
-    configName = "ELID_MAIN",
+    configName = "SPIRITS_OF_THE_ELID",
   },
   {
     name = "Spiritual Enlightenment (miniquest)",
@@ -1667,7 +1667,7 @@ return {
     name = "Swan Song",
     implementation = "table",
     path = "quests/swansong",
-    configName = "SWAN_SONG_QUEST",
+    configName = "SWAN_SONG",
   },
   {
     name = "Swept Away",
@@ -1679,7 +1679,7 @@ return {
     name = "Tai Bwo Wannai Trio",
     implementation = "table",
     path = "quests/taibwowannaitrio",
-    configName = "TAI_BWO_CLEANUP",
+    configName = "TAI_BWO_WANNAI_TRIO",
   },
   {
     name = "Tales of Nomad (miniquest)",
@@ -1757,7 +1757,7 @@ return {
     name = "The Curse Of Arrav",
     implementation = "table",
     path = "quests/thecurseofarrav",
-    configName = "Q200_INTRO_COA_BASEVAR1",
+    configName = "CURSE_OF_ARRAV",
   },
   {
     name = "The Curse of Zaros (miniquest)",
@@ -1769,7 +1769,7 @@ return {
     name = "The Darkness of Hallowvale",
     implementation = "table",
     path = "quests/darknessofhallowvale",
-    configName = "MYREQUE_3_MAIN_VAR",
+    configName = "DARKNESS_OF_HALLOWVALE",
   },
   {
     name = "The Death of Chivalry",
@@ -1781,7 +1781,7 @@ return {
     name = "The Dig Site",
     implementation = "table",
     path = "quests/thedigsite",
-    configName = "ITDIGSITEMULTI",
+    configName = "DIG_SITE",
   },
   {
     name = "The Elder Kiln",
@@ -1793,13 +1793,13 @@ return {
     name = "The Eyes Of Glouphrie",
     implementation = "table",
     path = "quests/theeyesofglouphrie",
-    configName = "EYEGLO_VAR1",
+    configName = "EYES_OF_GLOUPHRIE",
   },
   {
     name = "The Feud",
     implementation = "table",
     path = "quests/thefeud",
-    configName = "MAIN_FEUD",
+    configName = "THE_FEUD",
   },
   {
     name = "The Firemaker's Curse",
@@ -1811,7 +1811,7 @@ return {
     name = "The Fremennik Isles",
     implementation = "table",
     path = "quests/thefremennikisles",
-    configName = "FRIS_R1",
+    configName = "FREMENNIK_ISLES",
   },
   {
     name = "The Fremennik Trials",
@@ -1823,19 +1823,19 @@ return {
     name = "The Generals Shadow",
     implementation = "table",
     path = "quests/thegeneralsshadow",
-    configName = "SHADOW_MAJ",
+    configName = "GENERALS_SHADOW",
   },
   {
     name = "The Giant Dwarf",
     implementation = "table",
     path = "quests/thegiantdwarf",
-    configName = "GIANTDWARF_MAIN",
+    configName = "THE_GIANT_DWARF",
   },
   {
     name = "The Golem",
     implementation = "table",
     path = "quests/thegolem",
-    configName = "GOLEM_QUEST",
+    configName = "GOLEM",
   },
   {
     name = "The Grand Tree",
@@ -1853,13 +1853,13 @@ return {
     name = "The Hand In The Sand",
     implementation = "table",
     path = "quests/thehandinthesand",
-    configName = "HANDSAND",
+    configName = "HAND_IN_THE_SAND",
   },
   {
     name = "The Hunt for Surok (miniquest)",
     implementation = "table",
     path = "quests/thehuntforsurokminiquest",
-    configName = "PIRATES_TREASURE_FOR_SUROK",
+    configName = "HUNT_FOR_SUROK",
   },
   {
     name = "The Jack of Spades",
@@ -1901,7 +1901,7 @@ return {
     name = "The Mage Arena I",
     implementation = "table",
     path = "quests/themagearenai",
-    configName = "MAGEARENA",
+    configName = "THE_MAGE_ARENA",
   },
   {
     name = "The Mighty Fall",
@@ -1931,13 +1931,13 @@ return {
     name = "The Restless Ghost",
     implementation = "table",
     path = "quests/therestlessghost",
-    configName = "RESTLESS_GHOST_CONTROL",
+    configName = "RESTLESS_GHOST",
   },
   {
     name = "The Slug Menace",
     implementation = "table",
     path = "quests/theslugmenace",
-    configName = "QUEST_SLUG2",
+    configName = "SLUG_MENACE",
   },
   {
     name = "The Spirit of War",
@@ -1961,7 +1961,7 @@ return {
     name = "The Tourist Trap",
     implementation = "table",
     path = "quests/thetouristtrap",
-    configName = "TOURTRAP_QIP_VAR",
+    configName = "THE_TOURIST_TRAP",
   },
   {
     name = "The Vault of Shadows",
@@ -2027,7 +2027,7 @@ return {
     name = "Tower Of Life",
     implementation = "table",
     path = "quests/toweroflife",
-    configName = "TOL_MAIN",
+    configName = "TOWER_OF_LIFE",
   },
   {
     name = "Tree Gnome Village",
@@ -2045,7 +2045,7 @@ return {
     name = "Troll Romance",
     implementation = "table",
     path = "quests/trollromance",
-    configName = "TROLL_ROMANCE_STORY",
+    configName = "TROLL_ROMANCE",
   },
   {
     name = "Troll Stronghold",
@@ -2087,7 +2087,7 @@ return {
     name = "Varrock Balloon Flight",
     implementation = "table",
     path = "quests/varrockballoonflight",
-    configName = "BALLOON_PETS",
+    configName = "BALLOON_TRANSPORT_VARROCK",
   },
   {
     name = "Vengeance (saga)",
@@ -2129,7 +2129,7 @@ return {
     name = "Wanted",
     implementation = "table",
     path = "quests/wanted",
-    configName = "QUEST_WANTED2",
+    configName = "WANTED",
   },
   {
     name = "Watchtower",
