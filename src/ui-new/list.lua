@@ -60,9 +60,10 @@ function ListUI:init(root, helpers, onSelectHelper)
   self._sortIdx = PersistentDB:GetInt("ui-list-sort") or 1
   self._filterIdx = PersistentDB:GetInt("ui-list-filter") or 1
   self._hideMini = PersistentDB:GetBool("ui-list-hidemini") or false
-  self._currY = 0
+  -- The window title bar (prettyui.Window) now supplies the "Quest Helper" header,
+  -- so the list content starts straight at the search field.
+  self._currY = MARGIN_Y
 
-  self:initHeader()
   self:initSearch()
   self:initList()
   self:initCount()
@@ -89,20 +90,20 @@ function ListUI:initHeader()
 end
 
 function ListUI:initSearch()
-  local search = ui.InputField.new(self.root)
-  search:SetSize(-MARGIN_X, 24, 1.0)
-  search:SetPos(MARGIN_X / 2, self._currY)
-  search.stylesheetID = id.StyleSheet.INPUT_DEFAULT
-  search:Setup(ui.TextContentVisibilityMode.VISIBLE, ui.InputFieldFilterMode.NONE, 40)
-  search.clickthrough = false
-  search.caretColour = Layout.goldAccent
-  search.emptyText = "Search..."
-  search:Subscribe(ui.Hook.ONCONTENTCHANGED, function(_, _, new)
-    if new ~= "" then
-      self._searchQuery = new
+  prettyui.TextField.new(self.root, {
+    x = MARGIN_X / 2,
+    y = self._currY,
+    width = -MARGIN_X,
+    widthAnchor = 1.0,
+    height = 24,
+    maxLength = 40,
+    placeholder = "Search...",
+    onChange = function(_, _, new)
+      -- Fires on every edit (and on submit); update on empty too so clearing resets the list.
+      self._searchQuery = new or ""
       self:populateHelperList()
-    end
-  end)
+    end,
+  })
 
   self._currY = self._currY + 24 + MARGIN_Y
 end
@@ -116,22 +117,23 @@ function ListUI:initCount()
 end
 
 function ListUI:initList()
-  local function makeDropdown(x, xAlign, width, options, selected, onPick)
-    local dd = ui.List.new(self.root)
-    dd:SetSize(width, Layout.ddHeight)
-    dd:SetPos(x, self._currY, xAlign)
-    dd.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT
-    dd.dropdownMaxVisibleEntries = #options
-    dd.entryHeight = Layout.ddHeight - 2
-    for i, label in ipairs(options) do
-      dd:Add(label, i - 1)
-    end
-    dd:SetEntrySelected(selected - 1, true, false)
-    dd:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_, entryID, evt)
-      local deselected = (evt == ui.SelectionChangeEvent.DESELECTED)
-      local idx = (entryID + 1)
-      if not deselected and idx and options[idx] then onPick(idx) end
-    end)
+  local function makeDropdown(x, xAnchor, width, options, selected, onPick)
+    local entries = {}
+    for i, label in ipairs(options) do entries[i] = { label = label, id = i } end
+    prettyui.ComboBox.new(self.root, {
+      x = x,
+      y = self._currY,
+      xAnchor = xAnchor,
+      width = width,
+      height = Layout.ddHeight,
+      entryHeight = Layout.ddHeight - 2,
+      maxVisibleEntries = #options,
+      entries = entries,
+      selectedID = selected,
+      onChange = function(_, entryID, _, eventType)
+        if eventType == ui.SelectionChangeEvent.SELECTED and options[entryID] then onPick(entryID) end
+      end,
+    })
   end
 
   local filterOpts, orderOpts = {}, {}
@@ -152,7 +154,7 @@ function ListUI:initList()
 
   makeDropdown(-MARGIN_X / 2 - dropdownWidth, 1, dropdownWidth, orderOpts, self._sortIdx, function(i)
     self._sortIdx = i
-    PersistentDB:SetInt("ui-list-order", i)
+    PersistentDB:SetInt("ui-list-sort", i)
     self:populateHelperList()
   end)
   self._currY = self._currY + Layout.ddHeight + MARGIN_Y

@@ -43,7 +43,7 @@ end
 ---@return T
 function WidgetHighlight:new(opts)
   opts = opts or {}
-  local w = setmetatable({}, self)
+  local w = setmetatable({}, WidgetHighlight)
   w.optionIds = opts.optionIds or {}
   w.interfaceId = opts.interfaceId
   w.maxScan = opts.maxScan or 400
