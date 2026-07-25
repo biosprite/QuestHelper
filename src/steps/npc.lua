@@ -14,7 +14,7 @@ NpcStep.__index = NpcStep
 ---@param helper Helper
 ---@param text string
 ---@param npcIds any
----@param coord unknown
+---@param coord CoordGrid?
 ---@param ... unknown
 ---@return NpcStep
 function NpcStep:new(helper, text, npcIds, coord, ...)

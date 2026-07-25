@@ -46,6 +46,8 @@ function DetailedStep:addItemRequirements(reqs)
   return self
 end
 
+---@param coord CoordGrid
+---@return DetailedStep
 function DetailedStep:addTileMarker(coord)
   self.tileMarkers[#self.tileMarkers + 1] = coord
   return self

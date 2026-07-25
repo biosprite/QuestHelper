@@ -29,6 +29,7 @@ function ItemRequirement.getInventoryProvider() return inventoryProvider end
 ---@param name string
 ---@param ids integer[]
 ---@param quantity integer?
+---@return T
 function ItemRequirement:new(name, ids, quantity)
   local i = Requirement.new(self, name)
 

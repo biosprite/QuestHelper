@@ -115,7 +115,7 @@ func readRows(path string) ([]Row, error) {
 		}
 		rows = append(rows, Row{
 			Quest:       rec[0],
-			ConfigName:  rec[1],
+			ConfigName:  strings.ToUpper(rec[1]),
 			MainVar:     rec[2],
 			EntryType:   rec[3],
 			Variable:    rec[4],

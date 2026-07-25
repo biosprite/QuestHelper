@@ -230,9 +230,9 @@ return {
   },
   {
     name = "Buyers and Cellars",
-    implementation = "table",
-    path = "quests/buyersandcellars",
-    configName = "CAPER_OUROWN",
+    implementation = "class",
+    path = "quests-new/buyers-and-cellars",
+    configName = "BUYERS_AND_CELLARS",
   },
   {
     name = "Cabin Fever",
