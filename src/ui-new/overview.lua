@@ -56,6 +56,24 @@ local function metColour(met)
   return Col.unknown
 end
 
+-- This client caps auto-assigned components at 256 per category, and the whole UI shares the
+-- registered root's category (130). A large quest overview makes far more than 256 components, so we
+-- hand out explicit (category, dynamic) ids across categories 150-255 (exclusive to the overview).
+-- The counter is MONOTONIC and never resets: DeleteAll doesn't free ids in the same tick, and a
+-- selection rebuilds the overview twice in one tick, so reusing ids would collide. We only wrap
+-- after cycling every category (~90 rebuilds), by which point the old components are long freed.
+local ID_CAT_MIN, ID_CAT_MAX = 150, 255
+local idCat, idDyn = ID_CAT_MIN, -1
+local function nextId()
+  idDyn = idDyn + 1
+  if idDyn > 255 then
+    idDyn = 0
+    idCat = idCat + 1
+    if idCat > ID_CAT_MAX then idCat = ID_CAT_MIN end
+  end
+  return idCat, idDyn
+end
+
 ---@enum Kind
 local Kind = {
   TITLE = "title",
@@ -481,7 +499,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
     local lines, leftover = measureWrappedText(Layout.txtCfg.font, data, availableW)
     local lineH = LINE_H * lines
 
-    local t = ui.Text.new(self.scroll.content)
+    local t = ui.Text.new(self.scroll.content, nextId())
     t:SetConfig(Layout.txtCfg)
     t:SetPos(x, y)
     t.content = data
@@ -490,7 +508,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
     t.clickthrough = true
     t:SetSize(availableW, lineH)
     if onSelect then
-      local bg = ui.Rectangle.new(self.scroll.content)
+      local bg = ui.Rectangle.new(self.scroll.content, nextId())
       bg:SetSize((lines > 1 and availableW or leftover) + 2, lineH + 2)
       bg:SetPos(x - 1, y - 1)
       bg.colour = Vector4.new(1, 1, 1, 0.2)
@@ -509,7 +527,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "rect" then
-    local r = ui.Rectangle.new(self.scroll.content)
+    local r = ui.Rectangle.new(self.scroll.content, nextId())
     r:SetSize(data.w, data.h)
     r:SetPos(x, y)
     r.fill = true
@@ -518,7 +536,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "line" then
-    local l = ui.Line.new(self.scroll.content)
+    local l = ui.Line.new(self.scroll.content, nextId())
     l:SetSize(data.w, 0)
     l:SetPos(x, y)
     l.width = data.h
@@ -527,7 +545,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
   end
 
   if type == "icon" then
-    local i = ui.Sprite.new(self.scroll.content)
+    local i = ui.Sprite.new(self.scroll.content, nextId())
     i:SetSize(SPRITE_SIZE, SPRITE_SIZE)
     i:SetPos(x, y)
     i.spriteID = data.icon

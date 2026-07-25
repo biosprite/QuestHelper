@@ -331,8 +331,8 @@ function Overlay:farTargetEdge(coord, w, h, m)
 end
 
 function Overlay:endFrame()
-  if self.markerCanvas then self.markerCanvas:Clear() end
-
+  -- Canvas is cleared at beginFrame; do NOT clear here or we'd erase this frame's tile markers.
+  -- endFrame only hides pooled sprites (arrows/labels/icons) that weren't used this frame.
   for i = self.arrowIndex + 1, POOL_SIZE do
     local a = self.arrows[i]
     if a then a.hidden = true end
