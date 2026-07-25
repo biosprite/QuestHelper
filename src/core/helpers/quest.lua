@@ -72,16 +72,24 @@ function QuestHelper:new(name, configName)
     end
   end)
 
+  -- Prime with the live var value so a mid-quest (re)load lands on the correct step -- VarTransmit
+  -- only fires on subsequent changes, so without this a reload resets to the first step.
+  pcall(function()
+    local live = v.value
+    if type(live) == "number" then q._currentVarValue = live end
+  end)
+
   return q
 end
 
 ---@param configName string
+---@param fallbackName string? Shown when the quest has no config entry (e.g. miniquests/activities)
 ---@return HelperInfo
-function QuestHelper.getHelperInfo(configName)
+function QuestHelper.getHelperInfo(configName, fallbackName)
   ---@type HelperInfo
   local info = {
-    name = "Unknown",
-    alphabeticName = "Unknown",
+    name = fallbackName or "Unknown",
+    alphabeticName = fallbackName or "Unknown",
     state = Types.HelperState.UNKNOWN,
   }
 

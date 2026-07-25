@@ -159,15 +159,12 @@ end
 function ItemRequirement:indeterminate() return self._indeterminate end
 
 function ItemRequirement:check()
-  log("CHECKING")
   local count = self:totalCount()
   if not count then
-    log("NO OCUNT")
     self._indeterminate = true
     return false
   end
   self._indeterminate = false
-  log(formatStr("{} {}", count, self.qty))
   return count >= self.qty
 end
 
