@@ -69,43 +69,46 @@ function VarRequirement:new(configName, wanted, op, type, text)
   r.op = op or "=="
   r.configName = configName
 
-  if configName then
-    local typed = var[type]
-    if not typed then return r end
-
-    local v = typed[configName]
-    if not v then return r end
-
-    r.value = v.value
-
-    if v.isVarBit then
-      r.baseVarConfigName = v.baseVar and v.baseVar.configName
-      r.bitMask = v.varBitMask
-      r.bitShift = shift(r.bitMask)
-    end
-
-    -- Nothing calls register() on these branch conditions, so self-subscribe here
-    -- to keep self.value live. This is event-driven (fires only on var changes),
-    -- unlike reading .value each check() which crashes when done per-frame.
-    subCounter = subCounter + 1
-    r._ref = "varreq:" .. configName .. ":" .. subCounter
-    r:register(r._ref)
+  if not configName then
+    log("[var-requirement]: no configName given, requirement won't work")
+    return r
   end
+
+  local typed = var[type]
+  if not typed then
+    log("[var-requirement]: no proper Type given, requirement won't work")
+    return r
+  end
+
+  local v = typed[configName]
+  if not v then
+    log(formatStr("[var-requirement]: no var with config {} found, requirement won't work", configName))
+    return r
+  end
+
+  r.value = v.value
+
+  if v.isVarBit then
+    r.baseVarConfigName = v.baseVar and v.baseVar.configName
+    r.bitMask = v.varBitMask
+    r.bitShift = shift(r.bitMask)
+  end
+
+  -- Nothing calls register() on these branch conditions, so self-subscribe here
+  -- to keep self.value live. This is event-driven (fires only on var changes),
+  -- unlike reading .value each check() which crashes when done per-frame.
+  subCounter = subCounter + 1
+  r._ref = "varreq:" .. configName .. ":" .. subCounter
+  r:register(r._ref)
 
   return r
 end
 
 function VarRequirement:register(ref)
-  if not self.configName then return end
-
   Event.VarTransmit.Subscribe(ref, function(e)
     if e.var.configName == self.configName then
-      -- Manual single-bit check on a varplayer: decode the bit from the raw value.
-      if self._manualBit then
-        self.value = (e.newValue & self.bitMask) >> self.bitShift
-      else
-        self.value = e.newValue
-      end
+      self.value = e.newValue
+      log(formatStr("New value for {}: {}", self.configName, self.value))
       return
     end
 
@@ -114,6 +117,7 @@ function VarRequirement:register(ref)
 
     local val = (e.newValue & self.bitMask) >> self.bitShift
     self.value = val
+    log(formatStr("New value for {}: {}", self.configName, self.value))
   end)
 end
 
@@ -140,6 +144,7 @@ function VarRequirement:player(configName, wanted, op, text)
   return r
 end
 
+---TODO: not necessary I think cause we do this in :new already
 ---A single-bit check on a varplayer, e.g. `{ bit = 14, eq = 1, var = "DRAGONQUESTVAR" }`.
 ---@param configName string
 ---@param bit integer bit index (0-based)
@@ -147,7 +152,6 @@ end
 ---@param op VarOP?
 function VarRequirement:playerBit(configName, bit, wanted, op, text)
   local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
-  r._manualBit = true
   r.bitMask = 1 << bit
   r.bitShift = bit
   -- decode the construction-time raw value down to the single bit

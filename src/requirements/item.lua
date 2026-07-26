@@ -98,6 +98,7 @@ function ItemRequirement:setUrlSuffix(s)
   return self
 end
 
+---@return ItemRequirement
 function ItemRequirement:copy()
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do
@@ -133,6 +134,8 @@ function ItemRequirement:setTooltip(t)
   return self
 end
 
+---@param n integer
+---@return ItemRequirement
 function ItemRequirement:quantity(n)
   local copy = ItemRequirement:new(self.text, self.ids, n)
   copy.notConsumed = self.notConsumed
