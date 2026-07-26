@@ -1,23 +1,25 @@
 -- Chat / dialog text requirement
 local Requirement = require("src/requirements/requirement")
 
----@class (exact) ChatMessageRequirement: Requirement
+---@class ChatMessageRequirement: Requirement
 ---@field substring string
 ---@field substrings string[]
 ---@field chatTypes string[]
 ---@field seen boolean
 ---@field private _ref string
----@field private _allowMesbox boolean?
 local ChatMessageRequirement = setmetatable({}, Requirement)
+ChatMessageRequirement.__index = ChatMessageRequirement
 
 ---@generic T
 ---@param self T
 ---@param substring string | string[]
 ---@param chatTypes any[]
 ---@param text string
+---@return T
 function ChatMessageRequirement:new(substring, chatTypes, text)
   local subs = (type(substring) == "table") and substring or { substring }
 
+  ---@type ChatMessageRequirement
   local c = Requirement.new(self, text or substring)
 
   c.substrings = {}
@@ -28,6 +30,10 @@ function ChatMessageRequirement:new(substring, chatTypes, text)
   c.substring = c.substrings[1] or ""
   c.chatTypes = chatTypes
   c.seen = false
+
+  c:register("chatmstreq-" .. substring)
+
+  return c
 end
 
 function ChatMessageRequirement:matchesType(chatType)
@@ -39,6 +45,7 @@ function ChatMessageRequirement:matchesType(chatType)
 end
 
 function ChatMessageRequirement:onChatMessage(event)
+  log(event.chatMessage)
   if self.seen then return end
   if not self:matchesType(event.chatType) then return end
   local msg = (event.chatMessage or ""):lower()
@@ -51,6 +58,7 @@ function ChatMessageRequirement:onChatMessage(event)
 end
 
 function ChatMessageRequirement:register(refName)
+  log("REGISTERED ", refName)
   self._ref = refName
   Event.ChatMessage.Subscribe(refName, function(e) self:onChatMessage(e) end)
 end
@@ -59,18 +67,8 @@ function ChatMessageRequirement:unregister(refName) Event.ChatMessage.Unsubscrib
 
 function ChatMessageRequirement:reset() self.seen = false end
 
-function ChatMessageRequirement:setAllowMesbox(v)
-  self._allowMesbox = (v ~= false)
-  return self
-end
-
 function ChatMessageRequirement:check() return self.seen end
 
-local function DialogRequirement(...)
-  local texts = { ... }
-  if #texts == 1 and type(texts[1]) == "table" then texts = texts[1] end
-  return ChatMessageRequirement:new(texts, { 116, 0 }, texts[1])
-end
+function ChatMessageRequirement:dialog(substring, text) return ChatMessageRequirement:new(substring, nil, text) end
 
-ChatMessageRequirement.Dialog = DialogRequirement
 return ChatMessageRequirement

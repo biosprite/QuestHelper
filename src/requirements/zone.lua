@@ -10,20 +10,14 @@ ZoneRequirement.__index = ZoneRequirement
 
 ---@generic T
 ---@param self T
----@param ... unknown
+---@param zones Zone | Zone[]
+---@param checkNotIn boolean? Whether to inverse the check
+---@param text string?
 ---@return T
-function ZoneRequirement:new(...)
-  local zones, checkNotIn, text = {}, false, nil
-  for i = 1, select("#", ...) do
-    local a = select(i, ...)
-    if type(a) == "table" and type(a.contains) == "function" then
-      zones[#zones + 1] = a
-    elseif type(a) == "boolean" then
-      checkNotIn = a
-    elseif type(a) == "string" then
-      text = a
-    end
-  end
+function ZoneRequirement:new(zones, checkNotIn, text)
+  checkNotIn = checkNotIn or false
+
+  if not zones[1] then zones = { zones } end
 
   local z = Requirement.new(self, text or "")
   z.zones = zones
@@ -42,7 +36,7 @@ end
 function ZoneRequirement:check()
   local coord = self:playerCoord()
 
-  if coord == nil then return false end
+  if not coord then return false end
   local inside = false
   for _, z in ipairs(self.zones) do
     if z:contains(coord) then
@@ -50,6 +44,7 @@ function ZoneRequirement:check()
       break
     end
   end
+
   if self.checkNotIn then return not inside end
   return inside
 end

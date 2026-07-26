@@ -18,9 +18,9 @@ Composite.__index = Composite
 
 ---@generic T
 ---@param self T
----@param logic string
----@param parts any
----@param latch any
+---@param logic LogicType
+---@param parts Requirement
+---@param latch boolean?
 ---@return T
 function Composite:new(logic, parts, latch)
   parts = parts or {}
@@ -91,16 +91,16 @@ local function collect(...)
   return { ... }
 end
 
-function Logic.and_(...) return Composite:new("AND", collect(...)) end
-function Logic.or_(...) return Composite:new("OR", collect(...)) end
-function Logic.nor_(...) return Composite:new("NOR", collect(...)) end
-function Logic.nand_(...) return Composite:new("NAND", collect(...)) end
-function Logic.not_(r) return Composite:new("NOR", { r }) end
+function Logic.AND(...) return Composite:new("AND", collect(...)) end
+function Logic.OR(...) return Composite:new("OR", collect(...)) end
+function Logic.NOR(...) return Composite:new("NOR", collect(...)) end
+function Logic.NAND(...) return Composite:new("NAND", collect(...)) end
+function Logic.NOT(r) return Composite:new("NOR", { r }) end
 
-function Logic.once_and_(...) return Composite:new("AND", collect(...), true) end
-function Logic.once_or_(...) return Composite:new("OR", collect(...), true) end
-function Logic.once_nor_(...) return Composite:new("NOR", collect(...), true) end
-function Logic.once_nand_(...) return Composite:new("NAND", collect(...), true) end
+function Logic.ONCEAND(...) return Composite:new("AND", collect(...), true) end
+function Logic.ONCEOR(...) return Composite:new("OR", collect(...), true) end
+function Logic.ONCENOR(...) return Composite:new("NOR", collect(...), true) end
+function Logic.ONCENAND(...) return Composite:new("NAND", collect(...), true) end
 
 local function isBuilder(k)
   return type(k) == "string"
