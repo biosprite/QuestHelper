@@ -6,6 +6,7 @@ local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local UI = require("src/ui-new/main")
 local WidgetHighlight = require("src/render/widgethighlight")
+local WidgetRequirement = require("src/requirements/widget")
 
 local Containers = require("src/game/containers")
 local ItemReq = require("src/requirements/item")
@@ -40,7 +41,7 @@ function Manager:new()
   m.overlay = Overlay:new()
 
   -- RS3 dialogue interfaces: 1188 = "Choose an option" list, 1184 = NPC chat, 1191 = player chat.
-  m.widget = WidgetHighlight:new({ interfaceId = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
+  m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
 
   m.invhl = InvHighlight:new()
 
@@ -329,6 +330,8 @@ function Manager:start()
         UI:refresh()
       end
     end
+
+    UI:refreshDetail()
 
     self.overlay:beginFrame(e.timeDeltaSecs)
 

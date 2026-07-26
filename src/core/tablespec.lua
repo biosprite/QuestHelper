@@ -51,14 +51,14 @@ local function itemReqOf(it)
     for _, o in ipairs(it.oneOf) do
       of[#of + 1] = itemReqOf(o)
     end
-    return L.or_(it.name or "", unpack(of))
+    return L.OR(it.name or "", unpack(of))
   end
   if type(it.allOf) == "table" then
     local af = {}
     for _, o in ipairs(it.allOf) do
       af[#af + 1] = itemReqOf(o)
     end
-    return L.and_(it.name or "", unpack(af))
+    return L.AND(it.name or "", unpack(af))
   end
   return ItemReq:new(it.name or "", resolveId(it.id or it.name, "item"), it.quantity)
 end
@@ -98,7 +98,7 @@ function QuestSpec:_when(list)
   end
   if #parts == 0 then return nil end
   if #parts == 1 then return parts[1] end
-  return L.and_(unpack(parts))
+  return L.AND(unpack(parts))
 end
 
 local function unsupportedReq()
@@ -135,7 +135,7 @@ function QuestSpec:_cond(c)
       if r then p[#p + 1] = r end
     end
     if #p == 0 then return nil end
-    return c.once and L.once_and_(unpack(p)) or L.and_(unpack(p))
+    return c.once and L.ONCEAND(unpack(p)) or L.AND(unpack(p))
   end
   if type(c.any) == "table" then
     local p = {}
@@ -144,12 +144,12 @@ function QuestSpec:_cond(c)
       if r then p[#p + 1] = r end
     end
     if #p == 0 then return nil end
-    return c.once and L.once_or_(unpack(p)) or L.or_(unpack(p))
+    return c.once and L.ONCEOR(unpack(p)) or L.OR(unpack(p))
   end
   if c["not"] ~= nil then
     local r = self:_cond(c["not"])
     if not r then return nil end
-    return c.once and L.once_nor_(r) or L.not_(r)
+    return c.once and L.ONCENOR(r) or L.NOT(r)
   end
   local vn = c.varbit or c.var
   if vn ~= nil then
@@ -160,9 +160,7 @@ function QuestSpec:_cond(c)
       end
     end
     -- `{ bit = N, eq = V, var = "X" }` checks a single bit of a varplayer, not the whole value.
-    if c.bit ~= nil then
-      return VarReq:playerBit(tostring(vn), c.bit, val, op)
-    end
+    if c.bit ~= nil then return VarReq:playerBit(tostring(vn), c.bit, val, op) end
     return VarReq:player(tostring(vn), val, op)
   end
   if c.has ~= nil then
@@ -231,7 +229,7 @@ function QuestSpec:_leaf(node)
   if #npcIds > 0 then
     step = NpcStep:new(self, text, npcIds, coord)
   elseif objId ~= nil then
-    step = ObjectStep:new(self, objId, coord, text)
+    step = ObjectStep:new(self, text, objId, coord)
   elseif coord then
     step = DetailedStep:new(self, text, coord)
   else
@@ -302,7 +300,7 @@ function QuestSpec:_fromRules(rules, baseAction)
       default = step
     else
       if cond == nil then cond = NEVER end
-      if rule.lock then cond = L.once_and_(cond) end
+      if rule.lock then cond = L.ONCEAND(cond) end
       branches[#branches + 1] = { cond = cond, step = step }
     end
   end

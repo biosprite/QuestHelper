@@ -1,7 +1,9 @@
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local DialogRequirement = require("src/requirements/dialog")
 local ItemRequirement = require("src/requirements/item")
+local Logic = require("src/requirements/logic")
 local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
@@ -9,36 +11,43 @@ local Reward = require("src/rewards")
 local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
 local VarRequirement = require("src/requirements/var")
+local ZoneRequirement = require("src/requirements/zone")
 
 ---@class BuyersAndCellars: QuestHelper
 local BuyersAndCellars = QuestHelper:new("Buyers and Cellars", "BUYERS_AND_CELLARS")
 
 function BuyersAndCellars:setupRequirements()
   local logs = ItemRequirement:new("Logs (can be obtained during quest)", id.Obj.LOGS)
+  self.logsReq = logs:setHighlightInInventory()
   self.itemReqs = { logs }
 
   local thieving = SkillRequirement:new(SkillType.THIEVING, 5)
   self.skillReqs = { thieving }
 end
 
+function BuyersAndCellars:setupZones()
+  self.thievesGuild = Coords.Zone:new(CoordGrid.new(0, 72, 92, 51, 2), CoordGrid.new(0, 72, 92, 61, 18))
+  self.robinLumbrige = Coords.Zone:new(CoordGrid.new(0, 50, 50, 12, 8))
+  self.southLumbridgeCastle = Coords.Zone:new(CoordGrid.new(0, 50, 50, 1, 2), CoordGrid.new(0, 50, 50, 25, 14))
+  self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 10, 15), CoordGrid.new(0, 50, 49, 3, 11))
+
+  self.thievesEntrance = CoordGrid.new(0, 50, 51, 23, 4)
+end
+
 function BuyersAndCellars:loadSteps()
   local steps = {}
 
-  local darren = {
-    id.NPC.THIGUI_GUILDMASTER,
-    -- id.NPC.THIGUI_GM1,
-    -- id.NPC.THIGUI_GM2,
-    -- id.NPC.THIGUI_GM3,
-    -- id.NPC.THIGUI_GM4,
-  }
+  local darren = { id.NPC.THIGUI_GUILDMASTER }
+  local robin = { id.NPC.THIGUI_ROBIN_MULTI }
+  local urhney = { id.NPC.FATHER_URHNEY }
 
   do
     local default = DetailedStep:new(self, "Go to the Thieves' Guild north of the house with a furnace in Lumbridge")
-    default:addTileMarker(CoordGrid.new(0, 50, 51, 23, 4))
+    default:addTileMarker(self.thievesEntrance)
 
-    local cond = ConditionalStep:new(self, default, "Go to the Thieves' Guild and talk to Darren Lightfinger")
+    local cond = ConditionalStep:new(self, default, "Go to the Thieves' Guild and talk to Darren Lightfinger.")
 
-    local speakDarren = NpcStep:new(self, "Talk to Guildmaster Darren Lightfinger", darren)
+    local speakDarren = NpcStep:new(self, "Talk to Guildmaster Darren Lightfinger.", darren)
     speakDarren:addDialogStep("What are you doing down here"):addDialogStep("And what is it you need done")
     cond:addStep(NPCRequirement:new("Darren Lightfinger", darren), speakDarren)
 
@@ -46,129 +55,90 @@ function BuyersAndCellars:loadSteps()
   end
 
   do
-    local default = DetailedStep:new(self, "Started Buyers and Cellars and took Darren's first pickpocketing test")
+    local default = Step:new(self, "Continue the conversation with Darren")
 
     local cond = ConditionalStep:new(self, default)
-    cond:addStep(VarRequirement:player("thigui_humble", 0, "<="), DetailedStep:new(self, "Main Buyers and Cellars path not started"))
-    cond:addStep(VarRequirement:player("thigui_humble", 1, "<="), DetailedStep:new(self, "Accepted Darren's first assignment"))
-    cond:addStep(VarRequirement:player("thigui_humble", 3, "<="), DetailedStep:new(self, "Heard Darren's first thieving test and advice"))
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 0, "<="), NpcStep:new(self, "Accept Darren's first assignment.", darren))
     cond:addStep(
-      VarRequirement:player("thigui_humble", 5, "<="),
-      DetailedStep:new(self, "Completed the opening test and need level 5 Thieving or a return visit")
+      VarRequirement:player("THIGUI_HUMBLE", 1, "<="),
+      NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
     )
-    cond:addStep(VarRequirement:player("thigui_humble", 7, "<="), DetailedStep:new(self, "Unlocked Darren's full plan for the chalice job"))
+
     cond:addStep(
-      VarRequirement:player("thigui_humble", 10, "<="),
-      DetailedStep:new(self, "Learned Robin knows who owns the stolen chalice")
+      VarRequirement:player("THIGUI_HUMBLE", 5, "=="),
+      NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
+        :addDialogStep("Let's get down to business")
     )
-    cond:addStep(
-      VarRequirement:player("thigui_humble", 15, "<="),
-      DetailedStep:new(self, "Learned Father Urhney took the chalice into Lumbridge Swamp")
+
+    -- TODO: replace with object mark
+    -- gtr = go to Robin
+    local gtrDefault = DetailedStep:new(self, "Exit the Thieves' Guild"):addTileMarker(CoordGrid.new(0, 72, 92, 56, 2))
+    local gtrCond = ConditionalStep:new(self, gtrDefault, "Go to Chief Thief Robin, south of the Lumbridge castle")
+    cond:addSubSteps(gtrCond)
+
+    gtrCond:addStep(
+      NPCRequirement:new("Chief Thief Robin", robin, self.robinLumbrige),
+      NpcStep:new(self, "Talk to Chief Thief Robin.", robin, CoordGrid.new(0, 50, 50, 12, 8)):addDialogStep("Go ahead")
     )
-    cond:addStep(
-      VarRequirement:player("thigui_humble", 20, "<="),
-      DetailedStep:new(self, "Worked out Father Urhney must be distracted before the key can be stolen")
+
+    gtrCond:addStep(
+      ZoneRequirement:new(self.thievesGuild, true),
+      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addTileMarker(CoordGrid.new(0, 50, 50, 12, 8))
     )
-    cond:addStep(
-      VarRequirement:player("thigui_humble", 22, "<="),
-      DetailedStep:new(self, "Learned the fire distraction trick for Father Urhney's house")
+
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 7, "<="), gtrCond)
+
+    local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp.", CoordGrid.new(0, 50, 49, 7, 16))
+    local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
+    cond:addSubSteps(urhneyCond)
+
+    urhneyCond:addStep(
+      ZoneRequirement:new(self.urhneyHouse),
+      NpcStep:new(self, "Talk to Father Urhney", urhney):addDialogStep("Nice chalice"):addDialogStep("Can I have a look at it")
     )
-    cond:addStep(
-      VarRequirement:player("thigui_humble", 25, "<="),
-      DetailedStep:new(self, "Stole Urhney's key and can now take the golden chalice")
+
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 10, "<="), urhneyCond)
+
+    local windowCoord = CoordGrid.new(0, 50, 49, 9, 16)
+    local fireDefault = DetailedStep:new(self, "Stand in front of a window of Urhney's house.", windowCoord)
+    local fireCond = ConditionalStep:new(self, fireDefault, "Light a fire in front of one of the windows of Father Urhney's house")
+    cond:addSubSteps(fireCond)
+
+    local lightFire = DetailedStep:new(self, "Light a fire with your logs.", windowCoord, self.logsReq)
+    fireCond:addStep(ZoneRequirement:new(Coords.Zone:new(windowCoord)), lightFire)
+
+    --fireCond:addStep(Logic.NOT(self.logsReq), DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13)))
+    -- TODO: figure out how to detect fire, then we can add the Logic.NOT(self.logsReq) to 'chop a nearby tree for logs'
+
+    local openChalice = DetailedStep:new(self, "Open the Chalice case.", CoordGrid.new(0, 50, 49, 3, 15))
+
+    fireCond:addStep(ItemRequirement:new("Complex Key", id.Obj.THIGUI_CHALICE_KEY), openChalice)
+
+    local pickpocket = NpcStep:new(self, "RIGHT-CLICK Pickpocket Father Urhney.", urhney)
+    fireCond:addStep(DialogRequirement:new("Ha, now's my chance to pick"), pickpocket)
+
+    local talkWhileFire =
+      NpcStep:new(self, "Talk to Father Urhney while the fire burns.", urhney):addDialogStep("Nice chalice"):addDialogStep("Fire")
+    fireCond:addStep(Logic.NOT(self.logsReq), talkWhileFire)
+
+    cond:addSubSteps(talkWhileFire, pickpocket, openChalice)
+
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 22, "<="), fireCond)
+
+    local deliverDefault = DetailedStep:new(self, "Return to the Thieves' Guild.", self.thievesEntrance)
+    local deliverCond = ConditionalStep:new(self, deliverDefault, "Deliver the chalice back to Darren in the Thieves' Guild.")
+
+    deliverCond:addStep(
+      ZoneRequirement:new(self.thievesGuild),
+      NpcStep:new(self, "Talk to Darren.", darren):addDialogStep("I'd like to talk about the caper")
     )
-    cond:addStep(
-      VarRequirement:player("thigui_humble", 30, "<="),
-      DetailedStep:new(self, "Delivered the golden chalice to Darren and closed the first job")
-    )
+    cond:addSubSteps(deliverCond)
+
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 25, "<="), deliverCond)
+
     steps[5] = cond
   end
-  steps[10] = DetailedStep:new(self, "Returned the golden chalice to Darren and finished Buyers and Cellars")
-  do
-    local default = DetailedStep:new(self, "Started From Tiny Acorns and took Darren's Urist job")
-
-    local cond = ConditionalStep:new(self, default)
-    cond:addStep(VarRequirement:player("thigui_acorns", 0, "<="), DetailedStep:new(self, "From Tiny Acorns not started"))
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 3, "<="),
-      DetailedStep:new(self, "Received the Urist job and need to steal the toy baby dragon in Varrock market")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 6, "<="),
-      DetailedStep:new(self, "Identified Urist's prized talisman as the distraction target")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 9, "<="),
-      DetailedStep:new(self, "Stole Urist's talisman and can use it to distract him")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 10, "<="),
-      DetailedStep:new(self, "Stole the toy baby dragon and can now demand the commissioned item")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 12, "<="),
-      DetailedStep:new(self, "Collected Urist's banker's note refund and should return it with the toy dragon")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_acorns", 15, "<="),
-      DetailedStep:new(self, "Returned the refund and toy dragon to Darren and completed the second job")
-    )
-    steps[15] = cond
-  end
-  steps[20] = DetailedStep:new(self, "Returned the toy dragon and banker's note to Darren and finished From Tiny Acorns")
-  do
-    local default = DetailedStep:new(self, "Started Lost Her Marbles and began collecting flame fragments")
-
-    local cond = ConditionalStep:new(self, default)
-    cond:addStep(VarRequirement:player("thigui_farmershard", 5, "<="), DetailedStep:new(self, "Still missing some farmer flame fragments"))
-    cond:addStep(VarRequirement:player("thigui_farmershard", 6, "<="), DetailedStep:new(self, "Collected all farmer flame fragments"))
-    steps[25] = cond
-  end
-  steps[30] = DetailedStep:new(self, "Turned in the flame fragments and finished Lost Her Marbles")
-  do
-    local default = DetailedStep:new(self, "Started A Guild of Our Own and agreed to infiltrate the Guild Registry")
-
-    local cond = ConditionalStep:new(self, default)
-    cond:addStep(VarRequirement:player("thigui_ourown", 0, "<="), DetailedStep:new(self, "A Guild of Our Own not started"))
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 2, "<="),
-      DetailedStep:new(self, "Darren is ready to brief you on infiltrating the Guild Registry in East Ardougne")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 5, "<="),
-      DetailedStep:new(self, "Accepted the Guild Registry heist and need Darren's requirements")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 7, "<="),
-      DetailedStep:new(self, "Learned you need a cosh, a lockpick, and Robin's help with a potion recipe")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 10, "<="),
-      DetailedStep:new(self, "Got Robin's vial of stench recipe and need an activated potion for the heist")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 15, "<="),
-      DetailedStep:new(self, "Used the setup to enter the Registry and can now rob the registrar for the clock key")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 20, "<="),
-      DetailedStep:new(self, "Stole the cuckoo clock winding key from the registrar")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 22, "<="),
-      DetailedStep:new(self, "Received the vault key from the guard and can now rob the vault")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 25, "<="),
-      DetailedStep:new(self, "Stole the Guild Registry money and can now pay the fee with it")
-    )
-    cond:addStep(
-      VarRequirement:player("thigui_ourown", 30, "<="),
-      DetailedStep:new(self, "Paid the Registry with its own money and completed the Thieves' Guild caper line")
-    )
-    steps[35] = cond
-  end
-  steps[40] = DetailedStep:new(self, "Paid the Guild Registry with its own money and finished A Guild of Our Own")
+  steps[10] = Step:new(self, "Quest Complete!")
   return steps
 end
 

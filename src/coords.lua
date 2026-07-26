@@ -37,8 +37,8 @@ local function regionBounds(rid)
   return rx * 64, ry * 64, rx * 64 + 63, ry * 64 + 63
 end
 
-function Zone.new(corner1, corner2)
-  local self = setmetatable({}, Zone)
+function Zone:new(corner1, corner2)
+  local z = setmetatable({}, self)
 
   if type(corner1) == "number" then
     local x1, z1, x2, z2 = regionBounds(corner1)
@@ -46,16 +46,16 @@ function Zone.new(corner1, corner2)
       local bx1, bz1, bx2, bz2 = regionBounds(corner2)
       x1, z1, x2, z2 = math.min(x1, bx1), math.min(z1, bz1), math.max(x2, bx2), math.max(z2, bz2)
     end
-    self.minX, self.minZ, self.maxX, self.maxZ, self.level = x1, z1, x2, z2, 0
-    return self
+    z.minX, z.minZ, z.maxX, z.maxZ, z.level = x1, z1, x2, z2, 0
+    return z
   end
   corner2 = corner2 or corner1
-  self.minX = math.min(corner1.x, corner2.x)
-  self.maxX = math.max(corner1.x, corner2.x)
-  self.minZ = math.min(corner1.z, corner2.z)
-  self.maxZ = math.max(corner1.z, corner2.z)
-  self.level = corner1.level
-  return self
+  z.minX = math.min(corner1.x, corner2.x)
+  z.maxX = math.max(corner1.x, corner2.x)
+  z.minZ = math.min(corner1.z, corner2.z)
+  z.maxZ = math.max(corner1.z, corner2.z)
+  z.level = corner1.level
+  return z
 end
 
 function Zone:contains(coord)

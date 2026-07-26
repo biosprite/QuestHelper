@@ -4,6 +4,7 @@ local Layout = require("src/ui-new/layout")
 ---@class DetailUI
 ---@field root ui.GroupBox
 ---@field helper Helper?
+---@field private _currSig string?
 local DetailUI = {}
 
 function DetailUI:init(root, helper)
@@ -24,8 +25,21 @@ function DetailUI:deactivateHelper()
 end
 
 function DetailUI:refresh()
+  -- don't redraw when no change
+  if self._currSig and self._currSig == self:getText() then return end
   self.root:DeleteAll()
   self:buildBody()
+end
+
+---@private
+---@return string?
+function DetailUI:getText()
+  if not self.helper then return nil end
+
+  local leaf = self.helper:getCurrentLeaf()
+  if not leaf then return nil end
+
+  return leaf:getActiveText()
 end
 
 function DetailUI:buildBody()
@@ -41,13 +55,15 @@ function DetailUI:buildBody()
     return
   end
 
-  local leaf = self.helper:getCurrentLeaf()
-  if not leaf then
-    st.content = "No step is active."
+  local txt = self:getText()
+  if not txt then
+    st.content = "No guidance is available"
+    self._currSig = nil
     return
   end
 
-  st.content = leaf:getActiveText() or "No guidance available"
+  st.content = txt
+  self._currSig = txt
 end
 
 return DetailUI
