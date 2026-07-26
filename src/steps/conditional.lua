@@ -23,6 +23,9 @@ function ConditionalStep:new(helper, defaultStep, text)
   return c
 end
 
+---@param req Requirement
+---@param step Step
+---@return ConditionalStep
 function ConditionalStep:addStep(req, step)
   self.branches[#self.branches + 1] = { req = req, step = step }
   return self

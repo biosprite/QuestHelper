@@ -36,7 +36,7 @@ function WidgetHighlight.matchesAny(content, texts)
 
   for _, t in ipairs(texts) do
     local n = norm(t)
-    if n ~= "" and (c == n or c:find(n, 1, true) ~= nil) then return true end
+    if n ~= "" and c:match(n) then return true end
   end
   return false
 end
@@ -50,7 +50,7 @@ function WidgetHighlight:new(opts)
   local w = setmetatable({}, WidgetHighlight)
   w.optionIds = opts.optionIds or {}
   w.interfaceIds = opts.interfaceIds or (opts.interfaceId and { opts.interfaceId }) or {}
-  w.maxScan = opts.maxScan or 400
+  w.maxScan = opts.maxScan or 800
 
   w.rowMinH = opts.rowMinH or 8
   w.rowMaxH = opts.rowMaxH or 40
@@ -195,35 +195,27 @@ function WidgetHighlight:highlightMatching(texts, dt)
   if #matched == 0 then self:resetCache() end
   local shown = self:showOnly(matched, dt)
 
-  if log then
-    local first = matched[1] and matched[1].comp or nil
-    local sameComp = (first ~= nil and first == self._lastComp)
-    self._lastComp = first
-    local sig = #matched .. "/" .. shown .. "/" .. self._created .. "/" .. tostring(self.disabled) .. "/" .. tostring(sameComp)
-    if sig ~= self._lastSig and (self._diagN or 0) < 14 then
-      self._lastSig = sig
-      self._diagN = (self._diagN or 0) + 1
-      local g = matched[1]
-          and string.format(
-            " (%s,%s %sx%s)",
-            tostring(matched[1].x),
-            tostring(matched[1].y),
-            tostring(matched[1].w),
-            tostring(matched[1].h)
-          )
-        or ""
-      log(
-        string.format(
-          "[widgethl] cand=%d shown=%d created=%d disabled=%s sameComp=%s%s",
-          #matched,
-          shown,
-          self._created,
-          tostring(self.disabled),
-          tostring(sameComp),
-          g
-        )
+  local first = matched[1] and matched[1].comp or nil
+  local sameComp = (first ~= nil and first == self._lastComp)
+  self._lastComp = first
+  local sig = #matched .. "/" .. shown .. "/" .. self._created .. "/" .. tostring(self.disabled) .. "/" .. tostring(sameComp)
+  if sig ~= self._lastSig and (self._diagN or 0) < 14 then
+    self._lastSig = sig
+    self._diagN = (self._diagN or 0) + 1
+    local g = matched[1]
+        and string.format(" (%s,%s %sx%s)", tostring(matched[1].x), tostring(matched[1].y), tostring(matched[1].w), tostring(matched[1].h))
+      or ""
+    log(
+      string.format(
+        "[widgethl] cand=%d shown=%d created=%d disabled=%s sameComp=%s%s",
+        #matched,
+        shown,
+        self._created,
+        tostring(self.disabled),
+        tostring(sameComp),
+        g
       )
-    end
+    )
   end
 end
 

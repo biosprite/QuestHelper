@@ -25,8 +25,8 @@ function M.walk(ifaceId, visit, opts)
   opts = opts or {}
   local iface = safe(function() return ui.Interfaces:GetInterface(ifaceId) end)
   if iface == nil then return false end
-  local budget = { n = opts.maxComps or 400, maxDepth = opts.maxDepth or 6 }
-  local maxStatic = opts.maxStatic or 120
+  local budget = { n = opts.maxComps or 1200, maxDepth = opts.maxDepth or 10 }
+  local maxStatic = opts.maxStatic or 400
   for sid = 0, maxStatic do
     if budget.n <= 0 then break end
     local comp = safe(function() return iface:GetComponent(sid) end)

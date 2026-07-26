@@ -360,6 +360,7 @@ function OverviewUI:addSection(kind, section, stepIdx, curIdx, multi)
 
   self._lines[#self._lines + 1] = { kind = Kind.BLANK, text = "" }
   for _, st in ipairs(section.steps) do
+    local subs = st:getSubSteps()
     stepIdx = stepIdx + 1
     local txt = stepText(st)
     if txt ~= "" then
@@ -520,9 +521,7 @@ function OverviewUI:buildLine(type, x, y, data, colour, onSelect)
       bg.hidden = true
       bg.fill = true
 
-      t:Subscribe(ui.Hook.ONCLICK, function()
-        onSelect(data)
-      end)
+      t:Subscribe(ui.Hook.ONCLICK, function() onSelect(data) end)
       t:Subscribe(ui.Hook.ONMOUSEOVER, function() bg.hidden = false end)
       t:Subscribe(ui.Hook.ONMOUSELEAVE, function() bg.hidden = true end)
       t:MoveToFront()

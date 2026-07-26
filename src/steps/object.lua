@@ -13,7 +13,7 @@ ObjectStep.__index = ObjectStep
 ---@param coord CoordGrid?
 ---@param text string?
 ---@return T
-function ObjectStep:new(helper, locIds, coord, text, ...)
+function ObjectStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
   s.locIds = type(locIds) == "table" and locIds or { locIds }
 

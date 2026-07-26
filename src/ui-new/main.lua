@@ -74,8 +74,7 @@ end
 -- and persist only when the geometry actually changed (keeps drag-time saving without spam).
 local function persistIfMoved(win)
   if not win or not win.root then return end
-  if win.root.x == win._lastX and win.root.y == win._lastY
-    and win.root.width == win._lastW and win.root.height == win._lastH then
+  if win.root.x == win._lastX and win.root.y == win._lastY and win.root.width == win._lastW and win.root.height == win._lastH then
     return
   end
   saveWindowPos(win)
@@ -118,9 +117,7 @@ local UI_CATEGORY = 130
 local function resolveParent()
   local builtin = nil
   pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end)
-  if builtin == nil then
-    pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA) end)
-  end
+  if builtin == nil then pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA) end) end
   if builtin == nil then
     for _, iid in ipairs(PARENT_INTERFACES) do
       local ok, comp = pcall(function() return ui.Interfaces:GetComponent(iid, 0) end)
@@ -170,9 +167,7 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
       end
       self._mountTries = self._mountTries + 1
       -- Rare heartbeat only (Event.Logic fires 50x/sec, so keep this sparse).
-      if self._mountTries % 1000 == 0 then
-        log(formatStr("[ui] still waiting (tries={})", self._mountTries))
-      end
+      if self._mountTries % 1000 == 0 then log(formatStr("[ui] still waiting (tries={})", self._mountTries)) end
     end)
   end
 end
@@ -233,7 +228,11 @@ function UI:initRibbon()
     tooltip = "Quest Helper",
     active = false,
     onClick = function(_, active)
-      if active then self:openDropdown() else self:closeDropdown() end
+      if active then
+        self:openDropdown()
+      else
+        self:closeDropdown()
+      end
     end,
   })
 end
@@ -286,14 +285,22 @@ end
 function UI:setWindowVisible(which, visible)
   local win = (which == "detail") and self.detailWindow or self.mainWindow
   if not win then return end
-  if which == "detail" then self.detailVisible = visible else self.mainVisible = visible end
+  if which == "detail" then
+    self.detailVisible = visible
+  else
+    self.mainVisible = visible
+  end
   setHidden(win, not visible)
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
 -- A window was closed via its own X button: remember it and tick it off in the dropdown.
 function UI:onWindowClosed(which)
-  if which == "detail" then self.detailVisible = false else self.mainVisible = false end
+  if which == "detail" then
+    self.detailVisible = false
+  else
+    self.mainVisible = false
+  end
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
   if self.visCheck then self.visCheck:SetSelected(which, false, false) end
 end
@@ -303,6 +310,8 @@ function UI:refresh()
   Overview:refresh()
   Detail:refresh()
 end
+
+function UI:refreshDetail() Detail:refresh() end
 
 ---@param helper Helper
 function UI:selectHelper(helper)
@@ -331,12 +340,27 @@ function UI:destroy()
   Event.Logic.Unsubscribe(PERSIST_EVENT)
   saveWindowPos(self.mainWindow)
   saveWindowPos(self.detailWindow)
-  if self.ribbon then self.ribbon:Destroy() self.ribbon = nil end
-  if self.dropdown then self.dropdown:Destroy() self.dropdown = nil end
+  if self.ribbon then
+    self.ribbon:Destroy()
+    self.ribbon = nil
+  end
+  if self.dropdown then
+    self.dropdown:Destroy()
+    self.dropdown = nil
+  end
   self.visCheck = nil
-  if self.mainWindow then self.mainWindow:Destroy() self.mainWindow = nil end
-  if self.detailWindow then self.detailWindow:Destroy() self.detailWindow = nil end
-  if self.parent then pcall(function() self.parent:Destroy() end) self.parent = nil end
+  if self.mainWindow then
+    self.mainWindow:Destroy()
+    self.mainWindow = nil
+  end
+  if self.detailWindow then
+    self.detailWindow:Destroy()
+    self.detailWindow = nil
+  end
+  if self.parent then
+    pcall(function() self.parent:Destroy() end)
+    self.parent = nil
+  end
   self.main, self.detail = nil, nil
   self.mounted = false
 end

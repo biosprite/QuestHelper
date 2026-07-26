@@ -59,10 +59,10 @@ function QuestHelper:new(name, configName)
   log(formatStr("-- [debug] val: {}, end: {}, name: {}", q._currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
 
   Event.VarTransmit.Subscribe("var-" .. name, function(e)
-    log(e.var.configName, v.configName, v.baseVar and v.baseVar.configName)
     if e.var.configName == v.configName then
       q._currentVarValue = e.newValue
       q:syncToVar()
+      log(e.var.configName, e.oldValue, e.newValue)
       return
     end
     if v.baseVar and e.var.configName == v.baseVar.configName then

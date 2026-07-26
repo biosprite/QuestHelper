@@ -15,10 +15,10 @@ NpcStep.__index = NpcStep
 ---@param text string
 ---@param npcIds any
 ---@param coord CoordGrid?
----@param ... unknown
+---@param ... Requirement[]?
 ---@return NpcStep
 function NpcStep:new(helper, text, npcIds, coord, ...)
-  local s = DetailedStep.new(self, helper, text, coord)
+  local s = DetailedStep.new(self, helper, text, coord, ...)
   s.npcIds = type(npcIds) == "table" and npcIds or { npcIds }
   s.allowMultipleHighlights = true
   s.maxRoamRange = 48

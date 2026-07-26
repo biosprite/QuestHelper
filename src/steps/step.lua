@@ -70,7 +70,7 @@ function Step:setName(name)
 end
 
 function Step:getName() return self.name or (self.text and self.text[1]) or "" end
-function Step:getSteps() return self.substeps end
+function Step:getSubSteps() return self.substeps end
 
 ---@param req Requirement
 function Step:addRequirement(req)

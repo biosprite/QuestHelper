@@ -6,14 +6,13 @@
 
 **Engine**
 
-- [ ] Implement substeps with requirements
 - [ ] Increase amount of types of steps
 - [ ] Review `Collector` as this has not been refactored yet
 - [ ] Continous improvement on the quest spec
 - [ ] Implement missing requirements (some are there but might not be fully functional - haven't tested yet)
 - [x] Continue removing the `Class` function
-- [ ] Implement more quests in the Class-based way to figure out what we still need
 - [ ] Fix the bug that overlay stays after step is done
+- [ ] Fix registering and unregistering requirements of quests
 
 **Render**
 
