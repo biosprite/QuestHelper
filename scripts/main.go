@@ -20,6 +20,7 @@ var tmplText string
 type Row struct {
 	Quest       string
 	ConfigName  string
+	ClassName string
 	MainVar     string
 	EntryType   string
 	Variable    string
@@ -115,6 +116,7 @@ func readRows(path string) ([]Row, error) {
 		}
 		rows = append(rows, Row{
 			Quest:       rec[0],
+			ClassName: toClassName(rec[1]),
 			ConfigName:  strings.ToUpper(rec[1]),
 			MainVar:     rec[2],
 			EntryType:   rec[3],
@@ -149,7 +151,7 @@ func buildQuest(rows []Row) QuestData {
 	q := QuestData{
 		FriendlyName: rows[0].Quest,
 		ConfigName:   rows[0].ConfigName,
-		ClassName:    toClassName(rows[0].ConfigName),
+		ClassName:    rows[0].ClassName,
 	}
 
 	stepByIdx := make(map[int]*MainStep)

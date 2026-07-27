@@ -139,6 +139,11 @@ function VarRequirement:fromVarType(varType, value, op, text)
   return VarRequirement:new(cfg, value, op, text)
 end
 
+---@param configName string
+---@param wanted integer|string
+---@param op VarOP?
+---@param text string?
+---@return VarRequirement
 function VarRequirement:player(configName, wanted, op, text)
   local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
   return r

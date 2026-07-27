@@ -27,7 +27,7 @@ function ItemRequirement.getInventoryProvider() return inventoryProvider end
 ---@generic T
 ---@param self T
 ---@param name string
----@param ids integer[]
+---@param ids integer|integer[]
 ---@param quantity integer?
 ---@return T
 function ItemRequirement:new(name, ids, quantity)

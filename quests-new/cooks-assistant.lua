@@ -1,6 +1,6 @@
 local Coords = require("src/coords")
 local ItemRequirement = require("src/requirements/item")
-local NpcStep = require("src/steps/npcstep")
+local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 
 ---@class CooksAssistant: QuestHelper
