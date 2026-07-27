@@ -1046,8 +1046,8 @@ return {
   },
   {
     name = "Let Them Eat Pie",
-    implementation = "table",
-    path = "quests/letthemeatpie",
+    implementation = "class",
+    path = "quests-new/let-them-eat-pie",
     configName = "LET_THEM_EAT_PIE",
   },
   {

@@ -8,6 +8,7 @@ local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
+local Section = require("src/section")
 local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
 local VarRequirement = require("src/requirements/var")
@@ -32,11 +33,10 @@ function BuyersAndCellars:setupZones()
   self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 10, 15), CoordGrid.new(0, 50, 49, 3, 11))
 
   self.thievesEntrance = CoordGrid.new(0, 50, 51, 23, 4)
+  self.thievesExit = CoordGrid.new(0, 72, 92, 56, 2)
 end
 
-function BuyersAndCellars:loadSteps()
-  local steps = {}
-
+function BuyersAndCellars:setupSteps()
   local darren = { id.NPC.THIGUI_GUILDMASTER }
   local robin = { id.NPC.THIGUI_ROBIN_MULTI }
   local urhney = { id.NPC.FATHER_URHNEY }
@@ -51,46 +51,48 @@ function BuyersAndCellars:loadSteps()
     speakDarren:addDialogStep("What are you doing down here"):addDialogStep("And what is it you need done")
     cond:addStep(NPCRequirement:new("Darren Lightfinger", darren), speakDarren)
 
-    steps[0] = cond
+    self.start = cond
   end
 
+  -- This quest only has 1 more variable state, basically: 'has started quest'
+  -- The main steps in this quest are separated by THIGUI_HUMBLE
   do
     local default = Step:new(self, "Continue the conversation with Darren")
 
     local cond = ConditionalStep:new(self, default)
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 0, "<="), NpcStep:new(self, "Accept Darren's first assignment.", darren))
-    cond:addStep(
-      VarRequirement:player("THIGUI_HUMBLE", 1, "<="),
-      NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
-    )
+    local acceptTask = NpcStep:new(self, "Accept Darren's first assignment.", darren)
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 0, "<="), acceptTask)
 
-    cond:addStep(
-      VarRequirement:player("THIGUI_HUMBLE", 5, "=="),
-      NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
-        :addDialogStep("Let's get down to business")
-    )
+    local continueTalkDarren = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 1, "<="), continueTalkDarren)
+    self.acceptTask = continueTalkDarren
+    self.mainCond = cond
+    --continueTalkDarren:addSubSteps(acceptTask)
 
-    -- TODO: replace with object mark
-    -- gtr = go to Robin
-    local gtrDefault = DetailedStep:new(self, "Exit the Thieves' Guild"):addTileMarker(CoordGrid.new(0, 72, 92, 56, 2))
+    local continueTalk = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
+      :addDialogStep("Let's get down to business")
+
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 5, "<="), continueTalk)
+
+    -- gtr = go to robin
+    local gtrDefault = DetailedStep:new(self, "Exit the Thieves' Guild"):addTileMarker(self.thievesExit)
     local gtrCond = ConditionalStep:new(self, gtrDefault, "Go to Chief Thief Robin, south of the Lumbridge castle")
-    cond:addSubSteps(gtrCond)
 
     gtrCond:addStep(
       NPCRequirement:new("Chief Thief Robin", robin, self.robinLumbrige),
-      NpcStep:new(self, "Talk to Chief Thief Robin.", robin, CoordGrid.new(0, 50, 50, 12, 8)):addDialogStep("Go ahead")
+      NpcStep:new(self, "Talk to Chief Thief Robin.", robin):addDialogStep("Go ahead"):addHighlightZone(self.robinLumbrige)
     )
 
     gtrCond:addStep(
       ZoneRequirement:new(self.thievesGuild, true),
-      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addTileMarker(CoordGrid.new(0, 50, 50, 12, 8))
+      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addHighlightZone(self.robinLumbrige)
     )
+    self.goToRobin = gtrCond
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 7, "<="), gtrCond)
+    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 7, "<="), self.goToRobin)
 
     local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp.", CoordGrid.new(0, 50, 49, 7, 16))
     local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
-    cond:addSubSteps(urhneyCond)
 
     urhneyCond:addStep(
       ZoneRequirement:new(self.urhneyHouse),
@@ -98,30 +100,32 @@ function BuyersAndCellars:loadSteps()
     )
 
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 10, "<="), urhneyCond)
+    self.talkToUrhney = urhneyCond
 
     local windowCoord = CoordGrid.new(0, 50, 49, 9, 16)
     local fireDefault = DetailedStep:new(self, "Stand in front of a window of Urhney's house.", windowCoord)
     local fireCond = ConditionalStep:new(self, fireDefault, "Light a fire in front of one of the windows of Father Urhney's house")
-    cond:addSubSteps(fireCond)
 
-    local lightFire = DetailedStep:new(self, "Light a fire with your logs.", windowCoord, self.logsReq)
+    local lightFire = DetailedStep:new(self, "Light a fire in front of a window of Urhney's house.", windowCoord, self.logsReq)
     fireCond:addStep(ZoneRequirement:new(Coords.Zone:new(windowCoord)), lightFire)
+    self.lightFire = lightFire
 
     --fireCond:addStep(Logic.NOT(self.logsReq), DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13)))
     -- TODO: figure out how to detect fire, then we can add the Logic.NOT(self.logsReq) to 'chop a nearby tree for logs'
 
     local openChalice = DetailedStep:new(self, "Open the Chalice case.", CoordGrid.new(0, 50, 49, 3, 15))
+    self.openChalice = openChalice
 
     fireCond:addStep(ItemRequirement:new("Complex Key", id.Obj.THIGUI_CHALICE_KEY), openChalice)
 
     local pickpocket = NpcStep:new(self, "RIGHT-CLICK Pickpocket Father Urhney.", urhney)
     fireCond:addStep(DialogRequirement:new("Ha, now's my chance to pick"), pickpocket)
+    self.pickpocket = pickpocket
 
     local talkWhileFire =
       NpcStep:new(self, "Talk to Father Urhney while the fire burns.", urhney):addDialogStep("Nice chalice"):addDialogStep("Fire")
     fireCond:addStep(Logic.NOT(self.logsReq), talkWhileFire)
-
-    cond:addSubSteps(talkWhileFire, pickpocket, openChalice)
+    self.talkWhileFire = talkWhileFire
 
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 22, "<="), fireCond)
 
@@ -132,13 +136,29 @@ function BuyersAndCellars:loadSteps()
       ZoneRequirement:new(self.thievesGuild),
       NpcStep:new(self, "Talk to Darren.", darren):addDialogStep("I'd like to talk about the caper")
     )
-    cond:addSubSteps(deliverCond)
+    self.deliver = deliverCond
 
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 25, "<="), deliverCond)
-
-    steps[5] = cond
   end
-  steps[10] = Step:new(self, "Quest Complete!")
+end
+
+function BuyersAndCellars:getSections()
+  return {
+    Section:new("Getting started", { self.start, self.acceptTask }),
+    Section:new(
+      "Stealing the chalice",
+      { self.goToRobin, self.talkToUrhney, self.lightFire, self.talkWhileFire, self.pickpocket, self.openChalice },
+      self.logsReq
+    ),
+    Section:new("Handing in", { self.deliver }),
+  }
+end
+
+function BuyersAndCellars:loadSteps()
+  local steps = {}
+
+  steps[0] = self.start
+  steps[5] = self.mainCond
   return steps
 end
 
