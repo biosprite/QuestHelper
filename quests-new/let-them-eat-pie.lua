@@ -31,9 +31,12 @@ function LetThemEatPie:setupRequirements()
   self.stinkingPotatoReq = ItemRequirement:new("StinkingPotato", id.Obj.LTEP_STINKING_POTATO)
   self.terriblePieUncookedReq = ItemRequirement:new("Terrible pie (uncooked)", id.Obj.LTEP_TERRIBLE_PIE_UNCOOKED)
   self.terriblePieReq = ItemRequirement:new("Terrible pie (cooked)", id.Obj.LTEP_TERRIBLE_PIE_COOKED)
+  self.sealReq = ItemRequirement:new("Seal", id.Obj.LTEP_SEAL)
+  self.letterReq = ItemRequirement:new("Forged letter", id.Obj.LTEP_LETTER)
 
   self.millTopReq = ZoneRequirement:new(self.millTop)
   self.millBottomReq = ZoneRequirement:new(self.millBottom)
+  self.pubTopReq = ZoneRequirement:new(self.pubTop)
 end
 
 function LetThemEatPie:setupZones()
@@ -41,6 +44,9 @@ function LetThemEatPie:setupZones()
   self.millTop = Coords.Zone:new(CoordGrid.new(1, 45, 53, 10, 38), CoordGrid.new(1, 45, 53, 16, 30))
   self.snowyArea = Coords.Zone:new(CoordGrid.new(0, 44, 54, 53, 16), CoordGrid.new(0, 45, 54, 0, 33))
   self.pubTop = Coords.Zone:new(CoordGrid.new(1, 45, 53, 11, 47), CoordGrid.new(1, 45, 53, 20, 56))
+
+  self.cutsceneZone1 = Coords.Zone:new(CoordGrid.new(1, 200, 0, 0, 0), CoordGrid.new(1, 400, 400, 0, 0))
+  self.cutsceneZone2 = Coords.Zone:new(CoordGrid.new(0, 200, 0, 0, 0), CoordGrid.new(0, 400, 400, 0, 0))
 
   self.pierreCoord = CoordGrid.new(0, 45, 53, 2, 31)
   self.nailsCoord = CoordGrid.new(0, 45, 53, 1, 52)
@@ -210,15 +216,54 @@ function LetThemEatPie:setupSteps()
   end
 
   do
-    local goUpInPub = DetailedStep:new(self, "Climb up the stairs in the Pick and lute tavern.", CoordGrid.new(0, 45, 53, 8, 52))
-    local cond = ConditionalStep:new(self, goUpInPub)
+    local talkToRolo = NpcStep:new(self, "Talk to Rolo the Stout.", rolo, CoordGrid.new(1, 45, 53, 16, 51))
+      :addDialogStep("Squishy")
+      :addDialogStep("I think I've had enough")
+    self.talkToRolo = talkToRolo
+    local cond = ConditionalStep:new(self, talkToRolo)
     self.poisonRolo = cond
+
+    local goUpInPub = DetailedStep:new(self, "Climb up the stairs in the Pick and Lute tavern.", CoordGrid.new(0, 45, 53, 8, 52))
     self.goUpInPub = goUpInPub
 
-    local talkToRolo = NpcStep:new(self, "Talk to Rolo the Stout.", rolo, CoordGrid.new(1, 45, 53, 16, 51)):addDialogStep("Squishy")
-    self.talkToRolo = talkToRolo
-    cond:addStep(ZoneRequirement:new(self.pubTop), talkToRolo)
+    --TODO: improve cutscene/instance detection
+    cond:addStep(
+      Logic.NOT(Logic.OR(self.pubTopReq, ZoneRequirement:new(self.cutsceneZone1), ZoneRequirement:new(self.cutsceneZone2))),
+      goUpInPub
+    )
   end
+
+  do
+    local goUpInPub = self.goUpInPub:copy()
+    self.goUpToSteal = goUpInPub
+    local cond = ConditionalStep:new(self, goUpInPub)
+    self.stealSeal = cond
+
+    local deliverSeal = NpcStep:new(self, "Deliver the seal to Nails", nails, self.nailsCoord)
+    local deliverCond = ConditionalStep:new(self, deliverSeal, "Deliver the seal to Nails")
+    self.deliverSeal = deliverCond
+
+    deliverCond:addStep(self.pubTopReq, DetailedStep:new(self, "Go down the stairs.", CoordGrid.new(1, 45, 53, 11, 50)))
+    cond:addStep(self.sealReq, deliverCond)
+
+    local steal = DetailedStep:new(self, "Open the chest and steal the seal.", CoordGrid.new(1, 45, 53, 15, 51))
+    self.stealChest = steal
+    cond:addStep(self.pubTopReq, steal)
+  end
+
+  do
+    local deliverToPierre = NpcStep:new(self, "Deliver the forged letter to Foppish Pierre, south of Nails.", pierre, self.pierreCoord)
+    self.deliverPierre = deliverToPierre
+
+    local cond = ConditionalStep:new(self, deliverToPierre)
+    self.deliverPierreCond = cond
+
+    local talk = self.talkToNails:copy()
+    cond:addStep(Logic.NOT(self.letterReq), talk)
+    deliverToPierre:addSubSteps(talk)
+  end
+
+  self.finish = talkToNails:copy()
 end
 
 function LetThemEatPie:loadSteps()
@@ -235,14 +280,9 @@ function LetThemEatPie:loadSteps()
   steps[13] = self.talkToNails:copy()
   steps[15] = self.spicePie
   steps[20] = self.poisonRolo
-  steps[25] = DetailedStep:new(
-    self,
-    "Having poisoned Rolo with my terrifying affront to cookery, I now need to go upstairs and pick the lock on his chest."
-  )
-  steps[30] =
-    DetailedStep:new(self, "With the seal he'll be able to forge a note that will let all the food be released from storage for free")
-  steps[35] = DetailedStep:new(self, "Have convinced Foppish Pierre to release the food to the people of Taverley and the")
-  steps[40] = DetailedStep:new(self, "Have saved the people of Taverley and Burthorpe from starvation and the tyranny of")
+  steps[25] = self.stealSeal
+  steps[30] = self.deliverPierreCond
+  steps[35] = self.finish
   return steps
 end
 
@@ -269,6 +309,11 @@ function LetThemEatPie:getSections()
       self.useSpicesOnPie,
       self.goUpInPub,
       self.talkToRolo,
+      self.goUpToSteal,
+      self.stealChest,
+      self.deliverSeal,
+      self.deliverPierre,
+      self.finish,
     }),
   }
 end
