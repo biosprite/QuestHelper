@@ -35,13 +35,12 @@ return {
   steps = {
     {
       id = "s1531",
-      dialog = { "Accept Quest", "I'll see it done." },
+      dialog = { "[Accept Quest]", "I'll see it done." },
       text = "Speak to Adrasteia in the Falador Castle throne room 3rd floor^([US]), on the east side. Accept then (Chat 2)",
       trackerValue = 0,
     },
     {
       id = "s1532",
-      dialog = { "Any Option" },
       text = "Speak to Anne Dimitri in the interrogation room on the 2nd floor^([US]) (Chat ~)",
       trackerValue = 1,
     },
@@ -132,7 +131,6 @@ return {
     },
     {
       id = "s1556",
-      dialog = { "Any Option", "Any Option" },
       text = "After the fight ends, talk to Moia (Chat ~-~)",
       trackerValue = 25,
     },

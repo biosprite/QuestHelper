@@ -57,7 +57,7 @@ return {
         "How goes the research?",
         "Well, I certainly don't like those of the Zamorakian faction.",
         "Zaros seems to be an honourable god.",
-        "Accept Quest",
+        "[Accept Quest]",
         "Can you help me get to the Digsite Exam Centre?",
       },
       highlights = {
@@ -121,7 +121,6 @@ return {
         "Is there anything I can do to help?",
         "Okay, what do I need to do?",
         "Tell me about the mission in the north.",
-        "Any option",
       },
       highlights = {
         { id = 23746, coords = { 3308, 5714, 0 }, kind = "npc", name = "Azzanadra" },
@@ -407,7 +406,7 @@ return {
     },
     {
       id = "s9803",
-      dialog = { "Mask or no mask, I remember you.", "Any option", "Any option", "Any option" },
+      dialog = { "Mask or no mask, I remember you." },
       highlights = {
         { id = 29952, coords = { 3376, 3442, 0 }, kind = "npc", name = "Assassin" },
       },
@@ -432,7 +431,7 @@ return {
     },
     {
       id = "s9805",
-      dialog = { "I'm glad I could help.", "Any option" },
+      dialog = { "I'm glad I could help." },
       highlights = {
         { id = 23746, coords = { 3181, 5713, 0 }, kind = "npc", name = "Azzanadra" },
       },

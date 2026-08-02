@@ -72,6 +72,7 @@ return {
     },
     {
       id = "s11220",
+      dialog = { "I want to talk about the Mahjarrat memories.", "Tell me more.", "[Accept Quest]", "Sign the contract." },
       text = "Speak to Kharshai, located under the helmet shop in Rellekka. Agree to help him. (Chat 3-1-OK-1)",
       trackerValue = 1,
     },
@@ -87,6 +88,7 @@ return {
     },
     {
       id = "s11223",
+      dialog = { "I want to talk about the Mahjarrat memories." },
       text = "Return to Kharshai. Talk to him to give him the memory. (Chat 3)",
       trackerValue = 4,
     },

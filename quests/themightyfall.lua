@@ -72,7 +72,7 @@ return {
     { id = "s9497", text = "Items needed: Light source", trackerValue = 0 },
     {
       id = "s9498",
-      dialog = { "How can I help?", "Accept Quest", "[Any option]" },
+      dialog = { "How can I help?", "[Accept Quest]" },
       highlights = {
         { id = 5858, coords = { 2730, 5364, 1 }, kind = "npc", name = "Ur-tag" },
       },
@@ -94,7 +94,7 @@ return {
     },
     {
       id = "s9501",
-      dialog = { "[Any option]", "Enough questions.", "[Any option]", "[Any option]", "[Any option]", "I'm done here." },
+      dialog = { "Enough questions.", "I'm done here." },
       text = "Speak to one of the leaders and suggest a candidate for the new leader (Chat ~-5-~-~-~-2) to continue. The leaders will not agree and will insist upon having a Kyzaj Tournament to determine the new leader.",
       trackerValue = 4,
     },
@@ -137,7 +137,7 @@ return {
     },
     {
       id = "s9506",
-      dialog = { "Enough questions.", "Great, thanks!" },
+      dialog = { "Enough questions.", "Great, thanks!", "That sure is a mystery." },
       highlights = {
         { id = 19381, coords = { 1259, 5070, 0 }, kind = "npc", name = "My Arm" },
         { id = 19383, coords = { 1261, 5070, 0 }, kind = "npc", name = "Burntmeat" },
@@ -219,7 +219,6 @@ return {
         "A goblin... cleaning?",
         "Are you really a human in disguise?",
         "(He's a human in disguise!)",
-        "[Any option]",
       },
       text = "Goblin cleaner in the Goblin camp to the west, near Yelps. (Chat 1-2-3-1)",
       trackerValue = 18,
@@ -259,11 +258,13 @@ return {
     },
     {
       id = "s9525",
+      dialog = { "I need to get back to the tournament." },
       text = "After you have made your choice speak to Zanik outside of the portal. (Chat ~-3)",
       trackerValue = 28,
     },
     {
       id = "s9526",
+      dialog = { "Just bring it!" },
       text = "Return to Zarador after talking to Zanik. He will inform you that your next opponent is Lol, the troll champion. (Chat 1)",
       trackerValue = 29,
     },
@@ -294,11 +295,13 @@ return {
     },
     {
       id = "s9532",
+      dialog = { "Enough questions, give me the Kyzaj so I can practice with it." },
       text = "Talk to Zarador again and, after some dialogue, he will give you a weapon known as the Kyzaj, the namesake of the tournament. He will tell you that you must use it against your final opponent, General Graardor, the champion of the ourgs. (Chat 3)",
       trackerValue = 35,
     },
     {
       id = "s9533",
+      dialog = { "I need you to tell me about the Kyzaj." },
       text = "Talk to Zanik outside of the portal and she will explain a bit about the Kyzaj and teach you how to wield and use it. (Chat 3)",
       trackerValue = 36,
     },

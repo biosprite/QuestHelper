@@ -40,7 +40,7 @@ return {
   steps = {
     {
       id = "s11848",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 11274, coords = { 4631, 5775, 0 }, kind = "npc", name = "Darren Lightfinger" },
       },

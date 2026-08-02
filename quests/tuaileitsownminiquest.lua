@@ -35,6 +35,7 @@ return {
     },
     {
       id = "s11751",
+      dialog = { "Tuai Leit's Own miniquest.", "[Accept Quest]" },
       text = "Talk to Navigator Jemi (if you have just completed the Harbinger miniquest you may need to relog for the chat option to show up). (Chat 1-OK)",
       trackerValue = 1,
     },
@@ -48,6 +49,7 @@ return {
     { id = "s11755", text = "Talk twice to Cheri the gnome on the south coast.", trackerValue = 5 },
     {
       id = "s11756",
+      dialog = { "Tuai Leit's Own miniquest." },
       text = "Take the rumberry elixir to Lookout Ekahi. (Chat 1)",
       trackerValue = 6,
     },
@@ -62,7 +64,12 @@ return {
       text = "Chop down the inferior bamboo to the west of the island to reach Tuai Leit moai.",
       trackerValue = 9,
     },
-    { id = "s11760", text = "Talk to Tuai Leit moai. (Chat 3)", trackerValue = 10 },
+    {
+      id = "s11760",
+      dialog = { "I seek a cure for a spiritual affliction." },
+      text = "Talk to Tuai Leit moai. (Chat 3)",
+      trackerValue = 10,
+    },
     {
       id = "s11761",
       text = "If you don't have them already, harvest 30 positive energy from Cyclosis island.",
@@ -98,11 +105,11 @@ return {
       text = "Leave the spirit realm. You can quickly leave by exiting to lobby or by logging out then back in.",
       trackerValue = 17,
     },
-    { id = "s11768", text = "Talk to Lookout Ekahi. (Chat 1)", trackerValue = 18 },
+    { id = "s11768", dialog = { "Tuai Leit's Own miniquest." }, text = "Talk to Lookout Ekahi. (Chat 1)", trackerValue = 18 },
     { id = "s11769", text = "Talk to Sensei Hakase in Tuai Leit.", trackerValue = 19 },
     { id = "s11770", text = "Talk to Sensei Seaworth nearby.", trackerValue = 20 },
     { id = "s11771", text = "Talk to Sojobo in the Waiko marketplace.", trackerValue = 21 },
-    { id = "s11772", text = "Talk to Navigator Jemi. (Chat 1)", trackerValue = 22 },
+    { id = "s11772", dialog = { "Tuai Leit's Own miniquest." }, text = "Talk to Navigator Jemi. (Chat 1)", trackerValue = 22 },
     { id = "s11773", text = "Miniquest Complete!", trackerValue = 23 },
   },
   spec = "1.0",

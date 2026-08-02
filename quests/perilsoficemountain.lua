@@ -33,7 +33,7 @@ return {
   steps = {
     {
       id = "s6094",
-      dialog = { "What's the matter?", "I could help you find the crate.", "Accept Quest" },
+      dialog = { "What's the matter?", "I could help you find the crate.", "[Accept Quest]" },
       highlights = {
         { id = 7722, coords = { 3008, 3434, 0 }, kind = "npc", name = "Lakki the delivery dwarf" },
       },
@@ -103,6 +103,7 @@ return {
     },
     {
       id = "s6101",
+      dialog = { "What are you doing?", "Can I help?" },
       highlights = {
         { id = 7725, coords = { 2998, 3476, 0 }, kind = "npc", name = "Professor Arblenap" },
       },
@@ -167,6 +168,11 @@ return {
     },
     {
       id = "s6108",
+      dialog = {
+        "You've got to shut down this power station.",
+        "The Oracle predicted it would cause the end of civilisation!",
+        "I'll go and talk to Nurmof, then.",
+      },
       highlights = {
         { id = 22158, coords = { 2995, 3450, 0 }, kind = "npc", name = "Drorkar" },
       },
@@ -183,6 +189,7 @@ return {
     },
     {
       id = "s6110",
+      dialog = { "You've got to shut down the power station!", "What was this other power source?", "Goodbye." },
       highlights = {
         { id = 30853, coords = { 2996, 9844, 0 }, kind = "npc", name = "Nurmof" },
         { coords = { 3017, 3450, 0 }, kind = "tile" },
@@ -192,6 +199,7 @@ return {
     },
     {
       id = "s6111",
+      dialog = { "Nurmof says you made plans for an alternative power station." },
       highlights = {
         { id = 7724, coords = { 3048, 3505, 0 }, kind = "npc", name = "Brother Bordiss" },
       },
@@ -217,6 +225,7 @@ return {
     },
     {
       id = "s6114",
+      dialog = { "You've got to shut down the power station.", "I have the plans to the alternative power station here." },
       highlights = {
         { id = 30853, coords = { 2996, 9844, 0 }, kind = "npc", name = "Nurmof" },
       },

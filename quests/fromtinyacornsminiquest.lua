@@ -27,6 +27,7 @@ return {
   steps = {
     {
       id = "s11830",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 11274, coords = { 4759, 5903, 0 }, kind = "npc", name = "Darren Lightfinger" },
       },
@@ -43,6 +44,7 @@ return {
     },
     {
       id = "s11832",
+      dialog = { "Who's the dwarf over there?", "Do you know what he's working on?" },
       highlights = {
         { id = 11269, coords = { 3213, 3425, 0 }, kind = "npc", name = "Market guard" },
       },

@@ -48,6 +48,7 @@ return {
     { id = "s11781", text = "Travel to Waiko.", trackerValue = 0 },
     {
       id = "s11782",
+      dialog = { "Damage Control miniquest.", "[Accept Quest]" },
       text = "Talk to Bosun Higgs who is next to your ship (if you have just completed the Harbinger miniquest you may need to relog for the chat option to show up). (Chat 1-OK)",
       trackerValue = 1,
     },
@@ -56,7 +57,7 @@ return {
       text = "Talk to Rosie (supplies) in the Waiko marketplace for a ship repair kit in exchange for 2,500 chimes.",
       trackerValue = 2,
     },
-    { id = "s11784", text = "Talk to Bosun Higgs to set sail. (Chat 1)", trackerValue = 3 },
+    { id = "s11784", dialog = { "Damage Control miniquest." }, text = "Talk to Bosun Higgs to set sail. (Chat 1)", trackerValue = 3 },
     { id = "s11785", text = "Cannon parts", trackerValue = 4 },
     {
       id = "s11786",
@@ -68,7 +69,7 @@ return {
       text = "Take the Goshima note on the wooden pillar next to the gate entrance.",
       trackerValue = 6,
     },
-    { id = "s11788", text = "Talk to Bosun Higgs. (Chat 1)", trackerValue = 7 },
+    { id = "s11788", dialog = { "Damage Control miniquest." }, text = "Talk to Bosun Higgs. (Chat 1)", trackerValue = 7 },
     { id = "s11789", text = "Miniquest Complete!", trackerValue = 8 },
   },
   spec = "1.0",

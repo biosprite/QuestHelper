@@ -20,7 +20,7 @@ return {
   steps = {
     {
       id = "s3718",
-      dialog = { "I'm listening...", "What do you need?", "Accept Quest", "Let's get the disguises.", "I'm on it." },
+      dialog = { "I'm listening...", "What do you need?", "[Accept Quest]", "Let's get the disguises.", "I'm on it." },
       highlights = {
         { id = 29754, coords = { 3089, 3510, 1 }, kind = "npc", name = "Caelyn Kadaan" },
       },
@@ -67,7 +67,6 @@ return {
     },
     {
       id = "s3723",
-      dialog = { "Any option" },
       highlights = {
         { id = 27540, coords = { 3254, 3446, 1 }, kind = "npc", name = "Curator Haig Halen" },
       },
@@ -99,7 +98,6 @@ return {
     },
     {
       id = "s3727",
-      dialog = { "Any option" },
       highlights = {
         { coords = { 3255, 3452, 0 }, kind = "tile" },
         { coords = { 3265, 3452, 0 }, kind = "tile" },
@@ -216,7 +214,6 @@ return {
     },
     {
       id = "s3740",
-      dialog = { "Any option" },
       highlights = {
         { coords = { 1758, 4940, 0 }, kind = "tile" },
       },
@@ -231,7 +228,6 @@ return {
     },
     {
       id = "s3742",
-      dialog = { "Any option" },
       highlights = {
         { id = 29754, coords = { 3089, 3510, 0 }, kind = "npc", name = "Caelyn Kadaan" },
       },

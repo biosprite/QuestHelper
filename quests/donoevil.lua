@@ -95,7 +95,7 @@ return {
     },
     {
       id = "s2338",
-      dialog = { "Talk about Do No Evil.", "Where are you going with this?", "Accept Quest" },
+      dialog = { "Talk about Do No Evil.", "Where are you going with this?", "[Accept Quest]" },
       highlights = {
         { id = 13171, coords = { 1491, 4815, 0 }, kind = "npc", name = "Senliten" },
       },
@@ -136,7 +136,7 @@ return {
     },
     {
       id = "s2341",
-      dialog = { "Talk about Do No Evil." },
+      dialog = { "Talk about Do No Evil.", "I'm trying to take some of our kind back to the desert.", "Admit to being a human." },
       highlights = {
         { id = 13171, coords = { 1491, 4815, 0 }, kind = "npc", name = "Senliten" },
       },
@@ -650,7 +650,7 @@ return {
     },
     {
       id = "s2380",
-      dialog = { "Talk about Do No Evil.", "Any option" },
+      dialog = { "Talk about Do No Evil." },
       text = "Speak to Senliten. (Chat 2-~)",
       trackerValue = 43,
     },

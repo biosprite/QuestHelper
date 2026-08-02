@@ -50,7 +50,7 @@ return {
     },
     {
       id = "s7748",
-      dialog = { "Some Like It Cold Quest", "Accept Quest" },
+      dialog = { "Some Like It Cold Quest", "[Accept Quest]" },
       highlights = {
         { id = 15675, coords = { 2614, 3259, 0 }, kind = "npc", name = "Chuck" },
       },

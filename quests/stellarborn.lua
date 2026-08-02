@@ -47,7 +47,7 @@ return {
   steps = {
     {
       id = "s7951",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { coords = { 2287, 3690, 0 }, kind = "tile" },
         { coords = { 2287, 3689, 0 }, kind = "tile" },
@@ -76,7 +76,7 @@ return {
     },
     {
       id = "s7953",
-      dialog = { "Talk about 'Stellar Born'.", "Any option", "Any option" },
+      dialog = { "Talk about 'Stellar Born'." },
       highlights = {
         { id = 32316, coords = { 3103, 3143, 2 }, kind = "npc", name = "Wizard Rosalina" },
       },
@@ -160,7 +160,6 @@ return {
     },
     {
       id = "s7962",
-      dialog = { "Any option" },
       highlights = {
         { id = 32316, coords = { 4896, 5493, 0 }, kind = "npc", name = "Wizard Rosalina" },
         { coords = { 4889, 5492, 0 }, kind = "tile" },

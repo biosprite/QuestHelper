@@ -31,7 +31,7 @@ return {
   steps = {
     {
       id = "s11438",
-      dialog = { "Yes", "Yes, tell me a story." },
+      dialog = { "Forgot what he says here", "Tell me a story" },
       info = {
         "If you haven't already, find a collection of swords while raiding the 12-17 abandoned floors of Daemonheim, and recover memory of them.",
         "You need to bank everything, including the ring of kinship.",

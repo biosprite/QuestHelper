@@ -103,7 +103,6 @@ return {
     },
     {
       id = "s5836",
-      dialog = { "[Any option]" },
       highlights = {
         { id = 23808, coords = { 3777, 9020, 0 }, kind = "npc", name = "Relomia, Emissary of Sliske" },
       },

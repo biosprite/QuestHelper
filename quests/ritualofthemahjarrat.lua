@@ -71,13 +71,15 @@ return {
   steps = {
     {
       id = "s6814",
+      dialog = { "Ritual of the Mahjarrat.", "[Accept Quest]" },
       info = { "If you haven't completed Quiet Before the Swarm then (Chat 1-3-OK)" },
       text = "Talk to Sir Tiffy Cashien in Falador Park about the Ritual of the Mahjarrat. (Chat 2-3-OK)",
       trackerValue = 0,
     },
-    { id = "s6815", text = "Accept the teleport. (Chat 1-1)", trackerValue = 1 },
+    { id = "s6815", dialog = { "I'll get right on it.", "Yes." }, text = "Accept the teleport. (Chat 1-1)", trackerValue = 1 },
     {
       id = "s6816",
+      dialog = { "Yes." },
       text = "Talk to Sir Tendeth in the southern pub on Mos Le'Harmless. (Chat 1)",
       trackerValue = 2,
     },
@@ -116,11 +118,22 @@ return {
     { id = "s6822", text = "After the cutscene, report back to Sir Tiffy.", trackerValue = 8 },
     {
       id = "s6823",
+      dialog = { "Ritual of the Mahjarrat.", "I think they were dragonkin.", "Ritual of the Mahjarrat.", "I think they were dragonkin." },
       info = { "If you have completed Quiet before the Swarm then (Chat 2-3)" },
       text = "Talk to Sir Tiffy and explain the situation to him. (Chat 1-3)",
       trackerValue = 9,
     },
-    { id = "s6824", text = "Talk to Lady Table or Sir Tiffy.(Chat 1-2-1-3)", trackerValue = 10 },
+    {
+      id = "s6824",
+      dialog = {
+        "I think I understand the reincarnation bit.",
+        "He's reincarnated as a cat.",
+        "I think I understand the stonetoucher part.",
+        "I think it's me.",
+      },
+      text = "Talk to Lady Table or Sir Tiffy.(Chat 1-2-1-3)",
+      trackerValue = 10,
+    },
     { id = "s6825", text = "Use the Catspeak Amulet to find Bob.", trackerValue = 11 },
     { id = "s6826", text = "Once found, ask him for his collar.", trackerValue = 12 },
     { id = "s6827", text = "Study Bob's collar — the back, too!", trackerValue = 13 },
@@ -232,17 +245,25 @@ return {
     },
     {
       id = "s6859",
+      dialog = { "Ritual of the Mahjarrat." },
       info = { "If you have completed Quiet before the Swarm then (Chat 2)" },
       text = "Read the message, then take it to Sir Tiffy. (Chat 1)",
       trackerValue = 45,
     },
     {
       id = "s6860",
+      dialog = {
+        "So, instead, you'd risk all our lives?",
+        "I can't think of another way.",
+        "Yes, we'll have to be careful.",
+        "I will risk my own life to negotiate.",
+      },
       text = "Go to the White Knights' Castle and talk to either Idria, Thaerisk Cemphier, or Akrisae. (Chat 3-1-2-3)",
       trackerValue = 46,
     },
     {
       id = "s6861",
+      dialog = { "Ritual of the Mahjarrat." },
       text = "Go to the north-eastern Varrock Dig Site winch, climb down and talk to Azzanadra. Ask him about the quest. (Chat 1)",
       trackerValue = 47,
     },
@@ -328,7 +349,12 @@ return {
       text = "Exit the fortress and head to the south-eastern part of the ritual site.",
       trackerValue = 62,
     },
-    { id = "s6877", text = "Talk to Movario. (Chat 1-1)", trackerValue = 63 },
+    {
+      id = "s6877",
+      dialog = { "So, you're still working for Lucien?", "What are you doing up here?" },
+      text = "Talk to Movario. (Chat 1-1)",
+      trackerValue = 63,
+    },
     {
       id = "s6878",
       text = "With the ring of visibility equipped, run west from Movario along southern wall of the site to find a shadow pedestal.",
@@ -451,6 +477,7 @@ return {
     { id = "s6900", text = "Watch the last cutscene.", trackerValue = 86 },
     {
       id = "s6901",
+      dialog = { "Ritual of the Mahjarrat." },
       info = { "If Quiet before the Swarm isn't completed (Chat 1)." },
       text = "Talk to Sir Tiffy. (Chat 2)",
       trackerValue = 87,

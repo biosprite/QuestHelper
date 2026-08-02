@@ -41,6 +41,7 @@ return {
   steps = {
     {
       id = "s1965",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 29864, coords = { 2891, 3567, 1 }, kind = "npc", name = "Seren" },
       },
@@ -49,6 +50,7 @@ return {
     },
     {
       id = "s1966",
+      dialog = { "Do you have anywhere we could plant the garden?" },
       highlights = {
         { id = 27676, coords = { 2897, 3572, 1 }, kind = "npc", name = "Osman" },
       },
@@ -57,6 +59,7 @@ return {
     },
     {
       id = "s1967",
+      dialog = { "Do you have a workforce to plant it?" },
       highlights = {
         { id = 29769, coords = { 2893, 3570, 1 }, kind = "npc", name = "Sir Amik Varze" },
       },
@@ -65,6 +68,7 @@ return {
     },
     {
       id = "s1968",
+      dialog = { "Desperate Times", "Do you have any seeds we could use?", "Yes" },
       highlights = {
         { id = 23746, coords = { 2889, 3570, 1 }, kind = "npc", name = "Azzanadra" },
       },
@@ -73,6 +77,7 @@ return {
     },
     {
       id = "s1969",
+      dialog = { "Do you have anywhere we could plant the garden?", "Change to Morytania.", "Yes." },
       highlights = {
         { id = 27675, coords = { 2899, 3570, 1 }, kind = "npc", name = "Vanescula Drakan" },
       },
@@ -81,6 +86,7 @@ return {
     },
     {
       id = "s1970",
+      dialog = { "Do you have anywhere we could plant the garden?", "Change to Feldip.", "Yes" },
       highlights = {
         { id = 28447, coords = { 2890, 3561, 1 }, kind = "npc", name = "Zarador" },
       },
@@ -123,6 +129,7 @@ return {
     { id = "s1975", text = "Talk to Kerapac again.", trackerValue = 10 },
     {
       id = "s1976",
+      dialog = { "Yes" },
       info = { "fairy ring ALS", "Seers' Village lodestone and go west around the fence" },
       text = "Go to McGrubor's Wood. Descend into the mysterious hole just south of the house. (Chat 1)",
       trackerValue = 11,
@@ -241,6 +248,7 @@ return {
     { id = "s1990", text = "Step on the exit portal to the west.", trackerValue = 25 },
     {
       id = "s1991",
+      dialog = { "[Use Charos's Necklace.]" },
       highlights = {
         { id = 30122, coords = { 3207, 3496, 0 }, kind = "npc", name = "Reldo" },
       },
@@ -271,7 +279,7 @@ return {
       trackerValue = 29,
     },
     { id = "s1995", text = "Combine the fragments into Sliske's mask.", trackerValue = 30 },
-    { id = "s1996", text = "Wear the mask and kill Guthix. (Chat 1)", trackerValue = 31 },
+    { id = "s1996", dialog = { "Yes - Kill him" }, text = "Wear the mask and kill Guthix. (Chat 1)", trackerValue = 31 },
     {
       id = "s1997",
       text = "Harvest the five memories on Naragi, each memory shows up as a yellow dot on the minimap, and go through the dialogue until the NPCs teleport away.",

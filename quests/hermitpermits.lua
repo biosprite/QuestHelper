@@ -26,7 +26,7 @@ return {
   steps = {
     {
       id = "s24486",
-      dialog = { "HELP NEEDED! Crabs running amok.", "Accept Quest" },
+      dialog = { "HELP NEEDED! Crabs running amok.", "[Accept Quest]" },
       text = "Read the Noticeboard in Wendlewick(lodestone: Wendlewick), just north of the Burnt Lobster Tavern (Pub / Bar). (Chat 4-OK)",
       trackerValue = 0,
     },
@@ -34,7 +34,6 @@ return {
       id = "s24488",
       dialog = {
         "Talk about 'Hermit Permits'.",
-        "Any option",
         "I could try herding them out?",
         "What if I threatened them?",
         "I could just kill them all.",
@@ -55,7 +54,6 @@ return {
     },
     {
       id = "s24496",
-      dialog = { "Any option" },
       text = "Talk to Hermit again. (Chat ~)",
       trackerValue = 9,
     },

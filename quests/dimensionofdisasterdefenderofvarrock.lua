@@ -51,7 +51,7 @@ return {
   steps = {
     {
       id = "s2169",
-      dialog = { "Accept Quest", "Arrav?" },
+      dialog = { "[Accept Quest]", "Arrav?" },
       highlights = {
         { id = 50000, coords = { 3712, 9121, 0 }, kind = "npc", name = "Reldo (Dimension of Disaster)" },
       },

@@ -36,7 +36,7 @@ return {
   steps = {
     {
       id = "s11725",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       text = "Talk to Ichi on the east side of Cyclosis island (if you have just completed the Jed Hunter miniquest you may need to relog for the chat option to show up). (Chat OK)",
       trackerValue = 0,
     },

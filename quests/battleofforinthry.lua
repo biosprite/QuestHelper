@@ -38,7 +38,7 @@ return {
   steps = {
     {
       id = "s498",
-      dialog = { "Talk about 'Battle of Forinthry'.", "Accept Quest", "Yes, I am ready." },
+      dialog = { "Talk about 'Battle of Forinthry'.", "[Accept Quest]", "Yes, I am ready." },
       highlights = {
         { id = 13955, coords = { 3291, 3544, 0 }, kind = "npc", name = "The Raptor" },
       },
@@ -258,7 +258,6 @@ return {
     },
     {
       id = "s17500",
-      dialog = { "Any option" },
       highlights = {
         { id = 14270, coords = { 1948, 1707, 0 }, kind = "npc", name = "Zemouregal" },
       },

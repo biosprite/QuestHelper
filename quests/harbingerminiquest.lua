@@ -21,6 +21,7 @@ return {
   steps = {
     {
       id = "s11743",
+      dialog = { "Harbinger miniquest.", "[Accept Quest]" },
       text = "Speak to Navigator Jemi on Cyclosis (if you have just completed the Eye for an Eye miniquest you may need to relog for the chat option to show up). (Chat 1-OK)",
       trackerValue = 0,
     },

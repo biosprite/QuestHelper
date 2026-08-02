@@ -38,7 +38,7 @@ return {
   steps = {
     {
       id = "s24438",
-      dialog = { "Talk about 'Hearts of Sanguine'", "Accept Quest" },
+      dialog = { "Talk about 'Hearts of Sanguine'.", "[Accept Quest]" },
       highlights = {
         { id = 20510, coords = { 3481, 1573, 0 }, kind = "npc", name = "Adam" },
       },
@@ -47,7 +47,7 @@ return {
     },
     {
       id = "s24439",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 32558, coords = { 3574, 1640, 0 }, kind = "npc", name = "Raz" },
       },
@@ -70,13 +70,13 @@ return {
     },
     {
       id = "s24441",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       text = "After the cutscene, Return and talk to Raz (Chat 1).",
       trackerValue = 3,
     },
     {
       id = "s24442",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 32524, coords = { 3498, 1498, 0 }, kind = "npc", name = "Bartender Gefen" },
       },
@@ -111,7 +111,7 @@ return {
     },
     {
       id = "s24446",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 32578, coords = { 3489, 1502, 0 }, kind = "npc", name = "Jacob" },
       },
@@ -121,7 +121,7 @@ return {
     },
     {
       id = "s24447",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 32524, coords = { 3498, 1498, 0 }, kind = "npc", name = "Bartender Gefen" },
       },
@@ -130,7 +130,7 @@ return {
     },
     {
       id = "s24448",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 20510, coords = { 3481, 1573, 0 }, kind = "npc", name = "Adam" },
       },
@@ -139,7 +139,7 @@ return {
     },
     {
       id = "s24449",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       highlights = {
         { id = 32529, coords = { 3610, 1438, 0 }, kind = "npc", name = "Farmer Rachel" },
       },
@@ -171,7 +171,7 @@ return {
     },
     {
       id = "s24453",
-      dialog = { "Talk about 'Hearts of Sanguine'", "(Continue Quest)" },
+      dialog = { "Talk about 'Hearts of Sanguine'.", "(Continue Quest)" },
       info = { "If you log out or dismiss Anya, you can ask her to follow you again from the cave." },
       text = "Go to the Wendlewick Lighthouse(lodestone: Wendlewick) and talk to Esther upstairs. (Chat 1-2)",
       trackerValue = 15,
@@ -194,7 +194,7 @@ return {
     },
     {
       id = "s24457",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       text = "Return to Esther. (Chat 1)",
       trackerValue = 19,
     },
@@ -260,7 +260,7 @@ return {
     },
     {
       id = "s24469",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       text = "Talk to Esther. (Chat 1)",
       trackerValue = 31,
     },
@@ -315,7 +315,6 @@ return {
     },
     {
       id = "s24481",
-      dialog = { "Any option" },
       info = { "It's recommended to wear melee gear for the next part." },
       text = "Return to the Blighted Cave and talk to Anya outside. (Chat ~)",
       trackerValue = 43,
@@ -338,7 +337,7 @@ return {
     },
     {
       id = "s24485",
-      dialog = { "Talk about 'Hearts of Sanguine'" },
+      dialog = { "Talk about 'Hearts of Sanguine'." },
       text = "Return to Wendlewick (lodestone: Wendlewick) and talk to Adam. (Chat 1)",
       trackerValue = 47,
     },

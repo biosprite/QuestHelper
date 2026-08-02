@@ -36,7 +36,7 @@ return {
   steps = {
     {
       id = "s567",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 13241, coords = { 2131, 6943, 0 }, kind = "npc", name = "Osman" },
       },
@@ -45,7 +45,7 @@ return {
     },
     {
       id = "s568",
-      dialog = { "Talk about 'Beneath Scabaras' Sands'.", "[Any option]" },
+      dialog = { "Talk about 'Beneath Scabaras' Sands'." },
       highlights = {
         { id = 15811, coords = { 3292, 3148, 0 }, kind = "npc", name = "Emir Ali Mirza" },
       },
@@ -217,7 +217,7 @@ return {
     },
     {
       id = "s586",
-      dialog = { "Yes" },
+      dialog = { "Yes." },
       highlights = {
         { id = 13241, coords = { 2131, 6943, 0 }, kind = "npc", name = "Osman" },
       },
@@ -277,7 +277,7 @@ return {
     },
     {
       id = "s589",
-      dialog = { "Yes" },
+      dialog = { "Head directly to the Pharaoh Queen." },
       highlights = {
         { coords = { 3315, 2992, 0 }, kind = "tile" },
       },
@@ -349,7 +349,6 @@ return {
     },
     {
       id = "s596",
-      dialog = { "[Any option]" },
       text = "Following the cutscene, continue through the dialogue (Chat ~)",
       trackerValue = 29,
     },
@@ -405,7 +404,6 @@ return {
     },
     {
       id = "s600",
-      dialog = { "[Any option]" },
       highlights = {
         {
           id = 31585,

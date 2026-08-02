@@ -34,7 +34,7 @@ return {
   steps = {
     {
       id = "s13817",
-      dialog = { "Start 'Princess and the Pauper'.", "Accept Quest" },
+      dialog = { "Start 'Princess and the Pauper'.", "[Accept Quest]" },
       highlights = {
         { id = 30702, coords = { 3315, 3568, 0 }, kind = "npc", name = "Rodney" },
       },
@@ -110,6 +110,7 @@ return {
     },
     {
       id = "s13827",
+      dialog = { "The juiciest redberries." },
       highlights = {
         { coords = { 3276, 3370, 0 }, kind = "tile" },
       },
@@ -119,6 +120,7 @@ return {
     },
     {
       id = "s13828",
+      dialog = { "Ask about the 'secret ingredient leaves'." },
       highlights = {
         { id = 29765, coords = { 3149, 3410, 0 }, kind = "npc", name = "Gertrude" },
       },
@@ -128,6 +130,7 @@ return {
     },
     {
       id = "s13829",
+      dialog = { "Smoked salmon." },
       highlights = {
         { coords = { 3155, 3410, 0 }, kind = "tile" },
         { coords = { 3156, 3410, 0 }, kind = "tile" },
@@ -169,7 +172,7 @@ return {
     },
     {
       id = "s13835",
-      dialog = { "Continue 'Princess and the Pauper'" },
+      dialog = { "Continue 'Princess and the Pauper'." },
       highlights = {
         { coords = { 3280, 3489, 0 }, kind = "tile" },
       },
@@ -215,7 +218,6 @@ return {
     },
     {
       id = "s24102",
-      dialog = { "Any option" },
       text = "Choose a name for the dog to finish the quest. (Chat ~)",
       trackerValue = 23,
     },

@@ -52,7 +52,7 @@ return {
   steps = {
     {
       id = "s429",
-      dialog = { "So... who are you?", "Do you need any help?", "Accept Quest" },
+      dialog = { "So... who are you?", "Do you need any help?", "[Accept Quest]" },
       highlights = {
         { id = 845, coords = { 2634, 3311, 0 }, kind = "npc", name = "Horacio" },
       },

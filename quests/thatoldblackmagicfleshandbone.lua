@@ -30,6 +30,7 @@ return {
     },
     {
       id = "s8236",
+      dialog = { "Yes.", "Yes." },
       text = "With 360 flesh runes and 520 bone runes, speak to the Former Master Crafter, north of the city taskmaster. (Chat 1-1)",
       trackerValue = 1,
     },

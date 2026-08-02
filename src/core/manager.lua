@@ -62,6 +62,22 @@ function Manager:new()
 
   FreeInvSlot.setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
 
+  -- ground stacks for ItemRequirement:addTile. ObjStackList only reports the loaded scene, so
+  -- out of range this answers nil and the requirement stays indeterminate rather than false
+  ItemReq.setGroundProvider(function(objId, coord)
+    if type(ObjStackList) ~= "table" or coord == nil then return nil end
+    local ok, found = pcall(ObjStackList.ByConfigID, objId)
+    if not ok or type(found) ~= "table" then return nil end
+    local n = 0
+    for _, e in ipairs(found) do
+      if e.isValid then
+        local c = e.coordGrid
+        if c and c.x == coord.x and c.z == coord.z and c.level == coord.level then n = n + 1 end
+      end
+    end
+    return n
+  end)
+
   m.debug = false
 
   return m

@@ -55,7 +55,7 @@ return {
   steps = {
     {
       id = "s1198",
-      dialog = { "Accept Quest", "Yes" },
+      dialog = { "[Accept Quest]", "Yes" },
       highlights = {
         { id = 29761, coords = { 3372, 2877, 0 }, kind = "npc", name = "Ariane" },
       },
@@ -78,19 +78,16 @@ return {
     },
     {
       id = "s1200",
-      dialog = { "Any option" },
       text = "Talk to Azzanadra, after which a cutscene will play. (Chat ~)",
       trackerValue = 2,
     },
     {
       id = "s1201",
-      dialog = { "Any option" },
       text = "Talk to Charos and Ariane. (Chat ~)",
       trackerValue = 3,
     },
     {
       id = "s1202",
-      dialog = { "Any option" },
       highlights = {
         { id = 27815, coords = { 3332, 3378, 1 }, kind = "npc", name = "Dr Nabanik" },
       },
@@ -309,7 +306,7 @@ return {
     { id = "s1232", text = "Kill the Blood Warden.", trackerValue = 34 },
     { id = "s1233", text = "Take the ward from the pedestal.", trackerValue = 35 },
     { id = "s1234", text = "Activate the blood bottle near the door to exit.", trackerValue = 36 },
-    { id = "s1235", text = "Talk to Azzanadra with the ward. (Chat 1)", trackerValue = 37 },
+    { id = "s1235", dialog = { "Yes." }, text = "Talk to Azzanadra with the ward. (Chat 1)", trackerValue = 37 },
     {
       id = "s1236",
       dialog = { "Yes." },
@@ -319,6 +316,7 @@ return {
     { id = "s1237", text = "Take the ice ward from the pedestal.", trackerValue = 39 },
     {
       id = "s1238",
+      dialog = { "Yes." },
       text = "Go back to the cathedral and talk to Azzanadra with the ward. (Chat 1)",
       trackerValue = 40,
     },
@@ -357,6 +355,7 @@ return {
     },
     {
       id = "s1244",
+      dialog = { "Yes." },
       info = { "Using a powerburst of acceleration will make this easier." },
       text = "Return to Azzanadra as fast as possible. Talk to Azzanadra with the ward. (Chat 1)",
       trackerValue = 46,
@@ -393,7 +392,7 @@ return {
       text = "Return to the first building and take the ward from the pedestal.",
       trackerValue = 53,
     },
-    { id = "s22822", text = "Talk to Azzanadra with the ward. (Chat 1)", trackerValue = 54 },
+    { id = "s22822", dialog = { "Yes." }, text = "Talk to Azzanadra with the ward. (Chat 1)", trackerValue = 54 },
     { id = "s22823", text = "Talk to Azzanadra and complete the dialogue.", trackerValue = 55 },
     { id = "s22824", text = "Quest complete!", trackerValue = 56 },
   },

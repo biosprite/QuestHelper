@@ -57,7 +57,7 @@ return {
     },
     {
       id = "s11269",
-      dialog = { "I have a rather sandy problem that I'd like to palm off on you", "Accept Quest" },
+      dialog = { "I have a rather sandy problem that I'd like to palm off on you", "[Accept Quest]" },
       highlights = {
         { id = 14745, coords = { 2597, 3087, 0 }, kind = "npc", name = "Zavistic Rarve" },
       },

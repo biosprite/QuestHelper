@@ -105,16 +105,21 @@ return {
       text = "Return to the ritual site. (If you have not completed Ritual of the Mahjarrat, then return to Kharsai at the quest starting point to teleport back.)",
       trackerValue = 8,
     },
-    { id = "s1142", text = "Continue Azzanadra's dialogue. (Chat 1)", trackerValue = 9 },
-    { id = "s1143", text = "Talk to Perjour. (Chat 3-4)", trackerValue = 10 },
-    { id = "s1144", text = "Talk to Zebub. (Chat 2)", trackerValue = 11 },
+    { id = "s1142", dialog = { "Yes, let's go!" }, text = "Continue Azzanadra's dialogue. (Chat 1)", trackerValue = 9 },
+    { id = "s1143", dialog = { "Could I see that book of yours?", "Goodbye." }, text = "Talk to Perjour. (Chat 3-4)", trackerValue = 10 },
+    { id = "s1144", dialog = { "Say goodbye." }, text = "Talk to Zebub. (Chat 2)", trackerValue = 11 },
     {
       id = "s1145",
       text = "Inspect the broken mouthpiece on the pillar next to Zebub.",
       trackerValue = 12,
     },
-    { id = "s1146", text = "Talk to Duke Sucellus to the north. (Chat 3-4)", trackerValue = 13 },
-    { id = "s1147", text = "Talk to Jhallan. (Chat 2)", trackerValue = 14 },
+    {
+      id = "s1146",
+      dialog = { "What has happened so far?", "Goodbye." },
+      text = "Talk to Duke Sucellus to the north. (Chat 3-4)",
+      trackerValue = 13,
+    },
+    { id = "s1147", dialog = { "Say goodbye." }, text = "Talk to Jhallan. (Chat 2)", trackerValue = 14 },
     {
       id = "s1148",
       text = "Inspect the wall marking on the pillar next to Jhallan.",
@@ -125,14 +130,21 @@ return {
       text = "Inspect the broken enchantment down the first flight of stairs.",
       trackerValue = 16,
     },
-    { id = "s1150", text = "Talk to Pernix. (Chat 2-3-2-2)", trackerValue = 17 },
+    {
+      id = "s1150",
+      dialog = { "An inquisitor was sent for.", "A red pair of horns.", "There is a plot to overthrow Zaros.", "Say goodbye." },
+      text = "Talk to Pernix. (Chat 2-3-2-2)",
+      trackerValue = 17,
+    },
     {
       id = "s1151",
+      dialog = { "Mah.", "Icthlarin.", "A camel.", "Say goodbye." },
       text = "Head down a flight of stairs and talk to Akthanakos. (Chat 3-3-1-2)",
       trackerValue = 18,
     },
     {
       id = "s1152",
+      dialog = { "Use 'Inquisitorial Truth Serem'." },
       text = "Head back up and then down the staircase to the south. Talk to the warpriest. (Chat 1)",
       trackerValue = 19,
     },
@@ -146,7 +158,7 @@ return {
       text = "Inspect the wall marking on the north-eastern pillar. Rotate your camera to face south-east if having trouble seeing the marking.",
       trackerValue = 21,
     },
-    { id = "s1155", text = "Talk to Sliske. (Chat 3-4)", trackerValue = 22 },
+    { id = "s1155", dialog = { "Do you have any suspects?", "Goodbye." }, text = "Talk to Sliske. (Chat 3-4)", trackerValue = 22 },
     { id = "s1156", text = "Talk to Azzanadra. (Chat ~)", trackerValue = 23 },
     { id = "s1157", text = "Talk to the 3 suspects. (Chat ~)", trackerValue = 24 },
     {
@@ -157,6 +169,7 @@ return {
     { id = "s1159", text = "Watch or skip the cutscene. (Chat 1)", trackerValue = 26 },
     {
       id = "s1160",
+      dialog = { "Yes, let's go!" },
       text = "Go through the dialogue at the Ritual marker. (Chat 1)",
       trackerValue = 27,
     },
@@ -167,6 +180,7 @@ return {
     },
     {
       id = "s1162",
+      dialog = { "Children of Mah." },
       text = 'Go to the World Gate, dial Freneskae, and enter it (left click, select "Children of Mah"). (Chat 1)',
       trackerValue = 29,
     },
@@ -178,6 +192,7 @@ return {
     { id = "s1164", text = "Talk to Kharshai.", trackerValue = 31 },
     {
       id = "s1165",
+      dialog = { "Yes." },
       text = "Unequip weapon(s) and jump on the rock. The first deathstone is before the first lava ride. (Chat 1)",
       trackerValue = 32,
     },
@@ -213,6 +228,7 @@ return {
     },
     {
       id = "s1172",
+      dialog = { "Yes." },
       text = "Heal up, un-equip weapon(s), and jump on the rock. The second deathstone is before the second lava ride. (Chat 1)",
       trackerValue = 39,
     },
@@ -223,6 +239,7 @@ return {
     },
     {
       id = "s1174",
+      dialog = { "[Continue...]" },
       text = "Talk to Seren. The third deathstone is to the east of Seren. (Chat ~-2)",
       trackerValue = 41,
     },
@@ -231,7 +248,12 @@ return {
       text = "Enter the cave. The final deathstone is right before meeting with the mahjarrat.",
       trackerValue = 42,
     },
-    { id = "s1176", text = "Go west and talk to Zemouregal. (Chat ~-2-2-2)", trackerValue = 43 },
+    {
+      id = "s1176",
+      dialog = { "[Continue...]", "[Continue...]", "Stay silent." },
+      text = "Go west and talk to Zemouregal. (Chat ~-2-2-2)",
+      trackerValue = 43,
+    },
     { id = "s1177", text = "Watch or skip the cutscene.", trackerValue = 44 },
     {
       id = "s1178",
@@ -240,6 +262,7 @@ return {
     },
     {
       id = "s1179",
+      dialog = { "Yes." },
       text = "Go up the northern path and talk to Seren at the end. (Chat 1)",
       trackerValue = 46,
     },
@@ -280,13 +303,14 @@ return {
       text = "Investigate the core and intercept the shadows as before. Three orbs will be given this time. If you're having issues completing this round, after three failed attempts, there will be an option for easy mode.",
       trackerValue = 59,
     },
-    { id = "s1193", text = "Talk to Seren. (Chat 2)", trackerValue = 60 },
+    { id = "s1193", dialog = { "[Continue...]" }, text = "Talk to Seren. (Chat 2)", trackerValue = 60 },
     {
       id = "s1194",
+      dialog = { "[Continue...]" },
       text = "Go down the path and talk to Seren at the ritual site. (Chat 2)",
       trackerValue = 61,
     },
-    { id = "s1195", text = "Go back up the path and talk to Zaros. (Chat 2)", trackerValue = 62 },
+    { id = "s1195", dialog = { "[Continue...]" }, text = "Go back up the path and talk to Zaros. (Chat 2)", trackerValue = 62 },
     { id = "s1196", text = "Quest complete!", trackerValue = 63 },
   },
   spec = "1.0",

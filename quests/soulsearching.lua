@@ -65,7 +65,7 @@ return {
     },
     {
       id = "s7517",
-      dialog = { "Quests.", "[Varies] Soul Searching.", "Yes." },
+      dialog = { "Quests.", "Soul Searching.", "Yes." },
       highlights = {
         { id = 2713, coords = { 1034, 1763, 0 }, kind = "npc", name = "Malignius Mortifer" },
       },

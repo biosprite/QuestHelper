@@ -38,6 +38,16 @@ return {
   steps = {
     {
       id = "s1116",
+      dialog = {
+        "Do you have any quests for me?",
+        "Of course, discrete is my middle name!",
+        "[Accept Quest]",
+        "Cool story, can we get on with this?",
+        "Sounds tasty!",
+        "Consider myself braced.",
+        "Pull yourself together!",
+        "Would you like me to get some more for you?",
+      },
       highlights = {
         { id = 847, coords = { 3142, 3446, 0 }, kind = "npc", name = "Head chef" },
       },
@@ -57,6 +67,7 @@ return {
     },
     {
       id = "s1118",
+      dialog = { "Sure, what do I need?" },
       highlights = {
         { id = 7739, coords = { 3037, 3366, 0 }, kind = "npc", name = "Phil" },
         { id = 8948, coords = { 3039, 3366, 0 }, kind = "npc", name = "Delphie" },
@@ -92,6 +103,7 @@ return {
     },
     {
       id = "s1122",
+      dialog = { "Talk about 'Chef's Assistant'." },
       highlights = {
         { id = 847, coords = { 3142, 3446, 0 }, kind = "npc", name = "Head chef" },
       },
@@ -110,6 +122,7 @@ return {
     },
     {
       id = "s1124",
+      dialog = { "Talk about 'Chef's Assistant'.", "Sorry Chef." },
       highlights = {
         { id = 847, coords = { 3142, 3446, 0 }, kind = "npc", name = "Head chef" },
       },
@@ -119,6 +132,7 @@ return {
     { id = "s1125", text = "Click the cake tin to create cheesecake.", trackerValue = 9 },
     {
       id = "s1126",
+      dialog = { "Talk about 'Chef's Assistant'." },
       highlights = {
         { id = 847, coords = { 3142, 3446, 0 }, kind = "npc", name = "Head chef" },
       },
@@ -128,6 +142,7 @@ return {
     { id = "s1127", text = "Items needed:", trackerValue = 11 },
     {
       id = "s1128",
+      dialog = { "The Head Chef asked me to bring you this to try." },
       highlights = {
         { id = 14881, coords = { 2895, 3442, 0 }, kind = "npc", name = "Mess Sergeant Ramsey" },
       },
@@ -136,6 +151,7 @@ return {
     },
     {
       id = "s1129",
+      dialog = { "Yes" },
       highlights = {
         { id = 11305, coords = { 3209, 3215, 0 }, kind = "npc", name = "Cook (Lumbridge)" },
       },
@@ -144,6 +160,7 @@ return {
     },
     {
       id = "s1130",
+      dialog = { "The Head Chef asked me to bring you this to try." },
       highlights = {
         { id = 11305, coords = { 3284, 3490, 0 }, kind = "npc", name = "Cook (Jolly Boar Inn)" },
       },
@@ -152,6 +169,7 @@ return {
     },
     {
       id = "s1131",
+      dialog = { "Talk about 'Chef's Assistant'." },
       highlights = {
         { id = 847, coords = { 3142, 3446, 0 }, kind = "npc", name = "Head chef" },
       },

@@ -11,6 +11,7 @@ local unpack = table.unpack
 ---@field tooltip string?
 ---@field name string?
 ---@field checkBank boolean?
+---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
 ---@field displayItemId boolean?
 ---@field private _noAggregate boolean?
@@ -23,6 +24,11 @@ local inventoryProvider = function(_objId) return nil end
 function ItemRequirement.setInventoryProvider(fn) inventoryProvider = fn end
 
 function ItemRequirement.getInventoryProvider() return inventoryProvider end
+
+-- how many of an obj are lying on a given tile, nil when the scene cannot answer
+local groundProvider = function(_objId, _coord) return nil end
+
+function ItemRequirement.setGroundProvider(fn) groundProvider = fn end
 
 ---@generic T
 ---@param self T
@@ -62,6 +68,24 @@ end
 
 function ItemRequirement:alsoCheckBank(v)
   self.checkBank = (v ~= false)
+  return self
+end
+
+-- Count the item where it lies as well as where it is carried, the same "also look here" idea
+-- as alsoCheckBank. Quests use it for the ground spawn a step sends you to, so the step is
+-- satisfied whether the item is still on the floor or already picked up.
+---@param coord CoordGrid
+function ItemRequirement:addTile(coord)
+  if coord == nil then return self end
+  self.tiles = self.tiles or {}
+  self.tiles[#self.tiles + 1] = coord
+  return self
+end
+
+function ItemRequirement:addTiles(...)
+  for _, c in ipairs({ ... }) do
+    self:addTile(c)
+  end
   return self
 end
 function ItemRequirement:setHighlightInInventory(v)
@@ -153,6 +177,13 @@ function ItemRequirement:totalCount()
       if c ~= nil then
         anyKnown = true
         total = total + c
+      end
+      for _, coord in ipairs(self.tiles or {}) do
+        local g = groundProvider(id, coord)
+        if g ~= nil then
+          anyKnown = true
+          total = total + g
+        end
       end
     end
   end

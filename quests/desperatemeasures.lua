@@ -40,6 +40,7 @@ return {
   steps = {
     {
       id = "s1898",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 29864, coords = { 2891, 3567, 1 }, kind = "npc", name = "Seren" },
       },
@@ -48,6 +49,7 @@ return {
     },
     {
       id = "s1899",
+      dialog = { "Anachronia.", "Ask about Desperate Measures." },
       highlights = {
         { id = 30734, coords = { 5467, 2338, 0 }, kind = "npc", name = "Mr Mordaut" },
       },
@@ -65,6 +67,7 @@ return {
     },
     {
       id = "s1901",
+      dialog = { "Yes." },
       highlights = {
         { id = 9713, coords = { 5416, 2395, 0 }, kind = "npc", name = "Thok of Daemonheim" },
         { id = 29760, coords = { 5418, 2396, 0 }, kind = "npc", name = "Charos" },
@@ -139,6 +142,7 @@ return {
     },
     {
       id = "s1912",
+      dialog = { "[Leave]" },
       highlights = {
         { id = 29752, coords = { 5197, 2373, 0 }, kind = "npc", name = "Hannibus" },
       },
@@ -159,9 +163,10 @@ return {
       text = "Enter the door next to Hannibus using the dragonkin device you restored earlier.",
       trackerValue = 16,
     },
-    { id = "s1915", text = "Talk with Hannibus inside. (Chat 1)", trackerValue = 17 },
+    { id = "s1915", dialog = { "Yes." }, text = "Talk with Hannibus inside. (Chat 1)", trackerValue = 17 },
     {
       id = "s1916",
+      dialog = { "Yes." },
       text = "Speak with Hannibus again (Chat 1) to start a memory.",
       trackerValue = 18,
     },
@@ -174,7 +179,7 @@ return {
       text = "Wait until you see '*You see the dragonkin enter some symbols into the pylon interface. Perhaps you should take a closer look*' in the chat. Then, click on the pylon in the south-east corner.",
       trackerValue = 19,
     },
-    { id = "s1918", text = "Talk with Hannibus to exit the dream. (Chat 2-1)", trackerValue = 20 },
+    { id = "s1918", dialog = { "No.", "Yes." }, text = "Talk with Hannibus to exit the dream. (Chat 2-1)", trackerValue = 20 },
     {
       id = "s1919",
       info = {
@@ -212,6 +217,7 @@ return {
     },
     {
       id = "s1924",
+      dialog = { "Yes." },
       info = {
         "If the room is empty it means you actually do not have the right code, even if you cannot change it.",
         "Hannibus should also be now standing in front of the door (he wasn't before)",
@@ -221,6 +227,7 @@ return {
     },
     {
       id = "s1925",
+      dialog = { "Yes." },
       text = "Speak with Hannibus, east next to a water pool to start a shared memory. (Chat 1)",
       trackerValue = 27,
     },
@@ -270,6 +277,7 @@ return {
     },
     {
       id = "s1931",
+      dialog = { "Yes." },
       highlights = {
         { id = 29864, coords = { 3372, 2886, 0 }, kind = "npc", name = "Seren" },
       },
@@ -283,13 +291,20 @@ return {
     },
     {
       id = "s1932",
+      dialog = { "[Ask about Kerapac.]", "Can you intervene?", "Why not?", "Point out her power." },
       info = { "If you insult Jas you will immediately die" },
       text = "Speak to Jas about Kerapac. (Chat 1-2-1-1)",
       trackerValue = 34,
     },
-    { id = "s1933", text = "Speak to Jas about the Needle. (Chat 5-2-2)", trackerValue = 35 },
+    {
+      id = "s1933",
+      dialog = { "[Ask about something else.]", "[Ask about the Needle.]", "Can it be stopped?" },
+      text = "Speak to Jas about the Needle. (Chat 5-2-2)",
+      trackerValue = 35,
+    },
     {
       id = "s1934",
+      dialog = { "[Ask about something else.]", "Can you help?" },
       info = { "The Eye of Jas should be in your inventory." },
       text = "Ask for Jas' help (Chat 4-1) then exit the dialogue (Chat 2-5).",
       trackerValue = 36,
@@ -312,6 +327,7 @@ return {
     },
     {
       id = "s1937",
+      dialog = { "I'm ready." },
       highlights = {
         { id = 9713, coords = { 5430, 2342, 0 }, kind = "npc", name = "Thok of Daemonheim" },
       },

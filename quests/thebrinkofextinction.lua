@@ -43,12 +43,14 @@ return {
   steps = {
     {
       id = "s8348",
+      dialog = { "[Accept Quest]" },
       text = "Items needed: 4 free inventory spaces--- Speak to TzHaar-Mej-Ak or TzHaar-Mej-Jeh in the main plaza of TzHaar City. (Chat OK)",
       trackerValue = 0,
     },
     { id = "s8349", text = "Run east through the arch. A cutscene will begin.", trackerValue = 1 },
     {
       id = "s8350",
+      dialog = { "I require TokKul.", "That's the TokKul I'm looking for!" },
       text = "Run north-east to the Birthing Pool and speak to TzHaar-Mej-Het. (Chat 4-1)",
       trackerValue = 2,
     },
@@ -69,6 +71,7 @@ return {
     },
     {
       id = "s8354",
+      dialog = { "Goodbye." },
       text = "Speak to TzHaar-Mej-Ak or TzHaar-Mej-Jeh again. (Chat 5)",
       trackerValue = 6,
     },
@@ -100,16 +103,22 @@ return {
     },
     {
       id = "s8361",
+      dialog = { "'The Brink of Extinction'." },
       text = "Enter the Fight Kiln entrance east of Main Plaza. (Chat 1)",
       trackerValue = 13,
     },
-    { id = "s8362", text = "A cutscene plays. (Chat 1)", trackerValue = 14 },
+    {
+      id = "s8362",
+      dialog = { "We have to take the risk. Reforge the Ga'al in the Kiln." },
+      text = "A cutscene plays. (Chat 1)",
+      trackerValue = 14,
+    },
     {
       id = "s8363",
       text = "Run to the easternmost part of TzHaar City, where a cave entrance is. (The entrance is not clickable until after you interact with the orb, cave entrance is indicated on your map.)",
       trackerValue = 15,
     },
-    { id = "s8364", text = "Activate the Communication orb. (Chat 1)", trackerValue = 16 },
+    { id = "s8364", dialog = { "TokKul of TzHaar-Mej-Gek." }, text = "Activate the Communication orb. (Chat 1)", trackerValue = 16 },
     { id = "s8365", text = "Enter the cave.", trackerValue = 17 },
     {
       id = "s8366",
@@ -246,14 +255,14 @@ return {
     { id = "s8410", text = "Rotate the eastern valve.", trackerValue = 62 },
     { id = "s8411", text = "Kill TokHaar-Hok.", trackerValue = 63 },
     { id = "s8412", text = "Talk to TokHaar-Hok.", trackerValue = 64 },
-    { id = "s8413", text = "Talk to Ga'al-Xox. (Chat 5)", trackerValue = 65 },
+    { id = "s8413", dialog = { "Farewell." }, text = "Talk to Ga'al-Xox. (Chat 5)", trackerValue = 65 },
     {
       id = "s8414",
       text = "Return to the main plaza in the city through the north door and talk to TzHaar-Mej-Jeh.",
       trackerValue = 66,
     },
-    { id = "s8415", text = "Go back to the Fight Kiln entrance. (Chat 1)", trackerValue = 67 },
-    { id = "s8416", text = "A cutscene ensues. (Chat 1-~)", trackerValue = 68 },
+    { id = "s8415", dialog = { "'The Brink of Extinction'" }, text = "Go back to the Fight Kiln entrance. (Chat 1)", trackerValue = 67 },
+    { id = "s8416", dialog = { "I can't wait to battle the TokHaar." }, text = "A cutscene ensues. (Chat 1-~)", trackerValue = 68 },
     { id = "s8417", text = "Quest complete!", trackerValue = 69 },
   },
   spec = "1.0",

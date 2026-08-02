@@ -45,7 +45,7 @@ return {
     other = { "2,500 Constitution XP", "2,500 Slayer XP", "500 Crafting XP", "500 Firemaking XP", "1,500 Prayer XP" },
   },
   steps = {
-    { id = "s3262", text = "Talk to the Odd Old Man in Silvarea. (Chat OK)", trackerValue = 0 },
+    { id = "s3262", dialog = { "[Accept Quest]" }, text = "Talk to the Odd Old Man in Silvarea. (Chat OK)", trackerValue = 0 },
     {
       id = "s3263",
       text = "Make your way to Fremennik Province (lodestone: Fremennik Province).",

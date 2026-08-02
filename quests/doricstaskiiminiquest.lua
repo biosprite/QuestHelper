@@ -29,7 +29,7 @@ return {
   steps = {
     {
       id = "s11887",
-      dialog = { "Do you have any more Smithing tasks for me?", "Accept Quest" },
+      dialog = { "Do you have any more Smithing tasks for me?", "[Accept Quest]" },
       highlights = {
         { id = 27688, coords = { 2959, 3439, 0 }, kind = "npc", name = "Doric" },
       },
@@ -99,7 +99,7 @@ return {
     },
     {
       id = "s11894",
-      dialog = { "Ask about Doric's Tasks" },
+      dialog = { "I've fixed the cannon." },
       highlights = {
         { id = 17762, coords = { 2917, 3561, 0 }, kind = "npc", name = "Commander Denulth" },
       },

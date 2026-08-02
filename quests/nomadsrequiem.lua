@@ -61,7 +61,7 @@ return {
     },
     {
       id = "s5618",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 22205, coords = { 1886, 3179, 0 }, kind = "npc", name = "Zimberfizz" },
       },
@@ -579,7 +579,7 @@ return {
     },
     {
       id = "s22934",
-      dialog = { "Yes.", "Any option" },
+      dialog = { "Yes." },
       highlights = {
         { coords = { 3293, 5904, 0 }, kind = "tile" },
         { coords = { 3294, 5904, 0 }, kind = "tile" },
@@ -598,7 +598,7 @@ return {
     },
     {
       id = "s22936",
-      dialog = { "Talk about Nomad's Requiem.", "Any option" },
+      dialog = { "Talk about Nomad's Requiem." },
       highlights = {
         { id = 22205, coords = { 1886, 3179, 0 }, kind = "npc", name = "Zimberfizz" },
       },

@@ -7,7 +7,7 @@ return {
   steps = {
     {
       id = "s10500",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 27389, coords = { 2854, 3459, 0 }, kind = "npc", name = "Violet" },
       },
@@ -168,7 +168,6 @@ return {
     },
     {
       id = "s10520",
-      dialog = { "[Any option]", "[Any option]", "[Any option]", "[Any option]", "[Any option]" },
       highlights = {
         { coords = { 5217, 9669, 0 }, kind = "tile" },
       },

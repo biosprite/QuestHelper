@@ -75,6 +75,7 @@ return {
   steps = {
     {
       id = "s9298",
+      dialog = { "Of course!", "[Accept Quest]" },
       highlights = {
         { id = 21532, coords = { 2174, 3352, 0 }, kind = "npc", name = "Eluned" },
       },
@@ -83,6 +84,7 @@ return {
     },
     {
       id = "s9299",
+      dialog = { "The Light Within.", "I've come to offer my help.", "How do we decide?", "Yes.", "What now?" },
       text = "Climb the stairs in the Tower of Voices. (Chat 1-2-3-1-3)",
       trackerValue = 1,
     },
@@ -107,11 +109,22 @@ return {
       text = "Walk up to Guthix as close as possible and rub the enchanted key.",
       trackerValue = 6,
     },
-    { id = "s9305", text = "Talk to Guthix. (Chat 1-4)", trackerValue = 7 },
-    { id = "s9306", text = "Go west and talk to Haluned. (Chat 1-1-2-3)", trackerValue = 8 },
-    { id = "s9307", text = "Talk to Guthix. (Chat 2-~)", trackerValue = 9 },
+    {
+      id = "s9305",
+      dialog = { "I am the world guardian.", "I need to restore Seren." },
+      text = "Talk to Guthix. (Chat 1-4)",
+      trackerValue = 7,
+    },
+    {
+      id = "s9306",
+      dialog = { "Yes, we have.", "What are you doing here?", "Are you related to Eluned?", "[Continue...]" },
+      text = "Go west and talk to Haluned. (Chat 1-1-2-3)",
+      trackerValue = 8,
+    },
+    { id = "s9307", dialog = { "[Continue...]" }, text = "Talk to Guthix. (Chat 2-~)", trackerValue = 9 },
     {
       id = "s9308",
+      dialog = { "The Light Within." },
       text = "Return to the conclave in the Tower of Voices. (Chat 1)",
       trackerValue = 10,
     },
@@ -129,9 +142,10 @@ return {
     },
     { id = "s9313", text = "Items recommended: crystal teleport seed", trackerValue = 15 },
     { id = "s9314", text = "Equip the Trahaearn exoskeleton set.", trackerValue = 16 },
-    { id = "s9315", text = "Investigate the well in Lletya. (Chat 1)", trackerValue = 17 },
+    { id = "s9315", dialog = { "Yes." }, text = "Investigate the well in Lletya. (Chat 1)", trackerValue = 17 },
     {
       id = "s9316",
+      dialog = { "Rune", "Cynog", "Five", "The future is doomed" },
       text = "Attempt to pass the Trahaearn automaton mk V. (Chat 4-3-2-3)",
       trackerValue = 18,
     },
@@ -148,6 +162,7 @@ return {
     },
     {
       id = "s9320",
+      dialog = { "The Light Within." },
       text = "Talk to Coeden, the living tree surrounded by ivy in the Crwys Clan district. (Chat 1)",
       trackerValue = 22,
     },
@@ -195,6 +210,7 @@ return {
     },
     {
       id = "s9332",
+      dialog = { "[Polite]My name is Player.", "We need to restore Seren." },
       text = "Investigate the statue of King Baxtorian. (Chat 2-4)",
       trackerValue = 34,
     },
@@ -203,6 +219,7 @@ return {
     { id = "s9335", text = "Items recommended: crystal teleport seed", trackerValue = 37 },
     {
       id = "s9336",
+      dialog = { "Yes.", "I'm ready to start!" },
       text = "Go to the Corrupted Seren Stone in the Hefin Cathedral, located in the northern-most part of Prifddinas, a chatbox will appear at the top of the steps. (Chat 1-2)",
       trackerValue = 38,
     },
@@ -228,12 +245,14 @@ return {
     },
     {
       id = "s9341",
+      dialog = { "The Light Within" },
       text = "Return to the Tower of Voices and climb up the stairs. (Chat 1)",
       trackerValue = 43,
     },
     { id = "s9342", text = "There will be a short cutscene.", trackerValue = 44 },
     {
       id = "s9343",
+      dialog = { "The Light Within" },
       text = "Go up the stairs again to return to the conclave. (Chat 1)",
       trackerValue = 45,
     },
@@ -244,6 +263,7 @@ return {
     { id = "s9348", text = "Lady Ithell or Lady Trahaearn - Prudence", trackerValue = 50 },
     {
       id = "s9349",
+      dialog = { "Ask for access to the Grand Library." },
       text = "Talk to Morvran in the Iorwerth Clan district. (Chat 1)",
       trackerValue = 51,
     },
@@ -272,11 +292,13 @@ return {
     },
     {
       id = "s9358",
+      dialog = { "Hello, pleased to meet you.", "[Leave]" },
       text = "Talk to Angof to get the last piece of the Song of Restoration. (Chat 1-5)",
       trackerValue = 60,
     },
     {
       id = "s9359",
+      dialog = { "Let's return." },
       text = "Return to the Tower of Voices by talking to Eluned. (Chat 1)",
       trackerValue = 61,
     },
@@ -285,9 +307,10 @@ return {
       text = "If Eluned is beside Angof, you can return with her.",
       trackerValue = 62,
     },
-    { id = "s9361", text = "Climb up the stairs. (Chat 1)", trackerValue = 63 },
+    { id = "s9361", dialog = { "The Light Within" }, text = "Climb up the stairs. (Chat 1)", trackerValue = 63 },
     {
       id = "s9362",
+      dialog = { "I'll go now.", "I'm ready." },
       info = { "Talk to Lady Ithell if you don't arrive at Freneskae" },
       text = "Watch the cutscene and go through the dialogue. Skipping won't work. At the end of the cutscene you will arrive on Freneskae with Seren in your arms. (If the options don't pop up leave and return to the room) (Chat ~-~-~-1-1)",
       trackerValue = 64,
@@ -315,7 +338,7 @@ return {
     { id = "s9379", text = "Middle ring: +2 (2x clockwise)", trackerValue = 81 },
     { id = "s9380", text = "Core ring: -2 (2x anti-clockwise)", trackerValue = 82 },
     { id = "s9381", text = "Seren's return", trackerValue = 83 },
-    { id = "s9382", text = "Talk to Seren. (Chat ~-1)", trackerValue = 84 },
+    { id = "s9382", dialog = { "Yes" }, text = "Talk to Seren. (Chat ~-1)", trackerValue = 84 },
     { id = "s9383", text = "Return to the conclave in the Tower of Voices.", trackerValue = 85 },
     { id = "s9384", text = "Quest complete!", trackerValue = 86 },
   },

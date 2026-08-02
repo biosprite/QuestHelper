@@ -55,6 +55,7 @@ return {
     },
     {
       id = "s11574",
+      dialog = { "Forgot what he says here", "Tell me a story" },
       text = "Talk to Skaldrun and ask him to tell you a story. (Chat 1-1)",
       trackerValue = 3,
     },
@@ -106,6 +107,7 @@ return {
     },
     {
       id = "s11585",
+      dialog = { "Let's go!" },
       text = "Continue north, then east (reinforcement room), then east again, and then south. (Chat 1)",
       trackerValue = 14,
     },

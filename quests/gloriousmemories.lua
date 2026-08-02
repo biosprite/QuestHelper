@@ -67,7 +67,7 @@ return {
   steps = {
     {
       id = "s3397",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 13283, coords = { 2658, 3674, 0 }, kind = "npc", name = "Manni the Reveller" },
       },

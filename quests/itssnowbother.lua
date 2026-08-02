@@ -22,7 +22,7 @@ return {
       text = "Talk to Santa Claus in the southern part of Christmas Village.",
       trackerValue = 0,
     },
-    { id = "s4121", text = "Talk to the snow imp following you. (Chat 1)", trackerValue = 1 },
+    { id = "s4121", dialog = { "It's Snow Bother quest." }, text = "Talk to the snow imp following you. (Chat 1)", trackerValue = 1 },
     { id = "s4122", text = "Investigate Christmas spirit map south-east.", trackerValue = 2 },
     { id = "s4123", text = "Create with decoration bench nearby.", trackerValue = 3 },
     { id = "s4124", text = "Home Teleport to the Falador lodestone.", trackerValue = 4 },

@@ -36,6 +36,7 @@ return {
   steps = {
     {
       id = "s522",
+      dialog = { "[Continue]", "[Accept Quest]", "I know Vannaka!" },
       highlights = {
         { id = 22063, coords = { 3094, 3182, 0 }, kind = "npc", name = "Wizard Myrtle" },
       },
@@ -44,6 +45,7 @@ return {
     },
     {
       id = "s523",
+      dialog = { "Talk about Beneath Cursed Tides.", "[Continue...]", "Yes, I do." },
       highlights = {
         { id = 1597, coords = { 3090, 3478, 0 }, kind = "npc", name = "Vannaka" },
       },
@@ -52,6 +54,7 @@ return {
     },
     {
       id = "s524",
+      dialog = { "What's the plan then?", "How do I get to Mudskipper Point?" },
       highlights = {
         { id = 22063, coords = { 3094, 3182, 0 }, kind = "npc", name = "Wizard Myrtle" },
       },
@@ -72,6 +75,7 @@ return {
     },
     {
       id = "s526",
+      dialog = { "Sounds perfect, let's do this!", "I'd like to dive to the sunken island.", "Yes, I'm ready." },
       highlights = {
         { id = 22063, coords = { 2999, 3111, 0 }, kind = "npc", name = "Wizard Myrtle" },
       },
@@ -173,6 +177,7 @@ return {
     },
     {
       id = "s536",
+      dialog = { "Turn second handle.", "Turn third handle.", "Turn first handle." },
       highlights = {
         {
           id = 22083,
@@ -249,6 +254,7 @@ return {
     },
     {
       id = "s542",
+      dialog = { "Absolutely!", "Good bye." },
       highlights = {
         { id = 22075, coords = { 5455, 728, 0 }, kind = "npc", name = "Dezzick, The Mining Instructor" },
       },
@@ -346,6 +352,7 @@ return {
     },
     {
       id = "s550",
+      dialog = { "Sure, I'm up for a challenge.", "Let's get on with the task." },
       highlights = {
         { id = 1597, coords = { 5482, 732, 0 }, kind = "npc", name = "Vannaka" },
       },
@@ -373,6 +380,7 @@ return {
     },
     {
       id = "s553",
+      dialog = { "Can we skip to the task?" },
       highlights = {
         { id = 22073, coords = { 5234, 819, 0 }, kind = "npc", name = "Financial Advisor ( Crassian )" },
       },
@@ -436,6 +444,7 @@ return {
     },
     {
       id = "s560",
+      dialog = { "I certainly am.", "Can you give me some runes to cast this 'strike of air'?" },
       highlights = {
         { id = 10487, coords = { 5251, 785, 0 }, kind = "npc", name = "New NPC" },
       },
@@ -463,6 +472,7 @@ return {
     },
     {
       id = "s565",
+      dialog = { "We did it!" },
       highlights = {
         { id = 22063, coords = { 3003, 3113, 0 }, kind = "npc", name = "Wizard Myrtle" },
       },

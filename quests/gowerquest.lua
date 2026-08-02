@@ -28,7 +28,7 @@ return {
   steps = {
     {
       id = "s3472",
-      dialog = { "So about that quest, then?", "Accept Quest" },
+      dialog = { "So about that quest, then?", "[Accept Quest]" },
       highlights = {
         { id = 22791, coords = { 3254, 3355, 0 }, kind = "npc", name = "Andrew Gower" },
       },
@@ -97,7 +97,6 @@ return {
     },
     {
       id = "s3482",
-      dialog = { "[Any option]" },
       highlights = {
         { id = 22791, coords = { 3254, 3355, 0 }, kind = "npc", name = "Andrew Gower" },
       },
@@ -175,7 +174,7 @@ return {
     { id = "s3495", text = "Enter The Gate of Lloigh-enn.", trackerValue = 23 },
     {
       id = "s3496",
-      dialog = { "[Any option]", "[Any option]", "Off I go, then." },
+      dialog = { "Off I go, then." },
       text = "Talk to Thordur. (Chat ~-~-1)",
       trackerValue = 24,
     },
@@ -450,7 +449,7 @@ return {
     },
     {
       id = "s3526",
-      dialog = { "[Any option]", "I'll get right on with that then." },
+      dialog = { "I'll get right on with that then." },
       highlights = {
         { id = 50000, coords = { 1010, 5537, 0 }, kind = "npc", name = "Max (Gower Quest)" },
         { coords = { 1078, 5426, 0 }, kind = "tile" },

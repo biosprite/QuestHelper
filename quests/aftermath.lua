@@ -59,6 +59,7 @@ return {
     },
     {
       id = "s239",
+      dialog = { "Story mode" },
       highlights = {
         { coords = { 1762, 1344, 0 }, kind = "tile" },
       },
@@ -88,6 +89,7 @@ return {
     },
     {
       id = "s243",
+      dialog = { "Yes." },
       highlights = {
         { id = 14341, coords = { 2980, 3341, 0 }, kind = "npc", name = "Saradomin" },
       },
@@ -104,6 +106,7 @@ return {
     },
     {
       id = "s245",
+      dialog = { "Yes." },
       highlights = {
         { id = 20815, coords = { 3352, 3195, 0 }, kind = "npc", name = "Dr Nabanik" },
       },

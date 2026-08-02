@@ -36,6 +36,7 @@ return {
   steps = {
     {
       id = "s11672",
+      dialog = { "[Accept Quest]", "Hello. Who are you?", "Farewell." },
       text = "Talk to the Waiko moai on the hill north-east of Waiko (if you have just completed Impressing the Locals you may need to relog for the chat options to appear). (Chat OK-1-4)",
       trackerValue = 0,
     },
@@ -58,6 +59,7 @@ return {
     { id = "s11677", text = "Pay her 15 fish oil.", trackerValue = 5 },
     {
       id = "s11678",
+      dialog = { "Tell me of the moai that travelled on water." },
       text = "Sail to Whale's Maw and on the north-west coast, talk to Sea Witch Kaula. (Chat 3)",
       trackerValue = 6,
     },

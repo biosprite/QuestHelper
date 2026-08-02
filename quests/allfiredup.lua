@@ -43,7 +43,7 @@ return {
   steps = {
     {
       id = "s250",
-      dialog = { "Greet the king.", "Oh? Tell me more!", "Accept Quest" },
+      dialog = { "Greet the king.", "Oh? Tell me more!", "[Accept Quest]" },
       highlights = {
         { id = 17051, coords = { 3222, 3471, 0 }, kind = "npc", name = "King Roald" },
       },
@@ -105,7 +105,6 @@ return {
     },
     {
       id = "s257",
-      dialog = { "[Any option]" },
       highlights = {
         { id = 5191, coords = { 3393, 3469, 0 }, kind = "npc", name = "Blaze Sharpeye" },
       },

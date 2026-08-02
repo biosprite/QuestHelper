@@ -16,20 +16,7 @@ return {
   steps = {
     {
       id = "s2076",
-      dialog = {
-        "Dimension of Disaster.",
-        "Accept Quest",
-        "Here's the coin. Tell my fortune.",
-        "What do you see?",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Dimension of Disaster.",
-        "Accept Quest",
-        "Here's the coin. Tell my fortune.",
-        "Ugh, we've been through this already.",
-      },
+      dialog = { "Dimension of Disaster.", "[Accept Quest]", "Here's the coin. Tell my fortune.", "What do you see?" },
       highlights = {
         { id = 26831, coords = { 3201, 3424, 0 }, kind = "npc", name = "Aris" },
       },
@@ -40,7 +27,7 @@ return {
     { id = "s2077", text = 'Investigate coin, choose "Flip".', trackerValue = 1 },
     {
       id = "s2078",
-      dialog = { "Dimension of Disaster.", "Any option", "Dimension of Disaster.", "Skip it." },
+      dialog = { "Dimension of Disaster." },
       highlights = {
         { id = 26831, coords = { 3201, 3424, 0 }, kind = "npc", name = "Aris" },
       },
@@ -78,7 +65,7 @@ return {
     { id = "s2082", text = "Subquest complete!", trackerValue = 6 },
     {
       id = "s2083",
-      dialog = { "Dimension of Disaster.", "Accept Quest", "Here's the coin. Tell my fortune.", "Ugh, we've been through this already." },
+      dialog = { "Dimension of Disaster.", "[Accept Quest]", "Here's the coin. Tell my fortune.", "Ugh, we've been through this already." },
       highlights = {
         { id = 26831, coords = { 3201, 3424, 0 }, kind = "npc", name = "Aris" },
       },

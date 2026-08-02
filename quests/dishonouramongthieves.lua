@@ -55,21 +55,34 @@ return {
   steps = {
     {
       id = "s2277",
+      dialog = { "Yes." },
       text = "Needed: Invitation box, 1 free inventory space. Open the invitation box to teleport to the Empyrean Citadel. (Chat 1)",
       trackerValue = 0,
     },
-    { id = "s2278", text = "Talk to Moia. (Chat ~-OK-~)", trackerValue = 1 },
-    { id = "s2279", text = "Talk to Sliske. (Chat 3-~)", trackerValue = 2 },
+    { id = "s2278", dialog = { "[Accept Quest]" }, text = "Talk to Moia. (Chat ~-OK-~)", trackerValue = 1 },
+    { id = "s2279", dialog = { "[Continue]" }, text = "Talk to Sliske. (Chat 3-~)", trackerValue = 2 },
     {
       id = "s2280",
+      dialog = { "Teleport to Zamorak's Hideout." },
       text = "Activate the communication device in your backpack. (Chat 2)",
       trackerValue = 3,
     },
-    { id = "s2281", text = "Continue dialogue with Zamorak. (Chat ~-1-1)", trackerValue = 4 },
-    { id = "s2282", text = "Talk to Moia. (Chat 4-2-1-1)", trackerValue = 5 },
+    {
+      id = "s2281",
+      dialog = { "Yes, to steal the Stone of Jas.", "Yes." },
+      text = "Continue dialogue with Zamorak. (Chat ~-1-1)",
+      trackerValue = 4,
+    },
+    {
+      id = "s2282",
+      dialog = { "[More...]", "Zemouregal and Enakhra.", "Teleport me.", "Yes." },
+      text = "Talk to Moia. (Chat 4-2-1-1)",
+      trackerValue = 5,
+    },
     { id = "s2283", text = "Kill the armoured zombies.", trackerValue = 6 },
     {
       id = "s2284",
+      dialog = { "I've come to speak with you.", "[Continue]" },
       text = "Go upstairs and talk to Zemouregal or Enakhra. (Chat 1-3)",
       trackerValue = 7,
     },
@@ -79,13 +92,13 @@ return {
       trackerValue = 8,
     },
     { id = "s2286", text = "Board the raft.", trackerValue = 9 },
-    { id = "s2287", text = "Talk to Hazeel. (Chat 3)", trackerValue = 10 },
+    { id = "s2287", dialog = { "[Continue]" }, text = "Talk to Hazeel. (Chat 3)", trackerValue = 10 },
     {
       id = "s2288",
       text = "Go down the trapdoor behind Lord Handelmort's mansion.",
       trackerValue = 11,
     },
-    { id = "s2289", text = "Talk to Jerrod. (Chat 2-3)", trackerValue = 12 },
+    { id = "s2289", dialog = { "A friend of Hazeel's.", "The red eyes." }, text = "Talk to Jerrod. (Chat 2-3)", trackerValue = 12 },
     { id = "s2290", text = "Search the dead butler for a cell key.", trackerValue = 13 },
     { id = "s2291", text = "Unlock the cell door.", trackerValue = 14 },
     {
@@ -93,7 +106,7 @@ return {
       text = "Go to the Ruins of Uzer (fairy ring DLQ, then north-east).",
       trackerValue = 15,
     },
-    { id = "s2293", text = "Enter and talk to General Khazard. (Chat 3-1)", trackerValue = 16 },
+    { id = "s2293", dialog = { "[Continue]", "Yes." }, text = "Enter and talk to General Khazard. (Chat 3-1)", trackerValue = 16 },
     { id = "s2294", text = "In the shadow realm, search Palkeera's corpse.", trackerValue = 17 },
     { id = "s2295", text = "Speak to Khazard.", trackerValue = 18 },
     {
@@ -103,6 +116,7 @@ return {
     },
     {
       id = "s2297",
+      dialog = { "Dishonour Among Thieves." },
       text = "Talk to Lord Daquarius in the south-west corner. (Chat 1)",
       trackerValue = 20,
     },
@@ -123,19 +137,22 @@ return {
     },
     { id = "s2301", text = "Talk to Lord Daquarius.", trackerValue = 24 },
     { id = "s2302", text = "Enter Death's office.", trackerValue = 25 },
-    { id = "s2303", text = "Continue dialogue with Death and Nomad. (Chat 2-~)", trackerValue = 26 },
+    { id = "s2303", dialog = { "[Continue]" }, text = "Continue dialogue with Death and Nomad. (Chat 2-~)", trackerValue = 26 },
     {
       id = "s2304",
+      dialog = { "Yes." },
       text = "If ready for combat, accept the teleport to the hideout. (Chat 1)",
       trackerValue = 27,
     },
     {
       id = "s2305",
+      dialog = { "Teleport to Zamorak's hideout" },
       text = "Needed: Combat equipment and food if lower levelled go and activate the Communication device to return to Zamorak's Hideout. (Chat 2) Then Continue the dialogue. (Chat 1-~)",
       trackerValue = 28,
     },
     {
       id = "s2306",
+      dialog = { "Barrows" },
       text = "Teleport to the Barrows via Drakan's medallion (Chat 1) or any other preferred method",
       trackerValue = 29,
     },
@@ -199,6 +216,7 @@ return {
     },
     {
       id = "s2321",
+      dialog = { "Okay, will do." },
       text = "Pull the lever next to the door, Once inside, finish the dialogue. (Chat 1)",
       trackerValue = 44,
     },
@@ -254,6 +272,7 @@ return {
     },
     {
       id = "s2332",
+      dialog = { "Yes." },
       text = "Touch the Stone of Jas. (Chat 1) Kill everyone's apparition.",
       trackerValue = 55,
     },
@@ -264,11 +283,13 @@ return {
     },
     {
       id = "s2334",
+      dialog = { "You don't have to do this.", "Stop Nomad - throw the spear back." },
       text = "Stop Nomad. (Chat 1-1) YOU MUST CHOOSE TO STOP HIM, otherwise he becomes powerful in future quests.",
       trackerValue = 57,
     },
     {
       id = "s2335",
+      dialog = { "[Continue]", "Remain neutral.", "No" },
       text = "Make sure to watch the final cutscene without skipping; Otherwise, you will need to re-enter the hideout (Chat 3-2-3-2)",
       trackerValue = 58,
     },

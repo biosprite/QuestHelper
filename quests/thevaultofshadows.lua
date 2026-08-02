@@ -45,7 +45,7 @@ return {
   steps = {
     {
       id = "s9863",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 27815, coords = { 3351, 3195, 0 }, kind = "npc", name = "Dr Nabanik" },
       },

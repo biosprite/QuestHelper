@@ -85,7 +85,7 @@ return {
     },
     {
       id = "s378",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 23746, coords = { 2890, 3569, 1 }, kind = "npc", name = "Azzanadra" },
       },
@@ -311,7 +311,7 @@ return {
     },
     {
       id = "s400",
-      dialog = { "Azzanadra's Quest", "Any option" },
+      dialog = { "Azzanadra's Quest" },
       highlights = {
         { id = 27596, coords = { 2982, 3342, 2 }, kind = "npc", name = "Father Frith" },
         { coords = { 2993, 3341, 0 }, kind = "tile" },
@@ -323,7 +323,6 @@ return {
     },
     {
       id = "s401",
-      dialog = { "Any option" },
       highlights = {
         { id = 10108, coords = { 2987, 3337, 0 }, kind = "npc", name = "Sir Owen" },
       },
@@ -340,7 +339,7 @@ return {
     },
     {
       id = "s403",
-      dialog = { "Ask about 'Azzanadra's Quest'.", "Any option" },
+      dialog = { "Ask about 'Azzanadra's Quest'." },
       highlights = {
         { id = 13277, coords = { 2959, 3336, 2 }, kind = "npc", name = "Sir Amik Varze" },
       },
@@ -349,7 +348,7 @@ return {
     },
     {
       id = "s404",
-      dialog = { "Ask about Azzanadra's Quest.", "Any option" },
+      dialog = { "Ask about Azzanadra's Quest." },
       highlights = {
         { id = 17420, coords = { 2976, 3342, 0 }, kind = "npc", name = "Padomenes" },
       },
@@ -358,7 +357,7 @@ return {
     },
     {
       id = "s405",
-      dialog = { "Ask about Azzanadra's Quest." },
+      dialog = { "[Ask about Azzanadra's Quest.]" },
       highlights = {
         { id = 18944, coords = { 2981, 3335, 2 }, kind = "npc", name = "Sir Vyvin" },
       },
@@ -436,7 +435,7 @@ return {
     },
     {
       id = "s414",
-      dialog = { "The world is in danger.", "Any option", "We need to find the eggs.", "We need your crown." },
+      dialog = { "The world is in danger.", "We need to find the eggs.", "We need your crown." },
       highlights = {
         { id = 14341, coords = { 2979, 3341, 0 }, kind = "npc", name = "Saradomin" },
         { coords = { 0, 0, 0 }, kind = "tile" },
@@ -446,7 +445,6 @@ return {
     },
     {
       id = "s415",
-      dialog = { "Any option" },
       highlights = {
         { id = 23746, coords = { 2466, 7593, 0 }, kind = "npc", name = "Azzanadra" },
       },
@@ -455,7 +453,7 @@ return {
     },
     {
       id = "s416",
-      dialog = { "Yes.", "Any option", "Any option" },
+      dialog = { "Yes." },
       highlights = {
         { coords = { 2272, 3553, 0 }, kind = "tile" },
         { coords = { 2273, 3553, 0 }, kind = "tile" },
@@ -492,7 +490,6 @@ return {
     },
     {
       id = "s417",
-      dialog = { "Any option", "Any option" },
       highlights = {
         { id = 25556, coords = { 2204, 9104, 0 }, kind = "npc", name = "The Archivist" },
       },
@@ -559,7 +556,6 @@ return {
     },
     {
       id = "s424",
-      dialog = { "Any option" },
       highlights = {
         { id = 16218, coords = { 4666, 5069, 0 }, kind = "npc", name = "Ga'al" },
       },
@@ -609,7 +605,6 @@ return {
     },
     {
       id = "s20085",
-      dialog = { "Any option" },
       highlights = {
         { id = 27618, coords = { 3103, 3171, 0 }, kind = "npc", name = "Wizard Trindy" },
       },
@@ -843,7 +838,7 @@ return {
     },
     {
       id = "s20101",
-      dialog = { "Yes.", "Any option" },
+      dialog = { "Yes." },
       highlights = {
         { id = 13929, coords = { 3445, 7214, 0 }, kind = "npc", name = "Ariane" },
       },
@@ -869,7 +864,6 @@ return {
     },
     {
       id = "s20104",
-      dialog = { "Any option" },
       text = "A cutscene will follow. (Chat ~)",
       trackerValue = 71,
     },

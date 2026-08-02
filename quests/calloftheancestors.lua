@@ -9,6 +9,7 @@ return {
   steps = {
     {
       id = "s1008",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 21822, coords = { 3106, 2850, 0 }, kind = "npc", name = "Tunks" },
       },
@@ -28,6 +29,12 @@ return {
     },
     {
       id = "s1010",
+      dialog = {
+        "I've simply come to help.",
+        "Talk about Call of the Ancestors.",
+        "The airut are gathering to completely wipe out Kanatah.",
+        "Ok, I'm done talking. What do I need to do?",
+      },
       highlights = {
         { id = 21399, coords = { 4376, 793, 0 }, kind = "npc", name = "Acca Kanatah" },
       },
@@ -36,6 +43,7 @@ return {
     },
     {
       id = "s1011",
+      dialog = { "No problem." },
       highlights = {
         { id = 21822, coords = { 4401, 781, 0 }, kind = "npc", name = "Tunks" },
       },
@@ -62,6 +70,7 @@ return {
     },
     {
       id = "s1014",
+      dialog = { "Talk about Call of the Ancestors.", "Great, where do I get more?" },
       highlights = {
         { id = 21399, coords = { 4376, 793, 0 }, kind = "npc", name = "Acca Kanatah" },
       },
@@ -70,6 +79,7 @@ return {
     },
     {
       id = "s1015",
+      dialog = { "Enter Nemi Forest for Call of the Ancestors." },
       highlights = {
         { coords = { 4207, 788, 0 }, kind = "tile" },
       },
@@ -79,6 +89,7 @@ return {
     },
     {
       id = "s1016",
+      dialog = { "Acca Kanatah needs to create more poison.", "Friend?", "Looks like we're visiting a temple then." },
       highlights = {
         { id = 21826, coords = { 4703, 803, 0 }, kind = "npc", name = "Ancient goebie" },
       },
@@ -372,6 +383,7 @@ return {
     },
     {
       id = "s1047",
+      dialog = { "Why is Xinchto allowing this to happen?", "You're right, break the shackles!" },
       highlights = {
         { id = 21829, coords = { 4914, 722, 0 }, kind = "npc", name = "Xinachto" },
       },
@@ -421,6 +433,11 @@ return {
     },
     {
       id = "s1053",
+      dialog = {
+        "Talk about Call of the Ancestors.",
+        "I found the poison.",
+        "We explored a lost temple, freed a spirit and used forgotten magic to defeat airut.",
+      },
       highlights = {
         { id = 21399, coords = { 4376, 793, 0 }, kind = "npc", name = "Acca Kanatah" },
       },

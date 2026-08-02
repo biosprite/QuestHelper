@@ -45,6 +45,7 @@ return {
   steps = {
     {
       id = "s10100",
+      dialog = { "What has happened here?", "[Accept Quest]" },
       highlights = {
         { id = 27637, coords = { 4750, 5115, 0 }, kind = "npc", name = "TzHaar-Xil-Tog" },
       },
@@ -53,6 +54,7 @@ return {
     },
     {
       id = "s10101",
+      dialog = { "I was told to talk to you" },
       highlights = {
         { id = 7749, coords = { 4739, 5068, 0 }, kind = "npc", name = "TzHaar-Ket-Grol" },
       },
@@ -69,6 +71,7 @@ return {
     },
     {
       id = "s10103",
+      dialog = { "I need help with the TzHaar language." },
       highlights = {
         { id = 7752, coords = { 4431, 5095, 0 }, kind = "npc", name = "TzHaar-Mej-Lor" },
       },
@@ -77,6 +80,7 @@ return {
     },
     {
       id = "s10104",
+      dialog = { "I have a question about the TzHaar language." },
       highlights = {
         { id = 20835, coords = { 1885, 5613, 0 }, kind = "npc", name = "Reldo" },
       },
@@ -98,6 +102,7 @@ return {
     },
     {
       id = "s10107",
+      dialog = { "I know what to bring now.", "A pickaxe.", "Oak planks.", "Blocks of stone." },
       highlights = {
         { id = 7749, coords = { 4739, 5068, 0 }, kind = "npc", name = "TzHaar-Ket-Grol" },
       },
@@ -114,6 +119,7 @@ return {
     },
     {
       id = "s10109",
+      dialog = { "Can you teach me magma mining?", "But it's very important!", "We should change the plot.", "The humans started it." },
       highlights = {
         { id = 7757, coords = { 4793, 5075, 0 }, kind = "npc", name = "TzHaar-Hur-Brekt" },
         { coords = { 4767, 5064, 0 }, kind = "tile" },
@@ -123,11 +129,13 @@ return {
     },
     {
       id = "s10110",
+      dialog = { "How can I make the story better?", "TzHaar who gets assaulted in its home is TzHaar-Hur.", "That was it." },
       text = "Speak to TzHaar-Hur-Klag on the west wall. (Chat 3-2-4)",
       trackerValue = 10,
     },
     {
       id = "s10111",
+      dialog = { "How can I make the story better?", "One is a TzHaar-Mej who is aware of the situation.", "That was it." },
       highlights = {
         { id = 7763, coords = { 4776, 5079, 0 }, kind = "npc", name = "TzHaar-Mej-Kol" },
       },
@@ -136,6 +144,7 @@ return {
     },
     {
       id = "s10112",
+      dialog = { "How can I make the story better?", "The criminal could be a TzHaar-Xil." },
       highlights = {
         { id = 7761, coords = { 4791, 5065, 0 }, kind = "npc", name = "TzHaar-Xil-Mor" },
       },
@@ -144,6 +153,7 @@ return {
     },
     {
       id = "s10113",
+      dialog = { "We should decide an ending.", "The criminal's plans are foiled." },
       highlights = {
         { id = 7757, coords = { 4793, 5075, 0 }, kind = "npc", name = "TzHaar-Hur-Brekt" },
       },
@@ -152,6 +162,7 @@ return {
     },
     {
       id = "s10114",
+      dialog = { "How can I make the story better?", "The plans aren't always foiled." },
       highlights = {
         { id = 7761, coords = { 4791, 5065, 0 }, kind = "npc", name = "TzHaar-Xil-Mor" },
       },
@@ -160,6 +171,7 @@ return {
     },
     {
       id = "s10115",
+      dialog = { "They are all happy with the plot." },
       highlights = {
         { id = 7757, coords = { 4793, 5075, 0 }, kind = "npc", name = "TzHaar-Hur-Brekt" },
       },
@@ -168,6 +180,14 @@ return {
     },
     {
       id = "s10116",
+      dialog = {
+        "You will play the role...",
+        "...JalYt-Jenny",
+        "What do you think of your current role?",
+        "We should modify your current role.",
+        "No, we can't have that.",
+        "That was it.",
+      },
       highlights = {
         { id = 7759, coords = { 4782, 5061, 0 }, kind = "npc", name = "TzHaar-Ket-Jok" },
       },
@@ -176,6 +196,7 @@ return {
     },
     {
       id = "s10117",
+      dialog = { "You will play the role...", "...TokTz-Ket-Ek-Mack.", "What do you think of your current role?", "That was it." },
       highlights = {
         { id = 7761, coords = { 4791, 5065, 0 }, kind = "npc", name = "TzHaar-Xil-Mor" },
       },
@@ -184,6 +205,14 @@ return {
     },
     {
       id = "s10118",
+      dialog = {
+        "You will play the role...",
+        "...TzHaar-Hur.",
+        "What do you think of your current role?",
+        "We should modify your current role.",
+        "Eh, I guess so.",
+        "That was it.",
+      },
       highlights = {
         { id = 7765, coords = { 4776, 5076, 0 }, kind = "npc", name = "TzHaar-Hur-Klag" },
       },
@@ -192,6 +221,7 @@ return {
     },
     {
       id = "s10119",
+      dialog = { "You will play the role...", "...KetKul-Schmul.", "We should modify your current role.", "That was it." },
       highlights = {
         { id = 7763, coords = { 4776, 5079, 0 }, kind = "npc", name = "TzHaar-Mej-Kol" },
       },
@@ -200,6 +230,7 @@ return {
     },
     {
       id = "s10120",
+      dialog = { "Yes, all roles have been given out." },
       highlights = {
         { id = 7757, coords = { 4793, 5075, 0 }, kind = "npc", name = "TzHaar-Hur-Brekt" },
       },
@@ -220,6 +251,7 @@ return {
     },
     {
       id = "s10122",
+      dialog = { "Can you treat these oak planks for me?", "Here you go." },
       highlights = {
         { id = 7748, coords = { 4752, 5114, 0 }, kind = "npc", name = "TzHaar-Hur-Frok" },
       },
@@ -276,6 +308,7 @@ return {
     },
     {
       id = "s10128",
+      dialog = { "Yes." },
       info = {
         "You can mine the entrance south to be able toget back from the quest start more quickly",
         "If you die, your gravestone will appear in the chamber with the trapped TzHaar-Hurs, outside the tunnel to the TokTz-Ket-Dill.",

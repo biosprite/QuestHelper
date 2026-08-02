@@ -34,7 +34,7 @@ return {
   steps = {
     {
       id = "s3071",
-      dialog = { "Accept Quest", "Continue..." },
+      dialog = { "[Accept Quest]", "Continue..." },
       highlights = {
         { id = 32246, coords = { 3321, 3237, 0 }, kind = "npc", name = "Icthlarin" },
       },

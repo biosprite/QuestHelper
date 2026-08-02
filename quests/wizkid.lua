@@ -31,7 +31,7 @@ return {
   steps = {
     {
       id = "s24507",
-      dialog = { "Accept Quest", "What could go wrong? Let's learn!" },
+      dialog = { "[Accept Quest]" },
       text = "Talk to Ben at Marigold Farm in Havenhythe. (Chat OK-2)",
       trackerValue = 0,
     },

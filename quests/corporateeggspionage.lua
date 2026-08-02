@@ -18,7 +18,7 @@ return {
   steps = {
     {
       id = "s25377",
-      dialog = { "Do you have a quest for me?", "Accept Quest" },
+      dialog = { "Do you have a quest for me?", "[Accept Quest]" },
       text = "Talk to the Easter Bunny outside their house in the Blooming Burrow. (Chat 1-OK)",
       trackerValue = 0,
     },

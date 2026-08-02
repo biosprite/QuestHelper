@@ -41,6 +41,7 @@ return {
   steps = {
     {
       id = "s4191",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 13735, coords = { 2710, 3283, 0 }, kind = "npc", name = "Kennith" },
       },
@@ -113,6 +114,7 @@ return {
     },
     {
       id = "s4200",
+      dialog = { "Of course I will." },
       highlights = {
         { id = 7168, coords = { 2714, 3308, 0 }, kind = "npc", name = "Kimberly" },
       },
@@ -134,6 +136,7 @@ return {
     },
     {
       id = "s4203",
+      dialog = { "Okay, I've locked them all up." },
       highlights = {
         { id = 7168, coords = { 2713, 3308, 0 }, kind = "npc", name = "Kimberly" },
       },
@@ -155,6 +158,7 @@ return {
     },
     {
       id = "s4206",
+      dialog = { "Okay, I've locked them all up." },
       highlights = {
         { id = 7168, coords = { 2709, 3283, 0 }, kind = "npc", name = "Kimberly" },
       },

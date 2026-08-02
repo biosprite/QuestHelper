@@ -29,7 +29,7 @@ return {
   steps = {
     {
       id = "s10709",
-      dialog = { "Don't worry, I'll help you.", "Accept Quest" },
+      dialog = { "Don't worry, I'll help you.", "[Accept Quest]" },
       highlights = {
         { id = 15946, coords = { 2959, 3439, 0 }, kind = "npc", name = "Doric" },
       },

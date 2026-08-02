@@ -27,7 +27,6 @@ return {
     },
     {
       id = "s5772",
-      dialog = { "[Any option]" },
       highlights = {
         { coords = { 3729, 9032, 0 }, kind = "tile" },
       },
@@ -124,7 +123,6 @@ return {
     },
     {
       id = "s5785",
-      dialog = { "[Any option]" },
       highlights = {
         { id = 27457, coords = { 476, 658, 0 }, kind = "npc", name = "Elvarg" },
       },

@@ -81,11 +81,17 @@ return {
     },
     {
       id = "s4438",
+      dialog = { "[Accept Quest]", "Okay, thanks." },
       text = "Talk to the Mercenary Adventurer at the Temple Trekking ending point (west of Canifis). CKS or the Canifis lodestone are good options to reach the area quickly. (Chat OK)",
       trackerValue = 2,
     },
     { id = "s4439", text = "Enter the Mausoleum west of the Adventurer.", trackerValue = 3 },
-    { id = "s4440", text = "Talk to Drezel. (Chat 2-4)", trackerValue = 4 },
+    {
+      id = "s4440",
+      dialog = { "Who do you think these suspicious people are?", "Okay, thanks." },
+      text = "Talk to Drezel. (Chat 2-4)",
+      trackerValue = 4,
+    },
     {
       id = "s4441",
       text = "Go through the gate west of Drezel and climb down the stairs north of the well.",
@@ -112,9 +118,15 @@ return {
       trackerValue = 9,
     },
     { id = "s4446", text = "Search the crude table north-west of the room.", trackerValue = 10 },
-    { id = "s4447", text = "Return to Drezel. (Chat 2)", trackerValue = 11 },
+    {
+      id = "s4447",
+      dialog = { "Do you think this has anything to do with the Guthixian Edicts?" },
+      text = "Return to Drezel. (Chat 2)",
+      trackerValue = 11,
+    },
     {
       id = "s4448",
+      dialog = { "You still want to go to Burgh de Rott?", "I can take you to Burgh de Rott." },
       text = "Talk to the Mercenary Adventurer and escort him the same way as any Burgh de Rott Ramble. (Chat 2-1)",
       trackerValue = 12,
     },
@@ -136,6 +148,7 @@ return {
     { id = "s4452", text = "Climb down the trapdoor in the old inn (pub).", trackerValue = 16 },
     {
       id = "s4453",
+      dialog = { "Do you have a job for me?", "Okay, thanks." },
       text = "Talk to Veliaf Hurtz until he gives you a crate. (Chat 2-3)",
       trackerValue = 17,
     },
@@ -152,11 +165,13 @@ return {
     },
     {
       id = "s4457",
+      dialog = { "How's the research going?", "Can I help in some way?", "Okay, thanks." },
       text = "Talk to Flaygian Screwte, in the same room, and offer him your help. (Chat 3-4-5)",
       trackerValue = 21,
     },
     {
       id = "s4458",
+      dialog = { "Hi there, I was wondering if I could ask some questions?" },
       text = "Ask Andiess Juip or Kael Forshaw in the same room about weapons. (Chat 2)",
       trackerValue = 22,
     },
@@ -234,6 +249,7 @@ return {
     },
     {
       id = "s4479",
+      dialog = { "How about using this as the head for the flail?" },
       text = "Talk to Flaygian, then use the blessed sickle on him. (Chat 2)",
       trackerValue = 43,
     },
@@ -246,6 +262,7 @@ return {
     { id = "s4482", text = "Dismiss any followers and climb down the stairs.", trackerValue = 46 },
     {
       id = "s4483",
+      dialog = { "Is there anything I can do?", "Okay, thanks." },
       text = "After the cutscene, Look at one of the bodies. (Chat 2-3)",
       trackerValue = 47,
     },
@@ -302,11 +319,13 @@ return {
     { id = "s4498", text = "Items needed: Teak pyre logs or better", trackerValue = 62 },
     {
       id = "s4499",
+      dialog = { "The Flail of Ivandis kills Vyrewatch!", "What should I do now?", "Okay, thanks." },
       text = "Return to the basement of the pub in Burgh de Rott and talk to Veliaf. Ask him what to do. (Chat 1-4-5)",
       trackerValue = 63,
     },
     {
       id = "s4500",
+      dialog = { "Veliaf asked me to bring this Vyrewatch corpse to you.", "Okay, thanks." },
       text = "Return to and talk to Drezel at the Paterdomus temple. (Chat 2-4)",
       trackerValue = 64,
     },
@@ -328,6 +347,7 @@ return {
     },
     {
       id = "s4505",
+      dialog = { "What should I do now?", "Okay, thanks.", "Talk about items.", "What should I do now?", "Okay, thanks." },
       text = "After the cutscene, go upstairs and ask Drezel what to do. If you still have the library key: (Chat 2-3). Otherwise, to bypass getting a new key. (Chat 2-2-3)",
       trackerValue = 69,
     },

@@ -66,7 +66,7 @@ return {
   steps = {
     {
       id = "s343",
-      dialog = { "What exactly is going on around here?", "Accept Quest", "So about this 'business venture'..", "Can I help at all?" },
+      dialog = { "What exactly is going on around here?", "[Accept Quest]", "So about this 'business venture'..", "Can I help at all?" },
       highlights = {
         { id = 7088, coords = { 2547, 2853, 0 }, kind = "npc", name = "Chief Tess" },
       },
@@ -176,7 +176,7 @@ return {
     },
     {
       id = "s353",
-      dialog = { "Right-ho. I'll go and see Snurgh at the hotel and 'transition' away." },
+      dialog = { "Sure, anything to avoid talking to you for a while." },
       highlights = {
         { id = 7087, coords = { 2557, 2839, 0 }, kind = "npc", name = "Balnea" },
       },
@@ -394,7 +394,7 @@ return {
     },
     {
       id = "s371",
-      dialog = { "Sure, anything to avoid talking to you for a while." },
+      dialog = { "Right-ho. I'll go and see Snurgh at the hotel and 'transition' away." },
       highlights = {
         { id = 7087, coords = { 2557, 2839, 0 }, kind = "npc", name = "Balnea" },
       },
@@ -403,7 +403,7 @@ return {
     },
     {
       id = "s372",
-      dialog = { "I know how to smoke a trap to remove my scent." },
+      dialog = { "Talk about As a First Resort quest.", "I know how to smoke a trap to remove my scent." },
       highlights = {
         { id = 7088, coords = { 2547, 2853, 0 }, kind = "npc", name = "Chief Tess" },
       },

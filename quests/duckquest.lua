@@ -23,7 +23,7 @@ return {
   steps = {
     {
       id = "s11060",
-      dialog = { "Accept Quest", "Any option" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { coords = { 3086, 3224, 0 }, kind = "tile" },
       },

@@ -21,7 +21,7 @@ return {
   steps = {
     {
       id = "s8247",
-      dialog = { "What help do you need?", "I'll help you.", "Accept Quest" },
+      dialog = { "What help do you need?", "I'll help you.", "[Accept Quest]" },
       highlights = {
         { id = 22299, coords = { 3243, 3198, 0 }, kind = "npc", name = "Xenia" },
       },
@@ -94,7 +94,6 @@ return {
     { id = "s8256", text = "Take her staff.", trackerValue = 9 },
     {
       id = "s8257",
-      dialog = { "Any option" },
       highlights = {
         { coords = { 3857, 5534, 1 }, kind = "tile" },
         { coords = { 3857, 5533, 1 }, kind = "tile" },

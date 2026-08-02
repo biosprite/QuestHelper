@@ -22,6 +22,7 @@ return {
   steps = {
     {
       id = "s11336",
+      dialog = { "River Noumenon." },
       text = "Enter the River of Noumenon by passing through the door behind Death in Death's office. (Chat 1)",
       trackerValue = 0,
     },

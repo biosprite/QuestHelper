@@ -54,7 +54,7 @@ return {
   steps = {
     {
       id = "s269",
-      dialog = { "Talk about 'Ancient Awakening'.", "Accept Quest", "Any option" },
+      dialog = { "Talk about 'Ancient Awakening'.", "[Accept Quest]" },
       highlights = {
         { id = 29811, coords = { 3318, 3540, 0 }, kind = "npc", name = "Overseer Siv" },
       },
@@ -79,7 +79,6 @@ return {
     },
     {
       id = "s272",
-      dialog = { "Any option", "Any option", "Any option" },
       text = "Talk to any character near the map table. (Chat ~-~-~)",
       trackerValue = 3,
     },
@@ -95,7 +94,6 @@ return {
     },
     {
       id = "s274",
-      dialog = { "Any option" },
       text = "Talk to anyone near the map table again. (Chat ~)",
       trackerValue = 5,
     },
@@ -158,6 +156,7 @@ return {
     },
     {
       id = "s283",
+      dialog = { "Yes." },
       highlights = {
         { coords = { 3359, 3557, 0 }, kind = "tile" },
         { coords = { 3359, 3556, 0 }, kind = "tile" },
@@ -183,7 +182,7 @@ return {
     },
     {
       id = "s286",
-      dialog = { "Yes" },
+      dialog = { "Yes." },
       highlights = {
         { coords = { 2331, 4070, 0 }, kind = "tile" },
         { coords = { 2332, 4071, 0 }, kind = "tile" },
@@ -208,7 +207,6 @@ return {
     },
     {
       id = "s288",
-      dialog = { "Any option" },
       highlights = {
         { id = 29808, coords = { 2318, 4066, 0 }, kind = "npc", name = "Aster ( Ungael )" },
       },
@@ -265,13 +263,7 @@ return {
     },
     {
       id = "s295",
-      dialog = {
-        "Any option",
-        "What is this place?",
-        "Tell me about Vorkath.",
-        "Tell me about this tomb.",
-        "Can you activate this conduit?",
-      },
+      dialog = { "What is this place?", "Tell me about Vorkath.", "Tell me about this tomb.", "Can you activate this conduit?" },
       highlights = {
         { id = 25556, coords = { 2327, 4036, 0 }, kind = "npc", name = "Archivist" },
       },

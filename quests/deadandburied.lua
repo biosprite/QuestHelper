@@ -45,7 +45,7 @@ return {
   steps = {
     {
       id = "s1576",
-      dialog = { "Talk about 'Dead and Buried'.", "Accept Quest" },
+      dialog = { "Talk about 'Dead and Buried'.", "[Accept Quest]" },
       highlights = {
         { id = 30694, coords = { 3292, 3543, 0 }, kind = "npc", name = "The Raptor" },
       },
@@ -63,7 +63,7 @@ return {
     },
     {
       id = "s1578",
-      dialog = { "Any option", "(Conclude interview.)", "Yes, I've asked enough questions." },
+      dialog = { "(Conclude interview.)", "Yes, I've asked enough questions." },
       text = "Talk to the Herald of Varrock. (Chat ~-~-~-4-1)",
       trackerValue = 2,
     },

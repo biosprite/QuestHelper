@@ -30,6 +30,7 @@ return {
     { id = "s11774", text = "Travel to The Islands That Once Were Turtles.", trackerValue = 0 },
     {
       id = "s11775",
+      dialog = { "Ghosts from the Past miniquest.", "[Accept Quest]", "Enough questions. Let's move on." },
       info = { "If you have just completed Harbringer you may need to relog for the chat option to show up" },
       text = "Talk to Quartermaster Gully. (Chat 1-OK-5)",
       trackerValue = 1,
@@ -45,7 +46,7 @@ return {
       text = "Talk to the skeleton of the Skulls thief at the top.",
       trackerValue = 4,
     },
-    { id = "s11779", text = "Return to Quartermaster Gully. (Chat 1)", trackerValue = 5 },
+    { id = "s11779", dialog = { "Ghosts from the Past miniquest." }, text = "Return to Quartermaster Gully. (Chat 1)", trackerValue = 5 },
     { id = "s11780", text = "Miniquest Complete!", trackerValue = 6 },
   },
   spec = "1.0",

@@ -38,6 +38,7 @@ return {
   steps = {
     {
       id = "s1055",
+      dialog = { "Yes, I remember you.", "Thanks for fixing it!", "[Accept Quest]" },
       highlights = {
         { id = 11476, coords = { 2567, 3280, 0 }, kind = "npc", name = "Xenia" },
       },
@@ -46,6 +47,12 @@ return {
     },
     {
       id = "s1056",
+      dialog = {
+        "So, you want me to turn Philipe into an adventurer.",
+        "How do you expect me to create a quest?",
+        "Where can I find all that stuff?",
+        "I'll come back later.",
+      },
       highlights = {
         { id = 2953, coords = { 2565, 3270, 0 }, kind = "npc", name = "Ceril Carnillean" },
       },
@@ -63,6 +70,7 @@ return {
     },
     {
       id = "s1058",
+      dialog = { "Sir Ceril says you'll help me create a quest.", "Yes, let's go." },
       highlights = {
         { id = 15608, coords = { 2567, 3273, 0 }, kind = "npc", name = "Butler Crichton" },
       },
@@ -148,6 +156,14 @@ return {
     },
     {
       id = "s1068",
+      dialog = {
+        "I'm creating a quest for Philipe. Will you help?",
+        "Are you just going to stay in here?",
+        "You were talking about your ambitions.",
+        "I'm directing a drama. Would you like a part?",
+        "Damsel in distress",
+        "Yes, follow me.",
+      },
       highlights = {
         { id = 15630, coords = { 2564, 3269, 0 }, kind = "npc", name = "Sarsaparilla" },
       },
@@ -156,6 +172,7 @@ return {
     },
     {
       id = "s1069",
+      dialog = { "I need to borrow a costume." },
       highlights = {
         { coords = { 2564, 3270, 0 }, kind = "tile" },
         { coords = { 2565, 3270, 0 }, kind = "tile" },
@@ -166,6 +183,7 @@ return {
     },
     {
       id = "s1070",
+      dialog = { "Drunken jailer" },
       highlights = {
         { id = 15627, coords = { 2565, 9670, 0 }, kind = "npc", name = "Claus the chef" },
       },
@@ -206,6 +224,7 @@ return {
     },
     {
       id = "s1075",
+      dialog = { "Cobweb" },
       highlights = {
         { coords = { 2573, 9668, 0 }, kind = "tile" },
       },
@@ -214,6 +233,7 @@ return {
     },
     {
       id = "s1076",
+      dialog = { "Yes, follow me.", "Follow me." },
       highlights = {
         { id = 15630, coords = { 1799, 6339, 0 }, kind = "npc", name = "Sarsaparilla" },
         { id = 15627, coords = { 1798, 6339, 0 }, kind = "npc", name = "Claus the chef" },
@@ -223,6 +243,7 @@ return {
     },
     {
       id = "s1077",
+      dialog = { "Can you help me?", "Here, you can have this armour.", "Patrolling guards" },
       highlights = {
         { id = 15605, coords = { 1819, 6365, 0 }, kind = "npc", name = "Nostrillia" },
         { id = 15603, coords = { 1818, 6364, 0 }, kind = "npc", name = "Slimepits" },
@@ -308,6 +329,7 @@ return {
     },
     {
       id = "s1085",
+      dialog = { "A bag of sweets.", "[Accept Quest]", "Okay, follow me." },
       highlights = {
         { id = 15612, coords = { 2571, 3268, 0 }, kind = "npc", name = "Philipe Carnillean" },
       },
@@ -392,6 +414,7 @@ return {
     },
     {
       id = "s1095",
+      dialog = { "Yes, let's go now!" },
       highlights = {
         { id = 15612, coords = { 1823, 6399, 0 }, kind = "npc", name = "Philipe Carnillean" },
       },
@@ -408,6 +431,7 @@ return {
     },
     {
       id = "s1097",
+      dialog = { "So what happens now?" },
       highlights = {
         { id = 11476, coords = { 2567, 3280, 0 }, kind = "npc", name = "Xenia" },
       },

@@ -43,7 +43,7 @@ return {
   steps = {
     {
       id = "s8261",
-      dialog = { "What's wrong?", "Is there anything I can do to help?", "Accept Quest", "Okay, I'll go." },
+      dialog = { "What's wrong?", "Is there anything I can do to help?", "[Accept Quest]", "Okay, I'll go." },
       highlights = {
         { id = 21675, coords = { 3492, 9630, 0 }, kind = "npc", name = "Veliaf Hurtz" },
       },
@@ -392,7 +392,6 @@ return {
     },
     {
       id = "s8292",
-      dialog = { "Any option", "Any option" },
       highlights = {
         { id = 14078, coords = { 3659, 3378, 0 }, kind = "npc", name = "Sanguinus Varnis" },
       },
@@ -450,7 +449,7 @@ return {
     },
     {
       id = "s25345",
-      dialog = { "Ok.", "Yes", "Any option" },
+      dialog = { "Ok.", "Yes" },
       highlights = {
         { id = 14080, coords = { 3628, 3387, 0 }, kind = "npc", name = "Valentina Kaust" },
       },

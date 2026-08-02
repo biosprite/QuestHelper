@@ -37,6 +37,7 @@ return {
   steps = {
     {
       id = "s11790",
+      dialog = { "Final Destination miniquest.", "[Accept Quest]", "Yes." },
       text = "Talk to Lookout Ekahi (if you have just completed the previous miniquests you may need to relog for the chat option to show up). (Chat 1-OK-1)",
       trackerValue = 0,
     },

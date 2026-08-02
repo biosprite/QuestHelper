@@ -21,6 +21,7 @@ return {
   steps = {
     {
       id = "s11969",
+      dialog = { "[Accept Quest]", "We should get it over with. (Continue quest)" },
       highlights = {
         { id = 31712, coords = { 3199, 2823, 0 }, kind = "npc", name = "Leela" },
       },
@@ -30,6 +31,7 @@ return {
     },
     {
       id = "s11970",
+      dialog = { "Yes." },
       highlights = {
         { coords = { 3157, 2729, 0 }, kind = "tile" },
       },
@@ -109,7 +111,7 @@ return {
     { id = "s11987", text = "Talk to Ozan.", trackerValue = 18 },
     {
       id = "s11988",
-      dialog = { "[Any option]", "Just tell me what to do. (continue quest)", "I'll crack on (Continue quest)" },
+      dialog = { "Just tell me what to do. (Continue quest)", "I'll crack on. (Continue quest)" },
       highlights = {
         {
           id = 50000,
@@ -157,6 +159,7 @@ return {
     },
     {
       id = "s11993",
+      dialog = { "Yes." },
       highlights = {
         { id = 32098, coords = { 2077, 6951, 0 }, kind = "npc", name = "Ozan" },
         { coords = { 3191, 2714, 0 }, kind = "tile" },
@@ -170,6 +173,7 @@ return {
     },
     {
       id = "s11994",
+      dialog = { "Yes." },
       highlights = {
         { coords = { 2058, 6942, 0 }, kind = "tile" },
         { coords = { 2058, 6941, 0 }, kind = "tile" },
@@ -207,7 +211,6 @@ return {
     { id = "s12002", text = "Talk to Leela to have her follow you.", trackerValue = 33 },
     {
       id = "s12003",
-      dialog = { "[Any option]" },
       text = "Make your way down to the bottom floor using the stairs and talk to Ozan (Chat ~)",
       trackerValue = 34,
     },
@@ -246,6 +249,7 @@ return {
     },
     {
       id = "s12009",
+      dialog = { "Go to throne room." },
       highlights = {
         { coords = { 3157, 2729, 0 }, kind = "tile" },
       },

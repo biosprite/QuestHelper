@@ -58,7 +58,7 @@ return {
     },
     {
       id = "s56",
-      dialog = { "Yes, I'll help.", "Accept Quest" },
+      dialog = { "Yes, I'll help.", "[Accept Quest]" },
       highlights = {
         { id = 11380, coords = { 1578, 4241, 0 }, kind = "npc", name = "Fairy Queen" },
         { coords = { 1584, 4241, 0 }, kind = "tile" },

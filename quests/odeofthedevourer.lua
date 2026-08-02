@@ -23,16 +23,19 @@ return {
   steps = {
     {
       id = "s5673",
+      dialog = { "[Accept Quest]" },
       text = "Read note on the cabbage dummy at the Workshop (Fort Forinthry). (Chat OK)",
       trackerValue = 0,
     },
     {
       id = "s5674",
+      dialog = { "Talk about quests." },
       text = "Speak to Overseer Siv at the Fort Forinthry Command Centre. (Chat 2)",
       trackerValue = 1,
     },
     {
       id = "s5675",
+      dialog = { "Yes." },
       text = "Teleport to the Al Kharid lodestone and click on the spinning blue quest icon just west of the lodestone. (Chat 1)",
       trackerValue = 2,
     },
@@ -51,9 +54,10 @@ return {
       text = "Head to the Sanctum of Rebirth entrance by the Gondala next to Kharen (Image in Images) and click on the spinning blue quest icon. (Chat 1)",
       trackerValue = 5,
     },
-    { id = "s5679", text = "Talk to Icthlarin. (Chat 4)", trackerValue = 6 },
+    { id = "s5679", dialog = { "Continue Quest." }, text = "Talk to Icthlarin. (Chat 4)", trackerValue = 6 },
     {
       id = "s5680",
+      dialog = { "Yes." },
       text = "Travel to the Prison in Fort Forinthry. Climb down Hatch. (Chat 1)",
       trackerValue = 7,
     },
@@ -67,7 +71,7 @@ return {
       text = "Head to the desert just south west of the Kalphite Hive and click on the spinning blue quest icon.(Fairy Ring BIQ) (Chat 1)",
       trackerValue = 9,
     },
-    { id = "s5683", text = "A cutscene will play select (Chat ~-~-3)", trackerValue = 10 },
+    { id = "s5683", dialog = { "Meow." }, text = "A cutscene will play select (Chat ~-~-3)", trackerValue = 10 },
     {
       id = "s5684",
       text = "Head to Hets Oasis Entrance and click on the spinning blue quest icon. (Chat 1)",
@@ -78,7 +82,12 @@ return {
       text = "Head south to find Father Salman just north of Zeke's Superior Scimitars.",
       trackerValue = 12,
     },
-    { id = "s5686", text = "Talk to Ali Morrisane in the north east. (Chat 2)", trackerValue = 13 },
+    {
+      id = "s5686",
+      dialog = { "Look for a different option." },
+      text = "Talk to Ali Morrisane in the north east. (Chat 2)",
+      trackerValue = 13,
+    },
     {
       id = "s5687",
       text = "Walk a few tiles to the south then talk to Zemouregal.",
@@ -86,6 +95,7 @@ return {
     },
     {
       id = "s5688",
+      dialog = { "Spread rumours about Ali Morrisane." },
       text = "Talk to 5 different citizens around the city. (Chat 1)---- Any five will suffice",
       trackerValue = 15,
     },
@@ -105,7 +115,7 @@ return {
       text = "Click on the spinning blue quest icon beside the ritual marker.",
       trackerValue = 19,
     },
-    { id = "s5693", text = "Talk to Icthlarin. (Chat 3)", trackerValue = 20 },
+    { id = "s5693", dialog = { "Continue Conversation." }, text = "Talk to Icthlarin. (Chat 3)", trackerValue = 20 },
     {
       id = "s5694",
       text = "Search the Forgotten Warriors to find the absorption rune and ceremonial dagger, then talk to Zemouregal.",
@@ -119,12 +129,14 @@ return {
     },
     {
       id = "s5697",
+      dialog = { "Do it." },
       text = "Use the Ceremonial Dagger on the Ritual marker. (Chat 1) You should now receive a Shard of the Gate.",
       trackerValue = 24,
     },
     { id = "s5698", text = "Talk to Zemouregal.", trackerValue = 25 },
     {
       id = "s5699",
+      dialog = { "Yes." },
       text = "Head back to the Sanctum of Rebirth entrance and click on the spinning blue quest icon. (Chat 1)",
       trackerValue = 26,
     },
@@ -168,10 +180,11 @@ return {
     },
     {
       id = "s5710",
+      dialog = { "Send Zemouregal to the Fort Forinthry Prison." },
       text = "Once back outside the Sanctum of Rebirth, talk to Zemouregal. (Chat 2)",
       trackerValue = 37,
     },
-    { id = "s5711", text = "Travel to the Prison (Fort Forinthry). (Chat 1)", trackerValue = 38 },
+    { id = "s5711", dialog = { "Yes." }, text = "Travel to the Prison (Fort Forinthry). (Chat 1)", trackerValue = 38 },
     { id = "s5712", text = "Talk to Bill", trackerValue = 39 },
     { id = "s5713", text = "Quest Complete", trackerValue = 40 },
   },

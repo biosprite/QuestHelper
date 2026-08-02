@@ -49,7 +49,7 @@ return {
     },
     {
       id = "s5555",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 50000, coords = { 3221, 3471, 0 }, kind = "npc", name = "King Roald (New Foundations)" },
       },

@@ -68,7 +68,7 @@ return {
   steps = {
     {
       id = "s3750",
-      dialog = { "Any option", "Any option", "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 21253, coords = { 2628, 3683, 0 }, kind = "npc", name = "Alfrick the Planner" },
         { id = 21252, coords = { 2630, 3683, 0 }, kind = "npc", name = "Freya Lune" },
@@ -78,14 +78,7 @@ return {
     },
     {
       id = "s3751",
-      dialog = {
-        "Can I ask you about V?",
-        "Can I ask you about V?",
-        "Can I ask you about V?",
-        "Can I ask you about V?",
-        "Can I ask you about V?",
-        "Can I ask you about V?",
-      },
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 1301, coords = { 2625, 3675, 0 }, kind = "npc", name = "Yrsa" },
       },
@@ -94,6 +87,7 @@ return {
     },
     {
       id = "s3752",
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 1288, coords = { 2634, 3668, 0 }, kind = "npc", name = "Peer the Seer" },
       },
@@ -110,6 +104,7 @@ return {
     },
     {
       id = "s3754",
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 1282, coords = { 2641, 3680, 0 }, kind = "npc", name = "Sigmund The Merchant" },
       },
@@ -118,6 +113,7 @@ return {
     },
     {
       id = "s3755",
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 29647, coords = { 2658, 3667, 0 }, kind = "npc", name = "Brundt the Chieftain" },
       },
@@ -126,6 +122,7 @@ return {
     },
     {
       id = "s3756",
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 13283, coords = { 2658, 3674, 0 }, kind = "npc", name = "Manni the Reveller" },
       },
@@ -134,6 +131,7 @@ return {
     },
     {
       id = "s3757",
+      dialog = { "Can I ask you about V?" },
       highlights = {
         { id = 13287, coords = { 2669, 3684, 0 }, kind = "npc", name = "Olaf the Bard" },
       },
@@ -151,7 +149,6 @@ return {
     },
     {
       id = "s3759",
-      dialog = { "Any option" },
       info = { "You can only skip the part of the cutscene that has the 'Esc' key displayed" },
       text = "Watch the cutscene. (Chat ~)",
       trackerValue = 9,
@@ -167,7 +164,7 @@ return {
     },
     {
       id = "s3761",
-      dialog = { "Any option", "Why can't you do it yourself?", "I need to get moving." },
+      dialog = { "Why can't you do it yourself?", "I need to get moving." },
       highlights = {
         { id = 21250, coords = { 1374, 4184, 0 }, kind = "npc", name = "V" },
         { coords = { 2019, 3811, 0 }, kind = "tile" },
@@ -529,7 +526,6 @@ return {
     },
     {
       id = "s3794",
-      dialog = { "Any option" },
       text = "Watch the cutscene. (Chat ~)",
       trackerValue = 44,
     },

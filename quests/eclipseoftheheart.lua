@@ -69,13 +69,14 @@ return {
   steps = {
     {
       id = "s92",
+      dialog = { "Yes." },
       highlights = {
         { coords = { 3157, 2729, 0 }, kind = "tile" },
       },
       text = "Enter the Golden Palace in Menaphos. (Chat 1)",
       trackerValue = 0,
     },
-    { id = "s93", text = "Speak with Leela inside the pyramid. (Chat OK)", trackerValue = 1 },
+    { id = "s93", dialog = { "[Accept Quest]" }, text = "Speak with Leela inside the pyramid. (Chat OK)", trackerValue = 1 },
     {
       id = "s94",
       highlights = {
@@ -86,7 +87,7 @@ return {
     },
     {
       id = "s95",
-      dialog = { "Yes.", "[Any option]" },
+      dialog = { "Yes." },
       highlights = {
         { id = 32098, coords = { 3281, 2729, 0 }, kind = "npc", name = "Ozan" },
       },
@@ -115,7 +116,7 @@ return {
     { id = "s100", text = "Urbi (south of the larger pyramid)", trackerValue = 8 },
     {
       id = "s101",
-      dialog = { "What proposition? (Continue quest)", "Meow!" },
+      dialog = { "What proposition? (Continue quest)" },
       text = "Nathifa, south of the Temple of Icthlarin *(must speak to the other 4 before Nathifa dialogue progresses)* (Chat 3-~)",
       trackerValue = 9,
     },
@@ -149,7 +150,7 @@ return {
     },
     {
       id = "s108",
-      dialog = { "Where can I find your siblings? (Continue quest)" },
+      dialog = { "(Continue quest)" },
       text = "Speak to Scabaras in the Temple of Isolation with at least 1 backpack space. (Chat 3)",
       trackerValue = 16,
     },
@@ -198,7 +199,7 @@ return {
     },
     {
       id = "s115",
-      dialog = { "Talk above 'Eclipse of the Heart'.", "[Any option]", "We could go get a chimp ice? (Continue quest)" },
+      dialog = { "Talk above 'Eclipse of the Heart'.", "We could go get a chimp ice? (Continue quest)" },
       highlights = {
         {
           id = 50000,
@@ -464,7 +465,7 @@ return {
     },
     {
       id = "s131",
-      dialog = { "I am", "Akhomet's forces", "Apmeken's forces", "Het's forces", "Scarabas' forces" },
+      dialog = { "I am.", "Akhomet's forces.", "Apmeken's forces.", "Het's forces", "Scarabas' forces" },
       info = {
         "Main gate -> Akhomet",
         "Supporting main gate and flank the enemy -> Apmeken",
@@ -563,13 +564,11 @@ return {
     },
     {
       id = "s13204",
-      dialog = { "[Any option]" },
       text = "After the fight, go through the dialogue. (Chat ~)",
       trackerValue = 53,
     },
     {
       id = "s13205",
-      dialog = { "[Any option]" },
       text = "Speak to Icthlarin to leave the instance, go through the dialogue to end the quest. (Chat ~)",
       trackerValue = 54,
     },

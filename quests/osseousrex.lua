@@ -19,7 +19,7 @@ return {
   steps = {
     {
       id = "s5741",
-      dialog = { "Accept Quest", "Yes." },
+      dialog = { "[Accept Quest]", "Yes." },
       highlights = {
         { id = 30963, coords = { 5446, 2326, 0 }, kind = "npc", name = "'Calm' Archaeologist" },
       },

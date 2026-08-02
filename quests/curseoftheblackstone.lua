@@ -86,6 +86,7 @@ return {
     },
     {
       id = "s1459",
+      dialog = { "Ask about the Jade Spider?" },
       text = "Talk to Zhuka (bamboo merchant) at the southern part of the marketplace. (Chat 1)",
       trackerValue = 3,
     },
@@ -96,6 +97,7 @@ return {
     },
     {
       id = "s1461",
+      dialog = { "Ask about the Jade Spider" },
       text = "Talk to Sea Witch Kaula at the northwestern part of the island. (Chat 1)",
       trackerValue = 5,
     },
@@ -111,13 +113,20 @@ return {
     },
     {
       id = "s1464",
+      dialog = { "Ask about the Jade Spider." },
       text = "Travel to Tuai Leit via Quartermaster Gully and speak to to Sensei Seaworth (Chat 1), who is south-east at the market.",
       trackerValue = 8,
     },
-    { id = "s1465", text = "Travel to Goshima via Quartermaster Gully. (Chat 1)", trackerValue = 9 },
+    {
+      id = "s1465",
+      dialog = { "Search for the Jade spider." },
+      text = "Travel to Goshima via Quartermaster Gully. (Chat 1)",
+      trackerValue = 9,
+    },
     { id = "s1466", text = "Kill all 12 Crassians on the island.", trackerValue = 10 },
     {
       id = "s1467",
+      dialog = { "She mentioned something" },
       text = "Go through the Gate of Goshima and talk to Madame Shih (the Jade Spider) in the easternmost building. (Chat 1)",
       trackerValue = 11,
     },
@@ -128,6 +137,7 @@ return {
     },
     {
       id = "s1469",
+      dialog = { "Skip the dungeon." },
       text = "If you have already completed the dungeon, skip the battle. (Chat 1)",
       trackerValue = 13,
     },
@@ -138,6 +148,7 @@ return {
     },
     {
       id = "s1471",
+      dialog = { "[Curse of the Black Stone]" },
       text = "Talk to Mr. Mordaut who is behind the door. (Chat 2)",
       trackerValue = 15,
     },
@@ -149,6 +160,7 @@ return {
     },
     {
       id = "s1474",
+      dialog = { "Create right eye." },
       text = "Cut your dragonstone to create the right eye, making a carved dragonstone (right) and put it in the fountain. (Chat 1)",
       trackerValue = 18,
     },
@@ -171,16 +183,19 @@ return {
     },
     {
       id = "s1480",
+      dialog = { "Can you heat this metal?", "Your baby is cold, warm her up." },
       text = "Talk to the adamant dragon in the south-western room to heat the metallic object. (Chat 1-3)",
       trackerValue = 24,
     },
     {
       id = "s1481",
+      dialog = { "Attach a rope and drop the heated metal into the pit." },
       text = "With a rope in your inventory, investigate one of the Pits north of the entrance. (Chat 2)",
       trackerValue = 25,
     },
     {
       id = "s1482",
+      dialog = { "Smash the tablet on the teeth." },
       text = "Investigate the dragon head near the stairs. (Chat 1)",
       trackerValue = 26,
     },
@@ -204,7 +219,7 @@ return {
       text = "Referencing the image in Quest Images, activate the following Dragonkin statues in any order activate statues numbered 5, 4, 3, and 2",
       trackerValue = 30,
     },
-    { id = "s1487", text = "Enter the portal in the northern room. (Chat 1)", trackerValue = 31 },
+    { id = "s1487", dialog = { "Yes." }, text = "Enter the portal in the northern room. (Chat 1)", trackerValue = 31 },
     { id = "s1488", text = "Speak to Kerapac.", trackerValue = 32 },
     {
       id = "s1489",
@@ -213,11 +228,13 @@ return {
     },
     {
       id = "s1490",
+      dialog = { "[Curse of the Black Stone]" },
       text = "Travel back to Goshima. (Chat 1) (A cutscene will start)",
       trackerValue = 34,
     },
     {
       id = "s1491",
+      dialog = { "[Curse of the Black Stone]" },
       text = "Head back to Daemonheim and speak to Bryll Thoksdottir. (Chat 3)",
       trackerValue = 35,
     },
@@ -238,6 +255,7 @@ return {
     },
     {
       id = "s1495",
+      dialog = { "Curse of the Black Stone.", "Can you help me get the fish now?", "Yes." },
       text = "Speak to Wizard Myrtle near the Wizards' Tower. (Chat 1-4-1)",
       trackerValue = 39,
     },
@@ -256,6 +274,7 @@ return {
     { id = "s1500", text = "Return to speak with Hannibus, east of Daemonheim.", trackerValue = 44 },
     {
       id = "s1501",
+      dialog = { "[Curse of the Black Stone]" },
       text = "If he is not visible, instead talk to Bryll Thoksdottir. (Chat 3)",
       trackerValue = 45,
     },
@@ -266,16 +285,19 @@ return {
     },
     {
       id = "s1503",
+      dialog = { "Yes - Meet with Hannibus." },
       text = "Head to the Edgeville lodestone to activate the Artefact northwest. (Chat 1)",
       trackerValue = 47,
     },
     {
       id = "s1504",
+      dialog = { "[Curse of the Black Stone]" },
       text = "Talk to Mr. Mordaut at the Varrock Museum. (Chat 2)",
       trackerValue = 48,
     },
     {
       id = "s1505",
+      dialog = { "Yes - Meet with Vindicta." },
       text = "Travel to The Heart of Gielinor (GWD2) to meet with Vindicta. Note: You may need to leave the heart via the lift, and re-enter for the chat option to appear. (Chat 1)",
       trackerValue = 49,
     },
@@ -309,6 +331,7 @@ return {
     },
     {
       id = "s1514",
+      dialog = { "Evie sent me." },
       text = "Speak to Lieutenant Crane next to the Map Table in the Black Knights' Base in the very south of Taverley Dungeon (Chat 1)",
       trackerValue = 58,
     },
@@ -342,8 +365,8 @@ return {
       text = "If you skip freeing Tessa Skip to step 72. If you did not skip freeing Tessa: Return to the fortress and interact with Tessa's suit of armour",
       trackerValue = 64,
     },
-    { id = "s1521", text = "Head upstairs to smuggle out Tessa. (Chat 3)", trackerValue = 65 },
-    { id = "s1522", text = "Give her the suit of armour. (Chat 1-1-~)", trackerValue = 66 },
+    { id = "s1521", dialog = { "Pick lock." }, text = "Head upstairs to smuggle out Tessa. (Chat 3)", trackerValue = 65 },
+    { id = "s1522", dialog = { "Yes.", "Yes." }, text = "Give her the suit of armour. (Chat 1-1-~)", trackerValue = 66 },
     { id = "s1523", text = "Speak to Lieutenant Crane.", trackerValue = 67 },
     { id = "s1524", text = "Head back to Daemonheim and speak to Bosun Higgs.", trackerValue = 68 },
     {
@@ -356,6 +379,7 @@ return {
     { id = "s1528", text = "Choose any option for your speech. (Chat ~)", trackerValue = 72 },
     {
       id = "s1529",
+      dialog = { "Skip the dungeon." },
       text = "If this is your first time completing the dungeon, Once finished with the dungeon return to Bryll otherwise. If you have already completed the dungeon, skip the battle. (Chat 2)",
       trackerValue = 73,
     },
