@@ -26,7 +26,7 @@ return {
   steps = {
     {
       id = "s5945",
-      dialog = { "Yes! I've come to answer your prayers!", "Yes, I'll help you.", "Accept Quest" },
+      dialog = { "Yes! I've come to answer your prayers!", "Yes, I'll help you.", "[Accept Quest]" },
       highlights = {
         { id = 17939, coords = { 3399, 3164, 0 }, kind = "npc", name = "Sister Catherina" },
       },
@@ -159,7 +159,7 @@ return {
     },
     {
       id = "s5957",
-      dialog = { "I've finished investigating for now.", "Any option" },
+      dialog = { "I've finished investigating for now." },
       highlights = {
         { id = 17966, coords = { 3423, 3178, 0 }, kind = "npc", name = "Abbess Benita" },
       },
@@ -222,7 +222,7 @@ return {
     },
     {
       id = "s5964",
-      dialog = { "Were you having an affair with Sister Elena?", "Sister Elena is dead.", "Any option" },
+      dialog = { "Were you having an affair with Sister Elena?", "Sister Elena is dead." },
       highlights = {
         { id = 17950, coords = { 3399, 3149, 0 }, kind = "npc", name = "Valerio" },
       },
@@ -240,7 +240,7 @@ return {
     },
     {
       id = "s5966",
-      dialog = { "I've finished investigating for now.", "Any option" },
+      dialog = { "I've finished investigating for now." },
       highlights = {
         { id = 17966, coords = { 3423, 3178, 0 }, kind = "npc", name = "Abbess Benita" },
       },
@@ -358,7 +358,7 @@ return {
     },
     {
       id = "s5977",
-      dialog = { "Any option", "Any option", "Enough talk!" },
+      dialog = { "Enough talk!" },
       text = "Talk to the killer at the top of the clocktower. (Chat ~-~-4)",
       trackerValue = 32,
     },
@@ -393,7 +393,6 @@ return {
     },
     {
       id = "s5982",
-      dialog = { "Any option" },
       highlights = {
         { id = 17952, coords = { 3449, 3179, 3 }, kind = "npc", name = "Sister Anna" },
       },
@@ -403,7 +402,6 @@ return {
     },
     {
       id = "s5983",
-      dialog = { "Any option" },
       highlights = {
         { id = 17966, coords = { 3423, 3178, 0 }, kind = "npc", name = "Abbess Benita" },
       },

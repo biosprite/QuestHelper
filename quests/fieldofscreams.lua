@@ -25,6 +25,7 @@ return {
   steps = {
     {
       id = "s11806",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Death, Famine, Frank, Pestilence, or War in the Harvest Hollow. (Chat OK)",
       trackerValue = 0,
     },
@@ -35,6 +36,7 @@ return {
     },
     {
       id = "s11808",
+      dialog = { "Yes.", "Can you check my outfit?" },
       info = { "This choice will affect the quest's rewards." },
       text = "Talk again to one of Death, Famine, Frank, Pestilence, or War. (Chat 1-1)",
       trackerValue = 2,
@@ -67,6 +69,7 @@ return {
     },
     {
       id = "s11816",
+      dialog = { ". Trick" },
       text = "Go downstairs back to 1st floor^([US]), then head to the east side to investigate the suit of armour. (Chat 1)",
       trackerValue = 10,
     },
@@ -89,6 +92,7 @@ return {
     { id = "s11821", text = "Talk to the cook downstairs.", trackerValue = 15 },
     {
       id = "s11822",
+      dialog = { "Yes." },
       text = "Talk to any examiner in Exam Centre for a quiz. (Chat 1)",
       trackerValue = 16,
     },

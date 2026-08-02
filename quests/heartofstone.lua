@@ -43,6 +43,7 @@ return {
   steps = {
     {
       id = "s3680",
+      dialog = { "[Accept Quest]" },
       info = { "Dismiss any followers now. If you recently completed Carnillean Rising, you might have to re-log to start the quest." },
       text = "Interact with Xenia at the Wizards' Tower entrance south of Draynor Village. (Chat OK)",
       trackerValue = 0,
@@ -50,16 +51,19 @@ return {
     { id = "s3681", text = "End their fight. (Chat ~)", trackerValue = 1 },
     {
       id = "s3682",
+      dialog = { "Okay, I'll talk to Kipple." },
       text = "On the east side of the Wizards' Tower (outside, near the water), talk to Ariane. (Chat 1)",
       trackerValue = 2,
     },
     {
       id = "s3683",
+      dialog = { "Yes.", "No" },
       text = "Talk to Kipple. (Chat 1-2) and solve the first puzzle.",
       trackerValue = 3,
     },
     {
       id = "s3684",
+      dialog = { "Yes." },
       text = "Dismiss any followers now and talk to Kipple and note the location he tells you. (Chat 1)",
       trackerValue = 4,
     },
@@ -79,9 +83,15 @@ return {
       text = "Kill attendants while avoiding the fires until the green bar at the top fills up which averages 5 minutes.",
       trackerValue = 8,
     },
-    { id = "s3689", text = "Talk to FulKra. (Chat 1-1-4)", trackerValue = 9 },
+    {
+      id = "s3689",
+      dialog = { "Why was Xenia here?", "No, it's not right.", "I've got no further questions." },
+      text = "Talk to FulKra. (Chat 1-1-4)",
+      trackerValue = 9,
+    },
     {
       id = "s3690",
+      dialog = { "Yes." },
       text = "Talk to Kipple and solve the third puzzle. (Chat 1)",
       trackerValue = 10,
     },
@@ -108,9 +118,21 @@ return {
       text = "Once Kipple has placed 3 attendants by the door, light them.",
       trackerValue = 15,
     },
-    { id = "s3696", text = "Talk to BikKra. (Chat 1-2-1-4-4)", trackerValue = 16 },
+    {
+      id = "s3696",
+      dialog = {
+        "What was Xenia doing?",
+        "I am sorry mighty one, I'll explain.",
+        "They could be useful.",
+        "I don't care",
+        "I have no more questions.",
+      },
+      text = "Talk to BikKra. (Chat 1-2-1-4-4)",
+      trackerValue = 16,
+    },
     {
       id = "s3697",
+      dialog = { "Yes." },
       text = "Talk to Kipple and solve the fifth puzzle. (Chat 1)",
       trackerValue = 17,
     },
@@ -132,9 +154,15 @@ return {
       text = "Click the circuit nodes until you match the power. Note some nodes will remove power, solution to the puzzle is at this quest step.",
       trackerValue = 21,
     },
-    { id = "s3702", text = "Talk to WenKra. (Chat 1-1-1-4)", trackerValue = 22 },
+    {
+      id = "s3702",
+      dialog = { "I am not TokHaar.", "What was Xenia doing?", "Yes, it should be available to all.", "I have no more questions." },
+      text = "Talk to WenKra. (Chat 1-1-1-4)",
+      trackerValue = 22,
+    },
     {
       id = "s3703",
+      dialog = { "Yes." },
       text = "Talk to Kipple and solve the seventh puzzle. (Chat 1)",
       trackerValue = 23,
     },
@@ -164,8 +192,8 @@ return {
     },
     { id = "s3709", text = "Combine Ariane and the Golem and Golem and I", trackerValue = 29 },
     { id = "s3710", text = "Use the 4 combinations on JasKra.", trackerValue = 30 },
-    { id = "s3711", text = "Talk to JasKra. (Chat 2)", trackerValue = 31 },
-    { id = "s3712", text = "Talk to Kipple. (Chat 1)", trackerValue = 32 },
+    { id = "s3711", dialog = { "Because power corrupts." }, text = "Talk to JasKra. (Chat 2)", trackerValue = 31 },
+    { id = "s3712", dialog = { "Yes." }, text = "Talk to Kipple. (Chat 1)", trackerValue = 32 },
     {
       id = "s3713",
       text = "Head to the Lumbridge cemetery, south of the church.",

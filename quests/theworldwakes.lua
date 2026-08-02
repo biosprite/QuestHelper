@@ -41,7 +41,7 @@ return {
   steps = {
     {
       id = "s9979",
-      dialog = { "Can I help at all?", "So you just need me to open the doors?", "Accept Quest" },
+      dialog = { "Can I help at all?", "So you just need me to open the doors?", "[Accept Quest]" },
       highlights = {
         { id = 16881, coords = { 2705, 3372, 0 }, kind = "npc", name = "Orlando Smith" },
       },
@@ -142,7 +142,7 @@ return {
     },
     {
       id = "s9990",
-      dialog = { "What do you gain from telling me this?", "So how do I come into this?", "I already know my decision.", "Any option" },
+      dialog = { "What do you gain from telling me this?", "So how do I come into this?", "I already know my decision." },
       text = "Continue talking to Sliske after the cutscene. (Chat 1-2-1-~)",
       trackerValue = 11,
     },
@@ -474,7 +474,6 @@ return {
     },
     {
       id = "s10022",
-      dialog = { "Any option", "Any option" },
       highlights = {
         { id = 23746, coords = { 1836, 5986, 0 }, kind = "npc", name = "Azzanadra" },
       },
@@ -518,7 +517,6 @@ return {
     },
     {
       id = "s10026",
-      dialog = { "Any option" },
       highlights = {
         { id = 30967, coords = { 2000, 5971, 0 }, kind = "npc", name = "Guthix" },
         { id = 30967, coords = { 2025, 5986, 0 }, kind = "npc", name = "Guthix" },
@@ -533,13 +531,11 @@ return {
     },
     {
       id = "s10027",
-      dialog = { "Any option", "Any option" },
       text = "On your return, talk to one of the guardians. (Chat ~-~)",
       trackerValue = 48,
     },
     {
       id = "s10028",
-      dialog = { "Any option", "Any option" },
       highlights = {
         { id = 29313, coords = { 1934, 5987, 0 }, kind = "npc", name = "Saradomin" },
       },

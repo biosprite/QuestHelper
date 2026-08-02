@@ -253,7 +253,7 @@ return {
     { id = "s5490", text = "Let the imps enchant the stones.", trackerValue = 128 },
     {
       id = "s5491",
-      dialog = { "About Myths of the White Lands...", "[Any option]" },
+      dialog = { "About Myths of the White Lands..." },
       highlights = {
         { id = 13295, coords = { 3204, 3241, 0 }, kind = "npc", name = "Explorer Jack" },
       },

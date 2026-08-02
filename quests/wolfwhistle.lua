@@ -7,7 +7,7 @@ return {
   steps = {
     {
       id = "s10962",
-      dialog = { "Do you have a quest for me?", "Accept Quest" },
+      dialog = { "Do you have a quest for me?", "[Accept Quest]" },
       highlights = {
         { id = 7953, coords = { 2929, 3448, 0 }, kind = "npc", name = "Pikkupstix" },
       },

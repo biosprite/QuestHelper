@@ -66,7 +66,7 @@ return {
   steps = {
     {
       id = "s6986",
-      dialog = { "Speak about Rocking Out.", "Accept Quest" },
+      dialog = { "Speak about Rocking Out.", "[Accept Quest]" },
       highlights = {
         { id = 25303, coords = { 3666, 2980, 0 }, kind = "npc", name = "Bill Teach" },
       },
@@ -347,7 +347,7 @@ return {
     },
     {
       id = "s7018",
-      dialog = { "Speak about Rocking Out.", "Ask about 'rum'." },
+      dialog = { "Speak about Rocking Out." },
       highlights = {
         { id = 6672, coords = { 3048, 3253, 0 }, kind = "npc", name = "Redbeard Frank" },
       },

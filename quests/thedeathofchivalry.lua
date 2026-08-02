@@ -60,7 +60,7 @@ return {
     },
     {
       id = "s8667",
-      dialog = { "(Remain standing.)", "Any option", "Any option", "Accept Quest" },
+      dialog = { "(Remain standing.)", "[Accept Quest]" },
       text = "Alternatively if aligned with another god. (Chat 1-~-~-OK)",
       trackerValue = 2,
     },
@@ -88,7 +88,7 @@ return {
     },
     {
       id = "s8671",
-      dialog = { "Any option", "He is my prisoner.", "No, I have something... special planned for him." },
+      dialog = { "He is my prisoner.", "No, I have something... special planned for him." },
       info = { "It is required to dismiss pets and familiars before proceeding." },
       text = "Fortress guard: (guaranteed suspicion on first chat option) (Chat ~-1-1)",
       trackerValue = 6,
@@ -266,14 +266,7 @@ return {
     { id = "s8697", text = "Search the Black Knight's bodies.", trackerValue = 32 },
     {
       id = "s8698",
-      dialog = {
-        "I am ready to be judged.",
-        "I fight to protect the innocent.",
-        "I'm ready.",
-        "I am ready to be judged.",
-        "I fight to protect the innocent.",
-        "I'm ready.",
-      },
+      dialog = { "I am ready to be judged.", "I fight to protect the innocent.", "I'm ready." },
       info = { "If The Restless Ghost has been completed, (Chat 4-1-2)", "Dodge her charge ability." },
       text = "Talk to Fern and defeat her. (Chat 3-1-2)",
       trackerValue = 33,
@@ -307,14 +300,7 @@ return {
     { id = "s8706", text = "Search Dawn's body.", trackerValue = 41 },
     {
       id = "s8707",
-      dialog = {
-        "I've made my decision.",
-        "I will give you the wand.",
-        "Were we too late?",
-        "Any option",
-        "Why would you help us?",
-        "Any option",
-      },
+      dialog = { "I've made my decision.", "I will give you the wand.", "Were we too late?", "Why would you help us?" },
       text = "Head south, enter the Portcullis and speak with Saradomin. (Chat 4-2-2-~-2-~)",
       trackerValue = 42,
     },

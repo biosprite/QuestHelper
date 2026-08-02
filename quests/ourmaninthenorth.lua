@@ -52,7 +52,7 @@ return {
   steps = {
     {
       id = "s6032",
-      dialog = { "Talk about Our Man in the North.", "Accept Quest" },
+      dialog = { "Talk about Our Man in the North.", "[Accept Quest]" },
       highlights = {
         { id = 31717, coords = { 3196, 2771, 0 }, kind = "npc", name = "Grand Vizier Hassan" },
       },

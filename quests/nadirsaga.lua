@@ -206,7 +206,6 @@ return {
     { id = "s11559", text = "Drain the portals and continue west.", trackerValue = 35 },
     {
       id = "s11560",
-      dialog = { "Any option" },
       text = "Continue east, finish the dialogue and investigate the Ritual marker. (Chat ~)",
       trackerValue = 36,
     },
@@ -219,7 +218,6 @@ return {
         "Tell me of the portals and their power.",
         "How did you know I was talking to Lucien?",
         "What happens now?",
-        "Any option",
       },
       text = "Talk to Bilrach. (Chat 5-4-3-2-1-5-~)",
       trackerValue = 37,

@@ -49,6 +49,7 @@ return {
   steps = {
     {
       id = "s7254",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Apprentice Clerval in the basement of the Mage Training Arena. (Chat OK)",
       trackerValue = 0,
     },
@@ -59,6 +60,7 @@ return {
     },
     {
       id = "s7256",
+      dialog = { "Complement him and massage his ego." },
       text = "Talk to Wizard Dougal who is also in the basement. (Chat 1)",
       trackerValue = 2,
     },
@@ -76,6 +78,7 @@ return {
     { id = "s7260", text = "Give the runes to Clerval.", trackerValue = 6 },
     {
       id = "s7261",
+      dialog = { "I guess I'll give it a try." },
       text = "Talk to Wizard Edvin who is also in the basement. (You will need to dismiss any pets currently active) (Chat 1)",
       trackerValue = 7,
     },
@@ -94,6 +97,7 @@ return {
     },
     {
       id = "s7267",
+      dialog = { "Get back on topic!", "Get back on topic!" },
       text = "Talk to Wizard Shug on the top floor of the arena. (Chat 2-2)",
       trackerValue = 13,
     },
@@ -102,7 +106,12 @@ return {
       text = "Enchant the emeralds using the workbench by Clerval.",
       trackerValue = 14,
     },
-    { id = "s7269", text = "Talk to Clerval, holding 20 pure essence. (Chat 2)", trackerValue = 15 },
+    {
+      id = "s7269",
+      dialog = { "Comfort and reassure him." },
+      text = "Talk to Clerval, holding 20 pure essence. (Chat 2)",
+      trackerValue = 15,
+    },
     { id = "s7270", text = "Fix the animation table nearby.", trackerValue = 16 },
     {
       id = "s7271",
@@ -111,6 +120,7 @@ return {
     },
     {
       id = "s7272",
+      dialog = { "You are useless, but, yes, I'll do it." },
       text = "When finished, click the green check button. (Chat 1)",
       trackerValue = 18,
     },

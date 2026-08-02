@@ -74,7 +74,7 @@ return {
   steps = {
     {
       id = "s1660",
-      dialog = { "What news?", "Accept Quest" },
+      dialog = { "What news?", "[Accept Quest]" },
       highlights = {
         { id = 50000, coords = { 3310, 2729, 0 }, kind = "npc", name = "High Priest (Sophanem)" },
       },

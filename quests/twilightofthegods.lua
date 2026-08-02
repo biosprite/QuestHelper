@@ -66,7 +66,7 @@ return {
   steps = {
     {
       id = "s10251",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 29296, coords = { 3328, 3446, 0 }, kind = "npc", name = "Sir Cadian" },
       },
@@ -89,7 +89,7 @@ return {
     },
     {
       id = "s10253",
-      dialog = { "Any option", "I'll come with you now." },
+      dialog = { "I'll come with you now." },
       info = { "You can run past the enemies." },
       text = "Talk to Naressa or Gregorovic in the house near the southwest corner of Senntisten and agree to go with them to the asylum. (Chat ~-1)",
       trackerValue = 2,
@@ -139,7 +139,6 @@ return {
     },
     {
       id = "s10262",
-      dialog = { "Any option" },
       text = "Talk to Yk'Lagor, Cyrillus, or Dahaka in the room. (Chat ~)",
       trackerValue = 11,
     },
@@ -279,7 +278,7 @@ return {
     },
     {
       id = "s10289",
-      dialog = { "Yes.", "Any option" },
+      dialog = { "Yes." },
       text = "Talk to Saradomin and agree to continue the quest. then speak to him again for a skippable cutscene. (Chat 1)",
       trackerValue = 38,
     },
@@ -298,7 +297,7 @@ return {
     },
     {
       id = "s10292",
-      dialog = { "Yes" },
+      dialog = { "Continue Twilight of the Gods." },
       info = { "Use the Archaeology journal teleport and run south-west" },
       text = "Talk to the Tree of Balance, south-west of the Archaeology Campus (Archaeology Tutor). (Chat 1)",
       trackerValue = 41,
@@ -437,7 +436,7 @@ return {
     { id = "s10318", text = "Talk to Adrasteia again.", trackerValue = 67 },
     {
       id = "s10319",
-      dialog = { "Yes please.", "Yes", "Yes" },
+      dialog = { "Yes please." },
       info = { "Alternatively use the invitation box. (Chat 1-1)" },
       text = "Go to the Empyrean Citadel (Adrasteia offers to teleport you). (Chat 1)",
       trackerValue = 68,

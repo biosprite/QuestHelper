@@ -49,7 +49,7 @@ return {
   steps = {
     {
       id = "s4850",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 31712, coords = { 3121, 3259, 0 }, kind = "npc", name = "Leela" },
       },
@@ -84,7 +84,12 @@ return {
       text = "Kill the four skeletons in the room for a mummy hand and the scroll of the dead. The mummy hand and scroll of the dead don't appear in area loot, you need to right click to take them.",
       trackerValue = 4,
     },
-    { id = "s4855", text = "Return to Leela in Draynor Village. (Chat 5)", trackerValue = 5 },
+    {
+      id = "s4855",
+      dialog = { "I think I can deal with this myself." },
+      text = "Return to Leela in Draynor Village. (Chat 5)",
+      trackerValue = 5,
+    },
     {
       id = "s4856",
       info = {
@@ -155,6 +160,7 @@ return {
     },
     {
       id = "s4865",
+      dialog = { "I have nothing more to say." },
       info = {
         "Not required for quest completion, only for 100% rebuild",
         "Right-click check-progress on your scroll of the dead or pyramid journal to verify you've rebuilt the mummy 75%, otherwise check any parts missed or 100% if you want to finish the mummy.",

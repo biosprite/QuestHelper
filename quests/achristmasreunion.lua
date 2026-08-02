@@ -87,6 +87,7 @@ return {
     },
     {
       id = "s9",
+      dialog = { "Make Christmas dye." },
       text = "With the pattern in your inventory, use your Red Dye on your Green Dye for a Christmas Dye. (Chat 1)",
       trackerValue = 8,
     },

@@ -35,7 +35,7 @@ return {
   steps = {
     {
       id = "s11609",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 50000, coords = { 2555, 3445, 0 }, kind = "npc", name = "Mysterious ghost (Valdez)" },
       },

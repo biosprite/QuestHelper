@@ -42,7 +42,7 @@ return {
   steps = {
     {
       id = "s3223",
-      dialog = { "Do you have a quest for me?", "Accept Quest", "Do you think the Red Axe is behind it?" },
+      dialog = { "Do you have a quest for me?", "[Accept Quest]", "Do you think the Red Axe is behind it?" },
       highlights = {
         { id = 18261, coords = { 2825, 10214, 0 }, kind = "npc", name = "Veldaban" },
       },
@@ -118,7 +118,7 @@ return {
     },
     {
       id = "s3229",
-      dialog = { "Commander Veldaban wants a Guardsman's Stout.", "Any option" },
+      dialog = { "Commander Veldaban wants a Guardsman's Stout." },
       highlights = {
         { id = 24884, coords = { 2914, 10193, 0 }, kind = "npc", name = "Barmaid" },
       },
@@ -240,28 +240,18 @@ return {
     { id = "s3242", text = "*Click* on the cart to begin.", trackerValue = 19 },
     {
       id = "s3243",
-      dialog = {
-        "Yellow Stone",
-        "Green Stone",
-        "Yellow Stone",
-        "Green Stone",
-        "Green Stone",
-        "Yellow Stone",
-        "Yellow Stone",
-        "Yellow Stone",
-        "Yellow Stone",
-      },
+      dialog = { "Yellow Stone" },
       text = "*Yellow* (Chat 2)",
       trackerValue = 20,
     },
-    { id = "s3244", text = "Green (Chat 1)", trackerValue = 21 },
-    { id = "s3245", text = "*Yellow* (Chat 2)", trackerValue = 22 },
-    { id = "s3246", text = "Green (Chat 1)", trackerValue = 23 },
-    { id = "s3247", text = "*Green* (Chat 1)", trackerValue = 24 },
-    { id = "s3248", text = "Yellow (Chat 2)", trackerValue = 25 },
-    { id = "s3249", text = "*Yellow* (Chat 2)", trackerValue = 26 },
-    { id = "s3250", text = "Yellow (Chat 2)", trackerValue = 27 },
-    { id = "s3251", text = "*Yellow* (Chat 2)", trackerValue = 28 },
+    { id = "s3244", dialog = { "Green Stone" }, text = "Green (Chat 1)", trackerValue = 21 },
+    { id = "s3245", dialog = { "Yellow Stone" }, text = "*Yellow* (Chat 2)", trackerValue = 22 },
+    { id = "s3246", dialog = { "Green Stone" }, text = "Green (Chat 1)", trackerValue = 23 },
+    { id = "s3247", dialog = { "Green Stone" }, text = "*Green* (Chat 1)", trackerValue = 24 },
+    { id = "s3248", dialog = { "Yellow Stone" }, text = "Yellow (Chat 2)", trackerValue = 25 },
+    { id = "s3249", dialog = { "Yellow Stone" }, text = "*Yellow* (Chat 2)", trackerValue = 26 },
+    { id = "s3250", dialog = { "Yellow Stone" }, text = "Yellow (Chat 2)", trackerValue = 27 },
+    { id = "s3251", dialog = { "Yellow Stone" }, text = "*Yellow* (Chat 2)", trackerValue = 28 },
     {
       id = "s3252",
       highlights = {
@@ -301,13 +291,12 @@ return {
     },
     {
       id = "s3256",
-      dialog = { "Any option" },
       text = "Watch the cutscene. (Chat ~)",
       trackerValue = 33,
     },
     {
       id = "s3257",
-      dialog = { "Any option", "That wasn't Hilda. Hilda was gone by then.", "There are still some things in the package." },
+      dialog = { "That wasn't Hilda. Hilda was gone by then.", "There are still some things in the package." },
       highlights = {
         {
           id = 50000,

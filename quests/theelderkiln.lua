@@ -48,7 +48,7 @@ return {
   steps = {
     {
       id = "s8754",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 27635, coords = { 4707, 5164, 0 }, kind = "npc", name = "TzHaar-Mej-Jeh" },
       },
@@ -232,7 +232,7 @@ return {
       id = "s8777",
       dialog = {
         "Even after all we've done, you can't trust the Ga'al?",
-        "Let Ga'al-Xox fight",
+        "[Let Ga'al-Xox fight]",
         "I'm only interested in the power of that Kiln.",
       },
       highlights = {

@@ -188,7 +188,7 @@ return {
     },
     {
       id = "s11427",
-      dialog = { "Leave" },
+      dialog = { "[Leave]" },
       text = "Talk to Pikkupstix (in the northwest corner of the room). (Chat 4)",
       trackerValue = 43,
     },

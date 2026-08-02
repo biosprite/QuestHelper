@@ -16,6 +16,7 @@ return {
   steps = {
     {
       id = "s6437",
+      dialog = { "The doorway at the top of the ruins.", "[Accept Quest]", "Zaros?", "Can we open the door somehow?" },
       info = {
         "She is also at the ruins around the lodestone but she tells you to go to the south-east and talk to her there.",
         "You can use option 2 on the Slayer cape to get to her quickly or teleport to Xolo City X via the Orthen teleportation device, then run south-east.",

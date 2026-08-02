@@ -31,7 +31,7 @@ return {
   steps = {
     {
       id = "s11941",
-      dialog = { "Do you have any more Smithing tasks for me?", "Accept Quest", "I'm sure it will be fine." },
+      dialog = { "Do you have any more Smithing tasks for me?", "[Accept Quest]", "I'm sure it will be fine." },
       highlights = {
         { id = 27688, coords = { 2959, 3439, 0 }, kind = "npc", name = "Doric" },
       },

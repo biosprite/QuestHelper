@@ -18,11 +18,13 @@ return {
   steps = {
     {
       id = "s11598",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Anne Dimitri who is just north of Quercus in the Wilderness. (Chat OK)",
       trackerValue = 0,
     },
     {
       id = "s11600",
+      dialog = { "Discuss Civil War II." },
       text = "Talk to Nikkel west of the PvP hatch, west of Quercus (Chat 1-~).",
       trackerValue = 1,
     },

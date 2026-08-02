@@ -237,7 +237,7 @@ return {
     },
     {
       id = "s7526",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       text = "Read the delivery note (Chat OK)",
       trackerValue = 2,
     },
@@ -278,6 +278,7 @@ return {
     },
     {
       id = "s7532",
+      dialog = { "Speak about A Clockwork Syringe." },
       highlights = {
         { id = 25303, coords = { 3683, 2949, 1 }, kind = "npc", name = "Bill Teach" },
       },
@@ -287,6 +288,7 @@ return {
     },
     {
       id = "s7534",
+      dialog = { "A Long Drop." },
       highlights = {
         { coords = { 3668, 2995, 0 }, kind = "tile" },
       },
@@ -410,7 +412,7 @@ return {
     },
     {
       id = "s7543",
-      dialog = { "Mos Le'Harmless.", "A Long Drop." },
+      dialog = { "Mos Le'Harmless." },
       highlights = {
         { coords = { 3668, 2995, 0 }, kind = "tile" },
       },
@@ -433,7 +435,7 @@ return {
     },
     {
       id = "s25300",
-      dialog = { "How are we going to use this to get information?", "Any option", "Any option", "Any option", "Any option" },
+      dialog = { "How are we going to use this to get information?" },
       highlights = {
         { id = 25303, coords = { 3666, 9394, 0 }, kind = "npc", name = "Bill Teach" },
       },
@@ -537,7 +539,7 @@ return {
     },
     {
       id = "s7551",
-      dialog = { "Any option", "I'm ready to begin." },
+      dialog = { "I'm ready to begin." },
       highlights = {
         { coords = { 3031, 5831, 0 }, kind = "tile" },
       },
@@ -782,7 +784,7 @@ return {
     },
     {
       id = "s7571",
-      dialog = { "Yes" },
+      dialog = { "Yes." },
       highlights = {
         { coords = { 3060, 5851, 0 }, kind = "tile" },
       },

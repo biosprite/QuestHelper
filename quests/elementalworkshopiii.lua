@@ -46,6 +46,7 @@ return {
   steps = {
     {
       id = "s2643",
+      dialog = { "[Accept Quest]" },
       text = "Search the north-east bookcase in the Seers' Village church. (Chat OK)",
       trackerValue = 0,
     },

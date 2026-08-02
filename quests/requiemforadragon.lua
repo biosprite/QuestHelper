@@ -64,6 +64,7 @@ return {
   steps = {
     {
       id = "s6776",
+      dialog = { "Talk about quests...", "Talk about 'Requiem for a Dragon'.", "[Accept Quest]" },
       text = "Talk to Aster in the Fort Forinthry Town Hall. (Chat 1-1-OK)",
       trackerValue = 0,
     },
@@ -74,6 +75,7 @@ return {
     },
     {
       id = "s6778",
+      dialog = { "Yes." },
       text = "Interact with the rowboat to travel to Ungael. (Chat 1)",
       trackerValue = 2,
     },
@@ -89,6 +91,14 @@ return {
     },
     {
       id = "s6781",
+      dialog = {
+        "Reach out your hand. (friendly)",
+        "Keep your hand extended. (friendly)",
+        "Encourage Vorkath. (friendly)",
+        "Try not to shiver. (friendly)",
+        "Study the creature. (neutral)",
+        "Lay the dragon's soul to rest. (Necromancy)",
+      },
       text = "Head north-west and approach Vorkath. (Chat 2-2-2-2-1-2)",
       trackerValue = 5,
     },
@@ -126,6 +136,7 @@ return {
     },
     {
       id = "s6791",
+      dialog = { "The wall mural.", "The congealed potion.", "The broken focus.", "The crystal shard." },
       text = "Listen to the Archivist about all findings. (Chat 1-2-3-4)",
       trackerValue = 15,
     },
@@ -141,11 +152,13 @@ return {
     },
     {
       id = "s6794",
+      dialog = { "Yes.", "Just tell me what the lead is." },
       text = "Head to the City of Um and talk to Death. (Chat 1-3)",
       trackerValue = 18,
     },
     {
       id = "s6795",
+      dialog = { "Continue Requiem for a Dragon.", "Let's get straight to the point." },
       text = "Talk to the Tree of Balance, south of the Archaeology Guild. (Chat 1-3) Needed: Backpack space to excavate two artefacts----Recommended: Archaeology equipment",
       trackerValue = 19,
     },
@@ -166,16 +179,19 @@ return {
     },
     {
       id = "s6799",
+      dialog = { "Continue Requiem for a Dragon." },
       text = "Needed: Damaged soul beacon (base), damaged soul beacon (core), 30 white marble (material storage works), 30 white oak (material storage works), and 5 greater ensouled bars, Return to the Tree of Balance with the two damaged parts. (Chat 1)",
       trackerValue = 23,
     },
     {
       id = "s6800",
+      dialog = { "Continue Requiem for a Dragon.", "Deduce the glyph order.", "Change", "Elemental", "Commune", "Change" },
       text = "Head to any archaeologist's workbench to restore the damaged soul beacon. Return to the Tree of Balance with the restored soul beacon. (Chat 1-1-4-1-2-4)",
       trackerValue = 24,
     },
     {
       id = "s6801",
+      dialog = { "Yes." },
       text = "Needed: Soul beacon and ingredients to perform a soulfarer ritual---- Return to the City of Um and talk to Death. (Chat 1)",
       trackerValue = 25,
     },
@@ -198,6 +214,7 @@ return {
     { id = "s6806", text = "Set up the soulfarer ritual.", trackerValue = 30 },
     {
       id = "s6807",
+      dialog = { "Yes." },
       text = "Perform the ritual. A cutscene will begin. (Chat 1) --- Note that this is a safe encounter, and you will respawn outside of the rowboat upon death.",
       trackerValue = 31,
     },

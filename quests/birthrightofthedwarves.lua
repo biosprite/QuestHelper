@@ -68,7 +68,7 @@ return {
   steps = {
     {
       id = "s669",
-      dialog = { "Hello, Veldaban.", "So you're king - what now?", "So what are you going to do?", "Accept Quest", "Okay, bye." },
+      dialog = { "Hello, Veldaban.", "So you're king - what now?", "So what are you going to do?", "[Accept Quest]", "Okay, bye." },
       highlights = {
         { id = 2228, coords = { 2877, 10194, 3 }, kind = "npc", name = "King Veldaban" },
       },
@@ -121,7 +121,7 @@ return {
     },
     {
       id = "s675",
-      dialog = { "Grundt says the ship's captain was Sigridsdottir.", "Any option", "Any option" },
+      dialog = { "Grundt says the ship's captain was Sigridsdottir." },
       highlights = {
         { id = 18252, coords = { 1948, 5837, 0 }, kind = "npc", name = "Brendt" },
       },
@@ -183,7 +183,7 @@ return {
     },
     {
       id = "s681",
-      dialog = { "Here are some letters I found in your workshop.", "Any option" },
+      dialog = { "Here are some letters I found in your workshop." },
       highlights = {
         { id = 2228, coords = { 2877, 10194, 0 }, kind = "npc", name = "King Veldaban" },
       },
@@ -192,7 +192,7 @@ return {
     },
     {
       id = "s682",
-      dialog = { "I spoke to Meike. She vouched for you.", "Any option" },
+      dialog = { "I spoke to Meike. She vouched for you." },
       highlights = {
         { coords = { 2923, 9766, 0 }, kind = "tile" },
         { coords = { 2923, 9765, 0 }, kind = "tile" },
@@ -240,7 +240,6 @@ return {
     },
     {
       id = "s687",
-      dialog = { "Any option", "Any option" },
       text = "Defeat her and talk to her again. (Chat ~-~)",
       trackerValue = 18,
     },
@@ -264,7 +263,7 @@ return {
     },
     {
       id = "s689",
-      dialog = { "King Veldaban sent me...", "Any option", "I'm ready." },
+      dialog = { "King Veldaban sent me...", "I'm ready." },
       highlights = {
         { id = 2228, coords = { 2876, 10194, 0 }, kind = "npc", name = "King Veldaban" },
       },
@@ -306,7 +305,6 @@ return {
       id = "s693",
       dialog = {
         "I investigated Taverley dungeon.",
-        "Any option",
         "I got a wand from the Watchtower Wizard.",
         "I'll keep hold of it.",
         "I'll meet you in the Barendir caves.",
@@ -572,7 +570,6 @@ return {
     { id = "s14768", text = "Kill Chaos Hreidmar.", trackerValue = 52 },
     {
       id = "s14769",
-      dialog = { "Any option" },
       text = "Either kill or save Veldaban. (Chat ~)",
       trackerValue = 53,
     },

@@ -41,6 +41,7 @@ return {
   steps = {
     {
       id = "s260",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 30165, coords = { 1073, 1776, 0 }, kind = "npc", name = "Rasial" },
       },
@@ -53,6 +54,7 @@ return {
     },
     {
       id = "s261",
+      dialog = { "Yes." },
       highlights = {
         { id = 30170, coords = { 1083, 1783, 0 }, kind = "npc", name = "Kharen" },
       },

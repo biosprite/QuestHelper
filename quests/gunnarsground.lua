@@ -22,7 +22,7 @@ return {
   steps = {
     {
       id = "s3585",
-      dialog = { "Any option", "Yes", "Any option", "Get to the point.", "There must be something you can do.", "Accept Quest" },
+      dialog = { "Yes", "Get to the point.", "There must be something you can do.", "[Accept Quest]" },
       highlights = {
         { id = 2863, coords = { 3097, 3422, 0 }, kind = "npc", name = "Dororan" },
       },
@@ -107,18 +107,7 @@ return {
     },
     {
       id = "s3593",
-      dialog = {
-        "I'm sure that's not true.",
-        "Any option",
-        "More words",
-        "Stray.",
-        "Any option",
-        "More words",
-        "Threat.",
-        "Any option",
-        "More words",
-        "Swept to war.",
-      },
+      dialog = { "I'm sure that's not true.", "More words", "Stray.", "More words", "Threat.", "More words", "Swept to war." },
       highlights = {
         { id = 2863, coords = { 3097, 3422, 0 }, kind = "npc", name = "Dororan" },
       },
@@ -128,7 +117,6 @@ return {
     },
     {
       id = "s3594",
-      dialog = { "Any option", "Any option", "Any option", "Any option", "Any option" },
       highlights = {
         { id = 2871, coords = { 3078, 3416, 0 }, kind = "npc", name = "Gudrun" },
       },

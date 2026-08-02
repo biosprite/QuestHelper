@@ -31,6 +31,7 @@ return {
   steps = {
     {
       id = "s4078",
+      dialog = { "[Accept Quest]", "No more questions." },
       highlights = {
         { id = 8556, coords = { 2292, 3625, 0 }, kind = "npc", name = "Brian Twitcher" },
       },

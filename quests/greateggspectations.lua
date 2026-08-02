@@ -50,6 +50,7 @@ return {
     },
     {
       id = "s3422",
+      dialog = { "Talk bout 'Great Egg-spectations'.", "[Accept Quest]" },
       text = "Talk to the Easter Bunny, north-east of the starting position. (Chat 1-OK)",
       trackerValue = 2,
     },
@@ -136,7 +137,7 @@ return {
       text = "Return to the Blooming Burrow and head to the north-east of the island.",
       trackerValue = 25,
     },
-    { id = "s3446", text = "Talk to the Easter Bunny. (Chat 1)", trackerValue = 26 },
+    { id = "s3446", dialog = { "Talk about 'Great Egg-spectations'." }, text = "Talk to the Easter Bunny. (Chat 1)", trackerValue = 26 },
     {
       id = "s3447",
       text = "You won't be able to proceed unless you have all the ingredients in your inventory and are being followed by Cocoa Bunny (Cocoa Bunny can be found where you originally talked to her in the South-East)",
@@ -157,6 +158,7 @@ return {
     { id = "s3452", text = "Foil chocolate at the foiling station. (Chat ~)", trackerValue = 32 },
     {
       id = "s3453",
+      dialog = { "Talk about 'Great Egg-spectations'." },
       text = "Return to the Easter Bunny north-east of the island. (Chat 1-~)",
       trackerValue = 33,
     },
@@ -168,12 +170,14 @@ return {
     },
     {
       id = "s3456",
+      dialog = { "Offer fruit and nut chocolate.", "Offer a sample with less dried grapes in it.", "Offer banoffee chocolate." },
       text = "A cutscene ensues. Appease the samplers. (Chat 2-2-1)",
       trackerValue = 36,
     },
     { id = "s3457", text = "Return to the Blooming Burrow.", trackerValue = 37 },
     {
       id = "s3458",
+      dialog = { "Talk about 'Great Egg-spectations'." },
       text = "Talk to the Easter Bunny to the north-east again. (Chat 1)",
       trackerValue = 38,
     },

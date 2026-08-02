@@ -190,7 +190,7 @@ return {
     { id = "s7179", text = "Take the organ key.", trackerValue = 16 },
     {
       id = "s7180",
-      dialog = { "I've got the key to the ruins.", "[Any option]" },
+      dialog = { "I've got the key to the ruins." },
       highlights = {
         { id = 29761, coords = { 3103, 3187, 0 }, kind = "npc", name = "Ariane" },
         { coords = { 3132, 3168, 0 }, kind = "tile" },
@@ -209,7 +209,7 @@ return {
     },
     {
       id = "s7182",
-      dialog = { "I'm ready to be tested.", "[Any option]", "[Any option]", "[Any option]", "[Any option]", "[Any option]" },
+      dialog = { "I'm ready to be tested." },
       highlights = {
         {
           id = 31647,

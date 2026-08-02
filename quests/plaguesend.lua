@@ -87,7 +87,7 @@ return {
   steps = {
     {
       id = "s6309",
-      dialog = { "Let's go!", "Accept Quest", "I have the Mourner disguise with me.", "I'm ready to teleport." },
+      dialog = { "Let's go!", "[Accept Quest]", "I have the Mourner disguise with me.", "I'm ready to teleport." },
       highlights = {
         { id = 23894, coords = { 2351, 3172, 0 }, kind = "npc", name = "Arianwyn" },
       },
@@ -163,14 +163,7 @@ return {
     },
     {
       id = "s6322",
-      dialog = {
-        "I need your help to overthrow the Mourners.",
-        "We would if we tore down the city's walls. Join my revolution!",
-        "I'd feel better if you joined my revolution.",
-        "Join my revolution and avenge your son.",
-        "I want to help you overthrow the Mourners.",
-        "Yes - and it's time to stop them.",
-      },
+      dialog = { "I need your help to overthrow the Mourners." },
       highlights = {
         { id = 19642, coords = { 2527, 3332, 0 }, kind = "npc", name = "Ted Rehnison" },
         { id = 19643, coords = { 2528, 3332, 0 }, kind = "npc", name = "Martha Rehnison" },
@@ -193,6 +186,7 @@ return {
     },
     {
       id = "s6324",
+      dialog = { "I'd feel better if you joined my revolution." },
       highlights = {
         { id = 19636, coords = { 2516, 3274, 0 }, kind = "npc", name = "Nurse Sarah" },
       },
@@ -202,6 +196,7 @@ return {
     },
     {
       id = "s6325",
+      dialog = { "Join my revolution and avenge your son." },
       highlights = {
         { id = 19637, coords = { 2493, 3313, 0 }, kind = "npc", name = "Carla" },
       },
@@ -211,6 +206,7 @@ return {
     },
     {
       id = "s6326",
+      dialog = { "I want to help you overthrow the Mourners." },
       highlights = {
         { id = 19646, coords = { 2439, 3315, 0 }, kind = "npc", name = "Koftik" },
       },
@@ -261,7 +257,7 @@ return {
     },
     {
       id = "s6331",
-      dialog = { "I have some questions.", "How were you going to summon the Dark Lord?", "Enough questions.", "Any option" },
+      dialog = { "I have some questions.", "How were you going to summon the Dark Lord?", "Enough questions." },
       highlights = {
         { id = 19623, coords = { 2044, 4630, 0 }, kind = "npc", name = "Head Mourner" },
       },

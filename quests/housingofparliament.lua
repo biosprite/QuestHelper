@@ -22,6 +22,7 @@ return {
   steps = {
     {
       id = "s6252",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 30801, coords = { 1157, 1847, 0 }, kind = "npc", name = "Deryn" },
       },
@@ -30,6 +31,7 @@ return {
     },
     {
       id = "s6253",
+      dialog = { "Cleaning cloth." },
       highlights = {
         { coords = { 1151, 1846, 0 }, kind = "tile" },
         { coords = { 1151, 1847, 0 }, kind = "tile" },
@@ -39,6 +41,7 @@ return {
     },
     {
       id = "s6254",
+      dialog = { "Brush." },
       highlights = {
         { coords = { 1151, 1846, 0 }, kind = "tile" },
         { coords = { 1151, 1847, 0 }, kind = "tile" },

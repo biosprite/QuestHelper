@@ -16,6 +16,7 @@ return {
   steps = {
     {
       id = "s11290",
+      dialog = { "Have you seen that purple cat wandering around?", "If I brought you a cat, could you make it purple?", "[Accept Quest]" },
       text = "Talk to Wendy, West of Draynor Village Lodestone. (Chat 4-2-OK)",
       trackerValue = 0,
     },
@@ -47,7 +48,12 @@ return {
     { id = "s11312", text = "Spider to Spider pen", trackerValue = 22 },
     { id = "s11313", text = "Blackbird to Blackbird pen", trackerValue = 23 },
     { id = "s11314", text = "Open the chest to the northwest and search it.", trackerValue = 24 },
-    { id = "s11315", text = "Bring the Magic unguent back to Wendy. (Chat 4)", trackerValue = 25 },
+    {
+      id = "s11315",
+      dialog = { "I have some magic unguent for you!" },
+      text = "Bring the Magic unguent back to Wendy. (Chat 4)",
+      trackerValue = 25,
+    },
     { id = "s11316", text = "Miniquest Complete!", trackerValue = 26 },
   },
   spec = "1.0",

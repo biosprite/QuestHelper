@@ -30,6 +30,7 @@ return {
   steps = {
     {
       id = "s11042",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 22549, coords = { 3206, 3386, 0 }, kind = "npc", name = "Benedict" },
       },
@@ -56,6 +57,7 @@ return {
     },
     {
       id = "s11045",
+      dialog = { "Het's Oasis" },
       highlights = {
         { coords = { 0, 0, 0 }, kind = "tile" },
         { coords = { 3367, 3232, 0 }, kind = "tile" },
@@ -86,6 +88,7 @@ return {
     },
     {
       id = "s11048",
+      dialog = { "Castle Wars Arena" },
       highlights = {
         { coords = { 0, 0, 0 }, kind = "tile" },
         { coords = { 2431, 3116, 0 }, kind = "tile" },
@@ -167,6 +170,7 @@ return {
     },
     {
       id = "s11057",
+      dialog = { "Digsite" },
       highlights = {
         { coords = { 0, 0, 0 }, kind = "tile" },
         { coords = { 3394, 3461, 0 }, kind = "tile" },

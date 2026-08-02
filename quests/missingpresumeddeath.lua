@@ -37,7 +37,7 @@ return {
   steps = {
     {
       id = "s4896",
-      dialog = { "Any option", "Any option", "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 22747, coords = { 3379, 3486, 0 }, kind = "npc", name = "Brother Samwell" },
       },
@@ -74,7 +74,7 @@ return {
     },
     {
       id = "s4900",
-      dialog = { "I think I've found all the clues.", "Any option" },
+      dialog = { "I think I've found all the clues." },
       highlights = {
         { id = 22747, coords = { 3379, 3486, 0 }, kind = "npc", name = "Brother Samwell" },
       },
@@ -92,7 +92,7 @@ return {
     },
     {
       id = "s4902",
-      dialog = { "He saw an elf heading east along the path.", "He saw a very tall, dark, hooded figure escaping.", "Any option" },
+      dialog = { "He saw an elf heading east along the path.", "He saw a very tall, dark, hooded figure escaping." },
       highlights = {
         { id = 22747, coords = { 3379, 3486, 0 }, kind = "npc", name = "Brother Samwell" },
       },
@@ -138,7 +138,7 @@ return {
     },
     {
       id = "s4907",
-      dialog = { "I think I've found all the clues.", "Any option" },
+      dialog = { "I think I've found all the clues." },
       highlights = {
         { id = 22747, coords = { 3379, 3486, 0 }, kind = "npc", name = "Brother Samwell" },
       },
@@ -151,7 +151,6 @@ return {
         "I was told by Brother Samwell that you might be able to help us.",
         "Ask about the elves.",
         "Ask about Saradominist wizards.",
-        "Any option",
         "Ask about teleportation.",
       },
       highlights = {
@@ -162,7 +161,7 @@ return {
     },
     {
       id = "s4909",
-      dialog = { "Any option", "I think somebody else did this." },
+      dialog = { "I think somebody else did this." },
       highlights = {
         { id = 22747, coords = { 3379, 3486, 0 }, kind = "npc", name = "Brother Samwell" },
       },
@@ -172,7 +171,6 @@ return {
     {
       id = "s4910",
       dialog = {
-        "Any option",
         "Someone killed these people.",
         "Why does this concern you?",
         "Is everyone who dies trapped now?",
@@ -200,7 +198,6 @@ return {
     },
     {
       id = "s4912",
-      dialog = { "Any option", "Any option" },
       highlights = {
         {
           id = 50000,
@@ -267,7 +264,7 @@ return {
     },
     {
       id = "s4928",
-      dialog = { "Stop wasting my time.", "What do I do?", "Any option" },
+      dialog = { "Stop wasting my time.", "What do I do?" },
       text = "Use the viewing panel. Rotate the bottom-left machine once, the top-left one twice, the top-right three times and the bottom-right machine once. (Chat 3-2-~)",
       trackerValue = 32,
     },
@@ -279,7 +276,7 @@ return {
     },
     {
       id = "s4931",
-      dialog = { "Get to the point.", "Any option", "How do I answer?" },
+      dialog = { "Get to the point.", "How do I answer?" },
       text = "Talk to the statue of Death. (Chat 2-~-3)",
       trackerValue = 35,
     },
@@ -311,7 +308,7 @@ return {
     },
     {
       id = "s4938",
-      dialog = { "Let Sliske carry on with his show.", "Any option", "Any option", "Any option" },
+      dialog = { "Let Sliske carry on with his show." },
       text = "After a cutscene, walk forward to continue talking with the Gods. (Chat 1-~-~-~)",
       trackerValue = 42,
     },

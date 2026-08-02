@@ -14,7 +14,7 @@ return {
   steps = {
     {
       id = "s10536",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 30077, coords = { 2856, 3458, 0 }, kind = "npc", name = "Postie Pete" },
       },
@@ -31,7 +31,6 @@ return {
     },
     {
       id = "s10538",
-      dialog = { "Any option" },
       highlights = {
         { id = 30077, coords = { 4828, 9605, 0 }, kind = "npc", name = "Postie Pete" },
       },
@@ -97,7 +96,6 @@ return {
     },
     {
       id = "s10547",
-      dialog = { "Any option" },
       highlights = {
         { id = 27389, coords = { 5153, 9623, 0 }, kind = "npc", name = "Violet" },
       },

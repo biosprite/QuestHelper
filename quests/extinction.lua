@@ -54,13 +54,14 @@ return {
     { id = "s2999", text = "Items needed: Combat equipment", trackerValue = 0 },
     {
       id = "s3000",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Moia outside of Senntisten, north of the Archaeology Guild (Chat OK)",
       trackerValue = 1,
     },
-    { id = "s3001", text = "Enter Senntisten (Chat 1)", trackerValue = 2 },
+    { id = "s3001", dialog = { "Yes." }, text = "Enter Senntisten (Chat 1)", trackerValue = 2 },
     { id = "s3002", text = "Kill 12 TzekHaar Monsters", trackerValue = 3 },
     { id = "s3003", text = "Enter the Cathedral door to the south", trackerValue = 4 },
-    { id = "s3004", text = "Talk to Moia (Chat ~-3)", trackerValue = 5 },
+    { id = "s3004", dialog = { "Continue..." }, text = "Talk to Moia (Chat ~-3)", trackerValue = 5 },
     {
       id = "s3005",
       text = "Head out of the Cathedral to the east and continue east to the Bik Front",
@@ -138,6 +139,7 @@ return {
     { id = "s3015", text = "Return to the Cathedral and talk to Seren", trackerValue = 16 },
     {
       id = "s3016",
+      dialog = { "Continue..." },
       info = {
         "If you have not completed Fate of the Gods or if The Measure is lost, upon finishing dialogue with Vicendithas, visit Mr Mordaut east of the Anachronia lodestone to reclaim it.",
         "Alternatively, teleport to the World Gate and travel to the Elder Halls where it can be picked up from the north of where you teleport in.",
@@ -150,7 +152,7 @@ return {
       text = "Teleport to the Anachronia lodestone, and head north to the Effigy Incubator D&D",
       trackerValue = 18,
     },
-    { id = "s3018", text = "Enter the door under the Dragonkin statue (Chat 1)", trackerValue = 19 },
+    { id = "s3018", dialog = { "Yes." }, text = "Enter the door under the Dragonkin statue (Chat 1)", trackerValue = 19 },
     {
       id = "s3019",
       info = {
@@ -169,6 +171,7 @@ return {
     },
     {
       id = "s3020",
+      dialog = { "Tarddiad" },
       info = { "Closest teleport is Sixth-Age Circuit" },
       text = "Go to the World Gate and talk to Moia or one of the other NPCs. (Chat 4)",
       trackerValue = 21,
@@ -224,18 +227,20 @@ return {
     },
     {
       id = "s3027",
+      dialog = { "Yes" },
       text = "Talk to Adrasteia or one of the other NPC's (Chat 1)",
       trackerValue = 28,
     },
-    { id = "s3028", text = "Descend the ledge to the north (Chat 1)", trackerValue = 29 },
+    { id = "s3028", dialog = { "Extinction" }, text = "Descend the ledge to the north (Chat 1)", trackerValue = 29 },
     { id = "s3029", text = "Talk to Hannibus or one of the other NPC's", trackerValue = 30 },
-    { id = "s3030", text = "Exit the rock face to the west (Chat 1)", trackerValue = 31 },
+    { id = "s3030", dialog = { "Continue Extinction." }, text = "Exit the rock face to the west (Chat 1)", trackerValue = 31 },
     { id = "s3031", text = "Approach the dark portal", trackerValue = 32 },
-    { id = "s3032", text = "Descend the ledge to the north again (Chat 1)", trackerValue = 33 },
+    { id = "s3032", dialog = { "Extinction" }, text = "Descend the ledge to the north again (Chat 1)", trackerValue = 33 },
     { id = "s3033", text = "Talk to Hannibus (or one of the other NPCs)", trackerValue = 34 },
-    { id = "s3034", text = "Exit the rock face again (Chat 1)", trackerValue = 35 },
+    { id = "s3034", dialog = { "Continue Extinction." }, text = "Exit the rock face again (Chat 1)", trackerValue = 35 },
     {
       id = "s3035",
+      dialog = { "Continue..." },
       text = "Talk to Moia or one of the other NPC's (Chat 4) and a cutscene will play",
       trackerValue = 36,
     },
@@ -343,7 +348,7 @@ return {
     { id = "s3042", text = "Talk to Moia or one of the other NPC's", trackerValue = 43 },
     { id = "s3043", text = "Take the 5 Needle shards on the floor", trackerValue = 44 },
     { id = "s3044", text = "Talk to Hannibus", trackerValue = 45 },
-    { id = "s3045", text = "Descend ledge to the north (Chat 1)", trackerValue = 46 },
+    { id = "s3045", dialog = { "Extinction" }, text = "Descend ledge to the north (Chat 1)", trackerValue = 46 },
     {
       id = "s3046",
       text = "Talk to Hannibus or one of the other NPC's (Chat ~-~)",
@@ -437,6 +442,7 @@ return {
     { id = "s3065", text = "Talk to Seren (Chat ~)", trackerValue = 66 },
     {
       id = "s3066",
+      dialog = { "Yes" },
       info = { "You are able to use the Pontifex shadow ring teleport option to teleport to the surface entrance" },
       text = "Return to Senntisten via the ancient door (Chat 1)",
       trackerValue = 67,
@@ -453,6 +459,7 @@ return {
     },
     {
       id = "s3069",
+      dialog = { "Continue..." },
       info = { "can leave quickly by lobbying or teleporting with your pontifex shadow ring" },
       text = "Exit Senntisten and talk to Azzanadra (Chat 4)",
       trackerValue = 70,

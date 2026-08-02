@@ -46,7 +46,7 @@ return {
     {
       id = "s1100",
       dialog = {
-        "Accept Quest",
+        "[Accept Quest]",
         "I guess you're going to get fired, then.",
         "What do you suggest?",
         "Alright, I'll go and speak to General Hining.",

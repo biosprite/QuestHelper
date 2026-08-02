@@ -44,6 +44,7 @@ return {
   steps = {
     {
       id = "s6406",
+      dialog = { "Void Knights.", "[Accept Quest]" },
       info = { "If Slug Menace isn't complete (Chat 2-OK)" },
       text = "Speak to Sir Tiffy Cashien in the Falador Park about the void knights. (Chat 1-OK)",
       trackerValue = 0,
@@ -51,6 +52,7 @@ return {
     { id = "s6407", text = "Go to the Void Knights' Outpost.", trackerValue = 1 },
     {
       id = "s6408",
+      dialog = { "I'd like to go to your outpost." },
       text = "To get there, speak to the Squire on the pier at Port Sarim to travel to the island by ship free of charge. (Chat 3)",
       trackerValue = 2,
     },
@@ -79,12 +81,13 @@ return {
     { id = "s6412", text = "Talk to Captain Tyr.", trackerValue = 6 },
     {
       id = "s6413",
+      dialog = { "Confront about a crime.", "You let a pest escape to the mainland." },
       text = "Talk to Jessika about the crimes she has committed. (Chat 5-3)",
       trackerValue = 7,
     },
     { id = "s6414", text = "Talk to Captain Tyr.", trackerValue = 8 },
     { id = "s6415", text = "Talk to Commodore Matthias.", trackerValue = 9 },
-    { id = "s6416", text = "Agree during the cutscene. (Chat 1)", trackerValue = 10 },
+    { id = "s6416", dialog = { "Yes." }, text = "Agree during the cutscene. (Chat 1)", trackerValue = 10 },
     {
       id = "s6417",
       info = { "The centre piece will appear when you have placed the border pieces." },
@@ -95,13 +98,15 @@ return {
     { id = "s6419", text = "Talk to Commodore Matthias.", trackerValue = 13 },
     {
       id = "s6420",
+      dialog = { "Void Knights." },
       info = { "If Slug Menace isn't complete (Chat 2)" },
       text = "Bank all your items, both equipped and in your inventory. Dismiss any pets or familiars and return to Sir Tiffy and talk about Void Knights. (Chat 1)",
       trackerValue = 14,
     },
-    { id = "s6421", text = "Talk to Commander Korasi. (Chat 1)", trackerValue = 15 },
+    { id = "s6421", dialog = { "Yes." }, text = "Talk to Commander Korasi. (Chat 1)", trackerValue = 15 },
     {
       id = "s6422",
+      dialog = { "What do I need to do?" },
       text = "Talk to the toll booth to start the puzzle. (Chat 2)",
       trackerValue = 16,
     },
@@ -112,20 +117,23 @@ return {
     },
     {
       id = "s6424",
+      dialog = { "Send someone over the bridge.", "Yourself" },
       text = "Talk to the toll booth to send yourself over. (Chat 1-1)",
       trackerValue = 18,
     },
     {
       id = "s6425",
+      dialog = { "You cross with [Diana/Ami]." },
       text = "Talk to Ami or Diana and have them cross together. (Chat 2)",
       trackerValue = 19,
     },
     {
       id = "s6426",
+      dialog = { "Send someone over the bridge.", "Bernard" },
       text = "Talk to the toll booth to send Bernard over. (Chat 1-1)",
       trackerValue = 20,
     },
-    { id = "s6427", text = "Talk to Bernard and cross with him. (Chat 1)", trackerValue = 21 },
+    { id = "s6427", dialog = { "I'll cross with you." }, text = "Talk to Bernard and cross with him. (Chat 1)", trackerValue = 21 },
     {
       id = "s6428",
       text = "Talk to the toll booth to begin the puzzle. (Chat 1)",

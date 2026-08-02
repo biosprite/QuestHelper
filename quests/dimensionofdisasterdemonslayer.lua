@@ -39,7 +39,7 @@ return {
   steps = {
     {
       id = "s2203",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 50000, coords = { 3713, 9056, 0 }, kind = "npc", name = "Aris (New Varrock)" },
       },
@@ -229,24 +229,7 @@ return {
     },
     {
       id = "s2222",
-      dialog = {
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "I'm looking for you!",
-        "A sword that slays demons.",
-        "I need it to help Delrith get home.",
-        "Agrith Naar.",
-        "Aris!",
-      },
+      dialog = { "I'm looking for you!", "A sword that slays demons.", "I need it to help Delrith get home.", "Agrith Naar.", "Aris!" },
       highlights = {
         { id = 20821, coords = { 3752, 9102, 0 }, kind = "npc", name = "Spirit of the Mind" },
       },

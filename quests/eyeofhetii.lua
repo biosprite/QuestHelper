@@ -31,7 +31,7 @@ return {
   steps = {
     {
       id = "s3094",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 32246, coords = { 3321, 3237, 0 }, kind = "npc", name = "Icthlarin" },
       },
@@ -63,7 +63,7 @@ return {
     },
     {
       id = "s3098",
-      dialog = { "Talk about the Duel Arena.", "Any option" },
+      dialog = { "Talk about the Duel Arena." },
       highlights = {
         { id = 23746, coords = { 1759, 1114, 0 }, kind = "npc", name = "Azzanadra" },
       },
@@ -146,6 +146,7 @@ return {
     },
     {
       id = "s3107",
+      dialog = { "Gather Everyone." },
       highlights = {
         { id = 29379, coords = { 1787, 1319, 0 }, kind = "npc", name = "Trindine" },
       },
@@ -159,7 +160,6 @@ return {
     },
     {
       id = "s3109",
-      dialog = { "Any option" },
       info = { "If you log out or teleport out during this sequence, they can speak to Azzanadra at the Glacor Front to resume it." },
       text = "Talk to Azzanadra. (Chat ~)",
       trackerValue = 15,

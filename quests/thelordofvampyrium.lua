@@ -48,10 +48,11 @@ return {
   steps = {
     {
       id = "s9385",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Vanescula Drakan at the docks south-east of Burgh de Rott. (Chat OK)",
       trackerValue = 0,
     },
-    { id = "s9386", text = "Board the nearby boat to Icyene graveyard. (Chat 2)", trackerValue = 1 },
+    { id = "s9386", dialog = { "Icyene graveyard." }, text = "Board the nearby boat to Icyene graveyard. (Chat 2)", trackerValue = 1 },
     { id = "s9387", text = "Talk to Safalaan.", trackerValue = 2 },
     {
       id = "s9388",
@@ -90,7 +91,7 @@ return {
       text = "Head south-west inside Vanstrom's former mansion. Search the Vyrewatch crate in the large house (Vanstrom's former mansion) south-east of the vyrewatch to obtain Vyrewatch uniforms.",
       trackerValue = 11,
     },
-    { id = "s9397", text = "Return to Veliaf. (Chat 1)", trackerValue = 12 },
+    { id = "s9397", dialog = { "Yes." }, text = "Return to Veliaf. (Chat 1)", trackerValue = 12 },
     {
       id = "s9398",
       text = "No items other than the Darkmeyer outfit, House Drakan outfit, Drakan medallion, runes, Ivandis flail, and blisterwood weapons and ammo can be taken to Castle Drakan.",
@@ -103,11 +104,22 @@ return {
     },
     {
       id = "s9400",
+      dialog = { "Humiliate it." },
       text = "Gain status by going North-west, talk to Lady Nadezhda Shadum. (Chat 4)",
       trackerValue = 15,
     },
-    { id = "s9401", text = "West, talk to Lord Alexei Jovkai. (Chat 1)", trackerValue = 16 },
-    { id = "s9402", text = "East, talk to Lord Mischa Myrmel. (Chat 4)", trackerValue = 17 },
+    {
+      id = "s9401",
+      dialog = { "Try the old man - he looks defiant." },
+      text = "West, talk to Lord Alexei Jovkai. (Chat 1)",
+      trackerValue = 16,
+    },
+    {
+      id = "s9402",
+      dialog = { "Show mercy; make her feel better." },
+      text = "East, talk to Lord Mischa Myrmel. (Chat 4)",
+      trackerValue = 17,
+    },
     {
       id = "s9403",
       text = "Shoo all three bats (Though OP Tech only shooed One and got enough Reputation).",
@@ -306,9 +318,10 @@ return {
       trackerValue = 78,
     },
     { id = "s9464", text = "Talk to Ivan. Cutscene will follow.", trackerValue = 79 },
-    { id = "s9465", text = "Talk to Ivan again. (Chat 1)", trackerValue = 80 },
+    { id = "s9465", dialog = { "Yes." }, text = "Talk to Ivan again. (Chat 1)", trackerValue = 80 },
     {
       id = "s9466",
+      dialog = { "Talk about Lord of Vampyrium." },
       text = "Go to Varrock Palace and talk to King Roald. (Chat 1)",
       trackerValue = 81,
     },

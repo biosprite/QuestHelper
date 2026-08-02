@@ -103,6 +103,7 @@ return {
     },
     {
       id = "s3148",
+      dialog = { "I've heard all I need to.", "No, just tell me the crucial info.", "Yes, allow him in for now." },
       info = {
         "Defend against monsters while Mah has her nightmare. Progress can be tracked at the top.",
         "Use Freedom or Anticipate when Mah clenches her hands to avoid being stunned when she screams in agony.",
@@ -129,6 +130,7 @@ return {
     },
     {
       id = "s3152",
+      dialog = { "I'm ready." },
       text = "Talk to Azzanadra through the world gate. (Chat 1-~)",
       trackerValue = 10,
     },

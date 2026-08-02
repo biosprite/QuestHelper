@@ -76,13 +76,13 @@ return {
     },
     {
       id = "s6135",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       text = "Read the letter. (Chat OK)",
       trackerValue = 1,
     },
     {
       id = "s6137",
-      dialog = { "Talk about Pieces of Hate.", "I would like to confess!", "Any option" },
+      dialog = { "Talk about Pieces of Hate.", "I would like to confess!" },
       info = { "There is a bank deposit box located in the customs office. Click Store on the lockers." },
       text = "Go to the Rimmington Customs Office without any items, then talk to the Customs Sergeant. You will be sent to the Rock. (Chat 1-4-~)",
       trackerValue = 2,
@@ -138,10 +138,10 @@ return {
     {
       id = "s6149",
       dialog = {
-        "Firmly admonish the rat.",
-        "Inform the rat of your plight.",
-        "Introduce yourself properly.",
-        "Ask for a way to free the others.",
+        "[Firmly admonish the rat.]",
+        "[Inform the rat of your plight.]",
+        "[Introduce yourself properly.]",
+        "[Ask for a way to free the others.]",
       },
       text = "Use the trap on the rat hole in Bill Teach's cell. (Chat 3-4-2-4)",
       trackerValue = 14,
@@ -196,7 +196,7 @@ return {
     { id = "s6164", text = "After the cutscene, dive off the pier.", trackerValue = 27 },
     {
       id = "s6165",
-      dialog = { "Any option", "Yes." },
+      dialog = { "Yes." },
       text = "Speak to anyone. This is the first point where you can leave the quest and save progress. (Chat ~-1)",
       trackerValue = 28,
     },
@@ -208,13 +208,13 @@ return {
     },
     {
       id = "s6169",
-      dialog = { "Any option", "Kind interrogation.", "Maybe we can come to an arrangement.", "We can make that work.", "Deal." },
+      dialog = { "[Kind interrogation.]", "Maybe we can come to an arrangement.", "Deal." },
       text = "Speak to the Zombie pirate head. (Chat ~-2-3-2-1)",
       trackerValue = 30,
     },
     {
       id = "s6170",
-      dialog = { "Ask about a pet for the zombie head.", "Ask about a pet for the zombie head." },
+      dialog = { "Ask about a pet for the zombie head." },
       text = "Go to the west of Varrock (lodestone: Varrock) and speak to Gertrude in her house. (Chat 4)",
       trackerValue = 31,
     },
@@ -233,7 +233,7 @@ return {
     },
     {
       id = "s6175",
-      dialog = { "Yes.", "Yes.", "Yes.", "Yes.", "Any option" },
+      dialog = { "Yes.", "Yes.", "Yes.", "Yes." },
       text = "Talk to the head again. A cutscene of the sunset will start. (Chat 1-1-1-1)",
       trackerValue = 35,
     },
@@ -389,7 +389,7 @@ return {
     },
     {
       id = "s6211",
-      dialog = { "Set sail...for Kraken Tooth Island." },
+      dialog = { "[Set sail...for Kraken Tooth Island.]" },
       text = "Talk with Mi-Gor, and set sail. (Chat 1)",
       trackerValue = 62,
     },

@@ -83,6 +83,7 @@ return {
     },
     {
       id = "s10487",
+      dialog = { "Talk about 'Vessel of the Harbinger'." },
       text = "Speak to Netty in the northeast corner of the pub to receive Netty's death certificate and will. (Chat 1)",
       trackerValue = 11,
     },

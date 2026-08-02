@@ -3,6 +3,7 @@ local ChatReq = require("src/requirements/chat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local FreeInvSlotReq = require("src/requirements/freeinvslot")
 local Ids = require("src/ids")
 local ItemReq = require("src/requirements/item")
 local ItemSets = require("src/data/itemsets")
@@ -17,6 +18,7 @@ local Section = require("src/section")
 local SkillReq = require("src/requirements/skill")
 local VarReq = require("src/requirements/var")
 local WidgetReq = require("src/requirements/widget")
+local WidgetTextReq = require("src/requirements/widgettext")
 local ZoneReq = require("src/requirements/zone")
 
 local wp = Coords.worldPoint
@@ -164,6 +166,7 @@ function QuestSpec:_cond(c)
     return VarReq:player(tostring(vn), val, op)
   end
   if c.has ~= nil then
+    local req
     if type(c.has) == "table" then
       local ids = {}
       for _, v in ipairs(c.has) do
@@ -171,23 +174,60 @@ function QuestSpec:_cond(c)
         if r ~= nil then ids[#ids + 1] = r end
       end
       if #ids == 0 then return unsupportedReq() end
-      return ItemReq:new("", ids, c.quantity or 1)
+      req = ItemReq:new("", ids, c.quantity or 1)
+    else
+      req = ItemReq:new("", resolveId(c.has, "item"), c.quantity or 1)
     end
-    return ItemReq:new("", resolveId(c.has, "item"), c.quantity or 1)
+    -- `tile` counts the item where it lies as well as where it is carried, for the ground spawn
+    -- a step sends you to. One coord, or a list of them.
+    if type(c.tile) == "table" then
+      local t = type(c.tile[1]) == "table" and c.tile or { c.tile }
+      for _, one in ipairs(t) do
+        req:addTile(wp(one[1], one[2], one[3] or 0))
+      end
+    end
+    return req
   end
-  if c.quest ~= nil then return QuestReq:byName(tostring(c.quest)) end
-  if c.npc ~= nil then return NpcReq:new(resolveId(c.npc, "npc")) end
+  if c.quest ~= nil then return QuestReq:fromName(tostring(c.quest)) end
+  if c.npc ~= nil then
+    -- NpcRequirement takes a list and a zone, pass both
+    local ids = {}
+    if type(c.npc) == "table" then
+      for _, v in ipairs(c.npc) do
+        local r = resolveId(v, "npc")
+        if r ~= nil then ids[#ids + 1] = r end
+      end
+    else
+      ids[1] = resolveId(c.npc, "npc")
+    end
+    if #ids == 0 then return unsupportedReq() end
+    local zone = nil
+    if type(c.box) == "table" then
+      local b = c.box
+      zone = Coords.Zone:new(wp(b[1], b[2], b[5] or 0), wp(b[3], b[4], b[5] or 0))
+    end
+    return NpcReq:new("", ids, zone)
+  end
+  if c.freeinvslot ~= nil then return FreeInvSlotReq:new(tonumber(c.freeinvslot) or 0) end
   if type(c.box) == "table" then
     local b = c.box
-    return ZoneReq:new(Coords.Zone.new(wp(b[1], b[2], b[5] or 0), wp(b[3], b[4], b[5] or 0)))
+    return ZoneReq:new(Coords.Zone:new(wp(b[1], b[2], b[5] or 0), wp(b[3], b[4], b[5] or 0)))
   end
   if type(c.near) == "table" then
     local n, r = c.near, (c.near[4] or 1)
-    return ZoneReq:new(Coords.Zone.new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
+    return ZoneReq:new(Coords.Zone:new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
   end
   if c.dialog ~= nil then
     if type(c.dialog) == "table" then return self:track(ChatReq:Dialog(c.dialog)) end
     return self:track(ChatReq:Dialog(tostring(c.dialog)))
+  end
+  -- `{ widgettext = { ids }, text = { "..." } }`, component has to be showing one of the strings
+  if c.widgettext ~= nil then
+    local ids = c.widgettext
+    if type(ids) ~= "table" then ids = { ids } end
+    local subs = c.text
+    if type(subs) ~= "table" then subs = { tostring(subs or "") } end
+    return WidgetTextReq:new(c.dynamic and "dynamic" or "static", ids, subs, c.onlyVisible, c.latch)
   end
   if c.widget ~= nil then
     local t = c.widget

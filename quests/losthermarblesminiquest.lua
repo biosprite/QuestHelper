@@ -38,6 +38,7 @@ return {
   steps = {
     {
       id = "s11841",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 11274, coords = { 4759, 5903, 0 }, kind = "npc", name = "Darren Lightfinger" },
       },
@@ -63,6 +64,7 @@ return {
     },
     {
       id = "s11844",
+      dialog = { ". I've had some success tracking down flame fragments." },
       highlights = {
         { id = 11274, coords = { 4759, 5903, 0 }, kind = "npc", name = "Darren Lightfinger" },
         { id = 11280, coords = { 4761, 5904, 0 }, kind = "npc", name = "Chief Thief Robin" },

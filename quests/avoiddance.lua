@@ -59,6 +59,7 @@ return {
   steps = {
     {
       id = "s186",
+      dialog = { "[Accept Quest]", "Why do you need me?", "Wait, you're sending Jessika?", "Where should I start?", "I'm on my way." },
       highlights = {
         { id = 11495, coords = { 2673, 2666, 0 }, kind = "npc", name = "Tyr" },
       },
@@ -75,6 +76,7 @@ return {
     },
     {
       id = "s188",
+      dialog = { "On my way." },
       highlights = {
         { id = 11506, coords = { 3028, 3205, 0 }, kind = "npc", name = "Korasi" },
       },
@@ -83,6 +85,7 @@ return {
     },
     {
       id = "s189",
+      dialog = { "No, thank you." },
       highlights = {
         { id = 11700, coords = { 3025, 3217, 0 }, kind = "npc", name = "Captain Tobias" },
       },
@@ -91,6 +94,7 @@ return {
     },
     {
       id = "s190",
+      dialog = { "I'm tracking an escaped animal." },
       highlights = {
         { id = 11699, coords = { 3013, 3228, 0 }, kind = "npc", name = "Gerrant" },
       },
@@ -115,6 +119,7 @@ return {
     },
     {
       id = "s192",
+      dialog = { "See you there." },
       highlights = {
         { id = 11506, coords = { 3028, 3205, 0 }, kind = "npc", name = "Korasi (Port Sarim)" },
       },
@@ -265,6 +270,7 @@ return {
     },
     {
       id = "s222",
+      dialog = { "To Musa Point, then." },
       highlights = {
         { id = 11506, coords = { 3028, 3205, 0 }, kind = "npc", name = "Korasi" },
       },
@@ -273,6 +279,7 @@ return {
     },
     {
       id = "s223",
+      dialog = { "Seen anything odd lately?" },
       highlights = {
         { id = 22710, coords = { 2923, 3143, 0 }, kind = "npc", name = "Zembo" },
       },
@@ -336,6 +343,7 @@ return {
     },
     {
       id = "s231",
+      dialog = { "I need to ask you about waxwood." },
       highlights = {
         { id = 585, coords = { 2944, 3195, 0 }, kind = "npc", name = "Rommik" },
       },
@@ -352,6 +360,7 @@ return {
     },
     {
       id = "s233",
+      dialog = { "I'll see about this experiment, then." },
       highlights = {
         { id = 11506, coords = { 2938, 3209, 0 }, kind = "npc", name = "Korasi" },
       },
@@ -360,6 +369,7 @@ return {
     },
     {
       id = "s234",
+      dialog = { "Ask about A Void Dance.", "Analyse the sample." },
       highlights = {
         { id = 367, coords = { 2930, 3211, 0 }, kind = "npc", name = "Chemist" },
       },
@@ -368,11 +378,13 @@ return {
     },
     {
       id = "s235",
+      dialog = { "Analyse the sample." },
       text = "Analyse the sample by keeping the power and heat at an OK level and keeping the current ingredient as the desired one. (Chat 2)",
       trackerValue = 49,
     },
     {
       id = "s236",
+      dialog = { "Go with Jessika." },
       text = "Accept Jessika's offer to teleport you to Falador (lodestone: Falador) Park. (Chat 1)",
       trackerValue = 50,
     },
@@ -387,6 +399,7 @@ return {
     },
     {
       id = "s14612",
+      dialog = { "Yes, I would." },
       highlights = {
         { id = 11642, coords = { 3010, 3349, 0 }, kind = "npc", name = "Ali Tist" },
       },
@@ -423,6 +436,7 @@ return {
     },
     {
       id = "s14618",
+      dialog = { "Speak about the A Void Dance quest." },
       highlights = {
         { id = 13277, coords = { 2960, 3336, 2 }, kind = "npc", name = "Sir Amik Varze" },
       },
@@ -431,6 +445,7 @@ return {
     },
     {
       id = "s14619",
+      dialog = { "I want to examine your stock." },
       highlights = {
         { id = 11642, coords = { 3010, 3349, 0 }, kind = "npc", name = "Ali Tist" },
       },
@@ -457,6 +472,7 @@ return {
     },
     {
       id = "s14622",
+      dialog = { "Wave." },
       highlights = {
         { coords = { 2967, 3271, 0 }, kind = "tile" },
       },
@@ -575,6 +591,7 @@ return {
     },
     {
       id = "s14636",
+      dialog = { "Enough of this." },
       highlights = {
         { id = 11698, coords = { 4380, 5679, 0 }, kind = "npc", name = "Void leech" },
       },
@@ -583,6 +600,7 @@ return {
     },
     {
       id = "s14676",
+      dialog = { "Go with Korasi." },
       text = "Accept the teleport to the Void Knights' Outpost. (Chat 1)",
       trackerValue = 77,
     },

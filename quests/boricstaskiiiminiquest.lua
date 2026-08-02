@@ -22,7 +22,7 @@ return {
   steps = {
     {
       id = "s11877",
-      dialog = { "Do you have any Mining tasks for me?", "Accept Quest" },
+      dialog = { "Do you have any Mining tasks for me?", "[Accept Quest]" },
       highlights = {
         { id = 17896, coords = { 1559, 5987, 0 }, kind = "npc", name = "Boric" },
       },

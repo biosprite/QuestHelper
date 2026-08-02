@@ -40,7 +40,7 @@ return {
   steps = {
     {
       id = "s5296",
-      dialog = { "Talk about quests...", "Talk about 'Murder on the Border'.", "Accept Quest", "Any option", "Any option" },
+      dialog = { "Talk about quests...", "Talk about 'Murder on the Border'.", "[Accept Quest]" },
       text = "Talk to Aster in the Town Hall at Fort Forinthry. (Chat 1-1-OK-~-~)",
       trackerValue = 0,
     },
@@ -80,13 +80,11 @@ return {
     },
     {
       id = "s5302",
-      dialog = { "Any option", "Any option", "Any option", "Any option" },
       text = "Watch the cutscene and welcome the guests as they arrive. (Chat ~-~-~-~)",
       trackerValue = 6,
     },
     {
       id = "s5303",
-      dialog = { "Any option" },
       info = {
         "Any guest in the western room.",
         "Any guest on 3rd floor^[US]^[US].",
@@ -103,7 +101,6 @@ return {
     },
     {
       id = "s5305",
-      dialog = { "Any option", "Any option", "Any option" },
       info = {
         "(1/8) Go back to the Kitchen and investigate the nut roast located on a table in the south east corner of the room.",
         "(2/8) At the north-west part of the Fort, by the northern gates, investigate the strange satchel beside the rock (southeast of the guards). (Chat ~)",
@@ -123,7 +120,6 @@ return {
     },
     {
       id = "s5306",
-      dialog = { "Any option" },
       info = {
         "The exit can be found north-west of the fort if you need to equip yourself with food and combat gear. Progress is saved. It is a safe death.",
       },
@@ -138,7 +134,6 @@ return {
     },
     {
       id = "s5308",
-      dialog = { "Any option" },
       text = "(2/8) At the north-west part of the Fort, by the northern gates, investigate the strange satchel beside the rock (southeast of the guards). (Chat ~)",
       trackerValue = 12,
     },
@@ -194,7 +189,7 @@ return {
     },
     {
       id = "s5314",
-      dialog = { "Link a clue to Bianca.", "Any option" },
+      dialog = { "Link a clue to Bianca." },
       text = '(8/8) Talk to Bianca outside the chapel , and Link the "Stolen Jewellery". (Chat 2)',
       trackerValue = 18,
     },
@@ -217,7 +212,7 @@ return {
     },
     {
       id = "s17001",
-      dialog = { "Talk about the assassin.", "Any option" },
+      dialog = { "Talk about the assassin." },
       text = "(1/8) Speak with King Roald outside by the well. (Chat 1-~)",
       trackerValue = 23,
     },
@@ -228,7 +223,7 @@ return {
     },
     {
       id = "s17003",
-      dialog = { "Link a clue to Iris.", "Any option" },
+      dialog = { "Link a clue to Iris." },
       text = '(3/8) Speak to Iris in the Workshop and Link the "Strange Seal" to obtain the amulet of spanielspeak clue. (Chat 2)',
       trackerValue = 25,
     },
@@ -253,7 +248,7 @@ return {
     },
     {
       id = "s17006",
-      dialog = { "Talk to Duchess Alba.", "What's your beef with King Roald?", "Any option", "That's all for now." },
+      dialog = { "Talk to Duchess Alba.", "What's your beef with King Roald?", "That's all for now." },
       text = "(6/8) Talk to Duchess Alba in the Command Centre. (Chat 1-2-~-3)",
       trackerValue = 28,
     },
@@ -265,25 +260,24 @@ return {
     },
     {
       id = "s17008",
-      dialog = { "Talk to Queen Ellamaria.", "I heard you were once friends with Bianca.", "That's all for now." },
+      dialog = { "Talk to Queen Ellamaria.", "I heard you were once friends with Bianca.", "That's all for now.", "Yes, I'm ready." },
       text = "(7/8) Speak to Queen Ellamaria outside by the well and ask about being friends with Bianca. (Chat 1-2-4)",
       trackerValue = 30,
     },
     {
       id = "s17009",
-      dialog = { "Link a clue to Rodney.", "Yes, I'm ready." },
+      dialog = { "Link a clue to Rodney." },
       text = '(8/8) Speak to Rodney again and Link the "Scorched Will", and finish speaking with Aster. (Chat 2)',
       trackerValue = 31,
     },
     {
       id = "s17010",
-      dialog = { "Any option", "Any option", "Any option", "Any option" },
       text = "Talk to Aster in the courtyard. (Chat ~-~-~-~)",
       trackerValue = 32,
     },
     {
       id = "s17011",
-      dialog = { "Bianca Dunnet", "Any option" },
+      dialog = { "Bianca Dunnet" },
       text = "Identify the murderer as Bianca. (Chat 5-~)",
       trackerValue = 33,
     },
@@ -295,13 +289,12 @@ return {
     },
     {
       id = "s17013",
-      dialog = { "Talk about quests...", "Talk about 'Murder on the Border'.", "Any option" },
+      dialog = { "Talk about quests...", "Talk about 'Murder on the Border'." },
       text = "Talk to Aster in the Town Hall. (Chat 1-1-~)",
       trackerValue = 35,
     },
     {
       id = "s17014",
-      dialog = { "Any option" },
       text = "Talk to Rodney in the Kitchen. (Chat ~)",
       trackerValue = 36,
     },

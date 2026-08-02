@@ -70,7 +70,7 @@ return {
   steps = {
     {
       id = "s715",
-      dialog = { "Talk about the man in the bed.", "Accept Quest", "Is there anything we can do?", "Yes?", "An excellent idea!" },
+      dialog = { "Talk about the man in the bed.", "[Accept Quest]", "Is there anything we can do?", "Yes?", "An excellent idea!" },
       highlights = {
         { id = 21226, coords = { 3102, 4449, 0 }, kind = "npc", name = "Baba Yaga" },
       },
@@ -301,7 +301,7 @@ return {
     },
     {
       id = "s738",
-      dialog = { "Say nothing", "The dagannoths are mounting a massive attack on nearby settlements.", "It's nothing I can't handle." },
+      dialog = { "[Say nothing]", "The dagannoths are mounting a massive attack on nearby settlements.", "It's nothing I can't handle." },
       highlights = {
         { id = 17270, coords = { 4381, 5923, 0 }, kind = "npc", name = "Nial Swiftfling" },
       },
@@ -335,7 +335,6 @@ return {
     },
     {
       id = "s741",
-      dialog = { "Any option" },
       highlights = {
         { id = 18255, coords = { 4506, 5858, 0 }, kind = "npc", name = "Brundt the Chieftain" },
       },
@@ -347,17 +346,7 @@ return {
     },
     {
       id = "s742",
-      dialog = {
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Any option",
-        "Cut to the chase",
-      },
+      dialog = { "[Cut to the chase]" },
       highlights = {
         { id = 9316, coords = { 4507, 5859, 0 }, kind = "npc", name = "King Vargas" },
       },
@@ -366,7 +355,6 @@ return {
     },
     {
       id = "s743",
-      dialog = { "Any option" },
       highlights = {
         { id = 3154, coords = { 4509, 5859, 0 }, kind = "npc", name = "Princess Astrid" },
         { id = 3918, coords = { 4509, 5857, 0 }, kind = "npc", name = "Prince Brand" },
@@ -397,7 +385,7 @@ return {
     },
     {
       id = "s746",
-      dialog = { "Say nothing", "What do you think?", "Yes, I have.", "No, of course not!", "I'm ready." },
+      dialog = { "[Say nothing]", "What do you think?", "Yes, I have.", "No, of course not!", "I'm ready." },
       highlights = {
         { id = 21226, coords = { 4448, 5921, 0 }, kind = "npc", name = "Baba Yaga" },
       },
@@ -471,7 +459,6 @@ return {
     },
     {
       id = "s753",
-      dialog = { "Any option" },
       highlights = {
         { coords = { 4393, 5846, 0 }, kind = "tile" },
         { coords = { 4394, 5846, 0 }, kind = "tile" },
@@ -517,7 +504,6 @@ return {
     },
     {
       id = "s24721",
-      dialog = { "Any option" },
       highlights = {
         { coords = { 4373, 5800, 0 }, kind = "tile" },
         { coords = { 4367, 5796, 0 }, kind = "tile" },
@@ -536,7 +522,6 @@ return {
     },
     {
       id = "s24723",
-      dialog = { "Any option", "Any option" },
       highlights = {
         { coords = { 4370, 5799, 0 }, kind = "tile" },
       },

@@ -40,18 +40,20 @@ return {
   steps = {
     {
       id = "s11703",
+      dialog = { "Jed Hunter miniquest.", "[Accept Quest]", "Yes, I promise." },
       text = "Talk to Lookout Ekahi beside your ship. (Chat 1-OK-1)",
       trackerValue = 0,
     },
-    { id = "s11704", text = "Talk to Bosun Higgs beside your ship. (Chat 1)", trackerValue = 1 },
+    { id = "s11704", dialog = { "Jed Hunter miniquest." }, text = "Talk to Bosun Higgs beside your ship. (Chat 1)", trackerValue = 1 },
     { id = "s11705", text = "Talk to Sojobo in the centre of Waiko marketplace.", trackerValue = 2 },
     { id = "s11706", text = "Kill 3 Gu ronin on uncharted isles.", trackerValue = 3 },
     { id = "s11707", text = "Return to Sojobo on Waiko.", trackerValue = 4 },
-    { id = "s11708", text = "Return to Bosun Higgs with the Tetsu set. (Chat 1)", trackerValue = 5 },
+    { id = "s11708", dialog = { "Jed Hunter miniquest." }, text = "Return to Bosun Higgs with the Tetsu set. (Chat 1)", trackerValue = 5 },
     { id = "s11709", text = "Items needed: 2 tortle shell bowls.", trackerValue = 6 },
-    { id = "s11710", text = "Talk to Navigator Jemi beside your ship. (Chat 1)", trackerValue = 7 },
+    { id = "s11710", dialog = { "Jed Hunter miniquest." }, text = "Talk to Navigator Jemi beside your ship. (Chat 1)", trackerValue = 7 },
     {
       id = "s11711",
+      dialog = { "Ask about communicating with the Thalassus." },
       text = "Talk to Sea Witch Kaula on the north-western shore of Whale's Maw. (Chat 4)",
       trackerValue = 8,
     },
@@ -62,6 +64,7 @@ return {
     },
     {
       id = "s11713",
+      dialog = { "Jed Hunter miniquest." },
       text = "Go back to the ship and talk to Navigator Jemi. (Chat 1)",
       trackerValue = 10,
     },
@@ -72,6 +75,7 @@ return {
     },
     {
       id = "s11715",
+      dialog = { "Jed Hunter miniquest." },
       text = "Talk to Quartermaster Gully beside your ship. (Chat 1)",
       trackerValue = 12,
     },
@@ -79,23 +83,31 @@ return {
     { id = "s11717", text = "Talk to Rosie again.", trackerValue = 14 },
     {
       id = "s11718",
+      dialog = { "Jed Hunter miniquest." },
       text = "Deliver the buoyancy materials back to Quartermaster Gully. (Chat 1)",
       trackerValue = 15,
     },
-    { id = "s11719", text = "Talk to Lookout Ekahi. (Chat 1)", trackerValue = 16 },
+    { id = "s11719", dialog = { "Jed Hunter miniquest." }, text = "Talk to Lookout Ekahi. (Chat 1)", trackerValue = 16 },
     {
       id = "s11720",
       text = "Talk to Yuehanxun the Dealer in the south-east of Waiko. She is at the last hut in the South of Waiko, north of the water barrel.",
       trackerValue = 17,
     },
-    { id = "s11721", text = "Talk to Lookout Ekahi to set sail. (Chat 1-1)", trackerValue = 18 },
+    {
+      id = "s11721",
+      dialog = { "Jed Hunter miniquest.", "Yes." },
+      text = "Talk to Lookout Ekahi to set sail. (Chat 1-1)",
+      trackerValue = 18,
+    },
     {
       id = "s11722",
+      dialog = { "Yes." },
       text = "Once on the ship, talk to Lookout Ekahi again. (Chat 1)",
       trackerValue = 19,
     },
     {
       id = "s11723",
+      dialog = { "Yes." },
       text = "Once on the other ship, unlock the hold in the centre of the ship. (Chat 1)",
       trackerValue = 20,
     },

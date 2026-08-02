@@ -61,7 +61,7 @@ return {
   steps = {
     {
       id = "s2086",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 21325, coords = { 3723, 9122, 0 }, kind = "npc", name = "Arrav" },
       },

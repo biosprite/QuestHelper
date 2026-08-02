@@ -41,11 +41,13 @@ return {
   steps = {
     {
       id = "s7987",
+      dialog = { "[Accept Quest]", "Yes.", "Let's continue our journey." },
       text = "Talk to Adrasteia in the Falador throne room on the 3rd floor^([US]) of the White Knights' Castle. (Chat OK-1-4)",
       trackerValue = 0,
     },
     {
       id = "s7988",
+      dialog = { "Yes." },
       text = "Travel to the Varrock Digsite and enter the ancient door into Senntisten. (Chat 1)",
       trackerValue = 1,
     },
@@ -152,6 +154,7 @@ return {
     { id = "s8013", text = "Talk to The Magister.", trackerValue = 26 },
     {
       id = "s8014",
+      dialog = { "Yes." },
       text = "Attack The Magister and defeat him. (All prayers are disabled, therefore use abilities in order to win the fight). If you die, you will be teleported to Menaphos gate. Enter the gate to return to the quest. (Chat 1) If you fail to defeat him twice, there will be an option to skip the combat phase.",
       trackerValue = 27,
     },
@@ -186,11 +189,13 @@ return {
     { id = "s8023", text = "Talk to Adrasteia.", trackerValue = 36 },
     {
       id = "s8024",
+      dialog = { "Yes, enter the Mage Arena." },
       text = "Wear only the Argonlike armour and speak to Adrasteia the Forgotten to the east up the stairs leading up to the Mage Arena. (Chat 1)",
       trackerValue = 37,
     },
     {
       id = "s8025",
+      dialog = { "I wait for orders.", "I chase after them.", "I refuse.", "I'm ready" },
       text = "Deposit your items via the popup. Talk to Vengeance. (Chat 3-1-3-1)",
       trackerValue = 38,
     },
@@ -206,6 +211,7 @@ return {
     },
     {
       id = "s8028",
+      dialog = { "Yes, search the caves beneath the Mage Arena." },
       text = "As Bilrach, talk to Kolodion then exit the Mage Arena to search the caves beneath. (Chat 1)",
       trackerValue = 41,
     },
@@ -231,6 +237,7 @@ return {
     },
     {
       id = "s8033",
+      dialog = { "[Show an item in your backpack to Adrasteia.]" },
       text = "Talk to Adrasteia and show her the inert rune fragments for Volatile fire rune fragments. (Chat 2)",
       trackerValue = 46,
     },
@@ -251,6 +258,7 @@ return {
     },
     {
       id = "s8037",
+      dialog = { "Exit the cave and return to the deep Wilderness.", "[Say nothing]" },
       text = "Step into the sparkling pool to the south. (Chat 1)",
       trackerValue = 50,
     },
@@ -259,7 +267,19 @@ return {
       text = "After the cutscene, continue speaking with Adrasteia. (Chat ~)",
       trackerValue = 51,
     },
-    { id = "s8039", text = "Talk to Adrasteia. (Chat 2-1-3-4-2-~-1)", trackerValue = 52 },
+    {
+      id = "s8039",
+      dialog = {
+        "I have the seating plan",
+        "The Asgarnian Ambassador",
+        "The Kandarian Ambassador",
+        "The Menaphite Ambassador",
+        "The Misthalinian Ambassador",
+        "Yes",
+      },
+      text = "Talk to Adrasteia. (Chat 2-1-3-4-2-~-1)",
+      trackerValue = 52,
+    },
     {
       id = "s8040",
       text = "DO NOT CLICK WHILE Moia cutscene is playing, or you will have to watch all of Adrasteia cutscene over again.",

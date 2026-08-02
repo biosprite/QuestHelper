@@ -41,7 +41,12 @@ return {
       text = "Go to the Basement of Doom, located under a house west of Edgeville bank.",
       trackerValue = 0,
     },
-    { id = "s2925", text = "Talk to Evil Dave. (Chat 1-1-OK)", trackerValue = 1 },
+    {
+      id = "s2925",
+      dialog = { "Evil Dave's big day out.", "I was looking for a quest.", "[Accept Quest]" },
+      text = "Talk to Evil Dave. (Chat 1-1-OK)",
+      trackerValue = 1,
+    },
     { id = "s2926", text = "After the cutscene, admire the mirror to the west.", trackerValue = 2 },
     { id = "s2927", text = "Go upstairs and talk to Doris.", trackerValue = 3 },
     {
@@ -62,6 +67,7 @@ return {
     },
     {
       id = "s2936",
+      dialog = { "No, I need to find the spellbook." },
       text = "Go back downstairs and search the bookcase by the stairs. (Chat 2)",
       trackerValue = 12,
     },
@@ -70,6 +76,7 @@ return {
     { id = "s2939", text = "Investigate Dave's spellbook.", trackerValue = 15 },
     {
       id = "s2940",
+      dialog = { "Yes." },
       text = "Investigate it again to teleport to the Makeover Mage. (Note: If you interact with Dave's spellbook again and get the message \"I don't need to use the spellbook right now\", interact with the drapes once more and the option to teleport to Makeover Mage will appear.) (Chat 1)",
       trackerValue = 16,
     },
@@ -78,7 +85,7 @@ return {
       text = "Talk to one of the bankers and withdraw the law rune, stew, and old rug from Dave's bank.",
       trackerValue = 17,
     },
-    { id = "s2942", text = "Talk to one of the Grand Exchange clerks. (Chat 3)", trackerValue = 18 },
+    { id = "s2942", dialog = { "Air runes." }, text = "Talk to one of the Grand Exchange clerks. (Chat 3)", trackerValue = 18 },
     {
       id = "s2943",
       text = "Drink the stew and refill the flask from any of the water fountains around the Grand Exchange.",
@@ -110,6 +117,7 @@ return {
     },
     {
       id = "s2952",
+      dialog = { "Go to the shops" },
       text = "Open the door and go north to the general store and speak to the shopkeeper. (Chat 1)",
       trackerValue = 28,
     },
@@ -119,7 +127,12 @@ return {
     { id = "s2956", text = "Chop the vegetables.", trackerValue = 32 },
     { id = "s2957", text = "Go downstairs and clean your bed.", trackerValue = 33 },
     { id = "s2958", text = "After the cutscene, go upstairs and talk to Doris", trackerValue = 34 },
-    { id = "s2959", text = "Open the door. (Chat 2-1)", trackerValue = 35 },
+    {
+      id = "s2959",
+      dialog = { "Carry on with the Quest.", "I'm ready to sneak in." },
+      text = "Open the door. (Chat 2-1)",
+      trackerValue = 35,
+    },
     { id = "s2960", text = "Pickup the hand-written note in front of you.", trackerValue = 36 },
     {
       id = "s2961",

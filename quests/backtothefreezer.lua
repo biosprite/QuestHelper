@@ -51,6 +51,7 @@ return {
   steps = {
     {
       id = "s443",
+      dialog = { "Back to the Freezer Quest", "[Accept Quest]" },
       highlights = {
         { id = 12188, coords = { 2613, 3260, 0 }, kind = "npc", name = "Chuck" },
       },
@@ -70,6 +71,7 @@ return {
     },
     {
       id = "s445",
+      dialog = { "Ask about the penguins." },
       highlights = {
         { id = 24068, coords = { 3317, 2939, 0 }, kind = "npc", name = "Dundee" },
       },
@@ -79,6 +81,7 @@ return {
     },
     {
       id = "s446",
+      dialog = { "Bye" },
       highlights = {
         { id = 24069, coords = { 3314, 2939, 0 }, kind = "npc", name = "Croc" },
       },
@@ -95,6 +98,7 @@ return {
     },
     {
       id = "s448",
+      dialog = { "Back to the Freezer Quest" },
       highlights = {
         { id = 12188, coords = { 2613, 3260, 0 }, kind = "npc", name = "Chuck" },
       },
@@ -117,6 +121,7 @@ return {
     },
     {
       id = "s450",
+      dialog = { "Remind me what happened.", "What happened to you at the party?" },
       highlights = {
         { id = 24070, coords = { 3286, 2916, 0 }, kind = "npc", name = "Emperor Wing" },
       },
@@ -125,6 +130,7 @@ return {
     },
     {
       id = "s451",
+      dialog = { "What happened to you at the party?" },
       highlights = {
         { id = 24072, coords = { 3289, 2921, 0 }, kind = "npc", name = "Elon" },
       },
@@ -133,6 +139,7 @@ return {
     },
     {
       id = "s452",
+      dialog = { "What happened to you at the party?" },
       highlights = {
         { id = 24073, coords = { 3285, 2916, 0 }, kind = "npc", name = "Hugh" },
       },
@@ -141,6 +148,7 @@ return {
     },
     {
       id = "s453",
+      dialog = { "What happened to you at the party?", "Are you a spy?" },
       highlights = {
         { id = 24071, coords = { 3284, 2914, 0 }, kind = "npc", name = "Gordon" },
       },
@@ -362,6 +370,7 @@ return {
     },
     {
       id = "s479",
+      dialog = { "Yes" },
       highlights = {
         { id = 17617, coords = { 2670, 4004, 0 }, kind = "npc", name = "Jim ( The Polar Bear )" },
       },
@@ -472,6 +481,7 @@ return {
     },
     {
       id = "s18699",
+      dialog = { "Back to the Freezer Quest" },
       highlights = {
         { id = 12188, coords = { 2613, 3260, 0 }, kind = "npc", name = "Chuck" },
       },

@@ -57,7 +57,7 @@ return {
   steps = {
     {
       id = "s7283",
-      dialog = { "What are you doing here?", "Accept Quest" },
+      dialog = { "What are you doing here?", "[Accept Quest]" },
       highlights = {
         { id = 13766, coords = { 3505, 3696, 0 }, kind = "npc", name = "Kennith" },
       },
@@ -74,7 +74,7 @@ return {
     },
     {
       id = "s7285",
-      dialog = { "Any option", "Any option", "I'm ready. Let's go!" },
+      dialog = { "I'm ready. Let's go!" },
       highlights = {
         { id = 7184, coords = { 3490, 3707, 0 }, kind = "npc", name = "Ezekial Lovecraft" },
         { id = 50000, coords = { 3489, 3704, 0 }, kind = "npc", name = "Eva (Temple Knight)" },
@@ -300,7 +300,7 @@ return {
       trackerValue = 48,
     },
     { id = "s7332", text = "Move Eva north of the statue and topple it.", trackerValue = 49 },
-    { id = "s7333", dialog = { "Any option" }, text = "Talk to Lucy. (Chat ~)", trackerValue = 50 },
+    { id = "s7333", text = "Talk to Lucy. (Chat ~)", trackerValue = 50 },
     { id = "s7334", text = "Leave the Citadel using the cave exit.", trackerValue = 51 },
     { id = "s7335", text = "Quest complete!", trackerValue = 52 },
   },

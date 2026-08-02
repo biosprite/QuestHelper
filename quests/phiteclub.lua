@@ -46,7 +46,7 @@ return {
   steps = {
     {
       id = "s6116",
-      dialog = { "Talk about 'Phite Club.", "Accept Quest", "[Any option]", "I'll help if I get to end him." },
+      dialog = { "Talk about 'Phite Club.", "[Accept Quest]", "I'll help if I get to end him." },
       highlights = {
         { id = 31717, coords = { 3196, 2771, 0 }, kind = "npc", name = "Grand Vizier Hassan" },
       },
@@ -60,7 +60,7 @@ return {
     },
     {
       id = "s6118",
-      dialog = { "Talk about 'Phite Club.", "[Any option]" },
+      dialog = { "Talk about 'Phite Club." },
       highlights = {
         { id = 24529, coords = { 3194, 2771, 0 }, kind = "npc", name = "Grand Vizier Ehsan (Merchant)" },
       },
@@ -69,7 +69,7 @@ return {
     },
     {
       id = "s6119",
-      dialog = { "Talk about 'Phite Club.", "[Any option]" },
+      dialog = { "Talk about 'Phite Club." },
       highlights = {
         { id = 24531, coords = { 3177, 2649, 0 }, kind = "npc", name = "'Admiral' Wadud (Ports)" },
       },
@@ -78,7 +78,7 @@ return {
     },
     {
       id = "s6120",
-      dialog = { "Talk about 'Phite Club.", "[Any option]" },
+      dialog = { "Talk about 'Phite Club." },
       highlights = {
         { id = 24532, coords = { 3167, 2729, 0 }, kind = "npc", name = "Commander Akhomet (Imperial)" },
       },
@@ -167,7 +167,6 @@ return {
     },
     {
       id = "s6130",
-      dialog = { "[Any option]" },
       info = {
         "Use Protect from Magic prayer.",
         '"Kneel" or "Usurpers!" - Use the freedom ability to break free and prevent further damage.',
@@ -178,7 +177,6 @@ return {
     },
     {
       id = "s6131",
-      dialog = { "[Any option]" },
       text = "Watch the cutscene. (Chat ~)",
       trackerValue = 15,
     },

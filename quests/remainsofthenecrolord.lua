@@ -55,7 +55,7 @@ return {
     other = { "100,000 Necromancy XP lamp", "50,000 Dungeoneering XP lamp", "'Necrolord' title" },
   },
   steps = {
-    { id = "s9647", text = "Speak to Death in the City of Um. (Chat OK)", trackerValue = 0 },
+    { id = "s9647", dialog = { "[Accept Quest]" }, text = "Speak to Death in the City of Um. (Chat OK)", trackerValue = 0 },
     {
       id = "s9648",
       text = "Speak to the three Listless dead around Daemonheim to free them---- Near the fountain south of the Ring of kinship's teleport location.---- Beside the entrance to the Kal'gerion resource dungeon You can use dungeoneering cape if available(0, 9).---- Along the east coast, far north of the boat to the Shadow Reef.",

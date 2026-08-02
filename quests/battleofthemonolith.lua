@@ -51,7 +51,7 @@ return {
   steps = {
     {
       id = "s485",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       info = {
         "Each of the battles can last around 10 minutes.",
         "Position your allies in the positions indicated for each battle, then start the battles.",

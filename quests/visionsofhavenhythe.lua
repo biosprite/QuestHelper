@@ -15,7 +15,7 @@ return {
   steps = {
     {
       id = "s24321",
-      dialog = { "Talk about 'Visions of Havenhythe'", "Accept Quest" },
+      dialog = { "Talk about 'Visions of Havenhythe'", "[Accept Quest]" },
       highlights = {
         { id = 11676, coords = { 3044, 3257, 0 }, kind = "npc", name = "Bartender (Rusty Anchor)" },
       },

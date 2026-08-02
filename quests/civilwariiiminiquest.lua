@@ -22,11 +22,13 @@ return {
   steps = {
     {
       id = "s11603",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Anne Dimitri, who is just north of Quercus in the Wilderness. (Chat OK)",
       trackerValue = 0,
     },
     {
       id = "s11604",
+      dialog = { "How's it going? (Civil War III)" },
       text = "Head to the Garden of Kharid and talk to Polletix. (Chat 1)",
       trackerValue = 1,
     },

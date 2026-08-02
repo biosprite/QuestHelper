@@ -100,7 +100,7 @@ return {
     },
     { id = "s9941", text = "Room 1: Talk to Captain Gilroy.", trackerValue = 7 },
     { id = "s9942", text = "Attempt to take an item from any crate.", trackerValue = 8 },
-    { id = "s9943", text = "Speak to Gilroy. (Chat 3)", trackerValue = 9 },
+    { id = "s9943", dialog = { "I think I've got it, sir." }, text = "Speak to Gilroy. (Chat 3)", trackerValue = 9 },
     {
       id = "s9944",
       text = "Give him the blocks in the indicated order. (Chat 3-1-5-2-4).",
@@ -117,7 +117,7 @@ return {
       text = "Room 2: Kill the enemies in the room and pick up the security blocks that are dropped.",
       trackerValue = 13,
     },
-    { id = "s9948", text = "Talk to Gilroy. (Chat 2)", trackerValue = 14 },
+    { id = "s9948", dialog = { "What do we do now?" }, text = "Talk to Gilroy. (Chat 2)", trackerValue = 14 },
     {
       id = "s9949",
       text = "Exit the room and head to the jail, northeast of the storage room, and search the crate for a piece of hard leather.",
@@ -150,6 +150,7 @@ return {
     { id = "s9958", text = "Proceed to the next room.", trackerValue = 24 },
     {
       id = "s9959",
+      dialog = { "Search the panels for magical traps." },
       text = "Room 3: Click on the control panel on the western wall. (Chat 2)",
       trackerValue = 25,
     },
@@ -162,17 +163,18 @@ return {
     { id = "s9962", text = "Proceed to the next room.", trackerValue = 28 },
     {
       id = "s9963",
+      dialog = { "Yes, sir.", "Explain the danger in calm, logical terms.", "Okay, I'll do it." },
       text = "Reveal yourself and explain the danger to Lord Daquarius. Accept the allegiance. (Chat 1-3-1)",
       trackerValue = 29,
     },
     { id = "s9964", text = "Talk to Korasi.", trackerValue = 30 },
-    { id = "s9965", text = "Talk to Commodore Tyr. (Chat 1)", trackerValue = 31 },
+    { id = "s9965", dialog = { "I'm ready." }, text = "Talk to Commodore Tyr. (Chat 1)", trackerValue = 31 },
     {
       id = "s9966",
       text = "At this point you can equip your own armour again instead of the Black Knight armour",
       trackerValue = 32,
     },
-    { id = "s9967", text = "Enter the portal and watch the cutscene. (Chat 1)", trackerValue = 33 },
+    { id = "s9967", dialog = { "You bet!" }, text = "Enter the portal and watch the cutscene. (Chat 1)", trackerValue = 33 },
     {
       id = "s9968",
       text = "A game of modified conquest must be played and won: Spinners are very powerful but do not heal like in Pest Control, Ravagers have the movement range of Scouts and the damage rate of a Knight, Shifters are less of a threat than other units and can be tanked if need be, Torchers are similar to Mages, Defilers are similar to Archers, Splatters will explode and deal 100 life points of damage to any adjacent unit that is within 1 square, Win the game and proceed to the next room. GOOD LUCK!",

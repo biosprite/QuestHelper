@@ -57,6 +57,7 @@ return {
     },
     {
       id = "s7843",
+      dialog = { "OK" },
       text = "Keep trying to catch the spirit until you see a cutscene. (Chat 1)",
       trackerValue = 1,
     },
@@ -70,9 +71,15 @@ return {
       text = "Don't repeat yourself, and use the Think emote to see the emote again. Talk to him and your character will say the emote he is doing. The rings around the girl will disappear on successful emotes. When all the rings are gone, the girl is free.",
       trackerValue = 3,
     },
-    { id = "s7846", text = "Once the girl is free, talk to her. (Chat 1-1)", trackerValue = 4 },
+    {
+      id = "s7846",
+      dialog = { "What's going on here?", "Okay, I will come with you to the village you're talking about." },
+      text = "Once the girl is free, talk to her. (Chat 1-1)",
+      trackerValue = 4,
+    },
     {
       id = "s7847",
+      dialog = { "Can you take me back, please?" },
       text = "Once in the village, ask the girl to be taken back. (Chat 3)",
       trackerValue = 5,
     },
@@ -115,17 +122,23 @@ return {
     },
     {
       id = "s7857",
+      dialog = { "Okay, I'll come along." },
       text = "Talk to her again and agree to come along. (Chat 1)",
       trackerValue = 15,
     },
-    { id = "s7858", text = "Talk to her once more to be taken back. (Chat 3)", trackerValue = 16 },
+    { id = "s7858", dialog = { "Can you take me back?" }, text = "Talk to her once more to be taken back. (Chat 3)", trackerValue = 16 },
     {
       id = "s7859",
       text = "Take a skull east of the farm, and then take 5 bones (from the real world).",
       trackerValue = 17,
     },
     { id = "s7860", text = "Stand in the portal.", trackerValue = 18 },
-    { id = "s7861", text = "Talk to Summer. (Chat 2-1)", trackerValue = 19 },
+    {
+      id = "s7861",
+      dialog = { "What exactly is going on here?", "Of course, I will help you." },
+      text = "Talk to Summer. (Chat 2-1)",
+      trackerValue = 19,
+    },
     { id = "s7862", text = "Follow her down the trapdoor.", trackerValue = 20 },
     { id = "s7863", text = "Use the skull and bones on the altar.", trackerValue = 21 },
     {
@@ -135,6 +148,7 @@ return {
     },
     {
       id = "s7865",
+      dialog = { "What should I do now?", "I better get to work, then." },
       text = "Climb the ladder and talk to Summer again. (Chat 1-3)",
       trackerValue = 23,
     },

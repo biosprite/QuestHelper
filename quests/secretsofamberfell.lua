@@ -48,7 +48,7 @@ return {
   steps = {
     {
       id = "s25484",
-      dialog = { "Start 'Secrets of Amberfell'.", "Accept Quest" },
+      dialog = { "Start 'Secrets of Amberfell'.", "[Accept Quest]" },
       text = "Talk to the ranger next to the bridge south of Hollow Hill. (Chat 1-OK)",
       trackerValue = 0,
     },
@@ -130,12 +130,7 @@ return {
     },
     {
       id = "s25501",
-      dialog = {
-        "I've heard enough. (Continue quest)",
-        "What do you want from me? (Continue quest)",
-        "Say nothing. (Continue quest)",
-        "Any option",
-      },
+      dialog = { "I've heard enough. (Continue quest)", "What do you want from me? (Continue quest)", "Say nothing. (Continue quest)" },
       text = "Talk to Ash and progress through the dialogue. (Chat 4-5-4-~)",
       trackerValue = 17,
     },
@@ -211,7 +206,7 @@ return {
     { id = "s25515", text = "Talk to Anya to receive a vial of blood.", trackerValue = 31 },
     {
       id = "s25516",
-      dialog = { "Talk about 'Secrets of Amberfell'.", "Any option", "I'll get going on that, then. (Continue quest)" },
+      dialog = { "Talk about 'Secrets of Amberfell'.", "I'll get going on that, then. (Continue quest)" },
       text = "Go to the top of the Wendlewick lighthouse and talk to Esther. (Chat 1-~-2)",
       trackerValue = 32,
     },
@@ -227,13 +222,12 @@ return {
     },
     {
       id = "s25519",
-      dialog = { "Any option", "Yes." },
+      dialog = { "Yes." },
       text = "Talk to Inanna. (Chat ~-1)",
       trackerValue = 35,
     },
     {
       id = "s25520",
-      dialog = { "Any option", "Any option" },
       text = "Go back and talk to Sorrel. (Chat ~-~)",
       trackerValue = 36,
     },

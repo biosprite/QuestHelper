@@ -25,6 +25,7 @@ return {
   steps = {
     {
       id = "s1876",
+      dialog = { "Talk about 'Desperate Creatures'.", "[Accept Quest]", "What do I need to do first?" },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -42,6 +43,7 @@ return {
     { id = "s1878", text = "Use the Tome of tracking to find all four flowers.", trackerValue = 2 },
     {
       id = "s1879",
+      dialog = { "Talk about 'Desperate Creatures'.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -50,6 +52,7 @@ return {
     },
     {
       id = "s1880",
+      dialog = { "Talk about 'Desperate Creatures'.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -74,6 +77,7 @@ return {
     },
     {
       id = "s1883",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -82,6 +86,7 @@ return {
     },
     {
       id = "s1884",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -112,6 +117,7 @@ return {
     },
     {
       id = "s1886",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -120,6 +126,7 @@ return {
     },
     {
       id = "s1887",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -141,6 +148,7 @@ return {
     { id = "s1889", text = "Find all four insects.", trackerValue = 13 },
     {
       id = "s1890",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -149,6 +157,7 @@ return {
     },
     {
       id = "s1891",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -174,6 +183,7 @@ return {
     },
     {
       id = "s1894",
+      dialog = { "Talk about Desperate Creatures.", "Talk about your progress." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },
@@ -182,6 +192,7 @@ return {
     },
     {
       id = "s1895",
+      dialog = { "Talk about 'Desperate Creatures'." },
       highlights = {
         { id = 19924, coords = { 2891, 3567, 1 }, kind = "npc", name = "Seren" },
       },
@@ -190,6 +201,7 @@ return {
     },
     {
       id = "s1896",
+      dialog = { "Talk about 'Desperate Creatures'." },
       highlights = {
         { id = 22306, coords = { 2897, 3553, 0 }, kind = "npc", name = "The Curator" },
       },

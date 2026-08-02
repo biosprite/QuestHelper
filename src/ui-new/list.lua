@@ -119,7 +119,9 @@ end
 function ListUI:initList()
   local function makeDropdown(x, xAnchor, width, options, selected, onPick)
     local entries = {}
-    for i, label in ipairs(options) do entries[i] = { label = label, id = i } end
+    for i, label in ipairs(options) do
+      entries[i] = { label = label, id = i }
+    end
     prettyui.ComboBox.new(self.root, {
       x = x,
       y = self._currY,
@@ -166,6 +168,18 @@ function ListUI:initList()
   list.maxSelected = 1
   list.dropdownMaxVisibleEntries = 0
   self.list = list
+
+  -- subscribed once here rather than per populate: re-subscribing on every keystroke left each
+  -- handler holding the filtered list it was created with, so a click resolved against a stale one
+  list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_, entryId, e)
+    if e == ui.SelectionChangeEvent.DESELECTED then return end
+    local helper = self._res and self._res[entryId]
+    if not helper then
+      log("[ui-list] no helper found with idx " .. entryId)
+      return
+    end
+    self.onSelectHelper(self._categoryFilter, helper.name)
+  end)
 end
 
 ---@param helpers HelperInfo[]
@@ -209,22 +223,16 @@ function ListUI:populateHelperList()
 
   local res = filterHelpers(helpers, self._searchQuery, self._filterIdx, self._hideMini)
   sortHelpers(res, self._sortIdx)
+  self._res = res
 
   self.list:Clear()
   for i, h in ipairs(res) do
     self.list:Add("<col=" .. (Layout.StateColour[h.state] or "FFFFFF") .. ">" .. h.name .. "</col>", i)
   end
-
-  self.list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_, id, e)
-    if e == ui.SelectionChangeEvent.DESELECTED then return end
-    local helper = (res)[id]
-    if not helper then
-      log("[ui-list] no helper found with idx " .. id)
-      return
-    end
-
-    self.onSelectHelper(self._categoryFilter, helper.name)
-  end)
+  -- Clear leaves the previous selection in place, so the entry that lands at the top is still
+  -- marked selected and clicking it is not a change, which means no event. Most obvious when a
+  -- search narrows to a single result.
+  self.list:UnselectAll()
 
   self:updateCount(#helpers, #res)
 end

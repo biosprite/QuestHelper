@@ -75,7 +75,7 @@ return {
     },
     {
       id = "s1427",
-      dialog = { "Talk about Crocodile Tears.", "Where are you going with this?", "Accept Quest" },
+      dialog = { "Talk about Crocodile Tears.", "Where are you going with this?", "[Accept Quest]" },
       highlights = {
         { id = 13171, coords = { 1491, 4815, 0 }, kind = "npc", name = "Senliten" },
       },

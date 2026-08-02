@@ -15,7 +15,7 @@ return {
       dialog = {
         "Oo, something smells rather...interesting!",
         "Is there any way I could help?",
-        "Accept Quest",
+        "[Accept Quest]",
         "Sure, I can do that for you.",
       },
       highlights = {
@@ -212,7 +212,7 @@ return {
     },
     {
       id = "s8109",
-      dialog = { "Climb up the ladder and talk to Betty. (Chat 1)" },
+      dialog = { "Talk to Betty about Swept Away." },
       highlights = {
         { id = 27375, coords = { 3012, 3259, 0 }, kind = "npc", name = "Betty" },
         { coords = { 3219, 4522, 0 }, kind = "tile" },

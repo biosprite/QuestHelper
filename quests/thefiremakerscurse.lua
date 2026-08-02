@@ -43,7 +43,7 @@ return {
         "Travelling firemaker? What does that involve?",
         "This seems dangerous. Why put your lives at risk?",
         "What are you waiting for?",
-        "Accept Quest",
+        "[Accept Quest]",
         "Yes, let's go.",
       },
       highlights = {
@@ -535,7 +535,7 @@ return {
     },
     {
       id = "s8902",
-      dialog = { "That's a good idea.", "Any option" },
+      dialog = { "That's a good idea." },
       highlights = {
         { coords = { 3809, 4688, 0 }, kind = "tile" },
       },

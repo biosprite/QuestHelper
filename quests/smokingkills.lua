@@ -60,6 +60,7 @@ return {
     },
     {
       id = "s7690",
+      dialog = { "[Accept Quest]" },
       text = "Speak to Sumona in Pollnivneach (Chat OK) (without a cat pet out).",
       trackerValue = 1,
     },

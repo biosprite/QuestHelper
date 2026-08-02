@@ -25,11 +25,13 @@ return {
   steps = {
     {
       id = "s7580",
+      dialog = { "Anachronia.", "Talk about Kerapac.", "[Accept Quest]" },
       text = "Talk to Mr Mordaut at the Anachronia base camp. (Chat 1-1-OK)",
       trackerValue = 0,
     },
     {
       id = "s7581",
+      dialog = { "Talk about Kerapac. (Sins of the Father)" },
       text = "Talk to either Eliza or Alpheus south of the lodestone. (Chat 1)",
       trackerValue = 1,
     },
@@ -54,7 +56,12 @@ return {
       trackerValue = 5,
     },
     { id = "s7586", text = "Enter the door.", trackerValue = 6 },
-    { id = "s7587", text = "Talk to Vicendithas (Chat 2-2-1).", trackerValue = 7 },
+    {
+      id = "s7587",
+      dialog = { "What are you doing here?", "Can I help with the machine?", "Play tutorial." },
+      text = "Talk to Vicendithas (Chat 2-2-1).",
+      trackerValue = 7,
+    },
     { id = "s7588", text = "Talk to Vicendithas again.", trackerValue = 8 },
     { id = "s7589", text = "Collect 20 resources from one of the nodes.", trackerValue = 9 },
     {

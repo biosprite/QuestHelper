@@ -47,6 +47,7 @@ return {
   steps = {
     {
       id = "s11654",
+      dialog = { "[Accept Quest]", "[Continue...]", "[More...]", "Goodbye." },
       text = "Talk to The Curator at the Heart of Gielinor, north of the Agility Pyramid (fairy code DLQ and run southwest). (Chat OK-2-4-3) Make sure to have at least 4 open inventory spots.",
       trackerValue = 0,
     },
@@ -77,11 +78,13 @@ return {
     },
     {
       id = "s11660",
+      dialog = { "Add the chapters to the tome." },
       text = "Read the floating tome to deposit the chapters. (Chat 2)",
       trackerValue = 6,
     },
     {
       id = "s11661",
+      dialog = { "Yes.", "[More...]", "Final memory." },
       text = "Read the tome again and select the final memory; watch the cutscene. You do not have to watch the other memories. (Chat 1-4-2)",
       trackerValue = 7,
     },

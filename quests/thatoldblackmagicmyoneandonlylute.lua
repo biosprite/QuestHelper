@@ -18,6 +18,7 @@ return {
   steps = {
     {
       id = "s8222",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Lady Grey, behind Death in the City of Um and agree to get her guitar back. (Chat OK)",
       trackerValue = 0,
     },
@@ -29,6 +30,7 @@ return {
     },
     {
       id = "s8225",
+      dialog = { "Yes.", "Trumpeter.", "None right now." },
       text = "Return to the City of Um and speak to Lady Grey. Hand her the guitar. (Chat 1)",
       trackerValue = 3,
     },

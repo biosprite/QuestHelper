@@ -20,6 +20,7 @@ return {
   steps = {
     {
       id = "s8227",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 31311, coords = { 1112, 1776, 2 }, kind = "npc", name = "'No Gums' Murray" },
       },
@@ -34,6 +35,7 @@ return {
     },
     {
       id = "s8229",
+      dialog = { "Yes" },
       text = "Take the finished trumpet from the chest and return it to Murray. (Chat 1)",
       trackerValue = 2,
     },

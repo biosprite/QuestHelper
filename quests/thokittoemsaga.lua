@@ -47,6 +47,7 @@ return {
     },
     {
       id = "s11489",
+      dialog = { "Forgot what he says here", "Tell me a story" },
       text = "Talk to Skaldrun and ask him to tell you a story. (Chat 1-1)",
       trackerValue = 1,
     },
@@ -197,7 +198,12 @@ return {
       text = "Kill Warped Gulega. Avoid the 1 lifepoint attack by moving 1 square away when tentacles appear on the ground.",
       trackerValue = 32,
     },
-    { id = "s11521", text = "Talk to Pretty Lass. (Chat 1-2)", trackerValue = 33 },
+    {
+      id = "s11521",
+      dialog = { "[Tell her about Marmaros]", "[Take her to Marmaros]" },
+      text = "Talk to Pretty Lass. (Chat 1-2)",
+      trackerValue = 33,
+    },
     {
       id = "s11522",
       text = "Kill the Walking ice cube.----- Every 25% damage dealt it will encase itself in ice and running around the dungeon will avoid the player from being hit.",

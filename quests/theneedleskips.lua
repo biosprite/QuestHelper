@@ -37,6 +37,7 @@ return {
     },
     {
       id = "s9555",
+      dialog = { "[Accept Quest]" },
       text = "Cross the water eastward over the rocks and go east to search the Needle. (Chat OK)",
       trackerValue = 4,
     },
@@ -59,6 +60,7 @@ return {
     },
     {
       id = "s9561",
+      dialog = { "Yes. Continue to Chapter 2" },
       text = "Go back to where the Needle is on the hill to the south-east and enter the temporal portal. (Chat 1)",
       trackerValue = 10,
     },
@@ -72,13 +74,13 @@ return {
       text = "Descend the stairs to the east and go back to the Needle.",
       trackerValue = 12,
     },
-    { id = "s9564", text = "Enter the temporal portal. (Chat 1)", trackerValue = 13 },
+    { id = "s9564", dialog = { "Yes. Continue to Chapter 3" }, text = "Enter the temporal portal. (Chat 1)", trackerValue = 13 },
     {
       id = "s9565",
       text = "Commune with the shard again and enter the word wenla.",
       trackerValue = 14,
     },
-    { id = "s9566", text = "Go back to the Needle and search it. (Chat 1)", trackerValue = 15 },
+    { id = "s9566", dialog = { "Continue to the finale" }, text = "Go back to the Needle and search it. (Chat 1)", trackerValue = 15 },
     {
       id = "s9567",
       text = "Run back towards the house and harvest the buckthorn bush near the river twice.",
@@ -92,6 +94,7 @@ return {
     },
     {
       id = "s9570",
+      dialog = { "Name the demon", "Metum" },
       text = "Talk to Megan. (Chat 1), then choose option: Metum.",
       trackerValue = 19,
     },

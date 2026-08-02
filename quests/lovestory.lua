@@ -68,6 +68,7 @@ return {
   steps = {
     {
       id = "s4636",
+      dialog = { "Can you tell me what's wrong?", "[Accept Quest]", "Okay, off I go." },
       text = "Talk to Mabel in the barn east of the Draynor Village lodestone. (Chat 1-OK-3)",
       trackerValue = 0,
     },
@@ -96,9 +97,23 @@ return {
     },
     { id = "s4644", text = "Pick up the ring.", trackerValue = 8 },
     { id = "s4645", text = "Climb down the ladder.", trackerValue = 9 },
-    { id = "s4646", text = "Talk to Zenevivia. (Chat 3-2-1-3)", trackerValue = 10 },
+    {
+      id = "s4646",
+      dialog = { "What's happened to Mabel?", "Are you going to give Mabel her ring?", "What do you want me to do?", "Okay, off I go." },
+      text = "Talk to Zenevivia. (Chat 3-2-1-3)",
+      trackerValue = 10,
+    },
     { id = "s4647", text = "Search any hay bale for a twig, give it to her.", trackerValue = 11 },
-    { id = "s4648", text = "Talk to her again. (Chat 2-2-5)", trackerValue = 12 },
+    {
+      id = "s4648",
+      dialog = {
+        "Will you return Mabel's ring and leave now?",
+        "I'm trying to complete this quest.",
+        "Alright, I'll accept. I'll make you regret this!",
+      },
+      text = "Talk to her again. (Chat 2-2-5)",
+      trackerValue = 12,
+    },
     {
       id = "s4649",
       text = "Go to Draynor Village and talk to the Wise Old Man. (Chat 2-1)",
@@ -106,16 +121,19 @@ return {
     },
     {
       id = "s4650",
+      dialog = { "No.", "Yes, let's go." },
       text = "After the cutscene, talk to him outside his house. If you have a familiar summoned then you must dismiss it to be able to progress. (Chat 2-1)",
       trackerValue = 14,
     },
     {
       id = "s4651",
+      dialog = { "How can we get in there?" },
       text = "Head to the Rimmington house portal, talk to him again. (Chat ~-3)",
       trackerValue = 15,
     },
     {
       id = "s4652",
+      dialog = { "Yes, I'm ready." },
       text = "When he leaves, walk to the house just east of the portal and talk to him once more. (Chat 2)",
       trackerValue = 16,
     },
@@ -129,18 +147,25 @@ return {
       text = "Items needed: 2 oak plank, 1 mithril bar, 1 steel bar or Clockwork--- While standing next to the Wise Old Man, break the chipped tablet.",
       trackerValue = 18,
     },
-    { id = "s4655", text = "Enter the dungeon. (Chat 2)", trackerValue = 19 },
+    { id = "s4655", dialog = { "Traps? Very dangerous. You go first." }, text = "Enter the dungeon. (Chat 2)", trackerValue = 19 },
     {
       id = "s4656",
+      dialog = { "What are we going to build?" },
       text = "After the cutscene, continue dialogue with the Wise Old Man. (Chat 2)",
       trackerValue = 20,
     },
     {
       id = "s4657",
+      dialog = { "Yes." },
       text = "Craft via on the Clockmaker's bench in the workshop room. (Chat 1)",
       trackerValue = 21,
     },
-    { id = "s4658", text = "Use the bench again to create a dummy. (Chat 1)", trackerValue = 22 },
+    {
+      id = "s4658",
+      dialog = { "Okay, I'll get on with it." },
+      text = "Use the bench again to create a dummy. (Chat 1)",
+      trackerValue = 22,
+    },
     {
       id = "s4659",
       text = "Enter the dungeon. During this part, there will be a pulsating purple light around your screen. Any players sensitive to flashing lights should proceed with caution.",
@@ -151,8 +176,8 @@ return {
       text = "Traverse through the dungeon, deactivating all the traps by walking on them and then return to the surface. Pit guardian rooms have 2 traps each, except for the scabarite room, having only one.",
       trackerValue = 24,
     },
-    { id = "s4661", text = "Climb the staircase. (Chat 1)", trackerValue = 25 },
-    { id = "s4662", text = "Enter the dungeon. (Chat 1)", trackerValue = 26 },
+    { id = "s4661", dialog = { "Yes, get it out now." }, text = "Climb the staircase. (Chat 1)", trackerValue = 25 },
+    { id = "s4662", dialog = { "Yes, I'm sure I found them all. Let's enter." }, text = "Enter the dungeon. (Chat 1)", trackerValue = 26 },
     {
       id = "s4663",
       text = "Traverse through the dungeon, killing all the enemies.",
@@ -160,6 +185,7 @@ return {
     },
     {
       id = "s4664",
+      dialog = { "She's insane; let's kill her and leave!", "Okay, let's go and face her." },
       text = "Enter the final door, talk to the Wise Old Man. (Chat ~-2-4)",
       trackerValue = 28,
     },
@@ -192,6 +218,12 @@ return {
     { id = "s4671", text = "You will return to Draynor Village.", trackerValue = 35 },
     {
       id = "s4672",
+      dialog = {
+        "Have you still got Mabel's ring?",
+        "When will you give me Mabel's ring?",
+        "Stealing is wrong.",
+        "When are you going to attack?",
+      },
       text = "Talk to Zenevivia in the Wise Old Man's house. (Chat 4-2-1-1)",
       trackerValue = 36,
     },
@@ -202,6 +234,7 @@ return {
     },
     {
       id = "s4674",
+      dialog = { "Are you going to try any more robberies?", "Can I have Mabel's ring back now?" },
       text = "Head downstairs, talk to Zenevivia again. (Chat 1-1)",
       trackerValue = 38,
     },

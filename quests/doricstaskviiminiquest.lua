@@ -23,7 +23,7 @@ return {
   steps = {
     {
       id = "s11928",
-      dialog = { "Do you have any more Smithing tasks for me?", "Accept Quest" },
+      dialog = { "Do you have any more Smithing tasks for me?", "[Accept Quest]" },
       highlights = {
         { id = 27688, coords = { 2959, 3439, 0 }, kind = "npc", name = "Doric" },
       },
@@ -76,7 +76,7 @@ return {
     },
     {
       id = "s11934",
-      dialog = { "Can you tell me about first-generation black warhammers?" },
+      dialog = { "(2, 3, or 4 depending on the situation) Can you tell me about first-generation black warhammers?" },
       highlights = {
         { id = 13363, coords = { 2858, 10225, 0 }, kind = "npc", name = "Librarian" },
       },

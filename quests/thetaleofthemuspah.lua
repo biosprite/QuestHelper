@@ -39,6 +39,7 @@ return {
   steps = {
     {
       id = "s9730",
+      dialog = { "[Accept Quest]", "Okay, your secret is safe with me." },
       text = "Talk to Erjolf on the mountain north-east of Rellekka. (Fairy ring DKS) (Chat OK-1)",
       trackerValue = 0,
     },
@@ -46,6 +47,7 @@ return {
     { id = "s9732", text = "Enter the Cave opening to the north-west.", trackerValue = 2 },
     {
       id = "s9733",
+      dialog = { "Tell me more about your Trials.", "Perhaps I can help with your Trials.", "I'm ready to learn how to melt the ice." },
       text = "Talk to Erjolf about his progress and offer to help. (Chat 2-2-2)",
       trackerValue = 3,
     },
@@ -82,7 +84,12 @@ return {
       text = "You have to set 2 rafts alight from the western edges of the pool. Light them on 2 spots that, when they float east, they end up on the west side of the frozen armour.",
       trackerValue = 9,
     },
-    { id = "s9740", text = "Talk to Erjolf. (Chat 2-1)", trackerValue = 10 },
+    {
+      id = "s9740",
+      dialog = { "What should we do now?", "Yes, look at the creature." },
+      text = "Talk to Erjolf. (Chat 2-1)",
+      trackerValue = 10,
+    },
     {
       id = "s9741",
       text = "Exit the cave, climb down the mountain and go north across the narrow strip of land.",
@@ -90,11 +97,33 @@ return {
     },
     {
       id = "s9742",
+      dialog = {
+        "Don't you know what a yeti looks like?",
+        "Are you any good at identifying creatures?",
+        "Okay, I can start describing it now.",
+      },
       text = "Ascend the steps to the icy platform, head north-east and speak to the Natural historian. (Chat 1-1-1)",
       trackerValue = 12,
     },
-    { id = "s9743", text = "Describe the creature to him. (Chat 3-2-1-2-2-1)", trackerValue = 13 },
-    { id = "s9744", text = "Continue dialogue with the historian. (Chat 1-2)", trackerValue = 14 },
+    {
+      id = "s9743",
+      dialog = {
+        "It's yellow.",
+        "It has four arms.",
+        "It has no legs, like a snail.",
+        "It has spikes, which run down its spine.",
+        "It has a spiky tail, with vicious spines.",
+        "It has pincers, like a crab.",
+      },
+      text = "Describe the creature to him. (Chat 3-2-1-2-2-1)",
+      trackerValue = 13,
+    },
+    {
+      id = "s9744",
+      dialog = { "What is the creature I described?", "Where can I find out more about this creature?" },
+      text = "Continue dialogue with the historian. (Chat 1-2)",
+      trackerValue = 14,
+    },
     {
       id = "s9745",
       text = "Head north of Pollnivneach to a sand pile and dig the sand pile.",
@@ -102,6 +131,13 @@ return {
     },
     {
       id = "s9746",
+      dialog = {
+        "I've found a creature just like this statue.",
+        "Why do you think the creature I've found is a myth?",
+        "If the Muspah is a myth, how could I have found it?",
+        "How can I clear the ice from around the Muspah?",
+        "Can you help me get back to the Muspah cave?",
+      },
       text = "After Ali the Wise speaks, talk again and ask about the Muspah. (Chat 3-3-3-3-4)",
       trackerValue = 16,
     },
@@ -128,6 +164,14 @@ return {
     },
     {
       id = "s9751",
+      dialog = {
+        "I only wanted to help!",
+        "That's okay.",
+        "What were you doing in the ice?",
+        "Tell me about the rejuvenation ritual.",
+        "So what do you need now?",
+        "Never mind.",
+      },
       text = "Talk to the Muspah and offer to help. (Chat 1-1-3-1-1-5)",
       trackerValue = 21,
     },
@@ -148,9 +192,19 @@ return {
       text = "Enter the cavern.",
       trackerValue = 25,
     },
-    { id = "s9756", text = "Slightly south, talk to Jhallan. (Chat 1)", trackerValue = 26 },
+    {
+      id = "s9756",
+      dialog = { "Yes, follow me. We'll find somewhere you can rest." },
+      text = "Slightly south, talk to Jhallan. (Chat 1)",
+      trackerValue = 26,
+    },
     { id = "s9757", text = "Lead him to the south-west corner of the cave.", trackerValue = 27 },
-    { id = "s9758", text = "At the end of the path, talk to Jhallan. (Chat 1)", trackerValue = 28 },
+    {
+      id = "s9758",
+      dialog = { "Is this spot peaceful enough for you?" },
+      text = "At the end of the path, talk to Jhallan. (Chat 1)",
+      trackerValue = 28,
+    },
     {
       id = "s9759",
       text = "After speaking, bore-sapphires on Jhallan, then enchant-sapphires on him.",

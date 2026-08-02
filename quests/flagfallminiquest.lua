@@ -16,7 +16,12 @@ return {
     other = { "500 chimes", "2 Taijitu", "Ability to claim an uncharted isle", "Claim island flag in the Waiko Reward Shop" },
   },
   steps = {
-    { id = "s11664", text = "Speak to Boni at the Waiko market. (Chat 1-OK)", trackerValue = 0 },
+    {
+      id = "s11664",
+      dialog = { "How do I claim an uncharted isle?", "[Accept Quest]" },
+      text = "Speak to Boni at the Waiko market. (Chat 1-OK)",
+      trackerValue = 0,
+    },
     {
       id = "s11665",
       text = "If you have just completed Impressing the Locals you may need to relog for the chat option to show up.",
@@ -42,7 +47,7 @@ return {
       text = "Repeat this process until 5 driftwood has been gathered.",
       trackerValue = 5,
     },
-    { id = "s11670", text = "Return to Boni. (Chat 1)", trackerValue = 6 },
+    { id = "s11670", dialog = { "How do I claim an uncharted isle?" }, text = "Return to Boni. (Chat 1)", trackerValue = 6 },
     { id = "s11671", text = "Miniquest complete!", trackerValue = 7 },
   },
   spec = "1.0",

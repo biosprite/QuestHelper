@@ -36,8 +36,9 @@ function WidgetRequirement:new(type, ids, onlyVisible, latch)
     log("[widget-requirement] invalid type passed: " .. type)
   end
 
-  w.onlyVisible = onlyVisible or true
-  w.latch = latch or true
+  -- `x or true` is always true, so neither of these could be passed as false
+  w.onlyVisible = onlyVisible == nil or onlyVisible ~= false
+  w.latch = latch == nil or latch ~= false
   w._seen = false
 
   return w

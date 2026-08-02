@@ -37,7 +37,7 @@ return {
     {
       id = "s1637",
       dialog = {
-        "Accept Quest",
+        "[Accept Quest]",
         "You need an extra rower?",
         "You need a giant harpoon?",
         "You need a particular sea chart?",

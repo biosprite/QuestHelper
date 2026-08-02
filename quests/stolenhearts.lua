@@ -30,12 +30,19 @@ return {
     },
     {
       id = "s7907",
+      dialog = { "Let me in or I'll poke your eyes out!" },
       text = "In the house to the west, click on the trapdoor. (Chat 3)",
       trackerValue = 1,
     },
-    { id = "s7908", text = "Talk to Khnum. (Chat 2-~-~-~-1)", trackerValue = 2 },
+    {
+      id = "s7908",
+      dialog = { "I'll beat the truth out of him!", "How about some sort of truth serum?", "I'll lock you up and throw away the key." },
+      text = "Talk to Khnum. (Chat 2-~-~-~-1)",
+      trackerValue = 2,
+    },
     {
       id = "s7909",
+      dialog = { "How do we find the HQ?", "Yes." },
       text = "Talk to Ozan (dismiss any followers first). (Chat 1-1)",
       trackerValue = 3,
     },
@@ -58,7 +65,7 @@ return {
       text = "Talk to Leela and remember the passphrase she gives you as you will need it later.",
       trackerValue = 10,
     },
-    { id = "s7917", text = "Agree to travel with Ozan to Al Kharid. (Chat 1)", trackerValue = 11 },
+    { id = "s7917", dialog = { "Yes." }, text = "Agree to travel with Ozan to Al Kharid. (Chat 1)", trackerValue = 11 },
     {
       id = "s7918",
       text = "Home Teleport to Al Kharid (If you have the Lodestone unlocked, you must home teleport so Ozan follows you).",

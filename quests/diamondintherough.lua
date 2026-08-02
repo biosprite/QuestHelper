@@ -32,6 +32,7 @@ return {
   steps = {
     {
       id = "s2023",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Osman in Al Kharid palace without a follower or pet. (Chat OK)",
       trackerValue = 0,
     },
@@ -53,7 +54,7 @@ return {
     },
     { id = "s2028", text = "Head south-east to the Shantay Pass.", trackerValue = 5 },
     { id = "s2029", text = "Talk to Shantay.", trackerValue = 6 },
-    { id = "s2030", text = "Go through the pass. (Chat 4)", trackerValue = 7 },
+    { id = "s2030", dialog = { "Let's keep going." }, text = "Go through the pass. (Chat 4)", trackerValue = 7 },
     {
       id = "s2031",
       text = "It is possible to break the cutscene which will require you to go back to the palace to get Ozan.",
@@ -73,6 +74,7 @@ return {
     },
     {
       id = "s2036",
+      dialog = { "Yes." },
       text = "After the cutscene, inspect the sundial again, another cutscene will play. (Chat 1)",
       trackerValue = 13,
     },

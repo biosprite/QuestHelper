@@ -48,7 +48,7 @@ return {
   steps = {
     {
       id = "s9619",
-      dialog = { "Look at the letter", "Accept Quest", "What should we do next?" },
+      dialog = { "[Look at the letter]", "[Accept Quest]", "What should we do next?" },
       highlights = {
         { id = 2999, coords = { 2578, 4450, 0 }, kind = "npc", name = "Golrie" },
       },
@@ -224,7 +224,6 @@ return {
     },
     {
       id = "s9642",
-      dialog = { "[Any option]", "[Any option]" },
       text = "Enter the prison through the metal doors. Talk to the guard. (Chat ~-~)",
       trackerValue = 23,
     },

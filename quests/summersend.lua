@@ -81,6 +81,7 @@ return {
     },
     {
       id = "s8053",
+      dialog = { "Yes, I am." },
       info = {
         "After you finish the chat, you will immediately enter the fight.",
         "It is recommended to read through phase 1 before doing so.",
@@ -112,6 +113,7 @@ return {
     },
     {
       id = "s8058",
+      dialog = { "Yes, I know what to do." },
       info = { "You can read up on phase 2 before entering." },
       text = "Enter the next room by going through the passage in the south-east corner. (Chat 1)",
       trackerValue = 10,
@@ -128,6 +130,7 @@ return {
     },
     {
       id = "s8061",
+      dialog = { "Yes, I am ready." },
       info = { "You can read up on phase 3 before entering" },
       text = "Enter the next room by going through the passage to the east. (Chat 1)",
       trackerValue = 13,
@@ -145,6 +148,7 @@ return {
     { id = "s8064", text = "Repeat once for each of the three colours.", trackerValue = 16 },
     {
       id = "s8065",
+      dialog = { "Alright, I'll come with you." },
       text = "Talk to the spirits (Chat 1) then once outside, talk again.",
       trackerValue = 17,
     },

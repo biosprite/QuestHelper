@@ -27,7 +27,7 @@ return {
   steps = {
     {
       id = "s7276",
-      dialog = { "Yes.", "Accept Quest", "I'm good. What's next?" },
+      dialog = { "Yes.", "[Accept Quest]", "I'm good. What's next?" },
       highlights = {
         { id = 50000, coords = { 1034, 1763, 0 }, kind = "npc", name = "Malignius Mortifer (Um)" },
       },

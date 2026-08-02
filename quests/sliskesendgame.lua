@@ -77,10 +77,16 @@ return {
       text = "Items recommended: Armour, food, a teleport to the Heart of Gielinor (such as The Heart teleport or a Desert amulet 2 or above), an Armadylean token or Clan vexillum for quick access to Armadyl's tower, a charged Wicked hood or Mind altar teleport for quick access to the Black Knight's Fortress",
       trackerValue = 1,
     },
-    { id = "s7603", text = "Speak to Relomia in Draynor Village. (Chat 1-1-OK)", trackerValue = 2 },
+    {
+      id = "s7603",
+      dialog = { "Sliske's Endgame.", "Where are the gods?", "[Accept Quest]" },
+      text = "Speak to Relomia in Draynor Village. (Chat 1-1-OK)",
+      trackerValue = 2,
+    },
     { id = "s7604", text = "Speak to each of the gods.", trackerValue = 3 },
     {
       id = "s7605",
+      dialog = { "Speak with Seren about Sliske's Endgame." },
       text = "Speak to Seren and Zaros up in the Tower of Voices by using the stairs north-east of the Prifddinas lodestone. (Chat 1)",
       trackerValue = 4,
     },
@@ -96,6 +102,7 @@ return {
     },
     {
       id = "s7608",
+      dialog = { "Speak to Death about Sliske's Endgame" },
       text = "Speak to Zamorak on the 2nd floor^([US]) of Black Knights' Fortress or at Zamorak's hideout (Use the wicked hood to Mind altar, or a Skull of Remembrance). Speak to Icthlarin in Death's office by entering through portal in Draynor Village (War's Retreat will not work). (Chat 2) Return to Relomia. (Chat 1)",
       trackerValue = 7,
     },
@@ -106,6 +113,7 @@ return {
     },
     {
       id = "s7610",
+      dialog = { "Yes, I am prepared." },
       text = "Speak to Relomia in Heart of Gielinor campsite (west of the entrance). (Chat 1-~-~)",
       trackerValue = 9,
     },
@@ -389,7 +397,7 @@ return {
       trackerValue = 84,
     },
     { id = "s7686", text = "Talk to the gods on the surface. (Chat ~-~-~)", trackerValue = 85 },
-    { id = "s7687", text = "Return to Relomia in Draynor. (Chat 1-~)", trackerValue = 86 },
+    { id = "s7687", dialog = { "Sliske's Endgame." }, text = "Return to Relomia in Draynor. (Chat 1-~)", trackerValue = 86 },
     { id = "s7688", text = "Quest complete!", trackerValue = 87 },
   },
   spec = "1.0",

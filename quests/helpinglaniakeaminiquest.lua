@@ -24,6 +24,7 @@ return {
   steps = {
     {
       id = "s11113",
+      dialog = { "Let's talk about you.", "Tell me about your poisons.", "I'll help you out.", "[Accept Quest]" },
       text = "Talk to Laniakea at either base camp on Anachronia or the south-eastern part of the island (using Slayer cape). (Chat 3-4-1-OK)",
       trackerValue = 0,
     },

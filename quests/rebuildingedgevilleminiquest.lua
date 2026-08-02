@@ -43,6 +43,7 @@ return {
     },
     {
       id = "s11318",
+      dialog = { "Did you see what attacked Edgeville?", "[Accept Quest]" },
       text = "Start by talking to Vannakah in Edgeville, for a To-Do list. (Chat 3-OK).",
       trackerValue = 1,
     },
@@ -63,6 +64,7 @@ return {
     },
     {
       id = "s11322",
+      dialog = { "Have you seen the damage done to Edgeville?" },
       text = "Talk to Jeffery, who is east of the bank and near a furnace, for Jeffery's hammer. (Chat 2)",
       trackerValue = 5,
     },

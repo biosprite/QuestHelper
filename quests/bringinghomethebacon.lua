@@ -41,6 +41,7 @@ return {
   steps = {
     {
       id = "s756",
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 17347, coords = { 3020, 3295, 0 }, kind = "npc", name = "Eli" },
       },
@@ -63,6 +64,7 @@ return {
     },
     {
       id = "s760",
+      dialog = { "Maybe they can fight?", "Maybe they can carry an altar?", "Maybe they can carry items?" },
       highlights = {
         { id = 17347, coords = { 1054, 5728, 0 }, kind = "npc", name = "Eli" },
       },
@@ -71,6 +73,7 @@ return {
     },
     {
       id = "s761",
+      dialog = { "Bringing Home the Bacon." },
       highlights = {
         { id = 15854, coords = { 3075, 3258, 0 }, kind = "npc", name = "Martin the Master Gardener" },
       },
@@ -83,6 +86,7 @@ return {
     },
     {
       id = "s762",
+      dialog = { "You're the one that picked Martin's pockets!" },
       highlights = {
         { id = 17380, coords = { 3069, 3259, 0 }, kind = "npc", name = "Pickpocket Dan" },
         { id = 17379, coords = { 3069, 3261, 0 }, kind = "npc", name = "Pickpocket Chris" },
@@ -96,6 +100,7 @@ return {
     },
     {
       id = "s763",
+      dialog = { "You broke your hammer on a hiker?", "I think I should go." },
       highlights = {
         { id = 17347, coords = { 1054, 5728, 0 }, kind = "npc", name = "Eli" },
       },
@@ -112,6 +117,7 @@ return {
     },
     {
       id = "s765",
+      dialog = { "I think I should go." },
       highlights = {
         { id = 17347, coords = { 1054, 5728, 0 }, kind = "npc", name = "Eli" },
       },

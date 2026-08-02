@@ -33,7 +33,7 @@ return {
   steps = {
     {
       id = "s4258",
-      dialog = { "Accept Quest" },
+      dialog = { "[Accept Quest]" },
       highlights = {
         { id = 22762, coords = { 2883, 3503, 0 }, kind = "npc", name = "Linza" },
       },
@@ -42,7 +42,7 @@ return {
     },
     {
       id = "s4259",
-      dialog = { "Kindred Spirits", "Any option", "Any option" },
+      dialog = { "Kindred Spirits" },
       highlights = {
         { id = 23808, coords = { 3092, 3263, 0 }, kind = "npc", name = "Relomia, Emissary of Sliske" },
       },
@@ -203,7 +203,6 @@ return {
     },
     {
       id = "s4292",
-      dialog = { "Any option" },
       info = { "Do not skip the cutscene" },
       text = "Watch the cutscene. (Chat ~)",
       trackerValue = 34,

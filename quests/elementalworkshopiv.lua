@@ -45,6 +45,7 @@ return {
   steps = {
     {
       id = "s2745",
+      dialog = { "[Accept Quest]" },
       text = "Search the north bookcase on the 1st floor^([US]) of the Sorcerer's Tower to find a notched book. (Chat OK)",
       trackerValue = 0,
     },

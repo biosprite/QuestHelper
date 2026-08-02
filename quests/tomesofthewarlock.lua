@@ -63,11 +63,13 @@ return {
     },
     {
       id = "s10143",
+      dialog = { "Yes." },
       text = "Teleport to Kharid-et Dig Site (Al-Kharid) and talk to Dr Nabanik. (Chat 1)",
       trackerValue = 1,
     },
     {
       id = "s10144",
+      dialog = { "Yes.", "Yes." },
       text = "Head to the Exam Centre and talk to the Head of Research next to the research notes, giving him a restored necromantic focus artefact. (Chat 1-1)",
       trackerValue = 2,
     },
@@ -122,7 +124,7 @@ return {
       text = "Items needed: 120 ancient vis, 104 blood of Orcus and 80 imperial steel in material storage container----- Repair the books at any Archaeologist's workbench.",
       trackerValue = 13,
     },
-    { id = "s10156", text = "Hand in to Head of Research. (Chat 1-1)", trackerValue = 14 },
+    { id = "s10156", dialog = { "Yes.", "Yes." }, text = "Hand in to Head of Research. (Chat 1-1)", trackerValue = 14 },
     { id = "s10157", text = "Talk to Death) in City of Um.", trackerValue = 15 },
     {
       id = "s10158",

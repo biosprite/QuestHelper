@@ -21,7 +21,7 @@ return {
   steps = {
     {
       id = "s2252",
-      dialog = { "Accept Quest", "Farewell." },
+      dialog = { "[Accept Quest]", "Farewell." },
       highlights = {
         { id = 20794, coords = { 3774, 9084, 0 }, kind = "npc", name = "Orlando Smith" },
       },

@@ -55,6 +55,7 @@ return {
   steps = {
     {
       id = "s11189",
+      dialog = { "[Accept Quest]" },
       text = "Talk to Lex on the west side of the Hair of the Dog tavern, south of the Canifis lodestone. (Chat OK)",
       trackerValue = 0,
     },
@@ -191,6 +192,7 @@ return {
     { id = "s11216", text = "Squeeze all 13 plushies.", trackerValue = 27 },
     {
       id = "s11217",
+      dialog = { "Yes." },
       text = "Teleport back to Canifis and talk to Lex. (Chat 1)",
       trackerValue = 28,
     },

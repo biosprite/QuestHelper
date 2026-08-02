@@ -42,16 +42,18 @@ return {
   steps = {
     {
       id = "s10440",
+      dialog = { "Talk about 'Unwelcome Guests'.", "[Accept Quest]" },
       text = "Talk to Overseer Siv in the Command Centre at Fort Forinthry. (Chat 2-OK)",
       trackerValue = 0,
     },
     { id = "s10441", text = "Talk to the Raptor, to the west.", trackerValue = 1 },
-    { id = "s10442", text = "Go to the northern gates and open them. (Chat 1)", trackerValue = 2 },
+    { id = "s10442", dialog = { "Yes." }, text = "Go to the northern gates and open them. (Chat 1)", trackerValue = 2 },
     { id = "s10443", text = "Head west and slay ten fetid zombies.", trackerValue = 3 },
     { id = "s10444", text = "Talk to the Raptor once back inside the fort.", trackerValue = 4 },
-    { id = "s10445", text = "Talk to Bill. (Chat 1)", trackerValue = 5 },
+    { id = "s10445", dialog = { "Talk about 'Unwelcome Guests'." }, text = "Talk to Bill. (Chat 1)", trackerValue = 5 },
     {
       id = "s10446",
+      dialog = { "Yes, I understand the restrictions." },
       text = "Leave via the northern gates into the Wilderness. (Chat 1)",
       trackerValue = 6,
     },
@@ -65,10 +67,11 @@ return {
     { id = "s10450", text = "One just outside the eastern walls of the fort.", trackerValue = 10 },
     {
       id = "s10451",
+      dialog = { "Talk about 'Unwelcome Guests'." },
       text = "Talk to Overseer Siv in the Command Centre. (Chat 2)",
       trackerValue = 11,
     },
-    { id = "s10452", text = "Talk to Bill. (Chat 1)", trackerValue = 12 },
+    { id = "s10452", dialog = { "Talk about 'Unwelcome Guests'." }, text = "Talk to Bill. (Chat 1)", trackerValue = 12 },
     {
       id = "s10453",
       text = "Start building the Guardhouse at the Fort Forinthry blueprints table.",
@@ -76,7 +79,7 @@ return {
     },
     { id = "s10454", text = "Talk with the Raptor.", trackerValue = 14 },
     { id = "s10455", text = "Watch the cutscene.", trackerValue = 15 },
-    { id = "s10456", text = "Go to the northern gates and open them. (Chat 1)", trackerValue = 16 },
+    { id = "s10456", dialog = { "Yes." }, text = "Go to the northern gates and open them. (Chat 1)", trackerValue = 16 },
     { id = "s10457", text = "Head west and slay another ten fetid zombies.", trackerValue = 17 },
     { id = "s10458", text = "Watch the cutscene.", trackerValue = 18 },
     { id = "s10459", text = "Go back to the Raptor.", trackerValue = 19 },
