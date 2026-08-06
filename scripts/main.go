@@ -53,7 +53,7 @@ type QuestData struct {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: gen <input.csv> [outdir]")
+		fmt.Fprintln(os.Stderr, "usage: go run main.go <input.csv> [outdir]")
 		os.Exit(1)
 	}
 
