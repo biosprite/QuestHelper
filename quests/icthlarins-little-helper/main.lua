@@ -534,9 +534,9 @@ return {
     {
       rules = {
         {
-          ref = "src/steps/icsdoorpuzzle",
+          ref = "src/quests/icthlarins-little-helper/door-puzzle",
           when = {
-            { ref = "src/steps/icsdoorpuzzleopen" },
+            { ref = "src/quests/icthlarins-little-helper/door-puzzle-open" },
           },
         },
         {
