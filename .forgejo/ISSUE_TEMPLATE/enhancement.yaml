@@ -10,6 +10,7 @@ body:
         - Engine
         - UI
         - Quest
+        - Other
     validations:
       required: true
   - type: input
