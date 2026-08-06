@@ -29,11 +29,15 @@ function NpcStep:new(helper, text, npcIds, coord, ...)
   return s
 end
 
+---@param name string
+---@return NpcStep
 function NpcStep:setNpcName(name)
   if name and name ~= "" then self.npcName = name end
   return self
 end
 
+---@param ... integer
+---@return NpcStep
 function NpcStep:addAlternateNpcs(...)
   for _, id in ipairs({ ... }) do
     self.npcIds[#self.npcIds + 1] = id
@@ -41,22 +45,31 @@ function NpcStep:addAlternateNpcs(...)
   return self
 end
 
+---@param v boolean?
+---@return NpcStep
 function NpcStep:setAllowMultipleHighlights(v)
   self.allowMultipleHighlights = v ~= false
   return self
 end
 
+---@param v integer
+---@return NpcStep
 function NpcStep:setMaxRoamRange(v)
   self.maxRoamRange = v
   return self
 end
 
+---@param v boolean?
+---@return NpcStep
 function NpcStep:setMustBeFocusedOnPlayer(v)
   self.mustBeFocusedOnPlayer = v ~= false
   if self.mustBeFocusedOnPlayer then self.allowMultipleHighlights = true end
   return self
 end
 
+---Finds all entities with the specified npcIds, sorted ascending by distance
+---@return table<NPCEntity, integer>
+---@private
 function NpcStep:findEntities()
   local out = {}
   local range = self.maxRoamRange or 48
@@ -72,39 +85,51 @@ function NpcStep:findEntities()
   return out
 end
 
+---Find the closest entity
+---@return NPCEntity?
+---@private
 function NpcStep:findEntity()
   local found = self:findEntities()
   return found[1] and found[1].npc or nil
 end
 
+---Find the name of the NPC this step is targeting
+---@return string?
+---@private
 function NpcStep:targetName()
   if self.npcName then return self.npcName end
   for _, cfgId in ipairs(self.npcIds) do
-    if cfgId ~= nil then
-      local ok, cfg = pcall(function() return config.NPC.FromID(cfgId) end)
-      if ok and cfg and cfg.name and cfg.name ~= "" then return cfg.name end
-    end
+    local ok, cfg = pcall(function() return config.NPC.FromID(cfgId) end)
+    if ok and cfg and cfg.name and cfg.name ~= "" then return cfg.name end
   end
   return nil
 end
 
+---Finds all entities with the stored NPC name, sorted ascending by distance
+---@return table<NPCEntity, integer>
+---@private
 function NpcStep:findByName()
   local name = self:targetName()
-  if name == nil then return {} end
+  if not name then return {} end
   local origin = self.coord
   local range = self.maxRoamRange or 48
   local out = {}
-  local ok, found = pcall(NPCList.ByName, name)
-  if ok and found then
-    for _, npc in ipairs(found) do
-      local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-      if d <= range then out[#out + 1] = { npc = npc, d = d } end
-    end
+  local found = NPCList.ByName(name)
+
+  if not found then return {} end
+
+  for _, npc in ipairs(found) do
+    local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
+    if d <= range then out[#out + 1] = { npc = npc, d = d } end
   end
+
   table.sort(out, function(a, b) return a.d < b.d end)
   return out
 end
 
+---Try to find the set NPCs, regardless if they were set by name or ID
+---@return "id" | "name" | "none"
+---@return table<NPCEntity, integer>
 function NpcStep:resolveHighlight()
   local byId = self:findEntities()
   if #byId > 0 then return "id", byId end
@@ -113,6 +138,8 @@ function NpcStep:resolveHighlight()
   return "none", {}
 end
 
+---Render this step using the given overlay, drawing all necessary elements on screen
+---@param overlay Overlay
 function NpcStep:render(overlay)
   local mode, found = self:resolveHighlight()
   if mode == "none" then
