@@ -23,6 +23,7 @@ function ConditionalStep:new(helper, defaultStep, text)
   return c
 end
 
+---Add a branch to the step. The (chronologically) first step that has the requirement met will be active.
 ---@param req Requirement
 ---@param step Step
 ---@return ConditionalStep
@@ -36,25 +37,8 @@ function ConditionalStep:setBlocker(v)
   return self
 end
 
-function ConditionalStep:allSteps()
-  local out = {}
-  local function add(s)
-    if s == nil then return end
-    out[#out + 1] = s
-    if s.branches then
-      if s.defaultStep then add(s.defaultStep) end
-      for _, b in ipairs(s.branches) do
-        add(b.step)
-      end
-    end
-  end
-  add(self.defaultStep)
-  for _, b in ipairs(self.branches) do
-    add(b.step)
-  end
-  return out
-end
-
+---Iterate the branches, returning the first step where the condition is met.
+---@return Step
 function ConditionalStep:getActiveStep()
   for _, b in ipairs(self.branches) do
     if b.req and b.step and b.req:check() then return b.step:getActiveStep() end
@@ -63,23 +47,25 @@ function ConditionalStep:getActiveStep()
   return self
 end
 
+---Get the text belonging to the active step
+---@return string|unknown
 function ConditionalStep:getActiveText()
-  local child
+  local child = nil
   for _, b in ipairs(self.branches) do
     if b.req ~= nil and b.step ~= nil and b.req:check() then
       child = b.step
       break
     end
   end
+
   child = child or self.defaultStep
-  local sub
-  if child ~= nil and child.getActiveText then
-    local ok, v = pcall(function() return child:getActiveText() end)
-    if ok then sub = v end
-  end
-  if sub ~= nil and sub ~= "" then return sub end
+  if not child then return nil end
+
+  local sub = child:getActiveText()
+  if sub and sub ~= "" then return sub end
+
   local own = (type(self.text) == "table") and self.text[1] or nil
-  if own ~= nil and own ~= "" then return own end
+  if own and own ~= "" then return own end
   return nil
 end
 
