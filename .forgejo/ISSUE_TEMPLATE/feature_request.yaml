@@ -1,0 +1,20 @@
+name: "Feature Request"
+about: "Propose something new that doesn't exist yet"
+title: "[Feat]: "
+body:
+  - type: dropdown
+    id: feat-type
+    attributes:
+      label: Area
+      options:
+        - Engine
+        - UI
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What do you want to be able to do?
+    validations:
+      required: true
