@@ -1,0 +1,29 @@
+name: "Enhancement"
+about: "Suggest an improvement to something that already exists"
+title: "[Enh]: "
+body:
+  - type: dropdown
+    id: enh-type
+    attributes:
+      label: Area
+      options:
+        - Engine
+        - UI
+        - Quest
+    validations:
+      required: true
+  - type: input
+    id: quest-name
+    attributes:
+      label: Quest
+      description: If this is about a quest, which quest?
+      placeholder: e.g. Cook's Assistant
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What should be improved, and why?
+    validations:
+      required: true
