@@ -28,29 +28,39 @@ function {{ .ClassName }}:setupZones()
 end
 
 function {{ .ClassName }}:setupSteps()
+  {{- range .Steps }}
+  {{- if .Branches }}
+    do
+      local default = DetailedStep:new(self, {{ printf "%q" .Description }})
 
+      local cond = ConditionalStep:new(self, default)
+  {{- range .Branches }}
+      cond:addStep(VarRequirement:player("{{ .Variable }}", {{ .Value }}, "{{ .Op }}"), DetailedStep:new(self, {{ printf "%q" .Description }}))
+  {{- end }}
+      self.step{{ .Index }} = cond
+    end
+  {{- else }}
+    self.step{{ .Index }} = DetailedStep:new(self, {{ printf "%q" .Description }})
+  {{- end }}
+  {{- end }}
 end
 
 function {{ .ClassName }}:loadSteps()
   local steps = {}
-{{- range .Steps }}
-{{- if .Branches }}
-  do
-    local default = DetailedStep:new(self, {{ printf "%q" .Description }})
+  
+  {{- range .Steps }}
+  steps[{{ .Index }}] = self.step{{ .Index }}
+  {{- end}}
 
-    local cond = ConditionalStep:new(self, default)
-{{- range .Branches }}
-    cond:addStep(VarRequirement:player("{{ .Variable }}", {{ .Value }}, "{{ .Op }}"), DetailedStep:new(self, {{ printf "%q" .Description }}))
-{{- end }}
-    steps[{{ .Index }}] = cond
-  end
-{{- else }}
-  steps[{{ .Index }}] = DetailedStep:new(self, {{ printf "%q" .Description }})
-{{- end }}
-{{- end }}
   return steps
 end
 
 function {{ .ClassName }}:getRequiredItems() return self.itemReqs end
+
+function {{ .ClassName }}:getSections()
+  {
+  -- TODO: fill in the sections here
+  }
+end
 
 return {{ .ClassName }}
