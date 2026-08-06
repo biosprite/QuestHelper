@@ -225,7 +225,7 @@ return {
   {
     name = "Broken Home",
     implementation = "table",
-    path = "quests/brokenhome",
+    path = "quests/broken-home/broken-home",
     configName = "BROKEN_HOME",
   },
   {
@@ -416,8 +416,8 @@ return {
   },
   {
     name = "Demon Slayer",
-    implementation = "table",
-    path = "quests/demonslayer",
+    implementation = "class",
+    path = "quests-new/demon-slayer",
     configName = "DEMON_SLAYER",
   },
   {
@@ -459,7 +459,7 @@ return {
   {
     name = "Diamond in the Rough",
     implementation = "table",
-    path = "quests/diamondintherough",
+    path = "quests-new/diamond-in-the-rough",
     configName = "OZAN2",
   },
   {
@@ -921,7 +921,7 @@ return {
   {
     name = "Icthlarins Little Helper",
     implementation = "table",
-    path = "quests/icthlarinslittlehelper",
+    path = "quests/icthlarins-little-helper/main",
     configName = "ICTHLARINS_LITTLE_HELPER",
   },
   {

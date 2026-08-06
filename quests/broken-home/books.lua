@@ -56,7 +56,7 @@ function Books:_refresh()
 
   if not hasTarget then
     -- the order is generated when the room is entered, so before that there is nothing to show
-    self.text = "Sort the pile of books."
+    self:addText("Sort the pile of books.")
     self._lines = { "Sort the pile of books.", "The order appears once you are at the shelf." }
     return
   end
@@ -81,7 +81,7 @@ function Books:_refresh()
     or string.format("Sort the books into this order (%d of %d placed):", done, SLOTS)
 
   -- getText may return a table, getActiveText must return a string or buildBody throws
-  self.text = head
+  self:setText(head)
   self._lines = { head }
   for _, l in ipairs(order) do
     self._lines[#self._lines + 1] = l

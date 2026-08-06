@@ -509,7 +509,7 @@ return {
         "2 from the book sort puzzle.",
         "Optional temporal chest: Open and search the temporal chest, requires level 10 in all skills.",
       },
-      ref = "src/steps/brokenhomebooks",
+      ref = "src/quests/broken-home/books",
       text = "Sort the pile of books for two eye gem.",
     },
     s788 = { highlights = { { coords = { 2956, 6235, 0 }, kind = "tile" } }, id = "s788", text = "Open WEST door." },
