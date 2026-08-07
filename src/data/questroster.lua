@@ -458,7 +458,7 @@ return {
   },
   {
     name = "Diamond in the Rough",
-    implementation = "table",
+    implementation = "class",
     path = "quests-new/diamond-in-the-rough",
     configName = "OZAN2",
   },
