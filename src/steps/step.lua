@@ -6,6 +6,7 @@
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
 ---@field substeps Step[]
+---@field visibleWhen Requirement?
 local Step = {}
 Step.__index = Step
 
@@ -32,7 +33,15 @@ end
 
 function Step:refresh() end
 
-function Step:getActiveText() return self.text end
+---The single line shown in the current-step panel; nil when the step has no text.
+---(self.text is always a table, and the panel needs a string.)
+---@return string?
+function Step:getActiveText()
+  for _, line in ipairs(self.text) do
+    if line ~= nil and line ~= "" then return line end
+  end
+  return nil
+end
 
 ---Add a dialog option to this step. The text is substring-matched, so a substring can be given.
 ---@param ... string
@@ -252,6 +261,20 @@ function Step:addText(line)
   self.text[#self.text + 1] = line
   return self
 end
+
+---Show this step's overview row only while the requirement passes
+---@param req Requirement
+---@return Step
+function Step:setVisibleWhen(req)
+  self.visibleWhen = req
+  return self
+end
+
+---@return boolean
+function Step:isVisible()
+  return self.visibleWhen == nil or (self.visibleWhen:check() and true or false)
+end
+
 
 function Step:startUp() end
 function Step:shutDown() end

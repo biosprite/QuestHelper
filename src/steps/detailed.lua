@@ -1,9 +1,10 @@
 -- DetailedQuestStep: a step with a world location to highlight.
+local Coords = require("src/coords")
 local Step = require("src/steps/step")
 
 ---@class DetailedStep: Step
----@field coord CoordGrid?
----@field tileMarkers CoordGrid[]?
+---@field coord (CoordGrid | RegionRelativePoint)?
+---@field tileMarkers (CoordGrid | RegionRelativePoint)[]?
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -70,11 +71,16 @@ local function safe(fn)
   if ok then return v end
 end
 
+---Resolve the authored coord into the current world (identity outside regions).
+---@return CoordGrid?
+function DetailedStep:resolvedCoord() return Coords.resolve(self.coord) end
+
 local GROUND_ITEM_RADIUS = 30
-function DetailedStep:groundItemTile()
-  if self.coord == nil or self.locIds ~= nil or self.npcIds ~= nil then return nil end
+---@param coord CoordGrid? the step's resolved coord, in the current world's space
+function DetailedStep:groundItemTile(coord)
+  if coord == nil or self.locIds ~= nil or self.npcIds ~= nil then return nil end
   if type(ObjStackList) ~= "table" then return nil end
-  local lvl = self.coord.level or 0
+  local lvl = coord.level or 0
   local best, bestD
   for _, r in ipairs(self.requirements) do
     if isRequirement(r) and type(r.ids) == "table" then
@@ -86,7 +92,7 @@ function DetailedStep:groundItemTile()
               local c = safe(function() return e.coordGrid end)
               if type(c) == "table" and type(c.x) == "number" and (c.level or 0) == lvl then
                 local cz = c.z or c.y or 0
-                local d = math.max(math.abs(c.x - self.coord.x), math.abs(cz - self.coord.z))
+                local d = math.max(math.abs(c.x - coord.x), math.abs(cz - coord.z))
                 if d <= GROUND_ITEM_RADIUS and (bestD == nil or d < bestD) then
                   best, bestD = c, d
                 end
@@ -106,8 +112,8 @@ function DetailedStep:groundItemTile()
         best.x,
         (best.z or best.y or 0),
         lvl,
-        self.coord.x,
-        self.coord.z,
+        coord.x,
+        coord.z,
         lvl
       )
     )
@@ -116,9 +122,10 @@ function DetailedStep:groundItemTile()
 end
 
 function DetailedStep:render(overlay)
-  if self.coord then overlay:markTarget(self:groundItemTile() or self.coord) end
+  local coord = self:resolvedCoord()
+  if coord then overlay:markTarget(self:groundItemTile(coord) or coord) end
   for _, c in ipairs(self.tileMarkers) do
-    overlay:markTarget(c)
+    overlay:markTarget(Coords.resolve(c))
   end
 end
 

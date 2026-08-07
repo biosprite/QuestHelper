@@ -1,4 +1,5 @@
 -- Zone presence requirement.
+local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
 ---@class ZoneRequirement: Requirement
@@ -30,7 +31,10 @@ end
 function ZoneRequirement:playerCoord()
   if not Player.IsAvailable() then return nil end
   local entity = Player.GetEntity()
-  return entity and entity.coordGrid or nil
+  local coord = entity and entity.coordGrid or nil
+  -- zones are source-space; translate the player's region coord back before the check
+  if coord ~= nil and RegionMap.isRegion() then return RegionMap.toSource(coord) or coord end
+  return coord
 end
 
 function ZoneRequirement:check()

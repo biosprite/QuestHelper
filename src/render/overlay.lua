@@ -263,6 +263,23 @@ function Overlay:markTile(coord, colour)
   end
 end
 
+---Polyline through world coords; unprojectable vertices break the line.
+---@param coords CoordGrid[]?
+---@param colour number[]? {r,g,b}
+function Overlay:drawRoute(coords, colour)
+  if coords == nil or #coords < 2 then return end
+  if not self:ensureLayer() then return end
+  local cr, cg, cb = rgb(colour)
+  local col = Vector4.new(cr, cg, cb, 0.85)
+  local prev = nil
+  for _, c in ipairs(coords) do
+    local ok, p = pcall(ScreenConvert.CoordGridToScreen, c, 0)
+    local pt = (ok and p) and p or nil
+    if prev ~= nil and pt ~= nil then self.markerCanvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
+    prev = pt
+  end
+end
+
 function Overlay:markEntity(entity, colour)
   if entity == nil then return end
   self:markTarget(entity.coordGrid, colour)

@@ -363,7 +363,7 @@ function OverviewUI:addSection(kind, section, stepIdx, curIdx, multi)
     local subs = st:getSubSteps()
     stepIdx = stepIdx + 1
     local txt = stepText(st)
-    if txt ~= "" then
+    if txt ~= "" and st:isVisible() then
       local stepKind = Kind.TODO
       if curIdx and stepIdx < curIdx then
         stepKind = Kind.DONE
@@ -452,12 +452,9 @@ function OverviewUI:buildLines()
       self:buildLine("rect", X_SWATCH, y + 7, { w = 4, h = 4 }, Col.reward)
       _, y = self:buildLine("text", X_BULLET, y, t, Col.reward)
     elseif k == Kind.CURRENT then
-      local prev = y
+      local wrapped = measureWrappedText(Layout.txtCfg.font, t, self.scroll.content.width - X_STEPTX)
+      self:buildLine("rect", X_STEP, y, { h = LINE_H * wrapped, w = innerW }, Col.curBg)
       self:buildLine("text", X_STEP, y, ">", Col.curMarker)
-      _, y = self:buildLine("text", X_STEPTX, y, t, Col.stepCur)
-      self:buildLine("rect", X_STEP, prev, { h = y - prev, w = innerW }, Col.curBg)
-      y = prev -- hacky way of getting this right, adding and then revoving again. TODO: improve
-      self._lines[#self._lines - 1] = nil
       _, y = self:buildLine("text", X_STEPTX, y, t, Col.stepCur)
       y = y + STEP_GAP
     elseif k == Kind.COMBAT then
