@@ -32,7 +32,7 @@ function DetailUI:refresh()
 end
 
 ---@private
----@return string?
+---@return string[]
 function DetailUI:getText()
   if not self.helper then return nil end
 
@@ -62,8 +62,8 @@ function DetailUI:buildBody()
     return
   end
 
-  st.content = txt
-  self._currSig = txt
+  st.content = txt[1]
+  self._currSig = txt[1]
 end
 
 return DetailUI
