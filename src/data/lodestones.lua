@@ -1,4 +1,12 @@
+---@class Lodestone
+---@field name string
+---@field x integer
+---@field z integer
+
+---@class Lodestones
+---@field list Lodestone[]
 local Lodestones = {}
+
 
 -- stylua: ignore
 Lodestones.list = {
@@ -26,9 +34,12 @@ Lodestones.list = {
     { name = "Prifddinas",      x = 2208, z = 3360 },
 }
 
+---@param coord CoordGrid
+---@return Lodestone?
+---@return number?
 function Lodestones.nearestTo(coord)
   if type(coord) ~= "table" then return nil end
-  local x, z = coord.x, coord.z or coord.y
+  local x, z = coord.x, coord.z or coord.level
   if type(x) ~= "number" or type(z) ~= "number" then return nil end
   if z >= 6400 then return nil end
   local best, bestD

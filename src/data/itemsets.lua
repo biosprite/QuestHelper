@@ -1,17 +1,6 @@
--- Shared, named item sets and groups. Referenced by name (a string) from
--- quest itemsRequired/recommended, inside oneOf/allOf or as a top-level entry:
---
---   itemsRequired = { "blackKnightsFortressDisguise", { id = 995, name = "Coins" } }
---   { oneOf = { "fullBlack", "fullDagonHai" }, name = "..." }
---
--- A "set" is all pieces (allOf); a "group" is any-one-of several sets (oneOf) and
--- may reference other names. The engine (questspec.itemReqOf) resolves a string to
--- its definition and recurses, so a reference behaves exactly like the inlined JSON.
--- ItemSets.expand(def) rebuilds the fully-inlined JSON for tooling/export.
-
 local Sets = {}
 
--- sets (allOf: every piece required) ---------------------------------------
+-- sets (allOf: every piece required)
 Sets.bronzeIronDisguise = {
   allOf = {
     { id = 1139, name = "Bronze med helm" },
@@ -56,7 +45,7 @@ Sets.blackKnightCaptain = {
   name = "Black Knight captain's outfit",
 }
 
--- skilling / teleport outfits (allOf: the full outfit is needed to work) ----
+-- skilling / teleport outfits
 Sets.masterArchaeologyOutfit = {
   allOf = {
     { id = 49941, name = "Master archaeologist's hat" },
@@ -151,5 +140,4 @@ local function expand(def)
   return expanded
 end
 
--- flat name -> def lookup via __index; helpers (expand) live on the outer table
 return setmetatable({ expand = expand }, { __index = Sets })
