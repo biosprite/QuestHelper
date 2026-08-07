@@ -9,8 +9,8 @@ local Requirement = require("src/requirements/requirement")
 
 ---@class WidgetRequirement: Requirement
 ---@field componentType "static" | "dynamic"
----@field combinedIds integer[]? Any of the given IDs will return true
----@field dynamicPairs DynamicEntry[]
+---@field combinedIds integer[]? In the static case
+---@field dynamicPairs DynamicEntry[] In the dynamic case
 ---@field onlyVisible boolean True if the req is only met when the component is visible (opposite of 'drawn but hidden')
 ---@field latch boolean Whether the requirement stays met after it's seen once
 ---@field private _seen boolean
@@ -19,21 +19,22 @@ WidgetRequirement.__index = WidgetRequirement
 
 ---@generic T
 ---@param self T
----@param type string
+---@param componentType "static" | "dynamic"
 ---@param ids integer[] | table<integer, integer[]>
 ---@param onlyVisible boolean?
 ---@param latch boolean?
 ---@return T
-function WidgetRequirement:new(type, ids, onlyVisible, latch)
+function WidgetRequirement:new(componentType, ids, onlyVisible, latch)
   local w = Requirement.new(self, "widget")
+  ids = type(ids) == "table" and ids or { ids }
 
-  w.componentType = type or "static"
+  w.componentType = componentType or "static"
   if w.componentType == "static" then
     w.combinedIds = ids
   elseif w.componentType == "dynamic" then
     w.dynamicPairs = ids
   else
-    log("[widget-requirement] invalid type passed: " .. type)
+    log("[widget-requirement] invalid type passed: " .. componentType)
   end
 
   -- `x or true` is always true, so neither of these could be passed as false
