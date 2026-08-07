@@ -2,7 +2,7 @@
 
 ---@class Overlay
 ---@field layer ui.Layer?
----@field markerCanvas ui.Canvas?
+---@field canvas ui.Canvas?
 ---@field arrows any[]
 ---@field labels any[]
 ---@field itemIcons any[]
@@ -94,6 +94,7 @@ end
 
 function Overlay:ensureLayer()
   if self.layer or self.disabled then return self.layer ~= nil end
+
   -- GAME_AREA since we want the overlay to be actually in game
   local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
   if not parent then error("game area component not loaded") end
@@ -104,7 +105,7 @@ function Overlay:ensureLayer()
   self.layer:SetSize(0, 0, 1.0, 1.0)
   local m = ui.Canvas.new(self.layer)
   m:SetSize(0, 0, 1, 1)
-  self.markerCanvas = m
+  self.canvas = m
   m:Clear()
 
   local arrowRes = Plugin.resources.questarrow
@@ -148,7 +149,7 @@ function Overlay:beginFrame(dt)
   self.boxAlpha = 0.28 + 0.42 * p
   self.arrowAlpha = 0.40 + 0.60 * p
   self.bobY = math.sin(self.time * 3) * 6
-  if self.markerCanvas then self.markerCanvas:Clear() end
+  if self.canvas then self.canvas:Clear() end
 end
 
 function Overlay:nextArrow()
@@ -208,14 +209,24 @@ function Overlay:drawDistanceLabel(x, y, targetCoord)
   t.hidden = false
 end
 
-function Overlay:drawArrow(coord)
+---@param coord CoordGrid|CoordFine
+---@param isFine boolean?
+---@return boolean
+function Overlay:drawArrow(coord, isFine)
   local arrow = self:nextArrow()
-  if arrow == nil then return false end
-  local ok, p = pcall(ScreenConvert.CoordGridToScreen, coord, ARROW_HEIGHT_FINE)
-  if not ok or p == nil then
+  if not arrow then return false end
+  local p
+
+  if isFine then
+    p = ScreenConvert.CoordFineToScreen(coord--[[@as CoordFine]], ARROW_HEIGHT_FINE)
+  else
+    p = ScreenConvert.CoordGridToScreen(coord--[[@as CoordGrid]], ARROW_HEIGHT_FINE)
+  end
+  if not p then
     arrow.hidden = true
     return false
   end
+
   arrow:SetPos(p.x - ARROW_W / 2, p.y - ARROW_H - (self.bobY or 0))
   arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
   arrow.hidden = false
@@ -227,14 +238,19 @@ local function rgb(c)
   return c[1], c[2], c[3]
 end
 
----@param coord CoordGrid
+---@param coord CoordGrid|CoordFine
 ---@param colour { r: number, g: number, b: number}?
-function Overlay:markTile(coord, colour)
+---@param isFine boolean?
+function Overlay:markTile(coord, colour, isFine)
   if not coord then return end
   local built = self:ensureLayer()
   if not built then return end
 
-  local fineMid = coord:ToCoordFine(true)
+  local fineMid = coord --[[@as CoordFine]]
+  if not isFine then
+    fineMid = coord--[[@as CoordGrid]]:ToCoordFine(true)
+  end
+
   local fineBL = CoordFine.new(fineMid)
   local fineBR = CoordFine.new(fineMid)
   local fineTL = CoordFine.new(fineMid)
@@ -253,13 +269,13 @@ function Overlay:markTile(coord, colour)
   local col = Vector4.new(cr, cg, cb, 1)
 
   if posBL ~= nil and posBR ~= nil and posTL ~= nil and posTR ~= nil then
-    self.markerCanvas:AddLine(posBL.x, posBL.y, posBR.x, posBR.y, 2, col)
-    self.markerCanvas:AddLine(posBL.x, posBL.y, posTL.x, posTL.y, 2, col)
-    self.markerCanvas:AddLine(posTL.x, posTL.y, posTR.x, posTR.y, 2, col)
-    self.markerCanvas:AddLine(posTR.x, posTR.y, posBR.x, posBR.y, 2, col)
+    self.canvas:AddLine(posBL.x, posBL.y, posBR.x, posBR.y, 2, col)
+    self.canvas:AddLine(posBL.x, posBL.y, posTL.x, posTL.y, 2, col)
+    self.canvas:AddLine(posTL.x, posTL.y, posTR.x, posTR.y, 2, col)
+    self.canvas:AddLine(posTR.x, posTR.y, posBR.x, posBR.y, 2, col)
 
-    self.markerCanvas:AddTriangle(posBL.x + 2, posBL.y - 2, posTL.x + 2, posTL.y + 2, posTR.x - 2, posTR.y + 2, 0x00000060)
-    self.markerCanvas:AddTriangle(posBL.x + 2, posBL.y - 2, posBR.x - 2, posBR.y - 2, posTR.x - 2, posTR.y + 2, 0x00000060)
+    self.canvas:AddTriangle(posBL.x + 2, posBL.y - 2, posTL.x + 2, posTL.y + 2, posTR.x - 2, posTR.y + 2, 0x00000060)
+    self.canvas:AddTriangle(posBL.x + 2, posBL.y - 2, posBR.x - 2, posBR.y - 2, posTR.x - 2, posTR.y + 2, 0x00000060)
   end
 end
 
@@ -285,23 +301,6 @@ function Overlay:markEntity(entity, colour)
   self:markTarget(entity.coordGrid, colour)
 end
 
-function Overlay:probeLog(coord, ok, screen)
-  local key = coord.x .. "," .. coord.z .. "," .. coord.level
-  if key == self._probeKey then return end
-  self._probeKey = key
-  if log then
-    log(
-      string.format(
-        "[stepproj] coord=%s screen=%s gameArea=%sx%s",
-        key,
-        (ok and screen) and (math.floor(screen.x) .. "," .. math.floor(screen.y)) or "nil",
-        tostring(self.gameAreaW),
-        tostring(self.gameAreaH)
-      )
-    )
-  end
-end
-
 function Overlay:markTarget(coord, colour)
   if not coord then return end
   if not self:ensureLayer() then return end
@@ -321,6 +320,35 @@ function Overlay:markTarget(coord, colour)
   if onScreen then
     self:markTile(coord, colour)
     self:drawArrow(coord)
+    self:drawItemIcon(screen)
+  else
+    local cx = (w > 0) and math.max(m, math.min(w - m, screen.x)) or screen.x
+    local cy = (h > 0) and math.max(m, math.min(h - m, screen.y)) or screen.y
+    self:drawDistanceLabel(cx, cy, coord)
+  end
+end
+
+---@param coord CoordFine
+---@param colour {r:  number, g: number, b: number}?
+function Overlay:markTargetFine(coord, colour)
+  if not coord then return end
+  if not self:ensureLayer() then return end
+
+  local screen = ScreenConvert.CoordFineToScreen(coord, 0)
+
+  local w, h = self.gameAreaW or 0, self.gameAreaH or 0
+  local m = 24
+
+  if not screen then
+    local ex, ey = self:farTargetEdge(coord, w, h, m)
+    self:drawDistanceLabel(ex, ey, coord)
+    return
+  end
+
+  local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
+  if onScreen then
+    self:markTile(coord, colour, true)
+    self:drawArrow(coord, true)
     self:drawItemIcon(screen)
   else
     local cx = (w > 0) and math.max(m, math.min(w - m, screen.x)) or screen.x
