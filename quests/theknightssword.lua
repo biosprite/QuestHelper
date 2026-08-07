@@ -43,7 +43,7 @@ return {
       name = "Finding an Imcando",
     },
     {
-      steps = { "talkToSquire2", "goUpCastle1", "goUpCastle2", "searchCupboard", "givePortraitToThurgo" },
+      steps = { "talkToSquire2", "goUpCastle1", "goUpCastle2", "searchCupboard" },
       name = "Find the portrait",
     },
     {
@@ -51,7 +51,8 @@ return {
         { id = "PICKAXES", name = "Any pickaxe" },
         { id = "IRON_BAR", name = "Iron bar", quantity = 2 },
       },
-      steps = { "enterDungeon", "mineBlurite", "bringThurgoOre" },
+      -- the portrait hand-in is the last stop near a bank before the mining trip
+      steps = { "givePortraitToThurgo", "enterDungeon", "mineBlurite", "bringThurgoOre" },
       name = "Making the sword",
     },
     { steps = { "finishQuest" }, name = "Return the sword" },
@@ -59,7 +60,7 @@ return {
   stepDefs = {
     bringThurgoOre = {
       id = "bringThurgoOre",
-      dialog = { "Can you make that replacement sword now?" },
+      dialog = { "Something else.", "Can you make that replacement sword now?" },
       highlights = {
         { coords = { 3000, 3145, 0 }, kind = "npc", name = "THURGO" },
       },
@@ -82,6 +83,7 @@ return {
     },
     finishQuest = {
       id = "finishQuest",
+      dialog = { "Chat" },
       highlights = {
         { coords = { 2978, 3341, 0 }, kind = "npc", name = "SQUIRE" },
       },
@@ -92,7 +94,7 @@ return {
     },
     givePortraitToThurgo = {
       id = "givePortraitToThurgo",
-      dialog = { "About that sword..." },
+      dialog = { "Something else.", "About that sword..." },
       highlights = {
         { coords = { 3000, 3145, 0 }, kind = "npc", name = "THURGO" },
       },
@@ -113,14 +115,16 @@ return {
     goUpCastle2 = {
       id = "goUpCastle2",
       highlights = {
-        { coords = { 2985, 3338, 1 }, kind = "object", name = "FAI_FALADOR_CASTLE_STAIRS" },
+        { coords = { 2984, 3337, 1 }, kind = "object", name = "FAI_FALADOR_CASTLE_STAIRS" },
       },
       text = "Go up the staircase west of the ladder on the 1st floor.",
     },
     mineBlurite = {
       id = "mineBlurite",
       highlights = {
-        { coords = { 3049, 9566, 0 }, kind = "object", name = "BLURITE_ROCK_1" },
+        { coords = { 3050, 9565, 0 }, kind = "object", name = "MINING_ROCK_BLURITE_LARGE" },
+        { kind = "object", name = "MINING_ROCK_BLURITE_SMALL_01" },
+        { kind = "object", name = "MINING_ROCK_BLURITE_SMALL_02" },
       },
       requires = {
         { id = "PICKAXES", name = "Any pickaxe" },
@@ -130,7 +134,7 @@ return {
     searchCupboard = {
       id = "searchCupboard",
       highlights = {
-        { coords = { 2985, 3336, 2 }, kind = "object", name = "VYVINCUPBOARDOPEN" },
+        { coords = { 2984, 3336, 2 }, kind = "object", name = "VYVINCUPBOARDOPEN" },
         { kind = "object", name = "VYVINCUPBOARDSHUT" },
       },
       text = "Search the cupboard in the room south of the staircase. You'll need Sir Vyvin to be in the other room.",
@@ -145,6 +149,7 @@ return {
     },
     talkToSquire2 = {
       id = "talkToSquire2",
+      dialog = { "Chat" },
       highlights = {
         { coords = { 2978, 3341, 0 }, kind = "npc", name = "SQUIRE" },
       },
@@ -152,7 +157,7 @@ return {
     },
     talkToThurgo = {
       id = "talkToThurgo",
-      dialog = { "Would you like a redberry pie?" },
+      dialog = { "Something else.", "Would you like some redberry pie?" },
       highlights = {
         { coords = { 3000, 3145, 0 }, kind = "npc", name = "THURGO" },
       },
@@ -163,7 +168,7 @@ return {
     },
     talkToThurgoAgain = {
       id = "talkToThurgoAgain",
-      dialog = { "Can you make a special sword for me?" },
+      dialog = { "Something else.", "Can you make a special sword for me?" },
       highlights = {
         { coords = { 3000, 3145, 0 }, kind = "npc", name = "THURGO" },
       },
@@ -171,7 +176,15 @@ return {
     },
     topStep = {
       id = "topStep",
-      dialog = { "And how is life as a squire?", "So would these dwarves make another one?", "Yes." },
+      dialog = {
+        "Chat",
+        "And how is life as a squire?",
+        "I can make a new sword if you like...",
+        "So would these dwarves make another one?",
+        -- this option skips the Reldo trip (tracker 1) and goes straight to Thurgo
+        "I'll help, I know an Imcando dwarf!",
+        "Yes.",
+      },
       highlights = {
         { coords = { 2978, 3341, 0 }, kind = "npc", name = "SQUIRE" },
       },
