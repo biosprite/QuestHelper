@@ -136,6 +136,7 @@ function DiamondInTheRough:setupSteps()
 
   --TODO: add relative coords
   self.step70 = DetailedStep:new(self, "Enter the tunnel the sun beam points to and walk through til the end.")
+  self.step72 = DetailedStep:new(self, "Continue the conversation.")
 
   --TODO: add bronze scim location in case user does not have slash weap
   self.step75 = NpcStep:new(self, "Slice open any 3 kalphites.", id.NPC.OZAN2_DUNG_KALPHITE_TWINKLING)
@@ -144,8 +145,9 @@ function DiamondInTheRough:setupSteps()
   self.step77 = slice
   self.step78 = slice
   do
-    local cond = ConditionalStep:new(self, slice, "Slice open the final twinkling kalphite and pick up the Kharid-ib it drops.")
+    local cond = ConditionalStep:new(self, slice:copy(), "Slice open the final twinkling kalphite and pick up the Kharid-ib it drops.")
 
+    -- TODO: add item on tile req or similar
     cond:addStep(self.kharidIb, DetailedStep:new(self, "Pick up the Kharid-ib."))
     self.step79 = cond
   end
@@ -199,6 +201,7 @@ function DiamondInTheRough:loadSteps()
   steps[65] = self.step65
   steps[67] = self.step67
   steps[70] = self.step70
+  steps[72] = self.step72
   steps[75] = self.step75
   steps[76] = self.step76
   steps[77] = self.step77
@@ -227,10 +230,19 @@ function DiamondInTheRough:getSections()
       "Following the sundials",
       { self.step20, self.step30, self.step35, self.step40, self.step45, self.step50, self.step55, self.step57, self.step60 }
     ),
-    Section:new(
-      "The Kalphite Nursery",
-      { self.step65, self.step67, self.step70, self.step75, self.step76, self.step79, self.step80, self.step85, self.step90, self.step92 }
-    ),
+    Section:new("The Kalphite Nursery", {
+      self.step65,
+      self.step67,
+      self.step70,
+      self.step72,
+      self.step75,
+      self.step76,
+      self.step79,
+      self.step80,
+      self.step85,
+      self.step90,
+      self.step92,
+    }),
     Section:new("Encountering Lady Keli", { self.step95, self.step100, self.step105, self.step110, self.step115 }),
   }
 end
