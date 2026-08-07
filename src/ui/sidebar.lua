@@ -191,7 +191,8 @@ local function buildCurrentLines(helper)
   end
 
   if leaf and leaf.coord then
-    local lode, dist = Lodestones.nearestTo(leaf.coord)
+    -- leaf.coord may be an authored region point; lodestone distance wants a real CoordGrid
+    local lode, dist = Lodestones.nearestTo(require("src/coords").resolve(leaf.coord))
     if lode then
       local suffix = (type(dist) == "number") and string.format(" (~%d tiles away)", dist) or ""
       add(Kind.REWARD, "Nearest lodestone: " .. lode.name .. suffix)

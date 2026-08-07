@@ -1588,8 +1588,8 @@ return {
   { name = "Skippy And The Mogres", implementation = "table", path = "quests/skippyandthemogres" },
   {
     name = "Sliske's Endgame",
-    implementation = "table",
-    path = "quests/sliskesendgame",
+    implementation = "class",
+    path = "quests-new/sliskes-endgame/sliskes-endgame",
     configName = "SLISKES_ENDGAME",
   },
   {

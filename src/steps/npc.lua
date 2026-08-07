@@ -6,7 +6,7 @@ local DetailedStep = require("src/steps/detailed")
 ---@field maxRoamRange integer
 ---@field mustBeFocusedOnPlayer boolean
 ---@field npcName string?
----@field coord CoordGrid?
+---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field allowMultipleHighlights boolean
 local NpcStep = setmetatable({}, { __index = DetailedStep })
 NpcStep.__index = NpcStep
@@ -73,11 +73,12 @@ end
 function NpcStep:findEntities()
   local out = {}
   local range = self.maxRoamRange or 48
+  local origin = self:resolvedCoord()
 
   for _, cfgId in ipairs(self.npcIds) do
     local found = NPCList.ByConfigID(cfgId)
     for _, npc in ipairs(found) do
-      local d = self.coord and math.max(math.abs(npc.coordGrid.x - self.coord.x), math.abs(npc.coordGrid.z - self.coord.z)) or 0
+      local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
       if d <= range then out[#out + 1] = { npc = npc, d = d } end
     end
   end
@@ -111,7 +112,7 @@ end
 function NpcStep:findByName()
   local name = self:targetName()
   if not name then return {} end
-  local origin = self.coord
+  local origin = self:resolvedCoord()
   local range = self.maxRoamRange or 48
   local out = {}
   local found = NPCList.ByName(name)
@@ -143,7 +144,8 @@ end
 function NpcStep:render(overlay)
   local mode, found = self:resolveHighlight()
   if mode == "none" then
-    if self.coord then overlay:markTarget(self.coord) end
+    local coord = self:resolvedCoord()
+    if coord then overlay:markTarget(coord) end
     return
   end
 

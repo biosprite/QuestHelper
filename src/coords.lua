@@ -63,5 +63,65 @@ function Zone:contains(coord)
   return coord.level == self.level and coord.x >= self.minX and coord.x <= self.maxX and coord.z >= self.minZ and coord.z <= self.maxZ
 end
 
+-- Authored coords are source-world tiles — the same numbers whether or not the area is
+-- instanced. Coords.resolve maps one into the loaded world, picking the nearest placement
+-- when a source tile is copied more than once, and nil when it isn't loaded at all.
+-- RegionRelativePoint is the exception: an offset from the loaded world's south-west tile,
+-- which has no source-space meaning of its own.
+
+---@class RegionRelativePoint
+---@field relX integer
+---@field relZ integer
+---@field level integer
+local RegionRelativePoint = {}
+RegionRelativePoint.__index = RegionRelativePoint
+
+function RegionRelativePoint:resolveAll(RegionMap)
+  local sw = RegionMap.southWest(self.level)
+  if sw == nil then return {} end
+  return { Coords.worldPoint(sw.x + self.relX, sw.z + self.relZ, self.level) }
+end
+
+---@param relX integer offset east of the loaded world's south-west tile
+---@param relZ integer offset north of the loaded world's south-west tile
+---@param plane integer?
+---@return RegionRelativePoint
+function Coords.regionRelativePoint(relX, relZ, plane)
+  return setmetatable({ relX = relX, relZ = relZ, level = plane or 0, __regionPoint = true }, RegionRelativePoint)
+end
+
+function Coords.isRegionPoint(c) return type(c) == "table" and c.__regionPoint == true end
+
+-- Candidate lists are cached per RegionMap epoch; which candidate wins is re-picked on every
+-- call, since that depends on where the player is standing.
+local cache, cacheEpoch = {}, -1
+
+---Every placement of an authored coordinate in the loaded world.
+---@param c CoordGrid | RegionRelativePoint | nil
+---@return CoordGrid[]
+function Coords.resolveAll(c)
+  if c == nil then return {} end
+  local RegionMap = require("src/game/regionmap")
+  if cacheEpoch ~= RegionMap.epoch then
+    cache, cacheEpoch = {}, RegionMap.epoch
+  end
+
+  local key = Coords.isRegionPoint(c) and c or ((c.level or 0) << 28 | c.x << 14 | c.z)
+  local all = cache[key]
+  if all == nil then
+    all = Coords.isRegionPoint(c) and c:resolveAll(RegionMap) or RegionMap.resolveAll(c)
+    cache[key] = all
+  end
+  return all
+end
+
+---Resolve an authored coordinate into the loaded world; nil when it isn't loaded.
+---@param c CoordGrid | RegionRelativePoint | nil
+---@return CoordGrid?
+function Coords.resolve(c)
+  if c == nil then return nil end
+  return require("src/game/regionmap").pickNearest(Coords.resolveAll(c))
+end
+
 Coords.Zone = Zone
 return Coords

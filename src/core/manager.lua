@@ -10,6 +10,7 @@ local WidgetRequirement = require("src/requirements/widget")
 
 local Containers = require("src/game/containers")
 local ItemReq = require("src/requirements/item")
+local RegionMap = require("src/game/regionmap")
 
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
@@ -306,6 +307,8 @@ function Manager:start()
   --
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
+    RegionMap.tick() -- no map-load event; detects bounds changes
+
     if self.activeHelper and self.started then self.activeHelper:tick() end
     if self.invFinder then self.invFinder:tick() end
 

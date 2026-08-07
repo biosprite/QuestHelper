@@ -28,6 +28,8 @@ local function coordOf(c)
   if type(c) ~= "table" then return nil end
   local x, z, l = c[1] or c.x, c[2] or c.z or c.y, c[3] or c.level or c.plane or 0
   if type(x) ~= "number" or type(z) ~= "number" then return nil end
+  -- regionRelative = true: offset from the loaded world's SW tile, not a source-world tile
+  if c.regionRelative then return Coords.regionRelativePoint(x, z, l) end
   return wp(x, z, l)
 end
 
