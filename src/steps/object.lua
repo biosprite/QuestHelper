@@ -27,4 +27,9 @@ function ObjectStep:addAlternateObjects(...)
   return self
 end
 
+---@param overlay Overlay
+function ObjectStep:render(overlay)
+  -- TODO: add object highlighting when possible
+end
+
 return ObjectStep

@@ -54,6 +54,8 @@ function DetailedStep:addTileMarker(coord)
   return self
 end
 
+---@param ... CoordGrid
+---@return DetailedStep
 function DetailedStep:addTileMarkers(...)
   for _, c in ipairs({ ... }) do
     self:addTileMarker(c)
