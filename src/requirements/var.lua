@@ -86,13 +86,13 @@ function VarRequirement:new(configName, wanted, op, type, text)
     return r
   end
 
-  r.value = v.value
-
   if v.isVarBit then
     r.baseVarConfigName = v.baseVar and v.baseVar.configName
     r.bitMask = v.varBitMask
     r.bitShift = shift(r.bitMask)
   end
+
+  r:set(v, v.value)
 
   -- Nothing calls register() on these branch conditions, so self-subscribe here
   -- to keep self.value live. This is event-driven (fires only on var changes),
@@ -104,21 +104,49 @@ function VarRequirement:new(configName, wanted, op, type, text)
   return r
 end
 
+---@param var VarType
+---@param newValue any
+---@private
+function VarRequirement:set(var, newValue)
+  local t = var.valueType
+
+  if t == ValueType.OBJ then
+    self.value = (newValue --[[@as ObjType]]).id
+  elseif t == ValueType.INV then
+    self.value = (newValue --[[@as InvType]]).id
+  elseif t == ValueType.LOC then
+    self.value = (newValue --[[@as LocType]]).id
+  elseif t == ValueType.NPC then
+    self.value = (newValue --[[@as NPCType]]).id
+  elseif t == ValueType.QUEST then
+    self.value = (newValue --[[@as QuestTypeConfig]]).id
+  else
+    self.value = newValue
+  end
+end
+
 function VarRequirement:register(ref)
-  Event.VarTransmit.Subscribe(ref, function(e)
-    if e.var.configName == self.configName then
-      self.value = e.newValue
+  ---@param var VarType
+  ---@param newValue any
+  local function handleChange(var, newValue)
+    if var.configName == self.configName then
+      self.value = newValue
       log(formatStr("New value for {}: {}", self.configName, self.value))
       return
     end
 
-    if not self.baseVarConfigName or e.var.configName ~= self.baseVarConfigName then return end
+    if not self.baseVarConfigName or var.configName ~= self.baseVarConfigName then return end
     -- we have the basevar, just need to translate it to the varbit
 
-    local val = (e.newValue & self.bitMask) >> self.bitShift
+    if type(newValue) ~= "number" then
+      log("[VarRequirement]  varbit received but value was not a number: {} -> {}", var.configName, var.valueType)
+      return
+    end
+    local val = (newValue & self.bitMask) >> self.bitShift
     self.value = val
     log(formatStr("New value for {}: {}", self.configName, self.value))
-  end)
+  end
+  Event.VarTransmit.Subscribe(ref, function(e) handleChange(e.var, e.newValue) end)
 end
 
 function VarRequirement:unregister(ref)
