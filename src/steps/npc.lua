@@ -13,7 +13,7 @@ NpcStep.__index = NpcStep
 
 ---@param helper Helper
 ---@param text string
----@param npcIds any
+---@param npcIds integer|integer[]
 ---@param coord CoordGrid?
 ---@param ... Requirement[]?
 ---@return NpcStep
@@ -68,7 +68,7 @@ function NpcStep:setMustBeFocusedOnPlayer(v)
 end
 
 ---Finds all entities with the specified npcIds, sorted ascending by distance
----@return table<NPCEntity, integer>
+---@return {npc: NPCEntity, d :integer}[]
 ---@private
 function NpcStep:findEntities()
   local out = {}
@@ -107,7 +107,7 @@ function NpcStep:targetName()
 end
 
 ---Finds all entities with the stored NPC name, sorted ascending by distance
----@return table<NPCEntity, integer>
+---@return {npc: NPCEntity, d :integer}[]
 ---@private
 function NpcStep:findByName()
   local name = self:targetName()
@@ -130,7 +130,7 @@ end
 
 ---Try to find the set NPCs, regardless if they were set by name or ID
 ---@return "id" | "name" | "none"
----@return table<NPCEntity, integer>
+---@return {npc: NPCEntity, d :integer}[]
 function NpcStep:resolveHighlight()
   local byId = self:findEntities()
   if #byId > 0 then return "id", byId end
@@ -143,6 +143,7 @@ end
 ---@param overlay Overlay
 function NpcStep:render(overlay)
   local mode, found = self:resolveHighlight()
+
   if mode == "none" then
     local coord = self:resolvedCoord()
     if coord then overlay:markTarget(coord) end
@@ -152,14 +153,16 @@ function NpcStep:render(overlay)
   local colour = (mode == "name") and overlay.WARN or nil
   if self.allowMultipleHighlights then
     for i, e in ipairs(found) do
+      local c = CoordFine.new(e.npc.coordGrid.level, e.npc.position)
       if i == 1 then
-        overlay:markTarget(e.npc.coordGrid, colour)
+        overlay:markTargetFine(c, colour)
       else
-        overlay:markTile(e.npc.coordGrid, colour)
+        overlay:markTile(c, colour, true)
       end
     end
   else
-    overlay:markEntity(found[1].npc, colour)
+    local c = CoordFine.new(found[1].npc.coordGrid.level, found[1].npc.position)
+    overlay:markTargetFine(c, colour)
   end
 end
 
