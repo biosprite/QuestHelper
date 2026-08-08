@@ -328,6 +328,114 @@ function Overlay:markTarget(coord, colour)
   end
 end
 
+-- Build a box shape: 8 corners, positions are LOCAL (relative to translation).
+-- BL corner of the base sits at the origin, matching how markBox receives src as BL.
+local function buildBoxShape(width, height, depth)
+  local shape = ShapeData.new()
+  shape.positions = {
+    -- bottom face (y = 0)
+    Vector3.new(0, 0, 0), -- 0: BL
+    Vector3.new(width, 0, 0), -- 1: BR
+    Vector3.new(width, 0, depth), -- 2: FR
+    Vector3.new(0, 0, depth), -- 3: FL
+    -- top face (y = height)
+    Vector3.new(0, height, 0), -- 4: BL
+    Vector3.new(width, height, 0), -- 5: BR
+    Vector3.new(width, height, depth), -- 6: FR
+    Vector3.new(0, height, depth), -- 7: FL
+  }
+  -- shape.lines = {
+  --   -- bottom face
+  --   0,
+  --   1,
+  --   1,
+  --   2,
+  --   2,
+  --   3,
+  --   3,
+  --   0,
+  --   -- top face
+  --   4,
+  --   5,
+  --   5,
+  --   6,
+  --   6,
+  --   7,
+  --   7,
+  --   4,
+  --   -- verticals connecting bottom to top
+  --   0,
+  --   4,
+  --   1,
+  --   5,
+  --   2,
+  --   6,
+  --   3,
+  --   7,
+  -- }
+  shape.tris = {
+    -- bottom face (0,1,2,3) — winding flipped vs top since it faces down
+    0,
+    2,
+    1,
+    0,
+    3,
+    2,
+    -- top face (4,5,6,7)
+    4,
+    5,
+    6,
+    4,
+    6,
+    7,
+    -- front face (3,2,6,7)
+    3,
+    2,
+    6,
+    3,
+    6,
+    7,
+    -- back face (0,1,5,4)
+    0,
+    5,
+    1,
+    0,
+    4,
+    5,
+    -- left face (0,3,7,4)
+    0,
+    3,
+    7,
+    0,
+    7,
+    4,
+    -- right face (1,2,6,5)
+    1,
+    2,
+    6,
+    1,
+    6,
+    5,
+  }
+  return shape
+end
+
+---@param src CoordFine
+---@param width integer
+---@param height integer
+---@param depth integer?
+function Overlay:markBox(src, width, height, depth, colour)
+  local shape = buildBoxShape(width * 512, height * 512, (depth or width) * 512)
+
+  ShapeList.Draw({
+    shapeData = shape,
+    translation = src.position,
+    ignoreDepth = false,
+    lineWidth = 2,
+    colour = colour or 0x00FFFFA0,
+  })
+end
+
 ---@param coord CoordFine
 ---@param colour {r:  number, g: number, b: number}?
 function Overlay:markTargetFine(coord, colour)

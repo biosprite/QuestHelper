@@ -6,7 +6,6 @@ local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local UI = require("src/ui-new/main")
 local WidgetHighlight = require("src/render/widgethighlight")
-local WidgetRequirement = require("src/requirements/widget")
 
 local Containers = require("src/game/containers")
 local ItemReq = require("src/requirements/item")

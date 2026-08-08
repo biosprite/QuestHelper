@@ -8,9 +8,9 @@ local Ids = require("src/ids")
 local ItemReq = require("src/requirements/item")
 local ItemSets = require("src/data/itemsets")
 local L = require("src/requirements/logic")
+local LocStep = require("src/steps/loc")
 local NpcReq = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
-local ObjectStep = require("src/steps/object")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestReq = require("src/requirements/quest")
 local Rewards = require("src/rewards")
@@ -271,7 +271,7 @@ function QuestSpec:_leaf(node)
   if #npcIds > 0 then
     step = NpcStep:new(self, text, npcIds, coord)
   elseif objId ~= nil then
-    step = ObjectStep:new(self, text, objId, coord)
+    step = LocStep:new(self, text, objId, coord)
   elseif coord then
     step = DetailedStep:new(self, text, coord)
   else

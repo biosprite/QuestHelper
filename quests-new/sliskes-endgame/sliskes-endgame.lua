@@ -4,11 +4,11 @@
 -- labyrinth; puzzle completions set its high bits.
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
+local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MazeData = require("quests-new/sliskes-endgame/mazedata")
 local MazeRouteStep = require("quests-new/sliskes-endgame/mazeroutestep")
 local NpcStep = require("src/steps/npc")
-local ObjectStep = require("src/steps/object")
 local QuestHelper = require("src/core/helpers/quest")
 local RegionRequirement = require("src/requirements/region")
 local Reward = require("src/rewards")
@@ -91,13 +91,14 @@ function SliskesEndgame:setupZones()
 end
 
 function SliskesEndgame:setupSteps()
-  local talkToRelomia = NpcStep:new(self, "Talk to Relomia in Draynor Village and accept the quest.", { RELOMIA_DRAYNOR }, Coords.worldPoint(3093, 3263, 0))
+  local talkToRelomia =
+    NpcStep:new(self, "Talk to Relomia in Draynor Village and accept the quest.", { RELOMIA_DRAYNOR }, Coords.worldPoint(3093, 3263, 0))
   talkToRelomia:addDialogStep("Sliske's Endgame."):addDialogStep("Accept Quest")
   -- startStep, not self.start: that would shadow Helper:start()
   self.startStep = talkToRelomia
 
   do
-    local travel = ObjectStep:new(
+    local travel = LocStep:new(
       self,
       "Climb the stairs in the Tower of Voices in Prifddinas and choose to speak with Seren.",
       { LOC_TOV_STAIRS_UP },
@@ -114,38 +115,30 @@ function SliskesEndgame:setupSteps()
   end
 
   do
-    local talk = NpcStep:new(
-      self,
-      "Talk to Saradomin on the top floor of Falador Castle.",
-      { SARADOMIN_FALADOR },
-      Coords.worldPoint(2980, 3341, 2)
-    )
+    local talk =
+      NpcStep:new(self, "Talk to Saradomin on the top floor of Falador Castle.", { SARADOMIN_FALADOR }, Coords.worldPoint(2980, 3341, 2))
 
     local cond = ConditionalStep:new(self, talk, "Talk to Saradomin on the top floor of Falador Castle.")
     cond:addStep(
       ZoneRequirement:new(self.faladorCastleGround),
-      ObjectStep:new(self, "Climb the ladder in the east of Falador Castle.", { LOC_FALADOR_LADDER_UP }, Coords.worldPoint(2994, 3341, 0))
+      LocStep:new(self, "Climb the ladder in the east of Falador Castle.", { LOC_FALADOR_LADDER_UP }, Coords.worldPoint(2994, 3341, 0))
     )
     cond:addStep(
       ZoneRequirement:new(self.faladorCastleFloor1),
-      ObjectStep:new(self, "Go up the staircase west of the ladder.", { LOC_FALADOR_STAIRS }, Coords.worldPoint(2984, 3337, 1))
+      LocStep:new(self, "Go up the staircase west of the ladder.", { LOC_FALADOR_STAIRS }, Coords.worldPoint(2984, 3337, 1))
     )
     self.inviteSaradomin = cond
   end
 
   -- Armadyl's tower instance reports source level+1, hence the two zone levels
   do
-    local travel = ObjectStep:new(
-      self,
-      "Teleport up Armadyl's tower, west of Falador.",
-      { LOC_ARMADYL_TOWER_STAIRS },
-      Coords.worldPoint(2987, 3272, 0)
-    )
+    local travel =
+      LocStep:new(self, "Teleport up Armadyl's tower, west of Falador.", { LOC_ARMADYL_TOWER_STAIRS }, Coords.worldPoint(2987, 3272, 0))
 
     local cond = ConditionalStep:new(self, travel, "Give Armadyl his invitation at the top of his tower.")
     cond:addStep(
       ZoneRequirement:new({ self.armadylInstanceL2, self.armadylInstanceL3 }),
-      ObjectStep:new(self, "Climb the stairs and talk to Armadyl.", { LOC_ARMADYL_SURFACE }, Coords.worldPoint(3004, 716, 3))
+      LocStep:new(self, "Climb the stairs and talk to Armadyl.", { LOC_ARMADYL_SURFACE }, Coords.worldPoint(3004, 716, 3))
     )
     self.inviteArmadyl = cond
   end
@@ -154,7 +147,7 @@ function SliskesEndgame:setupSteps()
     NpcStep:new(self, "Talk to Zamorak inside the Black Knights' Fortress.", { ZAMORAK_BKF }, Coords.worldPoint(3023, 3540, 1))
 
   do
-    local travel = ObjectStep:new(
+    local travel = LocStep:new(
       self,
       "Enter Death's Hourglass at the Underworld portal north of the Draynor lodestone.",
       { LOC_DEATHS_HOURGLASS, LOC_UNDERWORLD_PORTAL },
@@ -172,8 +165,7 @@ function SliskesEndgame:setupSteps()
 
   -- Master var is static from here; QUEST_ENDGAME_MAIN_RESET drives progression.
   do
-    local returnRelomia =
-      NpcStep:new(self, "Return to Relomia in Draynor Village.", { RELOMIA_DRAYNOR }, Coords.worldPoint(3093, 3263, 0))
+    local returnRelomia = NpcStep:new(self, "Return to Relomia in Draynor Village.", { RELOMIA_DRAYNOR }, Coords.worldPoint(3093, 3263, 0))
     returnRelomia:addDialogStep("Sliske's Endgame.")
     self.returnRelomia = returnRelomia
 
@@ -211,12 +203,7 @@ function SliskesEndgame:setupSteps()
     )
     self.mazeSpawn = mazeSpawn
 
-    local toBarrierNE = MazeRouteStep:new(
-      self,
-      "Go through the barrier to the north-east.",
-      nil,
-      Coords.regionRelativePoint(119, 190, 0)
-    )
+    local toBarrierNE = MazeRouteStep:new(self, "Go through the barrier to the north-east.", nil, Coords.regionRelativePoint(119, 190, 0))
     self.toBarrierNE = toBarrierNE
 
     local shadowPuzzle = MazeRouteStep:new(
@@ -241,10 +228,9 @@ function SliskesEndgame:setupSteps()
     backToSW:addAltTargets(Coords.regionRelativePoint(87, 64, 0), Coords.regionRelativePoint(119, 64, 0))
     self.backToSW = backToSW
 
-    local wanderBack = MazeRouteStep:new(
-      self,
-      "Head back through the barriers to the first area — the beam-of-light puzzle must be solved first."
-    ):setSeekBoundary(true)
+    local wanderBack = MazeRouteStep
+      :new(self, "Head back through the barriers to the first area — the beam-of-light puzzle must be solved first.")
+      :setSeekBoundary(true)
     self.wanderBack = wanderBack
 
     local preSolve = ConditionalStep:new(self, wanderBack)
