@@ -2,8 +2,8 @@ local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
+local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
-local ObjectStep = require("src/steps/object")
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
 local Section = require("src/section")
@@ -72,7 +72,7 @@ function DiamondInTheRough:setupSteps()
   self.step30 = DetailedStep:new(self, "Talk to Ozan just south of Shantay Pass"):addDialogStep("Let's keep going")
 
   do
-    local default = ObjectStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_HET)
+    local default = LocStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_HET)
     local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the 'x' icon on the outer ring.")
 
     local clickX = WidgetStep:new(
@@ -86,17 +86,17 @@ function DiamondInTheRough:setupSteps()
     self.step35 = cond
   end
   self.step40 = DetailedStep:new(self, "Head south-west to the Apmeken sundial.")
-  self.step45 = ObjectStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN):addDialogStep("Yes")
+  self.step45 = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN):addDialogStep("Yes")
   self.step50 = DetailedStep:new(self, "Kill the bandits.")
   do
     local default = DetailedStep:new(self, "Pick up the sundial gnomon dropped by the last bandit.")
     local cond = ConditionalStep:new(self, default, "Pick up the sundial gnomon and repair the sundial.")
-    cond:addStep(self.gnomonReq, ObjectStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUDNAIL_APMEKEN))
+    cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUDNAIL_APMEKEN))
     self.step55 = cond
   end
 
   do
-    local default = ObjectStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_HET)
+    local default = LocStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_APMEKEN)
     local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the eye-like icon, bottom-left on the outer ring.")
 
     local clickEye = WidgetStep:new(
@@ -120,7 +120,7 @@ function DiamondInTheRough:setupSteps()
   self.step65 = DetailedStep:new(self, "Keep entering tunnels until Ozan says he's sitting on something uncomfortable.")
 
   do
-    local default = ObjectStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_CRONDIS)
+    local default = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_CRONDIS)
     local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the sun-like icon, bottom-right on the outer ring.")
 
     local click = WidgetStep:new(
@@ -152,13 +152,12 @@ function DiamondInTheRough:setupSteps()
     self.step79 = cond
   end
 
-  --TODO: test if the rope is correct
-  self.step80 = ObjectStep:new(self, "Climb up the rope after the cutscene.", id.Loc.OZAN2_KALPHITE_NURSERY_ROPE_MULTI)
+  self.step80 = LocStep:new(self, "Climb up the rope after the cutscene.", id.Loc.KALPHITE_DNG_IMP_EXIT)
   self.step85 = NpcStep:new(self, "Talk with Leela or Ozan", id.NPC.OZAN2_LEELA_SCABARAS_SUNDIAL_MULTI)
   self.step90 = DetailedStep:new(self, "Continue the conversation until Leela fixes the sundial.")
 
   do
-    local default = ObjectStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_SCABARAS)
+    local default = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_SCABARAS)
     local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the pi-like icon, right on the outer ring.")
 
     local click = WidgetStep:new(
