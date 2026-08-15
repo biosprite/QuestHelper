@@ -128,6 +128,10 @@ function DetailedStep:render(overlay)
   for _, c in ipairs(self.tileMarkers) do
     overlay:markTarget(Coords.resolve(c))
   end
+  for _, z in ipairs(self._highlightZones) do
+    --TODO: make it work with instances
+    overlay:markZone(z)
+  end
 end
 
 return DetailedStep
