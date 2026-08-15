@@ -27,23 +27,14 @@ local function pack(level, x, z) return ((level or 0) << 28) | (x << 14) | z end
 
 local function coordOf(level, x, z) return CoordGrid.new(pack(level, x, z)) end
 
-local function worldReady()
-  if type(World) ~= "table" then return false end
-  local ok, v = pcall(World.IsAvailable)
-  return ok and v == true
-end
-
-function RegionMap.isRegion()
-  if not worldReady() then return false end
-  local ok, v = pcall(World.IsRegion)
-  return ok and v == true
-end
+function RegionMap.isRegion() return World.IsAvailable() and World.IsRegion() end
 
 ---@return { x: integer, z: integer, w: integer, h: integer }? bounds of the loaded world, in tiles
 function RegionMap.tileBounds()
-  if not worldReady() then return nil end
-  local ok, b = pcall(World.GetMapSquareBounds)
-  if not ok or b == nil then return nil end
+  if not World.IsAvailable() then return nil end
+  local b = World.GetMapSquareBounds()
+  if not b then return nil end
+
   local w, h = (b.w or b.width or 0), (b.h or b.height or 0)
   if w <= 0 or h <= 0 then return nil end
   -- the live client returns the rect as floats; floor so downstream string keys stay integral
@@ -105,14 +96,14 @@ local DIRS = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } }
 
 ---Region direction d -> source direction rotCCW^k(d).
 local function rotDirCCW(k, dx, dz)
-  for _ = 1, k % 4 do dx, dz = -dz, dx end
+  for _ = 1, k % 4 do
+    dx, dz = -dz, dx
+  end
   return dx, dz
 end
 
 ---Per-zone source bottom-left of an entry (mapsquare entries store the unit base).
-local function zoneSourceBase(e, rzx, rzz)
-  return e.srcX + (rzx - e.unitX), e.srcZ + (rzz - e.unitZ)
-end
+local function zoneSourceBase(e, rzx, rzz) return e.srcX + (rzx - e.unitX), e.srcZ + (rzz - e.unitZ) end
 
 ---Infer rotation: neighbour in region direction d must hold src + rotCCW^k(d)*ZONE.
 ---Best-scoring k wins; ties/isolated -> 0.
@@ -133,7 +124,9 @@ local function inferRotations(level, zones)
           if nsx == e.srcX + sdx * ZONE and nsz == e.srcZ + sdz * ZONE then score = score + 1 end
         end
       end
-      if score > bestScore then bestK, bestScore = k, score end
+      if score > bestScore then
+        bestK, bestScore = k, score
+      end
     end
     e.rot = bestK
   end
@@ -164,8 +157,8 @@ local function buildLevel(level)
   for zi = 0, zonesW - 1 do
     raw[zi] = {}
     for zj = 0, zonesH - 1 do
-      local ok, s = pcall(World.GetRegionSourceForCoordGrid, coordOf(level, b.x + zi * ZONE, b.z + zj * ZONE))
-      if ok and s ~= nil then raw[zi][zj] = s end
+      local s = World.GetRegionSourceForCoordGrid(coordOf(level, b.x + zi * ZONE, b.z + zj * ZONE))
+      if s then raw[zi][zj] = s end
     end
   end
 
@@ -246,14 +239,19 @@ end
 function RegionMap.pickNearest(list)
   if #list <= 1 then return list[1] end
   local px, pz = 0, 0
-  pcall(function()
-    local pc = Player.GetEntity().coordGrid
-    px, pz = pc.x, pc.z
-  end)
+
+  if not Player.IsAvailable() then return nil end
+  local p = Player.GetEntity()
+  if not p or not p.coordGrid then return nil end
+
+  local pc = p.coordGrid
+  px, pz = pc.x, pc.z
   local best, bestD
   for _, c in ipairs(list) do
     local d = math.max(math.abs(c.x - px), math.abs(c.z - pz))
-    if bestD == nil or d < bestD then best, bestD = c, d end
+    if bestD == nil or d < bestD then
+      best, bestD = c, d
+    end
   end
   return best
 end
@@ -288,9 +286,7 @@ function RegionMap.toSource(coord)
   local e = ensureCache().byRegionZone[pack(coord.level, coord.x - coord.x % ZONE, coord.z - coord.z % ZONE)]
   if e == nil then return nil end
   local rot = e.rot or 0
-  if rot == 0 then
-    return coordOf(e.srcLevel, e.srcX + (coord.x - e.unitX), e.srcZ + (coord.z - e.unitZ))
-  end
+  if rot == 0 then return coordOf(e.srcLevel, e.srcX + (coord.x - e.unitX), e.srcZ + (coord.z - e.unitZ)) end
   local sx, sz = rotOffset(4 - rot, coord.x - e.unitX, coord.z - e.unitZ)
   return coordOf(e.srcLevel, e.srcX + sx, e.srcZ + sz)
 end

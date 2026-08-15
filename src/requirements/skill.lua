@@ -1,6 +1,7 @@
 -- Skill level requirement.
 local Requirement = require("src/requirements/requirement")
 
+---A row
 ---@class SkillRequirement: Requirement
 ---@field skillType SkillType
 ---@field level integer

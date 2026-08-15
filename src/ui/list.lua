@@ -1,5 +1,6 @@
-local Filter = require("src/ui-new/filter")
-local Layout = require("src/ui-new/layout")
+--- List is the quest list window
+local Filter = require("src/ui/filter")
+local Layout = require("src/ui/layout")
 local Types = require("src/types")
 
 local MARGIN_X = 14
@@ -30,7 +31,7 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status" }
 
 ---ListUI is the UI containing the list of quests
 ---@class ListUI
----@field root ui.GroupBox
+---@field root ui.Layer
 ---@field list ui.List?
 ---@field count ui.Text?
 ---@field title string
@@ -46,7 +47,7 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status" }
 ---@field private _orderIdx integer
 local ListUI = {}
 
----@param root ui.GroupBox
+---@param root ui.Layer
 ---@param helpers table<string, HelperInfo[]>
 ---@param onSelectHelper fun(type: string, name: string)
 function ListUI:init(root, helpers, onSelectHelper)

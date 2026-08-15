@@ -1,0 +1,222 @@
+local Layout = require("src/ui/layout")
+local Style = require("src/ui/style")
+local TextLayout = require("src/ui/text_layout")
+
+local MARGIN_X = 12
+
+---DetailUI is the UI containing the detailed current step, if active
+---@class DetailUI
+---@field root ui.GroupBox
+---@field scroll table prettyui.Scroll
+---@field helper Helper?
+---@field private _currSig string?
+---@field private _y integer
+local DetailUI = {}
+
+function DetailUI:init(root, helper)
+  self.root = root
+
+  self.helper = helper
+  self.y = 0
+
+  self:refresh()
+end
+
+function DetailUI:activateHelper(helper)
+  self.helper = helper
+  self:refresh()
+end
+
+function DetailUI:deactivateHelper()
+  self.helper = nil
+  self:refresh()
+end
+
+function DetailUI:refresh()
+  -- don't redraw when no change
+  if self._currSig and self._currSig == self:getText() then return end
+  self.root:DeleteAll()
+  self:buildBody()
+end
+
+---@private
+---@return string?
+function DetailUI:getText()
+  if not self.helper then return nil end
+
+  if self.helper:isComplete() then return "Quest Complete!" end
+
+  local leaf = self.helper:getCurrentLeaf()
+  if not leaf then return nil end
+
+  return leaf:getActiveText()
+end
+
+---@param reqs Requirement[]
+---@param recommended Requirement[]
+---@private
+function DetailUI:buildReqs(reqs, recommended)
+  if #reqs > 0 then
+    local y = TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      "Required:",
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+    self.y = self.y + y
+  end
+
+  for _, req in ipairs(reqs) do
+    local col = Style.metColour(req:check())
+    local swatch = ui.Rectangle.new(self.scroll.content)
+    swatch.fill = true
+    swatch:SetSize(Style.SWATCH, Style.SWATCH)
+    swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
+    swatch.colour = col
+
+    local y = TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      24,
+      self.y,
+      self.scroll.width - MARGIN_X * 2 - 12,
+      req:getDisplayText(),
+      col,
+      Style.LINE_H
+    )
+    self.y = self.y + y
+  end
+
+  if #recommended > 0 then
+    local y = TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      "Recommended:",
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+    self.y = self.y + y
+  end
+
+  for _, req in ipairs(recommended) do
+    local col = Style.Col.unknown
+    local swatch = ui.Rectangle.new(self.scroll.content)
+    swatch.fill = true
+    swatch:SetSize(Style.SWATCH, Style.SWATCH)
+    swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
+    swatch.colour = col
+
+    local y = TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      24,
+      self.y,
+      self.scroll.width - MARGIN_X * 2 - 12,
+      req:getDisplayText(),
+      col,
+      Style.LINE_H
+    )
+    self.y = self.y + y
+  end
+
+  local divider = ui.Line.new(self.scroll.content)
+  divider:SetSize(0, 0, 1)
+  divider:SetPos(0, self.y + 1)
+  divider.width = 1
+  divider.colour = Style.Col.divider
+
+  self.y = self.y + 2
+end
+
+---@param leaf Step
+---@private
+function DetailUI:buildText(leaf)
+  local txt = leaf:getActiveText()
+  if not txt then
+    TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      "No guidance is available.",
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+    self._currSig = nil
+    return
+  end
+
+  local y = TextLayout.drawWrapped(
+    self.scroll.content,
+    Layout.txtCfg,
+    12,
+    self.y,
+    self.scroll.width - MARGIN_X * 2,
+    txt or "No guidance is available.",
+    Style.StepPalette[Style.StepStatus.TODO].text,
+    Style.LINE_H
+  )
+
+  self._currSig = txt or ""
+  self.y = self.y + y
+end
+
+function DetailUI:buildBody()
+  self.scroll = prettyui.SimpleView.new(self.root, {
+    x = 0,
+    y = 0,
+    width = self.root.width,
+    height = self.root.height,
+    contentHeight = self.root.height,
+    scrollStep = 40,
+  })
+
+  self.y = 0
+  if not self.helper then
+    TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      "No helper is active, select one to get started.",
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+    return
+  end
+
+  local leaf = self.helper:getCurrentLeaf()
+  if not leaf then
+    TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      "No step is active, this shouldn't happen. Please report this issue to the developers.",
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+    return
+  end
+
+  self:buildReqs(leaf:getRequirements(), leaf:getRecommended())
+
+  self:buildText(leaf)
+
+  log(self.y)
+  self.scroll:SetContentHeight(self.y)
+end
+
+function DetailUI:getHeight() return self.y end
+
+return DetailUI

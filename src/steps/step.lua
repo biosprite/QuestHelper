@@ -43,6 +43,10 @@ function Step:getActiveText()
   return nil
 end
 
+function Step:getRequirements() return self.requirements end
+
+function Step:getRecommended() return self.recommended end
+
 ---Add a dialog option to this step. The text is substring-matched, so a substring can be given.
 ---@param ... string
 ---@return Step
@@ -271,10 +275,7 @@ function Step:setVisibleWhen(req)
 end
 
 ---@return boolean
-function Step:isVisible()
-  return self.visibleWhen == nil or (self.visibleWhen:check() and true or false)
-end
-
+function Step:isVisible() return self.visibleWhen == nil or (self.visibleWhen:check() and true or false) end
 
 function Step:startUp() end
 function Step:shutDown() end

@@ -1,12 +1,14 @@
+-- TODO: not necessary as we can use the id built into api
 -- ID resolution helper with miss-tracking.
 local Ids = { unresolved = {} }
 
 local function lookup(domain, name)
-  local okCfg, cfg = pcall(function() return config[domain] and config[domain][name] end)
-  if not okCfg or cfg == nil then
+  local cfg = config[domain] and config[domain][name]
+  if not cfg then
     Ids.unresolved[domain .. ":" .. name] = true
     return nil
   end
+
   local okId, value = pcall(function() return id[domain][name] end)
   if not okId then
     Ids.unresolved[domain .. ":" .. name] = true
