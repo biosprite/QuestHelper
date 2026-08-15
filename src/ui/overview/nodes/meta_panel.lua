@@ -5,6 +5,7 @@ local SkillRow = require("src/ui/overview/nodes/skill_row")
 
 ---The collapsible panel containing all the meta information about a helper
 ---@class MetaPanel: ContainerUI
+---@field helper Helper
 ---@field onSelect fun(name: string)
 ---@field private _items RequirementSubsection
 ---@field private _recommended RequirementSubsection
@@ -45,7 +46,9 @@ end
 
 ---@param helper Helper?
 function MetaPanel:build(helper)
+  helper = helper or self.helper
   if not helper then return end
+
   local questReqs = helper:getQuestRequirements()
   local skillReqs = helper:getSkillRequirements()
   local rewards = helper:getRewards()
@@ -63,6 +66,8 @@ function MetaPanel:build(helper)
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
 
   self:restack()
+
+  self.helper = helper
 end
 
 function MetaPanel:onRequirementsChanged() self:rebuild() end
