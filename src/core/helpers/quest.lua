@@ -273,7 +273,7 @@ function QuestHelper:activateTopStep()
 
   self.topStep:startUp()
 
-  UI:refresh()
+  UI:onStepChanged()
 end
 
 ---Sync the top step with the master variable

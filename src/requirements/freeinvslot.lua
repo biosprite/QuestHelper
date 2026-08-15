@@ -1,16 +1,17 @@
 -- Free-inventory-slot requirement: passes when the backpack has at least N empty slots.
 local Requirement = require("src/requirements/requirement")
 
-local BACKPACK_SLOTS = 28
-
 ---@class FreeInventorySlotRequirement: Requirement
 ---@field needed integer
 ---@field super Requirement
+---@field private _dirty boolean?
+---@field private _lastCount integer?
+---@field private _checkedThisFrame boolean?
 local FreeInventorySlotRequirement = setmetatable({}, Requirement)
 FreeInventorySlotRequirement.__index = FreeInventorySlotRequirement
 
-local occupiedProvider = function() return nil end
-function FreeInventorySlotRequirement.setBackpackProvider(fn) occupiedProvider = fn end
+local provider = function() return nil end
+function FreeInventorySlotRequirement.setProvider(fn) provider = fn end
 
 ---@generic T
 ---@param self T
@@ -18,22 +19,30 @@ function FreeInventorySlotRequirement.setBackpackProvider(fn) occupiedProvider =
 ---@return T
 function FreeInventorySlotRequirement:new(n)
   local f = Requirement.new(self, tostring(n or 0) .. " free inventory slots")
-  f.needed = tonumber(n) or 0
+  f.needed = n or 0
 
   return f
 end
 
-local function free()
-  local occ = occupiedProvider()
-  if type(occ) ~= "number" then return nil end
-  local f = BACKPACK_SLOTS - occ
-  return f < 0 and 0 or f
+function FreeInventorySlotRequirement:isDirty()
+  if not self._checkedThisFrame then self:check() end
+  self._checkedThisFrame = false
+  local d = self._dirty
+  self._dirty = false
+
+  return d
 end
 
-function FreeInventorySlotRequirement:indeterminate() return free() == nil end
+function FreeInventorySlotRequirement:indeterminate() return provider() == nil end
 
 function FreeInventorySlotRequirement:check()
-  local f = free()
+  self._checkedThisFrame = true
+
+  local f = provider()
+
+  if not self._lastCount or self._lastCount ~= f then self._dirty = true end
+
+  self._lastCount = f
   return f ~= nil and f >= self.needed
 end
 
