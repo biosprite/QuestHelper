@@ -285,16 +285,6 @@ function UI:onWindowClosed(which)
   if self.visCheck then self.visCheck:SetSelected(which, false, false) end
 end
 
-function UI:refresh()
-  if not self.mounted then return end
-  if self.overview then
-    --TODO: fix
-    self.overview:onStepChanged()
-    self.overview:onRequirementsChanged()
-  end
-  Detail:refresh()
-end
-
 function UI:onStepChanged()
   if not self.mounted then return end
   if self.overview then self.overview:onStepChanged() end
@@ -306,8 +296,6 @@ function UI:onRequirementsChanged()
   if self.overview then self.overview:onRequirementsChanged() end
   Detail:refresh()
 end
-
-function UI:refreshDetail() Detail:refresh() end
 
 ---@param helper Helper
 function UI:selectHelper(helper)

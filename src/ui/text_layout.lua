@@ -19,7 +19,8 @@ function TextLayout.measureWrapped(font, text, availableW)
     end
 
     if not last_split then
-      log(formatStr("[TextLayout] overflow detected, consider adding a whitespace to break up the text: {}", text))
+      -- cannot split; let's assume that we just go to the next line and hope for more width
+      lines = lines + 1
       break
     end
 

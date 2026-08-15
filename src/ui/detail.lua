@@ -33,8 +33,6 @@ function DetailUI:deactivateHelper()
 end
 
 function DetailUI:refresh()
-  -- don't redraw when no change
-  if self._currSig and self._currSig == self:getText() then return end
   self.root:DeleteAll()
   self:buildBody()
 end
@@ -196,16 +194,14 @@ function DetailUI:buildBody()
 
   local leaf = self.helper:getCurrentLeaf()
   if not leaf then
-    TextLayout.drawWrapped(
-      self.scroll.content,
-      Layout.txtCfg,
-      12,
-      self.y,
-      self.scroll.width - MARGIN_X * 2,
-      "No step is active, this shouldn't happen. Please report this issue to the developers.",
-      Style.StepPalette[Style.StepStatus.TODO].text,
-      Style.LINE_H
-    )
+    local text = self.helper:isComplete() and "Quest Complete!"
+      or "No step is active. This shouldn't happen, please report this to the development team."
+    local txt = ui.Text.new(self.scroll.content)
+    txt:SetSize(0, 0, 1, 1)
+    txt:SetConfig(Layout.txtCfg)
+    txt:AlignTo(ui.AlignMode.CENTRE)
+    txt.content = text
+    txt.colour = Style.Col.title
     return
   end
 
@@ -213,7 +209,6 @@ function DetailUI:buildBody()
 
   self:buildText(leaf)
 
-  log(self.y)
   self.scroll:SetContentHeight(self.y)
 end
 
