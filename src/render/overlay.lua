@@ -1,3 +1,4 @@
+local Coords = require("src/coords")
 -- World overlay renderer.
 
 ---@class Overlay
@@ -80,10 +81,7 @@ function Overlay.edgePoint(ox, oy, tx, ty, w, h, m)
   return ox + dx * best, oy + dy * best
 end
 
-function Overlay.tileDistance(a, b)
-  if type(a) ~= "table" or type(b) ~= "table" then return nil end
-  return math.max(math.abs((a.x or 0) - (b.x or 0)), math.abs((a.z or 0) - (b.z or 0)))
-end
+function Overlay.tileDistance(a, b) return math.max(math.abs((a.x or 0) - (b.x or 0)), math.abs((a.z or 0) - (b.z or 0))) end
 
 function Overlay:warnOnce(msg)
   if not self._warned then
@@ -196,11 +194,12 @@ function Overlay:drawItemIcon(screen)
 end
 
 function Overlay:drawDistanceLabel(x, y, targetCoord)
-  if self.origin == nil then return end
+  if not self.origin then return end
   local d = Overlay.tileDistance(self.origin, targetCoord)
-  if d == nil or d < 2 then return end
+  if d < 2 then return end
+
   local t = self:nextLabel()
-  if t == nil then return end
+  if not t then return end
   local w = self.gameAreaW or 0
   local lx = x + MARKER_PX / 2 + 4
   if w > 0 and lx > w - 96 then lx = x - MARKER_PX / 2 - 94 end
@@ -301,8 +300,7 @@ function Overlay:markEntity(entity, colour)
   self:markTarget(entity.coordGrid, colour)
 end
 
-function Overlay:markTarget(coord, colour)
-  if not coord then return end
+function Overlay:markTarget(coord, colour, skipTile)
   if not self:ensureLayer() then return end
 
   local screen = ScreenConvert.CoordGridToScreen(coord, 0)
@@ -318,7 +316,7 @@ function Overlay:markTarget(coord, colour)
 
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen then
-    self:markTile(coord, colour)
+    if not skipTile then self:markTile(coord, colour) end
     self:drawArrow(coord)
     self:drawItemIcon(screen)
   else
@@ -326,6 +324,73 @@ function Overlay:markTarget(coord, colour)
     local cy = (h > 0) and math.max(m, math.min(h - m, screen.y)) or screen.y
     self:drawDistanceLabel(cx, cy, coord)
   end
+end
+
+---@param zone Zone
+---@param skipWhenInside boolean?
+---@param colour Vector4?
+function Overlay:markZone(zone, skipWhenInside, colour)
+  if not self:ensureLayer() then return end
+  if not self.origin then return end
+
+  if skipWhenInside and zone:contains(self.origin) then return end
+
+  local closest = zone:closest(self.origin)
+  local screen = ScreenConvert.CoordGridToScreen(closest, 0)
+
+  local w, h = self.gameAreaW or 0, self.gameAreaH or 0
+  local m = 24 -- margin
+
+  if not screen then
+    local ex, ey = self:farTargetEdge(closest, w, h, m)
+    self:drawDistanceLabel(ex, ey, closest)
+    return
+  end
+
+  local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
+  if onScreen then
+    self:_drawZone(zone, colour)
+  else
+    local cx = (w > 0) and math.max(m, math.min(w - m, screen.x)) or screen.x
+    local cy = (h > 0) and math.max(m, math.min(h - m, screen.y)) or screen.y
+    self:drawDistanceLabel(cx, cy, closest)
+  end
+end
+
+---@param zone Zone
+---@param colour Vector4?
+function Overlay:_drawZone(zone, colour)
+  local shape = ShapeData.new()
+
+  local minX, minZ = zone.minX * 512, zone.minZ * 512
+  local maxX, maxZ = zone.maxX * 512 - minX, zone.maxZ * 512 - minZ
+
+  shape.positions = {
+    Vector3.new(0, 0, 0), -- BL
+    Vector3.new(maxX, 0, 0), -- BR
+    Vector3.new(maxX, 0, maxZ), -- TR
+    Vector3.new(0, 0, maxZ), -- TL
+  }
+  shape.lines = {
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    0,
+  }
+
+  local height = World.GetGroundHeight(zone.level, minX, minZ, HeightOffsetType.GROUND_DECOR) or 0
+
+  ShapeList.Draw({
+    shapeData = shape,
+    translation = Vector3.new(minX, height, minZ),
+    ignoreDepth = true,
+    lineWidth = 5,
+    colour = colour or (0x00FFFF00 | math.floor(self.boxAlpha * 255)),
+  })
 end
 
 -- Build a box shape: 8 corners, positions are LOCAL (relative to translation).
@@ -398,6 +463,8 @@ end
 function Overlay:markBox(src, width, height, depth, colour)
   local shape = buildBoxShape(width, height, depth)
 
+  self:markTarget(src:ToCoordGrid(), colour, true)
+
   --TODO: use shape isntances and stored shape data
   ShapeList.Draw({
     shapeData = shape,
@@ -439,19 +506,20 @@ end
 
 function Overlay:farTargetEdge(coord, w, h, m)
   local o = self.origin
-  if o == nil or w <= 0 or h <= 0 then return nil end
-  local dx, dz = (coord.x or 0) - (o.x or 0), (coord.z or 0) - (o.z or 0)
+  if not o or w <= 0 or h <= 0 then return nil end
+
+  local dx, dz = coord.x - o.x, coord.z - o.z
   local len = math.sqrt(dx * dx + dz * dz)
-  if len < 1 then return nil end
-  local probe
-  pcall(function()
-    local Coords = require("src/coords")
-    probe = Coords.worldPoint(math.floor((o.x or 0) + dx / len * 4 + 0.5), math.floor((o.z or 0) + dz / len * 4 + 0.5), o.level or 0)
-  end)
-  if probe == nil then return nil end
-  local ok1, po = pcall(ScreenConvert.CoordGridToScreen, o, 0)
-  local ok2, pp = pcall(ScreenConvert.CoordGridToScreen, probe, 0)
-  if not ok1 or not ok2 or po == nil or pp == nil then return nil end
+  if len < 1 then return nil end -- bail out if the distance is actually close
+
+  -- we need to find a coord point that is not too far but at the edge of the screen, multiply by 4 is kind of
+  -- a guess
+  local probe = Coords.worldPoint(math.floor(o.x + dx / len * 4 + 0.5), math.floor(o.z + dz / len * 4 + 0.5), o.level or 0)
+
+  local po = ScreenConvert.CoordGridToScreen(o, 0)
+  local pp = ScreenConvert.CoordGridToScreen(probe, 0)
+  if not po or not pp then return nil end
+
   return Overlay.edgePoint(po.x, po.y, pp.x, pp.y, w, h, m)
 end
 

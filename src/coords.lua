@@ -1,3 +1,4 @@
+local RegionMap = require("src/game/regionmap")
 -- Coordinate helpers bridging RuneLite's WorldPoint to RS3's CoordGrid.
 
 ---@class Coords
@@ -63,6 +64,15 @@ function Zone:contains(coord)
   return coord.level == self.level and coord.x >= self.minX and coord.x <= self.maxX and coord.z >= self.minZ and coord.z <= self.maxZ
 end
 
+---Closest tile inside the zone to the given coord (on the zone's level).
+---@param coord CoordGrid
+---@return CoordGrid
+function Zone:closest(coord)
+  local x = math.max(self.minX, math.min(self.maxX, coord.x))
+  local z = math.max(self.minZ, math.min(self.maxZ, coord.z))
+  return Coords.worldPoint(x, z, self.level)
+end
+
 -- Authored coords are source-world tiles — the same numbers whether or not the area is
 -- instanced. Coords.resolve maps one into the loaded world, picking the nearest placement
 -- when a source tile is copied more than once, and nil when it isn't loaded at all.
@@ -76,9 +86,9 @@ end
 local RegionRelativePoint = {}
 RegionRelativePoint.__index = RegionRelativePoint
 
-function RegionRelativePoint:resolveAll(RegionMap)
-  local sw = RegionMap.southWest(self.level)
-  if sw == nil then return {} end
+function RegionRelativePoint:resolveAll(map)
+  local sw = map.southWest(self.level)
+  if not sw then return {} end
   return { Coords.worldPoint(sw.x + self.relX, sw.z + self.relZ, self.level) }
 end
 
@@ -119,8 +129,8 @@ end
 ---@param c CoordGrid | RegionRelativePoint | nil
 ---@return CoordGrid?
 function Coords.resolve(c)
-  if c == nil then return nil end
-  return require("src/game/regionmap").pickNearest(Coords.resolveAll(c))
+  if not c then return nil end
+  return RegionMap.pickNearest(Coords.resolveAll(c))
 end
 
 Coords.Zone = Zone

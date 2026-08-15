@@ -164,6 +164,12 @@ function NpcStep:render(overlay)
     local c = CoordFine.new(found[1].npc.coordGrid.level, found[1].npc.position)
     overlay:markTargetFine(c, colour)
   end
+
+  for _, z in ipairs(self._highlightZones or {}) do
+    --TODO: make it work with instances
+    local skipWhenInside = true
+    overlay:markZone(z, skipWhenInside)
+  end
 end
 
 return NpcStep

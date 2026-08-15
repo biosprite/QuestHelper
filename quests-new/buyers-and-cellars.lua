@@ -55,8 +55,8 @@ function BuyersAndCellars:setupRequirements()
 end
 
 function BuyersAndCellars:setupZones()
-  self.thievesGuild = Coords.Zone:new(CoordGrid.new(0, 72, 92, 51, 2), CoordGrid.new(0, 72, 92, 61, 18))
-  self.robinLumbrige = Coords.Zone:new(CoordGrid.new(0, 50, 50, 12, 8))
+  self.thievesGuild = Coords.Zone:new(CoordGrid.new(0, 72, 92, 51, 2), CoordGrid.new(0, 72, 92, 62, 18))
+  self.robinLumbrige = CoordGrid.new(0, 50, 50, 12, 8)
   self.southLumbridgeCastle = Coords.Zone:new(CoordGrid.new(0, 50, 50, 1, 2), CoordGrid.new(0, 50, 50, 25, 14))
   self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 10, 15), CoordGrid.new(0, 50, 49, 3, 11))
 
@@ -112,12 +112,12 @@ function BuyersAndCellars:setupSteps()
 
     gtrCond:addStep(
       NPCRequirement:new("Chief Thief Robin", robin, self.robinLumbrige),
-      NpcStep:new(self, "Talk to Chief Thief Robin.", robin):addDialogStep("Go ahead"):addHighlightZone(self.robinLumbrige)
+      NpcStep:new(self, "Talk to Chief Thief Robin.", robin, self.robinLumbrige):addDialogStep("Go ahead")
     )
 
     gtrCond:addStep(
       ZoneRequirement:new(self.thievesGuild, true),
-      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addHighlightZone(self.robinLumbrige)
+      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addHighlightZone(self.southLumbridgeCastle)
     )
     self.goToRobin = gtrCond
 
