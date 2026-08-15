@@ -6,6 +6,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field equippedOnly boolean
 ---@field qty integer
 ---@field ids integer[]
+---@field categoryId integer?
 ---@field tooltip string?
 ---@field name string?
 ---@field checkBank boolean?
@@ -22,11 +23,22 @@ local Requirement = require("src/requirements/requirement")
 local ItemRequirement = setmetatable({}, Requirement)
 ItemRequirement.__index = ItemRequirement
 
-local inventoryProvider = function(_) return nil end
-local wornProvider = function(_) return nil end
--- banks don't work yet
-local bankProvider = function(_) return nil end
-local metalBankProvider = function(_) return nil end
+local inventoryProvider = {
+  byId = function(_) return nil end,
+  byCategory = function(_) return nil end,
+}
+local wornProvider = {
+  byId = function(_) return nil end,
+  byCategory = function(_) return nil end,
+}
+local bankProvider = {
+  byId = function(_) return nil end,
+  byCategory = function(_) return nil end,
+}
+local metalBankProvider = {
+  byId = function(_) return nil end,
+  byCategory = function(_) return nil end,
+}
 
 function ItemRequirement.setInventoryProvider(fn) inventoryProvider = fn end
 function ItemRequirement.setWornProvider(fn) wornProvider = fn end
@@ -54,6 +66,20 @@ function ItemRequirement:new(name, ids, quantity)
   end
 
   i.qty = quantity or 1
+  i.notConsumed = false
+  i.equippedOnly = false
+  i.tooltip = nil
+  i._indeterminate = false
+
+  return i
+end
+
+function ItemRequirement:category(name, categoryId, quantity)
+  local i = Requirement.new(self, name)
+
+  i.categoryId = categoryId
+  i.qty = quantity or 1
+  i.ids = {}
   i.notConsumed = false
   i.equippedOnly = false
   i.tooltip = nil
@@ -175,14 +201,14 @@ end
 function ItemRequirement:totalCount()
   local total, anyKnown = 0, false
   for _, id in ipairs(self.ids) do
-    local c = inventoryProvider(id)
+    local c = inventoryProvider.byId(id)
     if c then
       anyKnown = true
       total = total + c
     end
 
     if self.checkWorn then
-      c = wornProvider(id)
+      c = wornProvider.byId(id)
       if c then
         anyKnown = true
         total = total + c
@@ -197,6 +223,23 @@ function ItemRequirement:totalCount()
       end
     end
   end
+
+  if self.categoryId then
+    local c = inventoryProvider.byCategory(self.categoryId)
+    if c then
+      anyKnown = true
+      total = total + c
+    end
+
+    if self.checkWorn then
+      c = wornProvider.byCategory(self.categoryId)
+      if c then
+        anyKnown = true
+        total = total + c
+      end
+    end
+  end
+
   if not anyKnown then return nil end
   return total
 end

@@ -57,10 +57,22 @@ function Manager:new()
   m._drawTickRate = 1
   m._drawTick = 0
 
-  ItemReq.setInventoryProvider(function(objId) return m.inventory:count(objId) end)
-  ItemReq.setBankProvider(function(objId) return m.bank:count(objId) end)
-  ItemReq.setWornProvider(function(objId) return m.worn:count(objId) end)
-  ItemReq.setMetalBankProvider(function(objId) return m.metalBank:count(objId) end)
+  ItemReq.setInventoryProvider({
+    byId = function(objId) return m.inventory:count(objId) end,
+    byCategory = function(id) return m.inventory:countCategory(id) end,
+  })
+  ItemReq.setWornProvider({
+    byId = function(objId) return m.worn:count(objId) end,
+    byCategory = function(id) return m.worn:countCategory(id) end,
+  })
+  ItemReq.setWornProvider({
+    byId = function(objId) return m.bank:count(objId) end,
+    byCategory = function(id) return m.bank:countCategory(id) end,
+  })
+  ItemReq.setWornProvider({
+    byId = function(objId) return m.metalBank:count(objId) end,
+    byCategory = function(id) return m.metalBank:countCategory(id) end,
+  })
 
   FreeInvSlot.setProvider(function() return m.inventory:emptySlots() end)
 

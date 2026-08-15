@@ -34,6 +34,13 @@ function Container:count(objId)
   return i:GetTotal(objId)
 end
 
+function Container:countCategory(catId)
+  local i = self:get()
+  if not i then return nil end
+
+  return i:GetCategoryTotal(catId)
+end
+
 function Container:emptySlots()
   local i = self:get()
   if not i then return nil end
