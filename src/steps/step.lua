@@ -7,6 +7,7 @@
 ---@field dialogSteps string[]
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
+---@field
 local Step = {}
 Step.__index = Step
 
@@ -33,8 +34,7 @@ end
 
 function Step:refresh() end
 
----The single line shown in the current-step panel; nil when the step has no text.
----(self.text is always a table, and the panel needs a string.)
+---The single line shown in the current-step panel, nil when the step has no text.
 ---@return string?
 function Step:getActiveText()
   for _, line in ipairs(self.text) do

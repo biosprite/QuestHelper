@@ -30,7 +30,9 @@ function Requirement:unregister(_) end
 function Requirement:reset() end
 
 function Requirement:check() return false end
-function Requirement:indeterminate() return false end
+function Requirement:isDirty() return false end
+
+function Requirement:indeterminate() return true end
 
 function Requirement:getDisplayText() return self.text end
 

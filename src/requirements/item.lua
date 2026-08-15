@@ -1,8 +1,6 @@
 -- Item possession requirement.
 local Requirement = require("src/requirements/requirement")
 
-local unpack = table.unpack
-
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
 ---@field equippedOnly boolean
@@ -11,19 +9,29 @@ local unpack = table.unpack
 ---@field tooltip string?
 ---@field name string?
 ---@field checkBank boolean?
+---@field checkWorn boolean?
+---@field checkMetalBank boolean?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
 ---@field displayItemId boolean?
+---@field private _lastCount integer?
+---@field private _dirty boolean?
+---@field private _checkedThisFrame boolean?
 ---@field private _noAggregate boolean?
 ---@field private _indeterminate boolean
 local ItemRequirement = setmetatable({}, Requirement)
 ItemRequirement.__index = ItemRequirement
 
-local inventoryProvider = function(_objId) return nil end
+local inventoryProvider = function(_) return nil end
+local wornProvider = function(_) return nil end
+-- banks don't work yet
+local bankProvider = function(_) return nil end
+local metalBankProvider = function(_) return nil end
 
 function ItemRequirement.setInventoryProvider(fn) inventoryProvider = fn end
-
-function ItemRequirement.getInventoryProvider() return inventoryProvider end
+function ItemRequirement.setWornProvider(fn) wornProvider = fn end
+function ItemRequirement.setBankProvider(fn) bankProvider = fn end
+function ItemRequirement.setMetalBankProvider(fn) metalBankProvider = fn end
 
 -- how many of an obj are lying on a given tile, nil when the scene cannot answer
 local groundProvider = function(_objId, _coord) return nil end
@@ -61,13 +69,8 @@ function ItemRequirement:addAlternates(...)
   return self
 end
 
-function ItemRequirement:isNotConsumed()
-  self.notConsumed = true
-  return self
-end
-
-function ItemRequirement:alsoCheckBank(v)
-  self.checkBank = (v ~= false)
+function ItemRequirement:includeWorn(v)
+  self.checkWorn = (v ~= false)
   return self
 end
 
@@ -172,18 +175,25 @@ end
 function ItemRequirement:totalCount()
   local total, anyKnown = 0, false
   for _, id in ipairs(self.ids) do
-    if not (type(id) == "number" and id < 0) then
-      local c = inventoryProvider(id)
-      if c ~= nil then
+    local c = inventoryProvider(id)
+    if c then
+      anyKnown = true
+      total = total + c
+    end
+
+    if self.checkWorn then
+      c = wornProvider(id)
+      if c then
         anyKnown = true
         total = total + c
       end
-      for _, coord in ipairs(self.tiles or {}) do
-        local g = groundProvider(id, coord)
-        if g ~= nil then
-          anyKnown = true
-          total = total + g
-        end
+    end
+
+    for _, coord in ipairs(self.tiles or {}) do
+      local g = groundProvider(id, coord)
+      if g then
+        anyKnown = true
+        total = total + g
       end
     end
   end
@@ -194,18 +204,61 @@ end
 function ItemRequirement:indeterminate() return self._indeterminate end
 
 function ItemRequirement:check()
+  self._checkedThisFrame = true
+
   local count = self:totalCount()
-  if self.ids[1] and self.ids[1] == 2347 then log(count) end
   if not count then
     self._indeterminate = true
+    if self._lastCount then self._dirty = true end
+
+    self._lastCount = nil
     return false
   end
   self._indeterminate = false
+
+  if count ~= self._lastCount then self._dirty = true end
+  self._lastCount = count
+
   return count >= self.qty
 end
 
+function ItemRequirement:isDirty()
+  if not self._checkedThisFrame then self:check() end
+  self._checkedThisFrame = false
+
+  local d = self._dirty or false
+  self._dirty = false
+  return d
+end
+
+---TODO: atm unused since bank counts only work when bank is open
+---@return integer count Total count including banks
+---@return integer origCount Count in inventory and worn (if set)
+function ItemRequirement:totalCountWithBank()
+  local origCount = self:totalCount() or 0
+  local count = origCount
+
+  for _, id in ipairs(self.ids) do
+    local c = bankProvider(id)
+    if c then count = count + c end
+
+    c = metalBankProvider(id)
+    if c then count = count + c end
+  end
+
+  return count, origCount
+end
+
 function ItemRequirement:getDisplayText()
-  if self.qty and self.qty > 1 then return self.qty .. " x " .. self.text end
+  if self.qty > 1 then
+    local txt
+    if self._lastCount then
+      txt = formatStr("{} ({}/{})", self.text, self._lastCount, self.qty)
+    else
+      txt = formatStr("{} (unknown/{})", self.text, self.qty)
+    end
+    return txt
+  end
   return self.text
 end
 

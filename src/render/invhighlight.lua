@@ -80,7 +80,6 @@ function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
   return rec
 end
 
----Highlight
 ---@param interfaceId integer
 ---@param wanted any
 ---@param dt any
@@ -122,27 +121,15 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
     if not want[key] then rec.layer.hidden = true end
   end
 
-  if log then
-    local nWanted = 0
-    for _ in pairs(wanted) do
-      nWanted = nWanted + 1
-    end
-    local sig = tostring(loaded) .. "/" .. filled .. "/" .. nWanted .. "/" .. shown
-    if sig ~= self._lastSig and self._diagN < 16 then
-      self._lastSig = sig
-      self._diagN = self._diagN + 1
-      log(
-        string.format(
-          "[invhl] iface=%s loaded=%s filledSlots=%d wanted=%d shown=%d created=%d",
-          tostring(interfaceId),
-          tostring(loaded),
-          filled,
-          nWanted,
-          shown,
-          self._created
-        )
-      )
-    end
+  local nWanted = 0
+  for _ in pairs(wanted) do
+    nWanted = nWanted + 1
+  end
+
+  local sig = tostring(loaded) .. "/" .. filled .. "/" .. nWanted .. "/" .. shown
+  if sig ~= self._lastSig and self._diagN < 16 then
+    self._lastSig = sig
+    self._diagN = self._diagN + 1
   end
   return shown
 end
@@ -158,17 +145,16 @@ end
 function InvHighlight.wantedFor(step)
   local wanted = {}
   local function scan(s)
-    if type(s) ~= "table" then return end
     for _, r in ipairs(s.requirements or {}) do
-      if type(r) == "table" and r.highlightInv and type(r.ids) == "table" then
+      if r.highlightInv then
         for _, oid in ipairs(r.ids) do
-          if type(oid) == "number" then wanted[oid] = true end
+          wanted[oid] = true
         end
       end
     end
     -- A `{ kind = "item" }` highlight becomes the step's icon (Step:addIcon). That is
     -- the "use this item now" cue, so highlight it in the backpack too.
-    if type(s.iconItemId) == "number" then wanted[s.iconItemId] = true end
+    if s.iconItemId then wanted[s.iconItemId] = true end
   end
   scan(step)
 

@@ -7,7 +7,7 @@ local QuestHelper = require("src/core/helpers/quest")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
-local Containers = require("src/game/containers")
+local Container = require("src/game/container")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
 
@@ -24,7 +24,8 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field surveyor any?
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
----
+---@field private _drawTickRate integer Configurable value to only perform the draw tick every tickRate times
+---@field private _drawTick integer
 local Manager = {}
 Manager.__index = Manager
 
@@ -39,34 +40,36 @@ function Manager:new()
   m.started = false
   m.overlay = Overlay:new()
 
-  -- RS3 dialogue interfaces: 1188 = "Choose an option" list, 1184 = NPC chat, 1191 = player chat.
   m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
-
   m.invhl = InvHighlight:new()
-
-  m.surveyor = nil
 
   m.loaders = {
     table = require("src/core/tablespec"),
     data = require("src/core/dataspec"),
   }
 
-  local prevProvider = ItemReq.getInventoryProvider()
-  ItemReq.setInventoryProvider(function(objId)
-    local c = Containers.count(objId)
-    if c ~= nil then return c end
-    if prevProvider then return prevProvider(objId) end
-    return nil
-  end)
+  m.inventory = Container:new("INV")
+  m.worn = Container:new("WORN")
+  m.bank = Container:new("BANK")
+  m.metalBank = Container:new("METAL_BANK")
 
-  FreeInvSlot.setBackpackProvider(function() return Containers.backpack:occupiedSlots() end)
+  -- TODO: if needed make this configurable option
+  m._drawTickRate = 1
+  m._drawTick = 0
 
-  -- ground stacks for ItemRequirement:addTile. ObjStackList only reports the loaded scene, so
-  -- out of range this answers nil and the requirement stays indeterminate rather than false
+  ItemReq.setInventoryProvider(function(objId) return m.inventory:count(objId) end)
+  ItemReq.setBankProvider(function(objId) return m.bank:count(objId) end)
+  ItemReq.setWornProvider(function(objId) return m.worn:count(objId) end)
+  ItemReq.setMetalBankProvider(function(objId) return m.metalBank:count(objId) end)
+
+  FreeInvSlot.setProvider(function() return m.inventory:emptySlots() end)
+
   ItemReq.setGroundProvider(function(objId, coord)
-    if type(ObjStackList) ~= "table" or coord == nil then return nil end
-    local ok, found = pcall(ObjStackList.ByConfigID, objId)
-    if not ok or type(found) ~= "table" then return nil end
+    if not coord then return nil end
+
+    local found = ObjStackList.ByConfigID(objId)
+    if not found then return nil end
+
     local n = 0
     for _, e in ipairs(found) do
       if e.isValid then
@@ -76,8 +79,6 @@ function Manager:new()
     end
     return n
   end)
-
-  m.debug = false
 
   return m
 end
@@ -189,7 +190,6 @@ function Manager:selectEntry(type, idx)
 
   PersistentDB:SetString(SAVE_KEY_NAME, h.name)
   PersistentDB:SetString(SAVE_KEY_TYPE, type)
-  --self.sidebar:update(self.activeHelper)
   UI:selectHelper(h)
   return true
 end
@@ -210,7 +210,9 @@ function Manager:selectByNameAndType(type, name)
     if e.name == name then return self:selectEntry(type, i) end
     -- The list shows the config.Quest display name (see getHelperInfo), which can differ from the
     -- roster entry name; match that too so clicking a quest still resolves.
-    local q = config.Quest[e.configName or ""]
+    local q = config.Quest[
+      (e--[[@as Quest]]).configName or ""
+    ]
     if q and q.name == name then return self:selectEntry(type, i) end
   end
 
@@ -240,20 +242,6 @@ function Manager:stopActive()
   PersistentDB:Delete(SAVE_KEY_TYPE)
 end
 
--- A cheap signature of the active helper's skill-requirement met-states, so the overlay refreshes
--- exactly when one flips (a skill-up crossing a required level) rather than only on var/inventory.
-function Manager:reqStateSig(h)
-  local parts = {}
-  local ok, reqs = pcall(function() return h.getSkillRequirements and h:getSkillRequirements() end)
-  if ok and type(reqs) == "table" then
-    for _, r in ipairs(reqs) do
-      local okc, met = pcall(function() return r.check and r:check() end)
-      parts[#parts + 1] = okc and tostring(met) or "?"
-    end
-  end
-  return table.concat(parts, ",")
-end
-
 function Manager:start()
   local infos = {}
   for type, entries in pairs(self.entries) do
@@ -277,23 +265,9 @@ function Manager:start()
 
   UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:stopActive() end)
 
-  -- init sidebar
-  -- self.sidebar.onStepNav = function(delta)
-  --   local h = self.activeHelper
-  --   if h and self.started then
-  --     h:advance(delta)
-  --     self.sidebar:update(h)
-  --   end
-  -- end
-
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
   if savedName and savedType then self:selectByNameAndType(savedType, savedName) end
-
-  Containers.restoreAll()
-  Containers.refreshCarried()
-
-  if self.debug or not Containers.carriedWired() then self.invFinder = InvFinder.new({ autowire = not Containers.carriedWired() }) end
 
   -- QH is only active in the 'Game' state
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
@@ -304,79 +278,70 @@ function Manager:start()
     end
   end)
 
-  --
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
-    RegionMap.tick() -- no map-load event; detects bounds changes
+    RegionMap.tick()
 
     if self.activeHelper and self.started then self.activeHelper:tick() end
-    if self.invFinder then self.invFinder:tick() end
-
-    Containers.refreshCarried()
-    Containers.refreshBank()
-    --self.sidebar:update(self.activeHelper)
-
-    -- TODO: should extract this into subfucntion of inv
-    local bp = Containers.backpack
-    if self.invFinder == nil and bp.interfaceId ~= nil and not bp.everReady then
-      self._invMiss = (self._invMiss or 0) + 1
-      if self._invMiss > 20 then
-        self._invMiss = 0
-        bp:setInterfaceId(nil)
-        self.invFinder = InvFinder.new()
-      end
-    elseif self.invFinder and self.invFinder.done and bp.interfaceId == nil then
-      self._invMiss = (self._invMiss or 0) + 1
-      if self._invMiss > 20 then
-        self._invMiss = 0
-        self.invFinder = InvFinder.new({ autowire = true })
-      end
-    end
   end)
 
   Event.Draw.Subscribe("questhelper:draw", function(e)
+    -- Limit draw events to the tickrate
+    self._drawTick = self._drawTick + 1
+    if self._drawTick ~= self._drawTickRate then return end
+    self._drawTick = 0
+
     if not Player.IsAvailable() then return end
-
-    self._invFrame = (self._invFrame or 0) + 1
-    if self._invFrame >= 6 then -- TODO: why 6?
-      self._invFrame = 0
-      local before = Containers.carriedSignature()
-      Containers.refreshCarried()
-      -- Refresh on inventory change OR when a skill req flips.
-      local reqSig = (self.activeHelper and self.started) and self:reqStateSig(self.activeHelper) or ""
-      if Containers.carriedSignature() ~= before or reqSig ~= self._reqSig then
-        self._reqSig = reqSig
-        UI:onRequirementsChanged()
-      end
-    end
-
-    --UI:refreshDetail()
+    if not self.activeHelper then return end
 
     self.overlay:beginFrame(e.timeDeltaSecs)
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
 
-    local leaf = (self.activeHelper and self.started) and self.activeHelper:getCurrentLeaf() or nil
+    local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
+
+    local wanted -- needed for goto
+    -- reqs can change even though we don't have an active leaf
+    self:checkRequirementsRefresh(leaf)
+    if not leaf then goto endDraw end
 
     if leaf ~= self._lastLeaf then
       self._lastLeaf = leaf
       UI:onStepChanged()
     end
 
-    if leaf then
-      self.overlay:setIconItem(leaf.iconItemId)
-      self.activeHelper:render(self.overlay)
+    self.overlay:setIconItem(leaf.iconItemId)
+    self.activeHelper:render(self.overlay)
 
-      local texts = leaf.dialogSteps
-      if self.widget.debugTexts then texts = self.widget.debugTexts end
-      self.widget:highlightMatching(texts, e.timeDeltaSecs or nil)
+    self.widget:highlightMatching(leaf.dialogSteps, e.timeDeltaSecs or nil)
 
-      local wanted = InvHighlight.wantedFor(leaf)
-      self.invhl:highlight(Containers.backpack and Containers.backpack.interfaceId, wanted, e and e.timeDeltaSecs or nil)
-    end
+    wanted = InvHighlight.wantedFor(leaf)
+    self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, e and e.timeDeltaSecs or nil)
 
+    ::endDraw::
     self.overlay:endFrame()
   end)
+end
+
+---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
+---@param leaf Step?
+function Manager:checkRequirementsRefresh(leaf)
+  local skillReqs = self.activeHelper:getSkillRequirements()
+  local itemReqs = self.activeHelper:getRequiredItems()
+  local generalReqs = self.activeHelper:getGeneralRequirements()
+  local leafReqs = leaf and leaf:getRequirements() or {}
+
+  local dirty = false
+
+  -- we want to iterate all reqs and not short circuit cause this is also a trigger
+  -- for them to update their status
+  for _, t in ipairs({ skillReqs, itemReqs, generalReqs, leafReqs }) do
+    for _, req in ipairs(t) do
+      if req:isDirty() then dirty = true end
+    end
+  end
+
+  if dirty then UI:onRequirementsChanged() end
 end
 
 function Manager:stop()
