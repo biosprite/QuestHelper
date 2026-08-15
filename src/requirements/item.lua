@@ -195,6 +195,7 @@ function ItemRequirement:indeterminate() return self._indeterminate end
 
 function ItemRequirement:check()
   local count = self:totalCount()
+  if self.ids[1] and self.ids[1] == 2347 then log(count) end
   if not count then
     self._indeterminate = true
     return false

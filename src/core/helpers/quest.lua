@@ -1,7 +1,7 @@
 local Helper = require("src/core/helper")
 local QuestRequirement = require("src/requirements/quest")
 local Types = require("src/types")
-local UI = require("src/ui-new/main")
+local UI = require("src/ui/main")
 
 ---@class QuestHelper: Helper
 ---@field eventRequirements Requirement[]
@@ -55,6 +55,7 @@ function QuestHelper:new(name, configName)
   q.masterQuestVar = vars[1]
 
   local v = q.masterQuestVar.varPlayer
+  q._varQuestEndState = q.masterQuestVar.endState
 
   log(formatStr("-- [debug] val: {}, end: {}, name: {}", q._currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
 

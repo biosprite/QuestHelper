@@ -1,4 +1,5 @@
 ---Small UI helpers shared by the panels.
+---@class Util
 local Util = {}
 
 Util.LINE_H = 16

@@ -1,6 +1,8 @@
-local Detail = require("src/ui-new/detail")
-local List = require("src/ui-new/list")
-local Overview = require("src/ui-new/overview")
+--- Main orchestrates all the UI windows
+
+local Detail = require("src/ui/detail")
+local List = require("src/ui/list")
+local OverviewUI = require("src/ui/overview/overview")
 
 -- prettyui is injected as a global by the plugin host (see plugin.json dependencies).
 
@@ -8,23 +10,24 @@ local RIBBON_ID = "quest-helper"
 local MOUNT_EVENT = "questhelper:ui-mount"
 local PERSIST_EVENT = "questhelper:ui-persist"
 local VIS_KEY = "ui-visible"
-local MAIN_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
-local DETAIL_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
+local MAIN_POS_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
+local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 
 ---@class UI
----@field main ui.Layer # content layer of the main prettyui window
----@field detail ui.Layer # content layer of the detail prettyui window
----@field mainWindow table # prettyui.Window
----@field detailWindow table # prettyui.Window
----@field ribbon table? # prettyui.RibbonBar handle
----@field dropdown table? # prettyui.Window used as the ribbon dropdown
----@field visCheck table? # prettyui checkbox control inside the dropdown
+---@field main ui.Layer content layer of the main prettyui window
+---@field detail ui.Layer content layer of the detail prettyui window
+---@field mainWindow table prettyui.Window
+---@field detailWindow table prettyui.Window
+---@field ribbon table? prettyui.RibbonBar handle
+---@field dropdown table? prettyui.Window used as the ribbon dropdown
+---@field visCheck table? prettyui checkbox control inside the dropdown
 ---@field helpers HelperInfo[]
 ---@field mainVisible boolean
 ---@field detailVisible boolean
 ---@field dropdownOpen boolean
 ---@field mounted boolean
 ---@field onSelectHelper fun(type: string, name: string)
+---@field overview OverviewUI?
 ---@field private _pendingHelper Helper?
 ---@field private _mountTries integer
 local UI = {}
@@ -105,40 +108,27 @@ local function setHidden(win, hidden)
 end
 
 -- Numeric fallbacks for the top-level interface if the named component isn't resolvable yet.
+-- TODO: will this forever be an issue or will we always be able to use id.Component.XYZ?
 local PARENT_INTERFACES = { 1477, 1448, 1432, 1483 }
--- Our component-category namespace on the plugin build layer (must be 0-256; keep distinct per plugin).
-local UI_CATEGORY = 130
 
--- Return a REGISTERED root layer to parent all our UI under. On this client build, plugin components
--- only render if the top of their tree was created with a category/dynamic id (0-256) -- a plain
--- ui.X.new(parent) never becomes visible. Everything parented under this one registered layer
--- (including prettyui's own 1-arg components, at any depth) then renders. We attach it to
--- PLUGIN_BUILD_LAYER_TOP so it draws above the HUD (names resolve once the game cache has loaded).
+-- Return a REGISTERED root layer to parent all our UI under.
+-- TODO: same as above; will this still be a problem afterwards?
 local function resolveParent()
-  local builtin = nil
+  local builtin
   pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end)
-  if builtin == nil then pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA) end) end
-  if builtin == nil then
+  if builtin then return builtin end
+
+  if not builtin then pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA) end) end
+  if builtin then return builtin end
+
+  if not builtin then
     for _, iid in ipairs(PARENT_INTERFACES) do
       local ok, comp = pcall(function() return ui.Interfaces:GetComponent(iid, 0) end)
-      if ok and comp ~= nil then
-        builtin = comp
-        break
-      end
+      if ok and comp ~= nil then return builtin end
     end
   end
-  if builtin == nil then return nil end
 
-  local root = nil
-  pcall(function()
-    root = ui.Layer.new(builtin, UI_CATEGORY, 1)
-    root:SetPos(0, 0)
-    root:SetSize(0, 0, 1.0, 1.0)
-    -- Transparent to input: only the windows below (clickthrough=false) capture clicks over
-    -- their own area; everything else passes through to the game.
-    root.clickthrough = true
-  end)
-  return root
+  return nil
 end
 
 ---@param helpers table<string, HelperInfo[]>
@@ -154,9 +144,6 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self.mounted = false
   self._pendingHelper = nil
 
-  -- The RS3 layer we parent onto often isn't built on the first plugin tick (e.g. the plugin
-  -- was reloaded before the game view exists). Mount now if we can, otherwise retry each logic
-  -- tick until the layer appears. Any quest the manager selects meanwhile is held as pending.
   if not self:_mount() then
     log("[ui] waiting for game interface to mount quest helper...")
     self._mountTries = 0
@@ -179,8 +166,8 @@ function UI:_mount()
   if not parent then return false end
   self.parent = parent
 
-  self.mainWindow = makeWindow(parent, "Quest Helper", "ui-main-pos", MAIN_DEFAULT, function() self:onWindowClosed("main") end)
-  self.detailWindow = makeWindow(parent, "Current Step", "ui-detail-pos", DETAIL_DEFAULT, function() self:onWindowClosed("detail") end)
+  self.mainWindow = makeWindow(parent, "Quest Helper", "ui-main-pos", MAIN_POS_DEFAULT, function() self:onWindowClosed("main") end)
+  self.detailWindow = makeWindow(parent, "Current Step", "ui-detail-pos", DETAIL_POS_DEFAULT, function() self:onWindowClosed("detail") end)
   self.main = self.mainWindow.content
   self.detail = self.detailWindow.content
 
@@ -198,23 +185,18 @@ function UI:_mount()
   log(formatStr("[ui] mounted quest helper (parent {}x{})", tostring(parent.width), tostring(parent.height)))
 
   -- Reflect whatever the manager selected while we were still waiting to mount.
-  local ok, err = pcall(function()
-    if self._pendingHelper then
-      self:selectHelper(self._pendingHelper)
-    else
-      self:drawList()
-    end
-  end)
-  if not ok then log("[ui] content render failed: " .. tostring(err)) end
+  if self._pendingHelper then
+    self:selectHelper(self._pendingHelper)
+  else
+    self:drawList()
+  end
+
   return true
 end
 
--- The ribbon button opens a small dropdown that toggles each window independently, instead of
--- showing/hiding both together.
 local DROPDOWN_W, DROPDOWN_H = 190, 88
 
 function UI:initRibbon()
-  -- Restore each window's visibility (first run: both shown).
   local vis = PersistentDB:GetStructuredData(VIS_KEY)
   self.mainVisible = (vis == nil) or (vis.main ~= false)
   self.detailVisible = (vis == nil) or (vis.detail ~= false)
@@ -253,7 +235,7 @@ function UI:buildDropdown()
     opts.y, opts.yAnchor = -math.floor(h / 2), 0.5
   end
   self.dropdown = prettyui.Window.new(self.parent, opts)
-  -- No title bar and no stray close button; the ribbon button toggles it.
+
   if self.dropdown.closeButton then pcall(function() self.dropdown.closeButton.hidden = true end) end
   self.visCheck = self.dropdown:AddCheckboxButton({
     { text = "Quest List", value = "main", selected = self.mainVisible },
@@ -281,7 +263,6 @@ function UI:closeDropdown()
   if self.ribbon then self.ribbon:SetActive(false) end
 end
 
--- Show or hide one window and remember the choice.
 function UI:setWindowVisible(which, visible)
   local win = (which == "detail") and self.detailWindow or self.mainWindow
   if not win then return end
@@ -294,7 +275,6 @@ function UI:setWindowVisible(which, visible)
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
--- A window was closed via its own X button: remember it and tick it off in the dropdown.
 function UI:onWindowClosed(which)
   if which == "detail" then
     self.detailVisible = false
@@ -307,7 +287,23 @@ end
 
 function UI:refresh()
   if not self.mounted then return end
-  Overview:refresh()
+  if self.overview then
+    --TODO: fix
+    self.overview:onStepChanged()
+    self.overview:onRequirementsChanged()
+  end
+  Detail:refresh()
+end
+
+function UI:onStepChanged()
+  if not self.mounted then return end
+  if self.overview then self.overview:onStepChanged() end
+  Detail:refresh()
+end
+
+function UI:onRequirementsChanged()
+  if not self.mounted then return end
+  if self.overview then self.overview:onRequirementsChanged() end
   Detail:refresh()
 end
 
@@ -321,7 +317,7 @@ function UI:selectHelper(helper)
   end
   self._pendingHelper = nil
   self.main:DeleteAll()
-  Overview:init(self.main, helper, self.onUnloadHelper, function(n) self.onSelectHelper("quest", n) end)
+  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper, function(n) self.onSelectHelper("quest", n) end)
   Detail:activateHelper(helper)
 end
 
@@ -331,6 +327,7 @@ function UI:drawList()
     return
   end
   self.main:DeleteAll()
+  self.overview = nil
   List:init(self.main, self.helpers, self.onSelectHelper)
   Detail:deactivateHelper()
 end
@@ -349,6 +346,7 @@ function UI:destroy()
     self.dropdown = nil
   end
   self.visCheck = nil
+  self.overview = nil
   if self.mainWindow then
     self.mainWindow:Destroy()
     self.mainWindow = nil

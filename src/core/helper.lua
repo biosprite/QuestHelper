@@ -46,7 +46,7 @@ function Helper:getState() return Types.HelperState.UNKNOWN end
 function Helper:getGeneralRequirements() return {} end
 ---@return QuestRequirement[]
 function Helper:getQuestRequirements() return {} end
----@return Requirement[]
+---@return SkillRequirement[]
 function Helper:getSkillRequirements() return {} end
 ---@return ItemRequirement[]
 function Helper:getRequiredItems() return {} end

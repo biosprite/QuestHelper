@@ -2,6 +2,16 @@
 local IfaceWalk = require("src/render/ifacewalk")
 
 ---@class Container
+---@field saveKey string
+---@field mapKey string
+---@field interfaceId integer?
+---@field map table
+---@field ready boolean
+---@field everRead boolean
+---@field maxComps integer
+---@field additive boolean
+---@field persist boolean
+---@field private _savedSig string?
 local Container = {}
 Container.__index = Container
 
@@ -129,7 +139,7 @@ function Container:signature()
 end
 
 function Container:save()
-  if self.interfaceId ~= nil then pcall(function() PersistentDB:SetInt(self.saveKey, self.interfaceId) end) end
+  if self.interfaceId ~= nil then PersistentDB:SetInt(self.saveKey, self.interfaceId) end
 end
 
 function Container:restore()

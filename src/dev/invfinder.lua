@@ -65,7 +65,7 @@ function InvFinder:tick()
     self.done = true
     self.bestId = pick
     table.sort(lines)
-    pcall(function() PersistentDB:SetString("invcandidates", table.concat(lines, "\n")) end)
+    PersistentDB:SetString("invcandidates", table.concat(lines, "\n"))
     if self.autowire then
       Containers.backpack:setInterfaceId(pick)
       Containers.backpack:save()

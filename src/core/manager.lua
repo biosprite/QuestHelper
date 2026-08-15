@@ -4,7 +4,7 @@ local InvFinder = require("src/dev/invfinder")
 local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
-local UI = require("src/ui-new/main")
+local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
 local Containers = require("src/game/containers")
@@ -22,7 +22,6 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field widget WidgetHighlight
 ---@field invhl InvHighlight
 ---@field surveyor any?
----@field sidebar Sidebar
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
 ---
@@ -135,6 +134,8 @@ function Manager:instantiate(entry)
       return nil
     end
 
+    --let's wrap the actual loader in a pcall since we're planning to let people share their helpers
+    --even though it's not yet functioning
     local ok, h = pcall(function() return loader:new(entry.name, entry.configName, require(input)) end)
     if not ok then
       log(formatStr("[manager] failed to load {}: {}", entry.name, h))
@@ -341,29 +342,25 @@ function Manager:start()
       self._invFrame = 0
       local before = Containers.carriedSignature()
       Containers.refreshCarried()
-      -- Refresh on inventory change OR when a skill req flips (skill-ups don't touch inventory/vars).
+      -- Refresh on inventory change OR when a skill req flips.
       local reqSig = (self.activeHelper and self.started) and self:reqStateSig(self.activeHelper) or ""
       if Containers.carriedSignature() ~= before or reqSig ~= self._reqSig then
         self._reqSig = reqSig
-        UI:refresh()
+        UI:onRequirementsChanged()
       end
     end
 
-    UI:refreshDetail()
+    --UI:refreshDetail()
 
     self.overlay:beginFrame(e.timeDeltaSecs)
-
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
 
-    -- Draw the current leaf's targets when there is one. endFrame() runs every frame regardless, so
-    -- pooled arrows/labels/icons that weren't drawn this frame get hidden -- otherwise the world
-    -- arrow sticks at its last position once its target moves off-screen (or the step/quest ends).
     local leaf = (self.activeHelper and self.started) and self.activeHelper:getCurrentLeaf() or nil
 
     if leaf ~= self._lastLeaf then
       self._lastLeaf = leaf
-      UI:refresh()
+      UI:onStepChanged()
     end
 
     if leaf then

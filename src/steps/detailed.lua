@@ -80,8 +80,7 @@ function DetailedStep:resolvedCoord() return Coords.resolve(self.coord) end
 local GROUND_ITEM_RADIUS = 30
 ---@param coord CoordGrid? the step's resolved coord, in the current world's space
 function DetailedStep:groundItemTile(coord)
-  if coord == nil or self.locIds ~= nil or self.npcIds ~= nil then return nil end
-  if type(ObjStackList) ~= "table" then return nil end
+  if not coord or self.locIds or self.npcIds then return nil end
   local lvl = coord.level or 0
   local best, bestD
   for _, r in ipairs(self.requirements) do
