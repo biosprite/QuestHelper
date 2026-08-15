@@ -20,7 +20,7 @@ local ZoneRequirement = require("src/requirements/zone")
 local BuyersAndCellars = QuestHelper:new("Buyers and Cellars", "BUYERS_AND_CELLARS")
 
 function BuyersAndCellars:setupRequirements()
-  local logs = ItemRequirement:new("Logs (can be obtained during quest)", id.Obj.LOGS)
+  local logs = ItemRequirement:category("Logs (can be obtained during quest)", id.Category.LOGS)
   self.logsReq = logs:setHighlightInInventory()
   self.itemReqs = { logs }
 
