@@ -2,7 +2,7 @@
 local DetailedStep = require("src/steps/detailed")
 
 ---@class LocStep: DetailedStep
----@field locIds integer[]
+---@field locIdMap integer[]
 ---@field private _allowMultipleHighlights boolean
 ---@field private _maxDistance integer
 ---@field private _aabb AABB?
@@ -18,17 +18,14 @@ LocStep.__index = LocStep
 ---@return T
 function LocStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
-  s.locIds = type(locIds) == "table" and locIds or { locIds }
+  locIds = type(locIds) == "table" and locIds or { locIds }
   s._allowMultipleHighlights = true
   s._maxDistance = 100
+  s.locIdMap = {}
 
-  local cfg = config.Loc.FromID(s.locIds[1])
-  if not cfg then
-    log("[LocStep] could not find loc config for id " .. s.locIds[1])
-    return s
+  for _, loc in ipairs(locIds) do
+    s.locIdMap[loc] = true
   end
-
-  if cfg.hasCustomBounding then s._aabb = cfg.customBounding end
 
   return s
 end
@@ -48,7 +45,10 @@ function LocStep:resolve()
   return LocList.Filter({
     range = self._maxDistance,
     coordGrid = Player.GetEntity().coordGrid,
-    configID = self.locIds[1],
+    func = function(locEntity)
+      if self.locIdMap[locEntity.configID] then return true end
+      return false
+    end,
   })
 end
 
@@ -56,16 +56,11 @@ end
 function LocStep:render(overlay)
   local locs = self:resolve()
 
-  if self._aabb then
-    for _, e in ipairs(locs) do
-      overlay:markBox(CoordFine.new(e.coordGrid.level, e.position), self._aabb.width, self._aabb.height, self._aabb.length)
-    end
-  else
-    for _, e in ipairs(locs) do
-      local p = CoordFine.new(e.coordGrid, false)
-      p.position = p.position + Vector3.new(0, e.position.y, 0)
-      overlay:markBox(p, e.width, 1, e.length)
-    end
+  for _, l in ipairs(locs) do
+    local p = CoordFine.new(l.coordGrid.level, l.position.x - 1, l.position.y - 1, l.position.z - 1)
+    p.position = p.position - Vector3.new(l.aabb.width / 2, 0, l.aabb.length / 2)
+    -- p.position = p.position + Vector3.new(0, l.position.y, 0)
+    overlay:markBox(p, l.aabb.width + 2, l.aabb.height + 2, l.aabb.length + 2)
   end
 end
 

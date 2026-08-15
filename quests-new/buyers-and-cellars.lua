@@ -3,6 +3,8 @@ local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
 local ItemRequirement = require("src/requirements/item")
+local LocRequirement = require("src/requirements/loc")
+local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
@@ -21,6 +23,32 @@ function BuyersAndCellars:setupRequirements()
   local logs = ItemRequirement:new("Logs (can be obtained during quest)", id.Obj.LOGS)
   self.logsReq = logs:setHighlightInInventory()
   self.itemReqs = { logs }
+
+  self.fireBurningReq = LocRequirement:new("Logs burning next to window", {
+    id.Loc.BONFIRE_LOGS,
+    id.Loc.BONFIRE_ACHEY,
+    id.Loc.BONFIRE_OAK,
+    id.Loc.BONFIRE_WILLOW,
+    id.Loc.BONFIRE_TEAK,
+    id.Loc.BONFIRE_ARCTIC_PINE,
+    id.Loc.BONFIRE_MAPLE,
+    id.Loc.BONFIRE_MAHOGANY,
+    id.Loc.BONFIRE_EUCALYPTUS,
+    id.Loc.BONFIRE_YEW,
+    id.Loc.BONFIRE_MAGIC,
+    id.Loc.BONFIRE_BLISTERWOOD,
+    id.Loc.BONFIRE_BLUE,
+    id.Loc.BONFIRE_GREEN,
+    id.Loc.BONFIRE_RED,
+    id.Loc.BONFIRE_PURPLE,
+    id.Loc.BONFIRE_WHITE,
+  }):addCoords({
+    CoordGrid.new(0, 50, 49, 9, 16),
+    CoordGrid.new(0, 50, 49, 11, 14),
+    CoordGrid.new(0, 50, 49, 11, 12),
+    CoordGrid.new(0, 50, 49, 2, 14),
+    CoordGrid.new(0, 50, 49, 2, 12),
+  })
 
   local thieving = SkillRequirement:new(SkillType.THIEVING, 5)
   self.skillReqs = { thieving }
@@ -42,8 +70,12 @@ function BuyersAndCellars:setupSteps()
   local urhney = { id.NPC.FATHER_URHNEY }
 
   do
-    local default = DetailedStep:new(self, "Go to the Thieves' Guild north of the house with a furnace in Lumbridge")
-    default:addTileMarker(self.thievesEntrance)
+    local default = LocStep:new(
+      self,
+      "Go to the Thieves' Guild north of the house with a furnace in Lumbridge",
+      id.Loc.THIGUI_TRAPDOOR,
+      self.thievesEntrance
+    )
 
     local cond = ConditionalStep:new(self, default, "Go to the Thieves' Guild and talk to Darren Lightfinger.")
 
@@ -75,7 +107,7 @@ function BuyersAndCellars:setupSteps()
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 5, "<="), continueTalk)
 
     -- gtr = go to robin
-    local gtrDefault = DetailedStep:new(self, "Exit the Thieves' Guild"):addTileMarker(self.thievesExit)
+    local gtrDefault = LocStep:new(self, "Exit the Thieves' Guild", id.Loc.THIGUI_LADDER, self.thievesExit)
     local gtrCond = ConditionalStep:new(self, gtrDefault, "Go to Chief Thief Robin, south of the Lumbridge castle")
 
     gtrCond:addStep(
@@ -106,17 +138,13 @@ function BuyersAndCellars:setupSteps()
     local fireDefault = DetailedStep:new(self, "Stand in front of a window of Urhney's house.", windowCoord)
     local fireCond = ConditionalStep:new(self, fireDefault, "Light a fire in front of one of the windows of Father Urhney's house")
 
-    local lightFire = DetailedStep:new(self, "Light a fire in front of a window of Urhney's house.", windowCoord, self.logsReq)
-    fireCond:addStep(ZoneRequirement:new(Coords.Zone:new(windowCoord)), lightFire)
-    self.lightFire = lightFire
-
-    --fireCond:addStep(Logic.NOT(self.logsReq), DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13)))
-    -- TODO: figure out how to detect fire, then we can add the Logic.NOT(self.logsReq) to 'chop a nearby tree for logs'
-
     local openChalice = DetailedStep:new(self, "Open the Chalice case.", CoordGrid.new(0, 50, 49, 3, 15))
     self.openChalice = openChalice
-
     fireCond:addStep(ItemRequirement:new("Complex Key", id.Obj.THIGUI_CHALICE_KEY), openChalice)
+
+    local lightFire = DetailedStep:new(self, "Light a fire in front of a window of Urhney's house.", windowCoord, self.logsReq)
+    fireCond:addStep(Logic.AND(self.logsReq, ZoneRequirement:new(Coords.Zone:new(windowCoord))), lightFire)
+    self.lightFire = lightFire
 
     local pickpocket = NpcStep:new(self, "RIGHT-CLICK Pickpocket Father Urhney.", urhney)
     fireCond:addStep(DialogRequirement:new("Ha, now's my chance to pick"), pickpocket)
@@ -124,12 +152,16 @@ function BuyersAndCellars:setupSteps()
 
     local talkWhileFire =
       NpcStep:new(self, "Talk to Father Urhney while the fire burns.", urhney):addDialogStep("Nice chalice"):addDialogStep("Fire")
-    fireCond:addStep(Logic.NOT(self.logsReq), talkWhileFire)
+    fireCond:addStep(self.fireBurningReq, talkWhileFire)
     self.talkWhileFire = talkWhileFire
+
+    local chopLogs = DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13))
+    fireCond:addStep(Logic.NOT(self.logsReq), chopLogs)
+    lightFire:addSubSteps(chopLogs)
 
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 22, "<="), fireCond)
 
-    local deliverDefault = DetailedStep:new(self, "Return to the Thieves' Guild.", self.thievesEntrance)
+    local deliverDefault = LocStep:new(self, "Return to the Thieves' Guild.", id.Loc.THIGUI_TRAPDOOR)
     local deliverCond = ConditionalStep:new(self, deliverDefault, "Deliver the chalice back to Darren in the Thieves' Guild.")
 
     deliverCond:addStep(
