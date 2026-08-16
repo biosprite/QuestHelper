@@ -12,7 +12,7 @@ function Filter.byName(helpers, query)
 
   local res = {}
   for _, h in ipairs(helpers) do
-    if h.name:lower():match(query:lower()) then res[#res + 1] = h end
+    if h.name:lower():find(query:lower(), 1, true) then res[#res + 1] = h end
   end
 
   return res

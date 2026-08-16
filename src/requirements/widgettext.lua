@@ -40,7 +40,7 @@ function WidgetTextRequirement:check()
     if not txt or txt == "" then goto continue end
 
     for _, s in ipairs(self.substrings) do
-      if norm(txt):match(s:lower()) then
+      if norm(txt):find(s:lower(), 1, true) then
         self.seen = true
         return true
       end

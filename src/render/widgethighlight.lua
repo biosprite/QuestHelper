@@ -36,7 +36,7 @@ function WidgetHighlight.matchesAny(content, texts)
 
   for _, t in ipairs(texts) do
     local n = norm(t)
-    if n ~= "" and c:match(n) then return true end
+    if n ~= "" and c:find(n, 1, true) then return true end
   end
   return false
 end
