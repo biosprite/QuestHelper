@@ -1,32 +1,17 @@
-# This Project is Under-Development by JosTheFarmer, ZoinkWiz, and Techpure.
-## Goals of this project are to:
-- Create a quest helper tool for the game for players that dynamically generates quest progress and objectives based on the player's actions and progress in the quest being able to track quest progress and objectives if the quest is not completed.
+# RS3 Quest Helper
+This plugin is instended to assist in completing quests and more.
 
-## TODO (From Jos)
+The plugin is still in active development by Zoinkwiz, TechPure and JosTheFarmer. Not all quests have been implemented yet; to see an overview of the quest implementation status, see [this project](https://codeberg.org/QuestHelper/QuestHelper/projects/63380).
 
-**Engine**
+## Help and Discussion
+If you've experienced an issue with the Quest Helper, or you have a recommendation how to improve it, please [create an issue](https://codeberg.org/QuestHelper/QuestHelper/issues/new/choose).
 
-- [ ] Increase amount of types of steps
-- [ ] Review `Collector` as this has not been refactored yet
-- [ ] Continous improvement on the quest spec
-- [ ] Implement missing requirements (some are there but might not be fully functional - haven't tested yet)
-- [x] Continue removing the `Class` function
-- [ ] Fix the bug that overlay stays after step is done
-- [ ] Fix registering and unregistering requirements of quests
+If you want to engage in discussions, there's a [Discord Server](https://discord.gg/mXhGD9VqtK) you can join.
 
-**Render**
+## Using the Quest Helper
 
-- [ ] TBD
-
-**UI**
-
-- [x] General refactor to make it easier to work with
-    - We can use `utils.CalcTextWidth`
-    - Should quest list and quest overview screen be separated? 3 screens seems like a lot
-- [x] Allow the 'meta section' to be collapsed
-- [x] Allow clicking on prereq quests to go to them (done apart for the dragconfig bug)
-- [ ] Limit quest length in header or scale to fit
-- [ ] Write sprites in rewards (e.g. XP)
-- [ ] Improve performance of Overview UI (perhaps tracking IDs and only updating when necessary)
-- [ ] Scroll upon step completion
-- [ ] (Re-)implement resizing or reuse the old one on the new UI
+1. Upon launch, you'll see a list of all the quests, colour graded similar to the built-in list.
+2. Click a quest to start the guidance, completed quest will show **Quest Complete!**, but the steps can be shown nevertheless.
+3. There are two windows: one with an overview of the quest, one with details about the current step. These can be toggled on/off according to your preference.
+4. The steps will auto-advance according to your progression, and automatically fall back in case you did something wrong.
+5. Depending on specifics, it might not always be possible to give the most accurate guidance. 
