@@ -39,7 +39,7 @@ local ROALD = { id.NPC.KING_ROALD }
 local SILVAREA = wp(3393, 3469, 0)
 
 local FIRST_BEACON_VAR, FIRST_BEACON_LOGS_IN, FIRST_BEACON_LIT = "FIREDUP_LOC1", 1, 2
-local SECOND_BEACON_VAR, SECOND_BEACON_LOGS_IN = "FIREDUP_LOC2", 1
+local SECOND_BEACON_VAR, SECOND_BEACON_LOGS_IN, SECOND_BEACON_LIT = "FIREDUP_LOC2", 1, 2
 
 ---@class AllFiredUp: QuestHelper
 local AllFiredUp = QuestHelper:new("All Fired Up", "ALL_FIRED_UP")
@@ -47,6 +47,7 @@ local AllFiredUp = QuestHelper:new("All Fired Up", "ALL_FIRED_UP")
 function AllFiredUp:setupRequirements()
   self.firemakingReq = SkillRequirement:new(SkillType.FIREMAKING, 43, false, "43")
 
+  -- TODO: Once we get INV Type Bank working we need to replace this with a bank check instead of inventory check.
   self.logs = ItemRequirement:category("Logs (any)", id.Category.LOGS, 45):setHighlightInInventory(true)
   self.logs20 = self.logs:quantity(20)
   self.logs5 = self.logs:quantity(5)
@@ -97,7 +98,9 @@ function AllFiredUp:setupSteps()
   self.blazeThird = NpcStep:new(self, "Go back and talk to Blaze.", BLAZE, SILVAREA):addDialogStep("Oh, alright, then.")
 
   self.secondLogsIn = VarRequirement:player(SECOND_BEACON_VAR, SECOND_BEACON_LOGS_IN)
+  self.secondLit = VarRequirement:player(SECOND_BEACON_VAR, SECOND_BEACON_LIT)
   self.secondBeacon = ConditionalStep:new(self, self.collectSecond)
+  self.secondBeacon:addStep(self.secondLit, self.blazeThird)
   self.secondBeacon:addStep(self.secondLogsIn, self.lightSecond)
   self.secondBeacon:addStep(self.logs20, self.fillSecond)
 
