@@ -239,9 +239,11 @@ function ListUI:_populate()
   for i, h in ipairs(res) do
     self.list:Add("<col=" .. (Layout.StateColour[h.state] or "FFFFFF") .. ">" .. h.name .. "</col>", i)
   end
-  for _, entry in ipairs(self.list.selectedEntries or {}) do
-    self.list:SetEntrySelected(entry.id, false, false)
-  end
+  local park = #res + 1
+  self.list:Add("", park)
+  self.list:UnselectAll()
+  self.list:SetEntrySelected(park, true, false)
+  self.list:SetEntryVisible(park, false)
 
   self:updateCount(#helpers, #res)
 end
