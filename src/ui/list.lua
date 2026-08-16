@@ -170,10 +170,11 @@ function ListUI:initList()
   list.dropdownMaxVisibleEntries = 0
   self.list = list
 
-  -- subscribed once here rather than per populate: re-subscribing on every keystroke left each
-  -- handler holding the filtered list it was created with, so a click resolved against a stale one
   list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_, entryId, e)
-    if e == ui.SelectionChangeEvent.DESELECTED then return end
+    -- Rebuilding the list moves the selection about: Clear and Add both make the client fire this,
+    -- and it cannot be told apart from a real click. Acting on those picks quests nobody asked for.
+    if self._populating then return end
+    if e ~= ui.SelectionChangeEvent.SELECTED then return end
     local helper = self._res and self._res[entryId]
     if not helper then
       log("[ui-list] no helper found with idx " .. entryId)
@@ -220,6 +221,14 @@ end
 function ListUI:populateHelperList()
   if not self.list then return end
 
+  self._populating = true
+  local ok, err = pcall(self._populate, self)
+  self._populating = false
+  if not ok then log("[ui-list] the list could not be filled: " .. tostring(err)) end
+end
+
+---@private
+function ListUI:_populate()
   local helpers = self.helpers[self._categoryFilter] or {}
 
   local res = filterHelpers(helpers, self._searchQuery, self._filterIdx, self._hideMini)
@@ -230,10 +239,9 @@ function ListUI:populateHelperList()
   for i, h in ipairs(res) do
     self.list:Add("<col=" .. (Layout.StateColour[h.state] or "FFFFFF") .. ">" .. h.name .. "</col>", i)
   end
-  -- Clear leaves the previous selection in place, so the entry that lands at the top is still
-  -- marked selected and clicking it is not a change, which means no event. Most obvious when a
-  -- search narrows to a single result.
-  self.list:UnselectAll()
+  for _, entry in ipairs(self.list.selectedEntries or {}) do
+    self.list:SetEntrySelected(entry.id, false, false)
+  end
 
   self:updateCount(#helpers, #res)
 end
