@@ -50,10 +50,12 @@ function Overlay:new()
   o.arrows = {}
   o.labels = {}
   o.itemIcons = {}
+  o.icons = {}
   o.index = 0
   o.arrowIndex = 0
   o.labelIndex = 0
   o.itemIconIndex = 0
+  o.iconIndex = 0
   o.disabled = false
   o._warned = false
   o.origin = nil
@@ -131,9 +133,34 @@ function Overlay:ensureLayer()
     s.hidden = true
     self.itemIcons[i] = s
   end
+
+  for i = 1, POOL_SIZE do
+    local s = ui.Sprite.new(self.layer)
+    s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
+    s.clickthrough = true
+    s.hidden = true
+    self.icons[i] = s
+  end
   self.layer:MoveToFront()
 
   return true
+end
+
+---Tear down the layer (and with it every pooled child component).
+function Overlay:destroy()
+  if self.layer then pcall(function() self.layer:Destroy() end) end
+  self:reset()
+end
+
+---Drop all component references so the next frame rebuilds them; the old ones
+---are dead after the client rebuilds the game-area interface (cutscenes do this).
+function Overlay:reset()
+  self.layer = nil
+  self.canvas = nil
+  self.arrows = {}
+  self.labels = {}
+  self.itemIcons = {}
+  self.icons = {}
 end
 
 function Overlay:beginFrame(dt)
@@ -141,6 +168,7 @@ function Overlay:beginFrame(dt)
   self.arrowIndex = 0
   self.labelIndex = 0
   self.itemIconIndex = 0
+  self.iconIndex = 0
   self.iconItem = nil
   self.time = (self.time or 0) + dt
   local p = 0.5 + 0.5 * math.sin(self.time * 5)
@@ -170,6 +198,29 @@ end
 
 function Overlay:setIconItem(itemId) self.iconItem = itemId end
 
+function Overlay:nextIcon()
+  if not self:ensureLayer() then return nil end
+  self.iconIndex = self.iconIndex + 1
+  return self.icons[self.iconIndex]
+end
+
+---A tile marked with an arbitrary sprite floating above it.
+---@param coord CoordGrid?
+---@param spriteId integer
+---@param colour number[]? {r,g,b}
+function Overlay:drawIconMarker(coord, spriteId, colour)
+  if coord == nil then return end
+  if not self:ensureLayer() then return end
+  local screen = ScreenConvert.CoordGridToScreen(coord, 0)
+  if not screen then return end
+  self:markTile(coord, colour)
+  local s = self:nextIcon()
+  if s == nil then return end
+  s.spriteID = spriteId
+  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX - 6 + (self.bobY or 0))
+  s.hidden = false
+end
+
 function Overlay:drawItemIcon(screen)
   local itemId = self.iconItem
   if itemId == nil or screen == nil then return end
@@ -194,6 +245,7 @@ function Overlay:drawItemIcon(screen)
 end
 
 function Overlay:drawDistanceLabel(x, y, targetCoord)
+  if x == nil or y == nil then return end
   if not self.origin then return end
   local d = Overlay.tileDistance(self.origin, targetCoord)
   if d < 2 then return end
@@ -278,8 +330,8 @@ function Overlay:markTile(coord, colour, isFine)
   end
 end
 
----Polyline through world coords; unprojectable vertices break the line.
----@param coords CoordGrid[]?
+---Polyline through world coords; unprojectable vertices (or false placeholders) break the line.
+---@param coords (CoordGrid | false)[]?
 ---@param colour number[]? {r,g,b}
 function Overlay:drawRoute(coords, colour)
   if coords == nil or #coords < 2 then return end
@@ -287,10 +339,11 @@ function Overlay:drawRoute(coords, colour)
   local cr, cg, cb = rgb(colour)
   local col = Vector4.new(cr, cg, cb, 0.85)
   local prev = nil
-  for _, c in ipairs(coords) do
-    local ok, p = pcall(ScreenConvert.CoordGridToScreen, c, 0)
-    local pt = (ok and p) and p or nil
-    if prev ~= nil and pt ~= nil then self.markerCanvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
+  for i = 1, #coords do
+    local c = coords[i]
+    local pt = nil
+    if type(c) == "table" then pt = ScreenConvert.CoordGridToScreen(c, 0) end
+    if prev ~= nil and pt ~= nil then self.canvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
     prev = pt
   end
 end
@@ -463,7 +516,8 @@ end
 function Overlay:markBox(src, width, height, depth, colour)
   local shape = buildBoxShape(width, height, depth)
 
-  self:markTarget(src:ToCoordGrid(), colour, true)
+  local centre = CoordFine.new(src.level, src.position.x + width / 2, src.position.y, src.position.z + depth / 2)
+  self:markTargetFine(centre, colour)
 
   --TODO: use shape isntances and stored shape data
   ShapeList.Draw({
@@ -536,6 +590,10 @@ function Overlay:endFrame()
   end
   for i = self.itemIconIndex + 1, POOL_SIZE do
     local s = self.itemIcons[i]
+    if s then s.hidden = true end
+  end
+  for i = self.iconIndex + 1, POOL_SIZE do
+    local s = self.icons[i]
     if s then s.hidden = true end
   end
 end

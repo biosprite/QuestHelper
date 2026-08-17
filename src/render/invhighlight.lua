@@ -134,6 +134,18 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
   return shown
 end
 
+---Drop cached slot layers; they die when the client rebuilds the interface.
+function InvHighlight:reset()
+  self.byKey = {}
+end
+
+function InvHighlight:destroy()
+  for _, rec in pairs(self.byKey) do
+    pcall(function() rec.layer:Destroy() end)
+  end
+  self.byKey = {}
+end
+
 function InvHighlight:hideAll()
   for _, rec in pairs(self.byKey) do
     rec.layer.hidden = true
