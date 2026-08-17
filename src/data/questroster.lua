@@ -1731,8 +1731,8 @@ return {
   },
   {
     name = "The Blood Pact",
-    implementation = "table",
-    path = "quests/thebloodpact",
+    implementation = "class",
+    path = "quests-new/the-blood-pact",
     configName = "BLOOD_PACT",
   },
   {
