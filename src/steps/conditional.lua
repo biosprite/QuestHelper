@@ -69,7 +69,10 @@ function ConditionalStep:getActiveText()
   return nil
 end
 
-function ConditionalStep:startUp() self:refresh() end
+function ConditionalStep:startUp()
+  Step.startUp(self)
+  self:refresh()
+end
 
 function ConditionalStep:refresh()
   local active = self:getActiveStep()
@@ -82,6 +85,7 @@ function ConditionalStep:refresh()
 end
 
 function ConditionalStep:shutDown()
+  Step.shutDown(self)
   local cur = self._current
   self._current = nil
   if cur and cur ~= self then cur:shutDown() end
