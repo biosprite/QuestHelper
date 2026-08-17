@@ -200,14 +200,16 @@ end
 
 function ItemRequirement:totalCount()
   local total, anyKnown = 0, false
+  local countInv = not self.equippedOnly
+  local countWorn = self.checkWorn or self.equippedOnly
   for _, id in ipairs(self.ids) do
-    local c = inventoryProvider.byId(id)
+    local c = countInv and inventoryProvider.byId(id) or nil
     if c then
       anyKnown = true
       total = total + c
     end
 
-    if self.checkWorn then
+    if countWorn then
       c = wornProvider.byId(id)
       if c then
         anyKnown = true
@@ -215,23 +217,25 @@ function ItemRequirement:totalCount()
       end
     end
 
-    for _, coord in ipairs(self.tiles or {}) do
-      local g = groundProvider(id, coord)
-      if g then
-        anyKnown = true
-        total = total + g
+    if countInv then
+      for _, coord in ipairs(self.tiles or {}) do
+        local g = groundProvider(id, coord)
+        if g then
+          anyKnown = true
+          total = total + g
+        end
       end
     end
   end
 
   if self.categoryId then
-    local c = inventoryProvider.byCategory(self.categoryId)
+    local c = countInv and inventoryProvider.byCategory(self.categoryId) or nil
     if c then
       anyKnown = true
       total = total + c
     end
 
-    if self.checkWorn then
+    if countWorn then
       c = wornProvider.byCategory(self.categoryId)
       if c then
         anyKnown = true
