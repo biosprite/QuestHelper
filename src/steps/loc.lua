@@ -46,10 +46,18 @@ function LocStep:resolve()
     range = self._maxDistance,
     coordGrid = Player.GetEntity().coordGrid,
     func = function(locEntity)
+      if locEntity.isHidden then return false end
       if self.locIdMap[locEntity.configID] then return true end
       return false
     end,
   })
+end
+
+---@return CoordGrid?
+function LocStep:minimapTarget()
+  local locs = self:resolve()
+  if locs[1] then return locs[1].coordGrid end
+  return self:resolvedCoord()
 end
 
 ---@param overlay Overlay
@@ -59,9 +67,14 @@ function LocStep:render(overlay)
   for _, l in ipairs(locs) do
     local p = CoordFine.new(l.coordGrid.level, l.position.x - 1, l.position.y - 1, l.position.z - 1)
     p.position = p.position - Vector3.new(l.aabb.width / 2, 0, l.aabb.length / 2)
-    -- p.position = p.position + Vector3.new(0, l.position.y, 0)
     overlay:markBox(p, l.aabb.width + 2, l.aabb.height + 2, l.aabb.length + 2)
   end
+
+  if #locs == 0 then
+    local coord = self:resolvedCoord()
+    if coord then overlay:markTarget(coord) end
+  end
+  self:renderExtras(overlay)
 end
 
 return LocStep

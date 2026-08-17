@@ -5,6 +5,8 @@ local Step = require("src/steps/step")
 ---@class DetailedStep: Step
 ---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]?
+---@field routes (CoordGrid | RegionRelativePoint)[][]?
+---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -34,6 +36,9 @@ function DetailedStep:new(helper, text, coord, ...)
   s.coord = coord
   appendRequirements(s.requirements, { ... })
   s.tileMarkers = {}
+  s.routes = {}
+  s.iconMarkers = {}
+  s._highlightZones = {}
   return s
 end
 
@@ -63,6 +68,33 @@ function DetailedStep:addTileMarkers(...)
   return self
 end
 
+---A routing line drawn through the given tiles, in authoring order.
+---@param ... CoordGrid
+---@return DetailedStep
+function DetailedStep:addRoute(...)
+  self.routes[#self.routes + 1] = { ... }
+  return self
+end
+
+---A tile marked with a sprite floating above it (e.g. id.Sprite.* icons).
+---@param coord CoordGrid
+---@param spriteId integer
+---@return DetailedStep
+function DetailedStep:addIconMarker(coord, spriteId)
+  self.iconMarkers[#self.iconMarkers + 1] = { coord = coord, sprite = spriteId }
+  return self
+end
+
+---Safe-to-stand tiles: outlined tile with a shield icon floating above, no arrow.
+---@param ... CoordGrid
+---@return DetailedStep
+function DetailedStep:addSafeTiles(...)
+  for _, c in ipairs({ ... }) do
+    self.iconMarkers[#self.iconMarkers + 1] = { coord = c, sprite = id.Sprite.STATICONS_2 }
+  end
+  return self
+end
+
 function DetailedStep:setWorldPoint(coord)
   self.coord = coord
   return self
@@ -76,6 +108,10 @@ end
 ---Resolve the authored coord into the current world (identity outside regions).
 ---@return CoordGrid?
 function DetailedStep:resolvedCoord() return Coords.resolve(self.coord) end
+
+---Where the minimap arrow should point; live entity positions override the authored coord.
+---@return CoordGrid?
+function DetailedStep:minimapTarget() return self:resolvedCoord() end
 
 local GROUND_ITEM_RADIUS = 30
 ---@param coord CoordGrid? the step's resolved coord, in the current world's space
@@ -122,16 +158,33 @@ function DetailedStep:groundItemTile(coord)
   return best
 end
 
-function DetailedStep:render(overlay)
-  local coord = self:resolvedCoord()
-  if coord then overlay:markTarget(self:groundItemTile(coord) or coord) end
+---Tile markers, routes, icon markers and highlight zones — everything but the
+---primary target. Subclasses that replace render() should still call this.
+---@param overlay Overlay
+function DetailedStep:renderExtras(overlay)
   for _, c in ipairs(self.tileMarkers) do
     overlay:markTarget(Coords.resolve(c))
+  end
+  for _, r in ipairs(self.routes) do
+    local pts = {}
+    for i, c in ipairs(r) do
+      pts[i] = Coords.resolve(c) or false
+    end
+    overlay:drawRoute(pts)
+  end
+  for _, im in ipairs(self.iconMarkers) do
+    overlay:drawIconMarker(Coords.resolve(im.coord), im.sprite)
   end
   for _, z in ipairs(self._highlightZones) do
     --TODO: make it work with instances
     overlay:markZone(z)
   end
+end
+
+function DetailedStep:render(overlay)
+  local coord = self:resolvedCoord()
+  if coord then overlay:markTarget(self:groundItemTile(coord) or coord) end
+  self:renderExtras(overlay)
 end
 
 return DetailedStep

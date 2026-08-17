@@ -1,4 +1,5 @@
 -- A LocRequirement is the absense or presense of a certain LocType.
+local Coords = require("src/coords")
 local Requirement = require("src/requirements/requirement")
 
 ---@class LocRequirement: Requirement
@@ -47,16 +48,19 @@ function LocRequirement:check()
 
   if self.coords then
     filter.func = function(entity)
+      if entity.isHidden then return false end
       if not self.locIdMap[entity.configID] then return false end
       local ec = entity.coordGrid
 
       for _, c in ipairs(self.coords) do
-        if c.level == ec.level and c.x == ec.x and c.z == ec.z then return true end
+        local rc = Coords.resolve(c) or c
+        if rc.level == ec.level and rc.x == ec.x and rc.z == ec.z then return true end
       end
       return false
     end
   else
     filter.func = function(entity)
+      if entity.isHidden then return false end
       if self.locIdMap[entity.configID] then return true end
       return false
     end
