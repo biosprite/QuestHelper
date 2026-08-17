@@ -65,11 +65,11 @@ function Manager:new()
     byId = function(objId) return m.worn:count(objId) end,
     byCategory = function(id) return m.worn:countCategory(id) end,
   })
-  ItemReq.setWornProvider({
+  ItemReq.setBankProvider({
     byId = function(objId) return m.bank:count(objId) end,
     byCategory = function(id) return m.bank:countCategory(id) end,
   })
-  ItemReq.setWornProvider({
+  ItemReq.setMetalBankProvider({
     byId = function(objId) return m.metalBank:count(objId) end,
     byCategory = function(id) return m.metalBank:countCategory(id) end,
   })
@@ -250,6 +250,12 @@ function Manager:stopActive()
     self.activeHelper = nil
     self.started = false
   end
+end
+
+---The user explicitly deactivating the helper forgets the saved selection;
+---plugin shutdown/reload must NOT, so boot can restore it.
+function Manager:clearSelection()
+  self:stopActive()
   PersistentDB:Delete(SAVE_KEY_NAME)
   PersistentDB:Delete(SAVE_KEY_TYPE)
 end
@@ -275,7 +281,7 @@ function Manager:start()
     ::continue::
   end
 
-  UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:stopActive() end)
+  UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:clearSelection() end)
 
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
@@ -297,15 +303,7 @@ function Manager:start()
     if self.activeHelper and self.started then self.activeHelper:tick() end
   end)
 
-  Event.Draw.Subscribe("questhelper:draw", function(e)
-    -- Limit draw events to the tickrate
-    self._drawTick = self._drawTick + 1
-    if self._drawTick ~= self._drawTickRate then return end
-    self._drawTick = 0
-
-    if not Player.IsAvailable() then return end
-    if not self.activeHelper then return end
-
+  local function drawFrame(e)
     self.overlay:beginFrame(e.timeDeltaSecs)
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
@@ -332,6 +330,24 @@ function Manager:start()
 
     ::endDraw::
     self.overlay:endFrame()
+  end
+
+  Event.Draw.Subscribe("questhelper:draw", function(e)
+    -- Limit draw events to the tickrate
+    self._drawTick = self._drawTick + 1
+    if self._drawTick ~= self._drawTickRate then return end
+    self._drawTick = 0
+
+    if not Player.IsAvailable() then return end
+    if not self.activeHelper then return end
+
+    -- cutscenes rebuild the game UI under us; a dead component raises mid-frame
+    local ok, err = pcall(drawFrame, e)
+    if not ok then
+      log("[questhelper] draw failed, rebuilding overlay:", err)
+      self.overlay:reset()
+      self.invhl:reset()
+    end
   end)
 end
 
@@ -359,9 +375,8 @@ end
 function Manager:stop()
   self:stopActive()
   UI:destroy()
-  -- if self.inspector then self.inspector:unregister() end
-  -- TODO: shouldn't we just destroy?
-  --self.sidebar:setVisible(false)
+  self.overlay:destroy()
+  self.invhl:destroy()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.Draw.Unsubscribe("questhelper:draw")
