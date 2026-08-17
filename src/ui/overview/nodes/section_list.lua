@@ -28,11 +28,21 @@ local function stepIsCurrent(step, leaf)
 end
 
 ---@param sections Section[]
+---@param top Step?
 ---@param leaf Step?
 ---@return integer? currentSectionIdx
 ---@return integer? currentStepIdx # 1-based index into the flattened step sequence across all sections
-local function findCurrent(sections, leaf)
+local function findCurrent(sections, top, leaf)
+  -- exact identity first: shared routing conditionals make several rows RESOLVE
+  -- to the same leaf, so resolution alone would highlight the first of them
   local stepNb = 0
+  for si, s in ipairs(sections) do
+    for _, st in pairs(s.steps) do
+      stepNb = stepNb + 1
+      if st == top or st == leaf then return si, stepNb end
+    end
+  end
+  stepNb = 0
   for si, s in ipairs(sections) do
     for _, st in pairs(s.steps) do
       stepNb = stepNb + 1
@@ -142,7 +152,10 @@ function SectionsList:build(helper)
 
   local showRequirements = #self._sections > 1
   local leaf = helper:getCurrentLeaf()
-  local curSectionIdx, curStepIdx = findCurrent(self._sections, leaf)
+  local curSectionIdx, curStepIdx = findCurrent(self._sections, helper.topStep, leaf)
+  if helper.isComplete and helper:isComplete() then
+    curSectionIdx, curStepIdx = #self._sections + 1, math.maxinteger
+  end
 
   local stepOffset = 0
   for si, section in ipairs(self._sections) do
@@ -166,7 +179,10 @@ function SectionsList:onStepChanged()
 
   local showRequirements = #self._sections > 1
   local leaf = self._helper:getCurrentLeaf()
-  local curSectionIdx, curStepIdx = findCurrent(self._sections, leaf)
+  local curSectionIdx, curStepIdx = findCurrent(self._sections, self._helper.topStep, leaf)
+  if self._helper.isComplete and self._helper:isComplete() then
+    curSectionIdx, curStepIdx = #self._sections + 1, math.maxinteger
+  end
 
   local prevStepSection = sectionIndexForStepIdx(self._sections, self._curStepIdx)
   local newStepSection = sectionIndexForStepIdx(self._sections, curStepIdx)

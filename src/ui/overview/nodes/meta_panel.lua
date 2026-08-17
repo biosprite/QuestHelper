@@ -37,9 +37,7 @@ function MetaPanel:new(parent, onSelect)
   m:addChild(m._combat)
   m:addChild(m._items)
   m:addChild(m._recommended)
-  --TODO: add a toggle for rewards (or everything?)
-  --since it's usually too much to show
-  -- m:addChild(m._rewards)
+  m:addChild(m._rewards)
 
   return m
 end
@@ -62,8 +60,8 @@ function MetaPanel:build(helper)
   self._general:rebuild({ label = "General Requirements", rows = RequirementsData.rows(generalReqs) })
   self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) })
   self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended, true) })
-  -- self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards), variant = "reward" })
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
+  self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true) })
 
   self:restack()
 
