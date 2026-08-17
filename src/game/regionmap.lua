@@ -22,6 +22,8 @@ local RegionMap = { epoch = 0 }
 ---@type { byRegionZone: table<integer, RegionSourceEntry>, srcZones: table<integer, CoordGrid[]>, srcMapSquares: table<integer, CoordGrid[]>, built: table<integer, boolean> }?
 local cache = nil
 local sig = nil
+-- zones that stayed unmapped even after a miss-triggered rescan; cleared on bounds change
+local missed = {}
 
 local function pack(level, x, z) return ((level or 0) << 28) | (x << 14) | z end
 
@@ -68,6 +70,7 @@ function RegionMap.tick()
   if s ~= sig then
     sig = s
     cache = nil
+    missed = {}
     RegionMap.epoch = RegionMap.epoch + 1
   end
 end
@@ -283,7 +286,16 @@ function RegionMap.toSource(coord)
   if coord == nil then return nil end
   if not RegionMap.isRegion() then return coord end
   buildLevel(coord.level)
-  local e = ensureCache().byRegionZone[pack(coord.level, coord.x - coord.x % ZONE, coord.z - coord.z % ZONE)]
+  local key = pack(coord.level, coord.x - coord.x % ZONE, coord.z - coord.z % ZONE)
+  local e = ensureCache().byRegionZone[key]
+  if e == nil and not missed[key] then
+    -- new map squares can stream in without the bounds signature moving; rescan once per zone
+    missed[key] = true
+    cache = nil
+    RegionMap.epoch = RegionMap.epoch + 1
+    buildLevel(coord.level)
+    e = ensureCache().byRegionZone[key]
+  end
   if e == nil then return nil end
   local rot = e.rot or 0
   if rot == 0 then return coordOf(e.srcLevel, e.srcX + (coord.x - e.unitX), e.srcZ + (coord.z - e.unitZ)) end
