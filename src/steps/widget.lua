@@ -126,6 +126,9 @@ function WidgetStep:render(overlay)
   end
 end
 
-function WidgetStep:shutDown() self:clear() end
+function WidgetStep:shutDown()
+  Step.shutDown(self)
+  self:clear()
+end
 
 return WidgetStep
