@@ -178,8 +178,10 @@ function QuestHelper:start()
 
   -- make a list of all our steps keys and sort
   self._stepKeys = {}
+  self._maxStepValue = nil
   for k in pairs(self.steps) do
     self._stepKeys[#self._stepKeys + 1] = k
+    if type(k) == "number" and (self._maxStepValue == nil or k > self._maxStepValue) then self._maxStepValue = k end
   end
   table.sort(self._stepKeys)
 
@@ -251,17 +253,13 @@ end
 function QuestHelper:activateTopStep()
   if self.topStep then self.topStep:shutDown() end
 
-  if self._varQuestEndState and (self._currentVarValue >= self._varQuestEndState) then
-    log("[quest-helper] Quest Complete!")
-    return
-  end
-
-  -- default the variable 'source of truth', use override if given
   local v = self._currentVarValue
 
-  -- quest complete - don't select new top step
-  if v >= self._varQuestEndState then
+  -- the config endState is not a reliable completion value; past the last mapped step counts too
+  if v >= self._varQuestEndState or (self._maxStepValue and v > self._maxStepValue) then
+    log("[quest-helper] Quest Complete!")
     self.topStep = nil
+    UI:onStepChanged()
     return
   end
 
@@ -289,7 +287,9 @@ function QuestHelper:tick()
 end
 
 function QuestHelper:isComplete()
-  return self._currentVarValue and self._varQuestEndState and (self._currentVarValue >= self._varQuestEndState)
+  if not self._currentVarValue then return false end
+  if self._varQuestEndState and self._currentVarValue >= self._varQuestEndState then return true end
+  return (self._maxStepValue and self._currentVarValue > self._maxStepValue) == true
 end
 
 function QuestHelper:isStarted() return self._currentVarValue > 0 end
