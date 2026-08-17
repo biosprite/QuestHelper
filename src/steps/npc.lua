@@ -139,6 +139,13 @@ function NpcStep:resolveHighlight()
   return "none", {}
 end
 
+---@return CoordGrid?
+function NpcStep:minimapTarget()
+  local _, found = self:resolveHighlight()
+  if found[1] then return found[1].npc.coordGrid end
+  return self:resolvedCoord()
+end
+
 ---Render this step using the given overlay, drawing all necessary elements on screen
 ---@param overlay Overlay
 function NpcStep:render(overlay)
