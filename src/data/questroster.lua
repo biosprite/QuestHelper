@@ -44,8 +44,8 @@ return {
   },
   {
     name = "A Shadow over Ashdale",
-    implementation = "table",
-    path = "quests/ashadowoverashdale",
+    implementation = "class",
+    path = "quests-new/a-shadow-over-ashdale",
     configName = "ASH1",
   },
   {
