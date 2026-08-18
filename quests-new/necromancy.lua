@@ -34,7 +34,7 @@ function Necromancy:setupZones() self.ritualSite = Zone:new(wp(1031, 1761, 1), w
 
 function Necromancy:setupSteps()
   self.interactWithTheUnderworld =
-    LocStep:new(self, "Interact with the Underworld portal north of the Draynor lodestone.", id.Loc.UNDERWORLD_ENTRANCE_LOUD):setHeight(4)
+    LocStep:new(self, "Interact with the Underworld portal north of the Draynor lodestone.", id.Loc.UNDERWORLD_ENTRANCE_LOUD)
   self.openingDialogue = DetailedStep:new(self, "Continue the opening conversation.")
   self.rasialSpeaks = DetailedStep:new(self, "Rasial appears with the sword. Listen to him.")
   self.deathsOffice = DetailedStep:new(self, "Speak to Death in her office.")
