@@ -1,6 +1,6 @@
 local ConditionalStep = require("src/steps/conditional")
-local DetailedStep = require("src/steps/detailed")
 local Coords = require("src/coords")
+local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local NpcRequirement = require("src/requirements/npc")
@@ -32,64 +32,63 @@ local COFFIN = wp(3250, 3193, 0)
 local TheRestlessGhost = QuestHelper:new("The Restless Ghost", "RESTLESS_GHOST")
 
 function TheRestlessGhost:setupRequirements()
-  self.ghostSpeak = ItemRequirement:new("Ghostspeak amulet", id.Obj.AMULET_OF_GHOSTSPEAK)
-    :equipped()
-    :setHighlightInInventory(true)
+  self.ghostSpeak = ItemRequirement:new("Ghostspeak amulet", id.Obj.AMULET_OF_GHOSTSPEAK):equipped():setHighlightInInventory(true)
 
-  self.skull = ItemRequirement:new("Ghost's skull", id.Obj.GHOSTSKULL)
-    :setHighlightInInventory(true)
+  self.skull = ItemRequirement:new("Ghost's skull", id.Obj.GHOSTSKULL):setHighlightInInventory(true)
 
   self.itemReqs = { self.ghostSpeak }
   self.ghostIsUp = NpcRequirement:new("The ghost is out of its coffin", { id.NPC.GHOSTX })
   self.rewardTaken = VarRequirement:player("RESTLESS_GHOST_GOTEXTRA_REWARDS", 1)
-
 end
 
-function TheRestlessGhost:setupZones()
-end
+function TheRestlessGhost:setupZones() end
 
 function TheRestlessGhost:setupSteps()
-  self.talkToAereck = NpcStep:new(self, "Talk to Father Aereck in Lumbridge church.",
-    id.NPC.FATHER_AERECK, wp(3246, 3205, 0))
+  self.talkToAereck = NpcStep:new(self, "Talk to Father Aereck in Lumbridge church.", id.NPC.FATHER_AERECK, wp(3246, 3205, 0))
     :addDialogStep("I'm looking for a quest!")
     :addDialogStep("Yes.")
 
-  self.talkToUrhney = NpcStep:new(self,
+  self.talkToUrhney = NpcStep:new(
+    self,
     "Talk to Father Urhney in the hut west of Lumbridge Swamp. Leave through the graveyard's south "
       .. "gate, follow the shore to the mining site, then head west.",
-    id.NPC.FATHER_URHNEY, wp(3208, 3150, 0))
+    id.NPC.FATHER_URHNEY,
+    wp(3208, 3150, 0)
+  )
     :addDialogStep("Father Aereck sent me to talk to you.")
     :addDialogStep("A ghost is haunting his graveyard.")
 
-  self.openCoffin = LocStep:new(self, "Open the coffin in the Lumbridge graveyard.",
-    COFFIN_SHUT, COFFIN):setHeight(1.7)
+  self.openCoffin = LocStep:new(self, "Open the coffin in the Lumbridge graveyard.", COFFIN_SHUT, COFFIN):setHeight(1.7)
 
-  self.speakToGhost = NpcStep:new(self,
-    "Wear the Ghostspeak amulet and talk to the ghost.", id.NPC.GHOSTX, wp(3250, 3195, 0))
+  self.speakToGhost = NpcStep:new(self, "Wear the Ghostspeak amulet and talk to the ghost.", id.NPC.GHOSTX, wp(3250, 3195, 0))
     :addDialogStep("Yep. Now, tell me what the problem is.")
-    :addRequirement(self.ghostSpeak)
+    :addRequirements(self.ghostSpeak)
 
-  self.searchRocks = LocStep:new(self,
+  self.searchRocks = LocStep:new(
+    self,
     "Search the rocks south-east of the mining site for the skull. A skeleton attacks; you can run.",
-    SKULL_ROCKS, wp(3235, 3146, 0))
+    SKULL_ROCKS,
+    wp(3235, 3146, 0)
+  )
 
   self.reopenCoffin = LocStep:new(self, "Open the coffin again.", COFFIN_SHUT, COFFIN):setHeight(1.7)
 
-  self.putSkullInCoffin = LocStep:new(self, "Use the ghost's skull on the open coffin.",
-    COFFIN_OPEN, COFFIN)
-    :addRequirement(self.skull)
-    :setOverlayText("Use the Ghost's skull on the coffin"):setHeight(1.7)
+  self.putSkullInCoffin = LocStep:new(self, "Use the ghost's skull on the open coffin.", COFFIN_OPEN, COFFIN)
+    :addRequirements(self.skull)
+    :setOverlayText("Use the Ghost's skull on the coffin")
+    :setHeight(1.7)
 
   self.openThenTalk = ConditionalStep:new(self, self.openCoffin)
   self.openThenTalk:addStep(self.ghostIsUp, self.speakToGhost)
   self.openThenFill = ConditionalStep:new(self, self.reopenCoffin)
   self.openThenFill:addStep(self.ghostIsUp, self.putSkullInCoffin)
 
-  self.collectReward = NpcStep:new(self,
-    "Talk to Father Aereck for the reward: a 125 Prayer experience lamp and 5 Ancient bones, "
-      .. "worth 200 Prayer experience each.",
-    id.NPC.FATHER_AERECK, wp(3246, 3205, 0))
-    :setOverlayText("Collect the lamp and bones from Father Aereck")
+  self.collectReward = NpcStep:new(
+    self,
+    "Talk to Father Aereck for the reward: a 125 Prayer experience lamp and 5 Ancient bones, " .. "worth 200 Prayer experience each.",
+    id.NPC.FATHER_AERECK,
+    wp(3246, 3205, 0)
+  ):setOverlayText("Collect the lamp and bones from Father Aereck")
 
   self.allDone = DetailedStep:new(self, "Quest complete. Nothing left to collect.")
   self.rewardOrDone = ConditionalStep:new(self, self.collectReward)
@@ -112,13 +111,9 @@ end
 
 function TheRestlessGhost:getRequiredItems() return self.itemReqs end
 
-function TheRestlessGhost:getSkillRequirements()
-  return {}
-end
+function TheRestlessGhost:getSkillRequirements() return {} end
 
-function TheRestlessGhost:getGeneralRequirements()
-  return {}
-end
+function TheRestlessGhost:getGeneralRequirements() return {} end
 
 function TheRestlessGhost:getSections()
   return {

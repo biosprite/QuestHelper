@@ -1,5 +1,3 @@
--- Quest Helper (RS3) — plugin entry point.
-
 local Manager = require("src/core/manager")
 local manager = Manager:new()
 

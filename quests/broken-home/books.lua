@@ -36,11 +36,13 @@ end
 
 local subCounter = 0
 
-local Books = setmetatable({}, { __index = Step })
-Books.__index = Books
+---@class BrokenHomeBooks: Step
+local BrokenHomeBooks = setmetatable({}, { __index = Step })
+BrokenHomeBooks.__index = BrokenHomeBooks
 
-function Books.new(helper)
-  local s = Step.new(Books, helper, "Sort the pile of books.")
+---@param helper Helper
+function BrokenHomeBooks:new(helper)
+  local s = Step.new(self, helper, "Sort the pile of books.")
   s._live = false
   s._rects = {}
   s._host = nil
@@ -50,7 +52,7 @@ function Books.new(helper)
   return s
 end
 
-function Books:_refresh()
+function BrokenHomeBooks:_refresh()
   local target, hasTarget = readSet("")
   local working = readSet("_TEMP")
 
@@ -88,10 +90,10 @@ function Books:_refresh()
   end
 end
 
-function Books:getText() return self._lines or { self.text } end
+function BrokenHomeBooks:getText() return self._lines or { self.text } end
 
 -- idempotent, called from startUp so the step is right as soon as it shows
-function Books:_ensureLive()
+function BrokenHomeBooks:_ensureLive()
   if self._live then return end
   self._live = true
   self:_refresh()
@@ -107,7 +109,7 @@ function Books:_ensureLive()
   end)
 end
 
-function Books:_clearRects()
+function BrokenHomeBooks:_clearRects()
   for _, r in pairs(self._rects) do
     pcall(function() r:Destroy() end)
   end
@@ -116,7 +118,7 @@ end
 
 -- Outline the next book. From render(), not startUp: the interface only exists while the puzzle
 -- is open and its content layer is a new object each time.
-function Books:render()
+function BrokenHomeBooks:render()
   self:_ensureLive()
   local iface = safe(function() return ui.Interfaces:GetInterface(IFACE) end)
   local host = iface and safe(function() return iface:GetComponent(HOST_STATIC) end) or nil
@@ -154,9 +156,9 @@ function Books:render()
   end
 end
 
-function Books:startUp() self:_ensureLive() end
+function BrokenHomeBooks:startUp() self:_ensureLive() end
 
-function Books:shutDown()
+function BrokenHomeBooks:shutDown()
   self:_clearRects()
   self._host = nil
   if self._ref then
@@ -166,4 +168,4 @@ function Books:shutDown()
   self._live = false
 end
 
-return setmetatable({ build = Books.new }, { __call = function(_, helper) return Books.new(helper) end })
+return setmetatable({ build = BrokenHomeBooks.new }, { __call = function(_, helper) return BrokenHomeBooks:new(helper) end })

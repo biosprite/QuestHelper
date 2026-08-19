@@ -83,8 +83,8 @@ function WidgetStep:clear()
   self._components = {}
 end
 
----@param overlay Overlay
-function WidgetStep:render(overlay)
+---@protected
+function WidgetStep:_renderContent()
   local col = Vector4.new(0, 1, 1, 0.5)
 
   if self.staticPairs then -- static case
@@ -120,7 +120,7 @@ function WidgetStep:render(overlay)
         goto continue
       end
 
-      overlay:markComponent(comp)
+      --TODO: not working yet, will have to wait on finding the parent component api feature
       ::continue::
     end
   end

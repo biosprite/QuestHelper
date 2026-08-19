@@ -35,7 +35,7 @@ function MazeRouteStep:render(overlay)
   NpcStep.render(self, overlay)
 
   local candidates = {}
-  local _, found = self:resolveHighlight()
+  local _, found = self:_resolveHighlight()
   for _, e in ipairs(found) do
     candidates[#candidates + 1] = e.npc.coordGrid
   end

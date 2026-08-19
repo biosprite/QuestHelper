@@ -130,7 +130,7 @@ function VarRequirement:register(ref)
   ---@param newValue any
   local function handleChange(var, newValue)
     if var.configName == self.configName then
-      self.value = newValue
+      self:set(var, newValue)
       log(formatStr("New value for {}: {}", self.configName, self.value))
       return
     end

@@ -74,8 +74,8 @@ return {
   },
   {
     name = "All Fired Up",
-    implementation = "table",
-    path = "quests/allfiredup",
+    implementation = "class",
+    path = "quests-new/all-fired-up",
     configName = "ALL_FIRED_UP",
   },
   {

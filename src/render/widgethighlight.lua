@@ -202,20 +202,6 @@ function WidgetHighlight:highlightMatching(texts, dt)
   if sig ~= self._lastSig and (self._diagN or 0) < 14 then
     self._lastSig = sig
     self._diagN = (self._diagN or 0) + 1
-    local g = matched[1]
-        and string.format(" (%s,%s %sx%s)", tostring(matched[1].x), tostring(matched[1].y), tostring(matched[1].w), tostring(matched[1].h))
-      or ""
-    log(
-      string.format(
-        "[widgethl] cand=%d shown=%d created=%d disabled=%s sameComp=%s%s",
-        #matched,
-        shown,
-        self._created,
-        tostring(self.disabled),
-        tostring(sameComp),
-        g
-      )
-    )
   end
 end
 

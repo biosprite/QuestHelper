@@ -22,7 +22,9 @@ function CooksAssistant:loadSteps()
   local start = NpcStep:new(self, "Speak with the cook in the Lumbridge kitchen.", cookId, cookCoord):addDialogStep("What's wrong?")
   steps[0] = start
 
-  local finish = NpcStep:new(self, "Hand in the ingredients to the cook.", cookId, cookCoord):addItemRequirements(self.itemReqs)
+  local finish = NpcStep:new(self, "Hand in the ingredients to the cook.", id.NPC.COW)
+    :addItemRequirements(self.itemReqs)
+    :addSafeTiles(CoordGrid.new(0, 50, 50, 27, 42))
   steps[1] = finish
 
   return steps

@@ -68,14 +68,13 @@ function AllFiredUp:setupSteps()
   self.talkToBlaze = NpcStep:new(self, "Talk to Blaze Sharpeye in Silvarea, north-east of the Varrock Dig Site.", BLAZE, SILVAREA)
 
   local first = wp(3393, 3465, 0)
-  self.collectFirst = DetailedStep:new(self, "Collect 20 logs of one kind for the beacon."):setOverlayText("Collect 20 logs of one kind")
+  self.collectFirst = DetailedStep:new(self, "Collect 20 logs of one kind.")
 
   --Fill first/light first
-  self.fillFirst = LocStep:new(self, "Add twenty logs of one kind to the beacon.", FIRST_BEACON.unlit, first)
-    :addRequirement(self.logs:quantity(20))
+  self.fillFirst = LocStep:new(self, "Add the twenty logs to the beacon.", FIRST_BEACON.unlit, first)
+    :addRequirements(self.logs:quantity(20))
     :addDialogStep("Yes.")
-    :setOverlayText("Add twenty logs of one kind")
-  self.lightFirst = LocStep:new(self, "Light the beacon.", FIRST_BEACON.logs, first):setOverlayText("Light the beacon")
+  self.lightFirst = LocStep:new(self, "Light the beacon.", FIRST_BEACON.logs, first)
 
   self.blazeAgain = NpcStep:new(self, "Talk to Blaze Sharpeye again.", BLAZE, wp(3394, 3468, 0)):addDialogStep("Okay.")
 
@@ -88,13 +87,12 @@ function AllFiredUp:setupSteps()
   self.firstBeacon:addStep(self.logs20, self.fillFirst)
 
   local second = wp(3343, 3511, 0)
-  self.collectSecond = DetailedStep:new(self, "Collect 20 Logs of One Kind for the Beacon."):setOverlayText("Collect 20 logs of one kind")
+  self.collectSecond = DetailedStep:new(self, "Collect 20 Logs of one kind.")
   self.fillSecond = LocStep
     :new(self, "Add twenty logs of one kind to the beacon north-west of the Odd Old Man.", SECOND_BEACON.unlit, second)
     :addDialogStep("Yes.")
-    :addRequirement(self.logs20)
-    :setOverlayText("Add twenty logs of one kind")
-  self.lightSecond = LocStep:new(self, "Light the beacon.", SECOND_BEACON.logs, second):setOverlayText("Light the beacon")
+    :addRequirements(self.logs20)
+  self.lightSecond = LocStep:new(self, "Light the beacon.", SECOND_BEACON.logs, second)
   self.blazeThird = NpcStep:new(self, "Go back and talk to Blaze.", BLAZE, SILVAREA):addDialogStep("Oh, alright, then.")
 
   self.secondLogsIn = VarRequirement:player(SECOND_BEACON_VAR, SECOND_BEACON_LOGS_IN)
@@ -104,10 +102,9 @@ function AllFiredUp:setupSteps()
   self.secondBeacon:addStep(self.secondLogsIn, self.lightSecond)
   self.secondBeacon:addStep(self.logs20, self.fillSecond)
 
-  self.addFiveLogs = LocStep:new(self, "Add logs to the beacon. It needs five.", FIRST_BEACON.dying, wp(3396, 3461, 0))
+  self.addFiveLogs = LocStep:new(self, "Add five more logs to the beacon.", FIRST_BEACON.dying, wp(3396, 3461, 0))
     :addDialogStep("Yes.")
-    :addRequirement(self.logs5)
-    :setOverlayText("Five more logs on the beacon")
+    :addRequirements(self.logs5)
 
   self.blazeLast = NpcStep:new(self, "Talk to Blaze.", BLAZE, SILVAREA)
 
@@ -116,8 +113,6 @@ function AllFiredUp:setupSteps()
 
   self.backToKing = NpcStep:new(self, "Return to King Roald in Varrock Palace.", ROALD, wp(3220, 3472, 0))
     :addDialogStep("Talk about All Fired Up.")
-
-  self.finished = DetailedStep:new(self, "Quest complete.")
 end
 
 function AllFiredUp:loadSteps()
@@ -132,7 +127,6 @@ function AllFiredUp:loadSteps()
   steps[60] = self.relight
   steps[70] = self.blazeLast
   steps[80] = self.backToKing
-  steps[90] = self.finished
 
   return steps
 end

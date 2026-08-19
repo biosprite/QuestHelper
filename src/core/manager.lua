@@ -1,6 +1,5 @@
 -- QuestManager: top-level controller wiring quests to client events.
 local FreeInvSlot = require("src/requirements/freeinvslot")
-local InvFinder = require("src/dev/invfinder")
 local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
@@ -303,8 +302,10 @@ function Manager:start()
     if self.activeHelper and self.started then self.activeHelper:tick() end
   end)
 
+  --TODO: after bug is fixed; replace 0.02 back to e.timeDeltaSecs
+  --and the Logic event to Draw event
   local function drawFrame(e)
-    self.overlay:beginFrame(e.timeDeltaSecs)
+    self.overlay:beginFrame(0.02)
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
 
@@ -323,16 +324,16 @@ function Manager:start()
     self.overlay:setIconItem(leaf.iconItemId)
     self.activeHelper:render(self.overlay)
 
-    self.widget:highlightMatching(leaf.dialogSteps, e.timeDeltaSecs or nil)
+    self.widget:highlightMatching(leaf.dialogSteps, 0.02 or nil)
 
     wanted = InvHighlight.wantedFor(leaf)
-    self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, e and e.timeDeltaSecs or nil)
+    self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
 
     ::endDraw::
     self.overlay:endFrame()
   end
 
-  Event.Draw.Subscribe("questhelper:draw", function(e)
+  Event.Logic.Subscribe("questhelper:draw", function(e)
     -- Limit draw events to the tickrate
     self._drawTick = self._drawTick + 1
     if self._drawTick ~= self._drawTickRate then return end
@@ -345,8 +346,8 @@ function Manager:start()
     local ok, err = pcall(drawFrame, e)
     if not ok then
       log("[questhelper] draw failed, rebuilding overlay:", err)
-      self.overlay:reset()
-      self.invhl:reset()
+      self.overlay:destroy()
+      self.invhl:destroy()
     end
   end)
 end
