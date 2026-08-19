@@ -108,6 +108,7 @@ end
 local RegionRelativePoint = {}
 RegionRelativePoint.__index = RegionRelativePoint
 
+---@param map RegionMap
 function RegionRelativePoint:resolveAll(map)
   local sw = map.southWest(self.level)
   if not sw then return {} end
@@ -132,14 +133,14 @@ local cache, cacheEpoch = {}, -1
 ---@param c CoordGrid | RegionRelativePoint | nil
 ---@return CoordGrid[]
 function Coords.resolveAll(c)
-  if c == nil then return {} end
+  if not c then return {} end
   if cacheEpoch ~= RegionMap.epoch then
     cache, cacheEpoch = {}, RegionMap.epoch
   end
 
   local key = Coords.isRegionPoint(c) and c or ((c.level or 0) << 28 | c.x << 14 | c.z)
   local all = cache[key]
-  if all == nil then
+  if not all then
     all = Coords.isRegionPoint(c) and c:resolveAll(RegionMap) or RegionMap.resolveAll(c)
     cache[key] = all
   end

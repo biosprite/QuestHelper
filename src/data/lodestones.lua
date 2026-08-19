@@ -36,11 +36,10 @@ Lodestones.list = {
 
 ---@param coord CoordGrid
 ---@return Lodestone?
----@return number?
+---@return number? distance
 function Lodestones.nearestTo(coord)
-  if type(coord) ~= "table" then return nil end
   local x, z = coord.x, coord.z or coord.level
-  if type(x) ~= "number" or type(z) ~= "number" then return nil end
+
   if z >= 6400 then return nil end
   local best, bestD
   for _, l in ipairs(Lodestones.list) do

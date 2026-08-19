@@ -19,11 +19,13 @@ local LEVELS = 4
 ---@field epoch integer bumped whenever the cached mapping is invalidated
 local RegionMap = { epoch = 0 }
 
----@type { byRegionZone: table<integer, RegionSourceEntry>, srcZones: table<integer, CoordGrid[]>, srcMapSquares: table<integer, CoordGrid[]>, built: table<integer, boolean> }?
-local cache = nil
+---@type { byRegionZone: table<integer, RegionSourceEntry>, srcZones: table<integer, CoordGrid[]>, srcMapSquares: table<integer, CoordGrid[]>, built: table<integer, boolean> }
+local cache = { byRegionZone = {}, srcZones = {}, srcMapSquares = {}, built = {} }
 local sig = nil
 -- zones that stayed unmapped even after a miss-triggered rescan; cleared on bounds change
 local missed = {}
+
+local function resetCache() cache = { byRegionZone = {}, srcZones = {}, srcMapSquares = {}, built = {} } end
 
 local function pack(level, x, z) return ((level or 0) << 28) | (x << 14) | z end
 
@@ -37,14 +39,13 @@ function RegionMap.tileBounds()
   local b = World.GetMapSquareBounds()
   if not b then return nil end
 
-  local w, h = (b.w or b.width or 0), (b.h or b.height or 0)
-  if w <= 0 or h <= 0 then return nil end
-  -- the live client returns the rect as floats; floor so downstream string keys stay integral
+  if b.width <= 0 or b.height <= 0 then return nil end
+  -- the live client returns the rect as floats, floor so string keys stay integral
   return {
-    x = math.floor((b.x or 0) * MAPSQUARE),
-    z = math.floor((b.y or 0) * MAPSQUARE),
-    w = math.floor(w * MAPSQUARE),
-    h = math.floor(h * MAPSQUARE),
+    x = math.floor(b.x * MAPSQUARE),
+    z = math.floor(b.y * MAPSQUARE),
+    w = math.floor(b.width * MAPSQUARE),
+    h = math.floor(b.height * MAPSQUARE),
   }
 end
 
@@ -53,23 +54,22 @@ end
 ---@return CoordGrid?
 function RegionMap.southWest(level)
   local b = RegionMap.tileBounds()
-  if b == nil then return nil end
+  if not b then return nil end
   return coordOf(level or 0, b.x, b.z)
 end
 
 local function currentSig()
   if not RegionMap.isRegion() then return "world" end
   local b = RegionMap.tileBounds()
-  if b == nil then return "region:?" end
+  if not b then return "region:?" end
   return string.format("region:%d,%d,%d,%d", b.x, b.z, b.w, b.h)
 end
 
----Per-tick change check (no bounds-changed event exists).
 function RegionMap.tick()
   local s = currentSig()
   if s ~= sig then
     sig = s
-    cache = nil
+    resetCache()
     missed = {}
     RegionMap.epoch = RegionMap.epoch + 1
   end
@@ -77,13 +77,8 @@ end
 
 ---Force a rescan on next use without waiting for a bounds change.
 function RegionMap.invalidate()
-  cache = nil
+  cache = { byRegionZone = {}, srcZones = {}, srcMapSquares = {}, built = {} }
   RegionMap.epoch = RegionMap.epoch + 1
-end
-
-local function ensureCache()
-  if cache == nil then cache = { byRegionZone = {}, srcZones = {}, srcMapSquares = {}, built = {} } end
-  return cache
 end
 
 ---Source-local tile offset -> region-local, for k clockwise quarter-turns.
@@ -113,7 +108,7 @@ local function zoneSourceBase(e, rzx, rzz) return e.srcX + (rzx - e.unitX), e.sr
 ---@param level integer
 ---@param zones integer[][] region zone bottom-lefts scanned as zone copies on this level
 local function inferRotations(level, zones)
-  local c = ensureCache()
+  local c = cache
   for _, zc in ipairs(zones) do
     local e = c.byRegionZone[pack(level, zc[1], zc[2])]
     local bestK, bestScore = 0, 0
@@ -147,7 +142,7 @@ end
 ---Scan one level: one client call per zone, once per load.
 ---@param level integer
 local function buildLevel(level)
-  local c = ensureCache()
+  local c = cache
   if c.built[level] then return end
   c.built[level] = true
 
@@ -216,22 +211,20 @@ end
 ---@param coord CoordGrid source-space coordinate
 ---@return CoordGrid[]
 function RegionMap.resolveAll(coord)
-  if coord == nil then return {} end
   if not RegionMap.isRegion() then return { coord } end
   for level = 0, LEVELS - 1 do
     buildLevel(level)
   end
-  local c = ensureCache()
 
   local out = {}
   local zx, zz = coord.x - coord.x % ZONE, coord.z - coord.z % ZONE
-  for _, base in ipairs(c.srcZones[pack(coord.level, zx, zz)] or {}) do
-    local e = c.byRegionZone[pack(base.level, base.x, base.z)]
+  for _, base in ipairs(cache.srcZones[pack(coord.level, zx, zz)] or {}) do
+    local e = cache.byRegionZone[pack(base.level, base.x, base.z)]
     local rx, rz = rotOffset(e and e.rot or 0, coord.x - zx, coord.z - zz)
     out[#out + 1] = coordOf(base.level, base.x + rx, base.z + rz)
   end
   local mx, mz = coord.x - coord.x % MAPSQUARE, coord.z - coord.z % MAPSQUARE
-  for _, base in ipairs(c.srcMapSquares[pack(coord.level, mx, mz)] or {}) do
+  for _, base in ipairs(cache.srcMapSquares[pack(coord.level, mx, mz)] or {}) do
     out[#out + 1] = coordOf(base.level, base.x + (coord.x - mx), base.z + (coord.z - mz))
   end
   return out
@@ -272,7 +265,7 @@ function RegionMap.resolve(coord) return RegionMap.pickNearest(RegionMap.resolve
 function RegionMap.zoneInfo(level, zx, zz)
   if not RegionMap.isRegion() then return nil end
   buildLevel(level)
-  local e = ensureCache().byRegionZone[pack(level, zx, zz)]
+  local e = cache.byRegionZone[pack(level, zx, zz)]
   if e == nil then return nil end
   local sx, sz = zoneSourceBase(e, zx, zz)
   -- floored: consumers build string table keys from these
@@ -287,14 +280,14 @@ function RegionMap.toSource(coord)
   if not RegionMap.isRegion() then return coord end
   buildLevel(coord.level)
   local key = pack(coord.level, coord.x - coord.x % ZONE, coord.z - coord.z % ZONE)
-  local e = ensureCache().byRegionZone[key]
+  local e = cache.byRegionZone[key]
   if e == nil and not missed[key] then
     -- new map squares can stream in without the bounds signature moving; rescan once per zone
     missed[key] = true
-    cache = nil
+    resetCache()
     RegionMap.epoch = RegionMap.epoch + 1
     buildLevel(coord.level)
-    e = ensureCache().byRegionZone[key]
+    e = cache.byRegionZone[key]
   end
   if e == nil then return nil end
   local rot = e.rot or 0
