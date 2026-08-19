@@ -1,13 +1,17 @@
+---The Step class can be directly used for some simple steps. The functionalities are limited to:
+---1. Dialog option highlighting
+---2. Any highlights that the requirements implement
+---@see DetailedStep in case you need more highlighting functionalities
 ---@class Step
 ---@field helper Helper
 ---@field text string[]
----@field coord CoordGrid? -- TODO: Never set on the base class, just here to satisfy types
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
----@field
+---@field private _hideConds Requirement[]?
+---@field protected _maxRenderDistance integer?
 local Step = {}
 Step.__index = Step
 
@@ -29,6 +33,7 @@ function Step:new(helper, text)
   s.recommended = {}
   s.dialogSteps = {}
   s.substeps = {}
+  s._highlightZones = {}
   return s
 end
 
@@ -48,10 +53,14 @@ function Step:getRequirements() return self.requirements end
 function Step:getRecommended() return self.recommended end
 
 ---Add a dialog option to this step. The text is substring-matched, so a substring can be given.
+---@generic T: Step
+---@param self T
 ---@param ... string
----@return Step
+---@return T
 function Step:addDialogStep(...)
   for _, d in ipairs({ ... }) do
+    ---LuaLS cannot handle these generics well yet
+    ---@diagnostic disable-next-line:undefined-field
     self.dialogSteps[#self.dialogSteps + 1] = d
   end
   return self
@@ -64,24 +73,32 @@ end
 ---To do this, don't add the ConditionalStep to the Sections, instead using a child. Then, any child step
 ---that does not deserve its own UI entry gets added as a substep to the child, such that the child stays
 ---'active' in the UI.
+---@generic T : Step
+---@param self T
 ---@param ... Step[]
----@return Step
+---@return T
 function Step:addSubSteps(...)
   for _, s in ipairs({ ... }) do
+    ---@diagnostic disable-next-line:undefined-field
     self.substeps[#self.substeps + 1] = s
   end
   return self
 end
 
 ---Hide a step from the UI in case the given requirements are met
+---@generic T: Step
+---@param self T
 ---@param ... Requirement
----@return Step
+---@return T
 function Step:hideConditioned(...)
   self._hideConds = { ... }
   return self
 end
 
 ---Show a step in the UI, overriding the hide condition if set.
+---@generic T: Step
+---@param self T
+---@return T
 function Step:showConditioned(...)
   self._showConds = { ... }
   return self
@@ -92,9 +109,16 @@ function Step:getSubSteps() return self.substeps end
 ---Add a requirement to the step, which are used to
 ---1. Draw Overlays, such as inventory highlights
 ---2. Show in the UI
----@param req Requirement
-function Step:addRequirement(req)
-  self.requirements[#self.requirements + 1] = req
+---@generic T: Step
+---@param self T
+---@param req Requirement|Requirement[]
+---@return T
+function Step:addRequirements(req)
+  req = req[1] and req or { req }
+  for _, r in ipairs(req) do
+    ---@diagnostic disable-next-line:undefined-field
+    self.requirements[#self.requirements + 1] = r
+  end
   return self
 end
 
@@ -116,18 +140,10 @@ function Step:addTeleport(...)
 end
 
 ---Add a pathguide, showing lines where to walk in game
----@param ... WorldPoint
+---@param ... CoordGrid
 ---@return Step
 function Step:setLinePoints(...)
   self._linePoints = { ... }
-  return self
-end
-
----Add possible safe spots for a combat itneraction
----@param ... WorldPoint
----@return Step
-function Step:addSafeSpots(...)
-  self._safeSpots = { ... }
   return self
 end
 
@@ -140,14 +156,6 @@ end
 ---TODO: wiki integration
 function Step:setUrlSuffix(s)
   self._urlSuffix = s
-  return self
-end
-
----A generalized way of hiding/sowing this step in the sidebar
----@param v boolean? Defaults to true
----@return Step
-function Step:setShowInSidebar(v)
-  self._showInSidebar = (v ~= false)
   return self
 end
 
@@ -195,14 +203,6 @@ function Step:setRevalidateObjects(v)
   return self
 end
 
----Set a maximum to the object distance. If an object is specified and is greater than this range, no overlay will be shown
----@param v integer
----@return Step
-function Step:setMaxObjectDistance(v)
-  self._maxObjectDistance = v
-  return self
-end
-
 ---Set a maximum to the render distance. If an overlay would be rendered at > the specified range, it will be skipped instead.
 ---@param v integer
 ---@return Step
@@ -219,29 +219,11 @@ function Step:setAllowInCutscene(v)
   return self
 end
 
----TODO: are the following useful?
-function Step:setHideMinimapLines(v)
-  self._hideMinimapLines = (v ~= false)
-  return self
-end
-function Step:setForceClickboxHighlight(v)
-  self._forceClickbox = (v ~= false)
-  return self
-end
 function Step:setMustBeActive(v)
   self._mustBeActive = (v ~= false)
   return self
 end
 function Step:addWidgetChoice() return self end
-function Step:addDialogChange() return self end
-
----Set zones to  highlight
----@param ... Zone
----@return Step
-function Step:addHighlightZone(...)
-  self._highlightZones = { ... }
-  return self
-end
 
 ---TODO: is this true?
 ---Add an icon to show wherever the overlay will draw
@@ -282,21 +264,13 @@ function Step:shutDown() end
 function Step:getActiveStep() return self end
 
 ---@param _ Overlay
-function Step:render(_) end
+function Step:_renderContent(_) end
+
+---TODO: shouldn't we move inv HL and dialog HL here?
+---@param overlay Overlay
+function Step:render(overlay) self:_renderContent(overlay) end
 
 ---@return string[]
 function Step:getText() return self.text end
-
--- local function isBuilder(k)
---   return type(k) == "string" and (k:match("^set") or k:match("^add") or k:match("^with") or k:match("^hide") or k:match("^show"))
--- end
--- setmetatable(Step, {
---   __index = function(_, k)
---     if isBuilder(k) then
---       return function(self) return self end
---     end
---     return nil
---   end,
--- })
 
 return Step

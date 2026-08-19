@@ -19,7 +19,7 @@ Composite.__index = Composite
 ---@generic T
 ---@param self T
 ---@param logic LogicType
----@param parts Requirement
+---@param parts Requirement[]
 ---@param latch boolean?
 ---@return T
 function Composite:new(logic, parts, latch)
@@ -95,6 +95,8 @@ function Logic.AND(...) return Composite:new("AND", collect(...)) end
 function Logic.OR(...) return Composite:new("OR", collect(...)) end
 function Logic.NOR(...) return Composite:new("NOR", collect(...)) end
 function Logic.NAND(...) return Composite:new("NAND", collect(...)) end
+
+---@param r Requirement
 function Logic.NOT(r) return Composite:new("NOR", { r }) end
 
 function Logic.ONCEAND(...) return Composite:new("AND", collect(...), true) end

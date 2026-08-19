@@ -32,7 +32,7 @@ local function normalize(v)
   return 33 + (v & INVITE_MASK)
 end
 
-pcall(function() Event.VarTransmit.Unsubscribe("var-Sliske's Endgame") end)
+Event.VarTransmit.Unsubscribe("var-Sliske's Endgame")
 Event.VarTransmit.Subscribe("var-Sliske's Endgame", function(e)
   if e.var.configName ~= MASTER_VAR then return end
   SliskesEndgame._currentVarValue = normalize(e.newValue)

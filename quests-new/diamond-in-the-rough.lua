@@ -1,3 +1,5 @@
+-- Tracked via OZAN_PERM_VARP1 varbit (shift 25, width 7), values 0 -> 120 with mid-stage keys.
+local Combat = require("src/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -21,7 +23,6 @@ local C = CoordGrid.new
 local DiamondInTheRough = QuestHelper:new("Diamond in the Rough", "OZAN2")
 
 function DiamondInTheRough:setupRequirements()
-  -- TODO: add requirements and add them in the array below
   self.gnomonReq = ItemRequirement:new("Sundial Gnomon", id.Obj.OZAN2_GNOMON)
   self.kharidIb = ItemRequirement:new("Kharid-ib", id.Obj.OZAN2_DIAMOND)
 
@@ -29,155 +30,219 @@ function DiamondInTheRough:setupRequirements()
 end
 
 function DiamondInTheRough:setupZones()
-  self.palace = Zone:new(C(0, 51, 49, 39, 13), C(0, 51, 49, 19, 38))
-  self.rooftop = Zone:new(C(2, 51, 49, 18, 8), C(2, 51, 49, 40, 37))
+  self.ropeRoom = Zone:new(C(1, 51, 49, 22, 9), C(1, 51, 49, 32, 20))
+  self.quicksand = Zone:new(C(0, 50, 48, 42, 39), C(0, 50, 48, 50, 47)):showArrow()
+  self.kalphite = Zone:new(C(0, 54, 147, 14, 2), C(0, 55, 147, 35, 62))
+  self.fightArena = Zone:new(C(0, 21, 74, 16, 20), C(0, 21, 74, 46, 44))
   self.shantayPass = Zones.shantayPass
 end
 
 function DiamondInTheRough:setupSteps()
-  local ozan = id.NPC.QUEST_DESERT_FINALE_OZAN
+  local ozan = { id.NPC.OZAN2_OZAN_P2P, id.NPC.OZAN2_OZAN_AL_KHARID_MULTI }
+  local osman = { id.NPC.OZAN2_OSMAN, id.NPC.OZAN1_OSMAN_MULTI }
+  local leela = { id.NPC.OZAN2_LEELA, id.NPC.OZAN2_LEELA_SCABARAS_SUNDIAL_MULTI }
+  local osmanCoord = C(0, 51, 49, 26, 21)
 
-  -- TODO: don't have familiar in init step
-  self.step0 = NpcStep:new(self, "Talk to Osman in Al Kharid palace.", id.NPC.OSMAN)
-  self.step5 = NpcStep:new(self, "Talk to Ozan just outside the palace.", ozan)
-  self.step10 = DetailedStep:new(self, "Watch the cutscene.")
-  self.step12 = DetailedStep:new(self, "Inspect the Het scales to receive the heavy weight.")
-    :addTileMarkers(C(1, 251, 4, 21, 16), C(1, 251, 4, 21, 17), C(1, 251, 4, 20, 16), C(1, 251, 4, 20, 17))
+  local ozanNotFollowing = VarRequirement:new("FOLLOWER_OBJ", id.Obj.OZAN1_OZAN_FOLLOWER_OBJ, "~=", "VarPlayer")
+  local ozanRefollowPalace = NpcStep:new(self, "Talk to Ozan outside the palace to get him to follow you again.", ozan, C(0, 51, 49, 26, 44))
+  local ozanRefollowHet = NpcStep:new(self, "Talk to Ozan by the Het sundial to get him to follow you again.", ozan, C(0, 51, 48, 31, 38))
+  local ozanRefollowApmeken =
+    NpcStep:new(self, "Talk to Ozan by the Apmeken sundial to get him to follow you again.", ozan, C(0, 51, 48, 9, 15))
+
+  ---Sundial puzzle: inspect the loc, then click the named icon in its interface.
+  ---@param locId integer
+  ---@param coord CoordGrid
+  ---@param buttonId integer
+  ---@param icon string
+  ---@return ConditionalStep
+  local function sundial(locId, coord, buttonId, icon)
+    local inspect = LocStep:new(self, "Inspect the sundial.", locId, coord)
+    local click = WidgetStep:new(
+      self,
+      "Click " .. icon .. ".",
+      { id = buttonId, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
+      "static"
+    )
+    return ConditionalStep:new(self, inspect, "Inspect the sundial, then click " .. icon .. ".")
+      :addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), click)
+  end
+
+  self.step0 = NpcStep:new(self, "Talk to Osman in the Al Kharid palace.", osman, osmanCoord)
+  self.step5 = NpcStep:new(self, "Talk to Ozan just outside the palace.", ozan, C(0, 51, 49, 26, 44))
+  self.step10 = NpcStep:new(self, "Watch the cutscene. If you left it, talk to Ozan to re-enter it.", ozan, C(0, 51, 49, 26, 44))
+  self.step12 = LocStep:new(self, "Inspect the Het scales to receive the heavy weight.", id.Loc.OZAN1_HET_STATUE, C(1, 51, 49, 28, 16))
 
   do
-    local climb = DetailedStep:new(self, "Climb the rope.", C(1, 251, 4, 19, 14))
-    local con = ConditionalStep:new(self, climb, "Climb the rope and teleport to the Al Kharid lodestone.")
-
-    local tele = Step:new(self, "Home Teleport to the Al Kharid lodestone. You can also parcour the roofs, but this takes longer.")
-    con:addStep(ZoneRequirement:new(self.rooftop), tele)
+    local climb = LocStep:new(self, "Climb the rope.", id.Loc.OZAN1_ROPE, C(1, 51, 49, 27, 14))
+    local tele = Step:new(self, "Home Teleport to the Al Kharid lodestone. You can also parkour down the rooftops, but this takes longer.")
+    local con = ConditionalStep:new(self, tele, "Climb the rope, then teleport to the Al Kharid lodestone or parkour down.")
+    con:addStep(ZoneRequirement:new(self.ropeRoom), climb)
 
     self.step15 = con
   end
 
   do
-    local goShantay = DetailedStep:new(self, "Head to the Shantay Pass."):addHighlightZone(self.shantayPass)
-    local headThrough = DetailedStep:new(self, "Head through the Shantay Pass. Do not interrupt the cutscene.", C(0, 51, 48, 40, 44))
+    local goShantay = DetailedStep:new(self, "Head to the Shantay Pass south of the palace.", C(0, 51, 48, 38, 44))
+      :addHighlightZones(self.shantayPass)
+    local headThrough = LocStep:new(
+      self,
+      "Head through the Shantay Pass. Do not interrupt the cutscene.",
+      id.Loc.DESERT2012_PERIMETER_WALL_SHANTAY_GATE,
+      C(0, 51, 48, 38, 44)
+    )
 
-    local ifOzanNotFollows = NpcStep:new(self, "Talk to Ozan at the Al Kharid palace to get him to follow you again.", ozan)
+    local cond = ConditionalStep:new(self, goShantay, "Head to the Shantay Pass south of the palace and go through.")
 
-    local cond = ConditionalStep:new(self, goShantay, "Head to to the Shantay pass and go through.")
-
-    cond:addStep(VarRequirement:new("FOLLOWER_OBJ", id.Obj.OZAN1_OZAN_FOLLOWER_OBJ, "~=", "VarPlayer"), ifOzanNotFollows)
+    cond:addStep(ozanNotFollowing, ozanRefollowPalace)
     cond:addStep(ZoneRequirement:new(self.shantayPass), headThrough)
 
     self.step20 = cond
-    self.step25 = cond
   end
 
-  self.step30 = DetailedStep:new(self, "Talk to Ozan just south of Shantay Pass"):addDialogStep("Let's keep going")
+  self.step25 = DetailedStep:new(self, "Watch the cutscene south of the pass.")
+
+  self.step30 = NpcStep:new(self, "Talk to Ozan just south of the Shantay Pass.", ozan, C(0, 51, 48, 41, 44))
+    :addDialogStep("Let's keep going.")
+
+  self.step35 = sundial(id.Loc.OZAN2_SUNDIAL_HET_MULTI, C(0, 51, 48, 31, 36), id.Component.OZAN2_SUNDIAL__BUTTON_04, "the 'x' icon on the outer ring")
 
   do
-    local default = LocStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_HET)
-    local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the 'x' icon on the outer ring.")
+    local default = DetailedStep:new(self, "Head south-west to the Apmeken sundial.", C(0, 51, 48, 10, 15))
+    self.step40 = ConditionalStep:new(self, default, "Head south-west to the Apmeken sundial.")
+      :addStep(ozanNotFollowing, ozanRefollowHet)
+  end
 
-    local clickX = WidgetStep:new(
+  do
+    local inspect = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15))
+      :addDialogStep("Yes")
+    self.step45 = ConditionalStep:new(self, inspect, "Inspect the Apmeken sundial.")
+      :addStep(ozanNotFollowing, ozanRefollowHet)
+  end
+
+  self.step50 = NpcStep:new(self, "Kill the bandits.", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }, C(0, 51, 48, 11, 14))
+
+  do
+    local gnomonCoord = C(0, 51, 48, 11, 14)
+    local default = DetailedStep:new(
       self,
-      "Click the X symbol on the outer ring.",
-      { id = id.Component.OZAN2_SUNDIAL__BUTTON_04, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
-      "static"
-    )
-    cond:addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), clickX)
-
-    self.step35 = cond
-  end
-  self.step40 = DetailedStep:new(self, "Head south-west to the Apmeken sundial.")
-  self.step45 = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN):addDialogStep("Yes")
-  self.step50 = DetailedStep:new(self, "Kill the bandits.")
-  do
-    local default = DetailedStep:new(self, "Pick up the sundial gnomon dropped by the last bandit.")
+      "Pick up the sundial gnomon dropped by the bandits. If you lost it, talk to Ozan and he'll repair the sundial instead.",
+      gnomonCoord
+    ):addRequirements(self.gnomonReq)
     local cond = ConditionalStep:new(self, default, "Pick up the sundial gnomon and repair the sundial.")
-    cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUDNAIL_APMEKEN))
+    cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)))
     self.step55 = cond
   end
 
-  do
-    local default = LocStep:new(self, "Inspect the sundial", id.Loc.OZAN2_SUNDIAL_APMEKEN)
-    local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the eye-like icon, bottom-left on the outer ring.")
-
-    local clickEye = WidgetStep:new(
-      self,
-      "Click the eye-like symbol, bottom-left on the outer ring.",
-      { id = id.Component.OZAN2_SUNDIAL__BUTTON_07, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
-      "static"
-    )
-    cond:addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), clickEye)
-
-    self.step57 = cond
-  end
-
-  self.step60 = DetailedStep:new(self, "Head north-west for a cutscene, north of the fairy ring.")
-    :addDialogStep("Reach for the cactus")
-    :addDialogStep("Grasp for the rock")
-    :addDialogStep("Lasso a nearby")
-    :addDialogStep("Call for help")
-
-  --TODO: add relative coords / locs
-  self.step65 = DetailedStep:new(self, "Keep entering tunnels until Ozan says he's sitting on something uncomfortable.")
+  self.step57 = sundial(
+    id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI,
+    C(0, 51, 48, 10, 15),
+    id.Component.OZAN2_SUNDIAL__BUTTON_07,
+    "the eye-like icon at the bottom-left of the outer ring"
+  )
 
   do
-    local default = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_CRONDIS)
-    local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the sun-like icon, bottom-right on the outer ring.")
-
-    local click = WidgetStep:new(
-      self,
-      "Click the sun-like icon, bottom-right on the outer ring.",
-      { id = id.Component.OZAN2_SUNDIAL__BUTTON_10, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
-      "static"
-    )
-    cond:addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), click)
-
-    self.step67 = cond
+    local default = DetailedStep:new(self, "Head north-west to the quicksand north of the fairy ring for a cutscene.")
+      :addHighlightZones(self.quicksand)
+      :addDialogStep("Reach for the cactus")
+      :addDialogStep("Grasp for the rock")
+      :addDialogStep("Lasso a nearby")
+      :addDialogStep("Call for help")
+      :addDialogStep("Do nothing")
+    self.step60 = ConditionalStep:new(self, default, "Head north-west to the quicksand north of the fairy ring for a cutscene.")
+      :addStep(ozanNotFollowing, ozanRefollowApmeken)
   end
 
-  --TODO: add relative coords
-  self.step70 = DetailedStep:new(self, "Enter the tunnel the sun beam points to and walk through til the end.")
-  self.step72 = DetailedStep:new(self, "Continue the conversation.")
+  local sinkThrough = LocStep:new(self, "Sink through the quicksand.", id.Loc.OZAN2_QUICKSAND_ENTRANCE_MULTI, C(0, 50, 48, 45, 42))
+
+  ---Steps in the kalphite tunnels route back in via the quicksand when left.
+  ---@param step Step
+  ---@return ConditionalStep
+  local function inKalphite(step)
+    return ConditionalStep:new(self, sinkThrough, step:getText()[1]):addStep(ZoneRequirement:new(self.kalphite), step)
+  end
+
+  self.step65 = inKalphite(LocStep:new(
+    self,
+    "Finish talking to Ozan, then keep entering tunnels until he says he's sitting on something uncomfortable, and talk to him again.",
+    id.Loc.KALPHITE_DNG_IMP_WALL_TUNNEL_3X3_VAR1,
+    C(0, 55, 147, 22, 50)
+  ))
+
+  self.step67 = inKalphite(sundial(
+    id.Loc.OZAN2_SUNDIAL_CRONDIS_MULTI,
+    C(0, 55, 147, 22, 44),
+    id.Component.OZAN2_SUNDIAL__BUTTON_10,
+    "the sun-like icon at the bottom-right of the outer ring"
+  ))
+
+  self.step70 = inKalphite(LocStep:new(
+    self,
+    "Enter the south-west tunnel and follow it to the end, then enter the tunnel there.",
+    id.Loc.OZAN2_KALPHITE_TUNNEL_EXIT_WEST,
+    C(0, 54, 147, 35, 15)
+  ):addTileMarkers(C(0, 55, 147, 16, 43)))
+
+  self.step72 = inKalphite(DetailedStep:new(self, "Finish the conversation with Ozan."))
 
   --TODO: add bronze scim location in case user does not have slash weap
-  self.step75 = NpcStep:new(self, "Slice open any 3 kalphites.", id.NPC.OZAN2_DUNG_KALPHITE_TWINKLING)
-  local slice = NpcStep:new(self, "Slice open the twinkling kalphites.", id.NPC.OZAN2_DUNG_KALPHITE_TWINKLING_QUEST)
+  self.step75 = inKalphite(NpcStep:new(self, "Slice open any 3 kalphites.", id.NPC.OZAN2_DUNG_KALPHITE))
+
+  local slice = inKalphite(NpcStep:new(self, "Slice open the twinkling kalphites.", id.NPC.OZAN2_DUNG_KALPHITE_TWINKLING_QUEST))
   self.step76 = slice
   self.step77 = slice
   self.step78 = slice
+
+  self.step79 = inKalphite(
+    DetailedStep:new(self, "Slice open the final twinkling kalphite and pick up the Kharid-ib it drops.", C(0, 54, 147, 34, 42))
+      :addRequirements(self.kharidIb)
+  )
+
+  self.step80 = inKalphite(
+    LocStep:new(self, "Climb up the rope after the cutscene.", id.Loc.OZAN2_KALPHITE_NURSERY_ROPE_MULTI, C(0, 54, 147, 34, 42))
+  )
+
+  local leelaCoord = C(0, 50, 48, 21, 43)
+  self.step85 = NpcStep:new(self, "Talk with Leela or Ozan.", leela, leelaCoord)
+  self.step90 = NpcStep:new(self, "Continue the conversation until Leela fixes the sundial.", leela, leelaCoord)
+
+  self.step92 = sundial(
+    id.Loc.OZAN2_SUNDIAL_SCABARAS_MULTI,
+    C(0, 50, 48, 22, 43),
+    id.Component.OZAN2_SUNDIAL__BUTTON_13,
+    "the pi-like icon on the right of the outer ring"
+  )
+
+  self.step95 = NpcStep:new(
+    self,
+    "Head south-west and talk to Lady Keli.",
+    { id.NPC.OZAN2_LADY_KELI, id.NPC.OZAN2_LADY_KELI_MULTI },
+    C(0, 50, 48, 7, 9)
+  ):addDialogStep("Yes")
+
   do
-    local cond = ConditionalStep:new(self, slice:copy(), "Slice open the final twinkling kalphite and pick up the Kharid-ib it drops.")
-
-    -- TODO: add item on tile req or similar
-    cond:addStep(self.kharidIb, DetailedStep:new(self, "Pick up the Kharid-ib."))
-    self.step79 = cond
-  end
-
-  self.step80 = LocStep:new(self, "Climb up the rope after the cutscene.", id.Loc.KALPHITE_DNG_IMP_EXIT)
-  self.step85 = NpcStep:new(self, "Talk with Leela or Ozan", id.NPC.OZAN2_LEELA_SCABARAS_SUNDIAL_MULTI)
-  self.step90 = DetailedStep:new(self, "Continue the conversation until Leela fixes the sundial.")
-
-  do
-    local default = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_SCABARAS)
-    local cond = ConditionalStep:new(self, default, "Inspect the sundial and click the pi-like icon, right on the outer ring.")
-
-    local click = WidgetStep:new(
+    local fight = NpcStep:new(
       self,
-      "Click the pi-like icon, right on the outer ring.",
-      { id = id.Component.OZAN2_SUNDIAL__BUTTON_13, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
-      "static"
+      "Defeat Apep and Heru. Move away when Apep spins up his Whirling Dervish attack or you'll be stunned; damage against them is capped at 50 per hit.",
+      { id.NPC.OZAN2_APEP_COMBAT, id.NPC.OZAN2_HERU_SPECIAL }
     )
-    cond:addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), click)
-
-    self.step92 = cond
+    self.step100 = ConditionalStep:new(
+      self,
+      DetailedStep:new(self, "Return to the stone head south-west of the Shantay Pass to defeat Apep and Heru.", C(0, 50, 48, 5, 8)),
+      "Defeat Apep and Heru at the stone head south-west of the Shantay Pass."
+    ):addStep(ZoneRequirement:new(self.fightArena), fight)
   end
 
-  self.step95 = DetailedStep:new(self, "Head south-west and talk to Lady Keli."):addDialogStep("Yes")
-  self.step100 = NpcStep:new(self, "Kill Apep and Heru.", { id.NPC.OZAN2_APEP_COMBAT, id.NPC.OZAN2_HERU_COMBAT })
-  self.step105 = NpcStep:new(self, "Talk to Prince Ali Mirza.", id.NPC.OZAN2_PRINCE_HELD_BY_APEP)
-  local continue = DetailedStep:new(self, "Continue the dialogue with Osman and Leela and watch the cutscene.")
+  self.step105 = NpcStep:new(
+    self,
+    "Talk to Prince Ali Mirza.",
+    { id.NPC.OZAN1_PRINCE_KNEELING, id.NPC.OZAN2_PRINCE_ALI_KIDNAP },
+    C(0, 50, 48, 5, 11)
+  )
+
+  local continue = NpcStep:new(self, "Talk to Osman and Leela in the Al Kharid Palace and watch the cutscene.", osman, osmanCoord)
   self.step110 = continue
   self.step112 = continue
-  self.step115 = DetailedStep:new(self, "Continue the dialogue with Osman to finish the quest.")
+  self.step115 = NpcStep:new(self, "Continue the dialogue with Osman to finish the quest.", osman, osmanCoord)
 end
 
 function DiamondInTheRough:loadSteps()
@@ -227,7 +292,7 @@ function DiamondInTheRough:getSections()
     Section:new("Stealing the diamond yet again", { self.step0, self.step5, self.step10, self.step12, self.step15 }),
     Section:new(
       "Following the sundials",
-      { self.step20, self.step30, self.step35, self.step40, self.step45, self.step50, self.step55, self.step57, self.step60 }
+      { self.step20, self.step25, self.step30, self.step35, self.step40, self.step45, self.step50, self.step55, self.step57, self.step60 }
     ),
     Section:new("The Kalphite Nursery", {
       self.step65,
@@ -243,6 +308,15 @@ function DiamondInTheRough:getSections()
       self.step92,
     }),
     Section:new("Encountering Lady Keli", { self.step95, self.step100, self.step105, self.step110, self.step115 }),
+  }
+end
+
+---@return CombatEncounter[]
+function DiamondInTheRough:getCombatRequirements()
+  return {
+    Combat.encounter("Bandits", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }),
+    Combat.encounter("Apep", id.NPC.OZAN2_APEP_COMBAT),
+    Combat.encounter("Heru", id.NPC.OZAN2_HERU_SPECIAL),
   }
 end
 

@@ -219,10 +219,6 @@ function QuestSpec:_cond(c)
     local n, r = c.near, (c.near[4] or 1)
     return ZoneReq:new(Coords.Zone:new(wp(n[1] - r, n[2] - r, n[3] or 0), wp(n[1] + r, n[2] + r, n[3] or 0)))
   end
-  if c.dialog ~= nil then
-    if type(c.dialog) == "table" then return self:track(ChatReq:Dialog(c.dialog)) end
-    return self:track(ChatReq:Dialog(tostring(c.dialog)))
-  end
   -- `{ widgettext = { ids }, text = { "..." } }`, component has to be showing one of the strings
   if c.widgettext ~= nil then
     local ids = c.widgettext
@@ -279,7 +275,7 @@ function QuestSpec:_leaf(node)
   end
   if icon then step:addIcon(icon) end
   for _, m in ipairs(markers) do
-    pcall(function() step:addTileMarker(m) end)
+    pcall(function() step:addTileMarkers(m) end)
   end
   for _, d in ipairs(node.dialog or {}) do
     pcall(function() step:addDialogStep(d) end)
@@ -292,7 +288,7 @@ function QuestSpec:_leaf(node)
     if ss then pcall(function() step:addSubSteps(ss) end) end
   end
   for _, it in ipairs(node.requires or {}) do
-    step:addRequirement(itemReqOf(it))
+    step:addRequirements(itemReqOf(it))
   end
   for _, it in ipairs(node.recommended or {}) do
     pcall(function() step:addRecommended(itemReqOf(it)) end)

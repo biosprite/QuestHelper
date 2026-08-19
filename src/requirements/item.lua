@@ -53,7 +53,7 @@ function ItemRequirement.setGroundProvider(fn) groundProvider = fn end
 ---@generic T
 ---@param self T
 ---@param name string
----@param ids integer|integer[]
+---@param ids integer|integer[]|nil
 ---@param quantity integer?
 ---@return T
 function ItemRequirement:new(name, ids, quantity)
@@ -158,8 +158,12 @@ function ItemRequirement:copy()
     c[k] = v
   end
   c.ids = {}
-  for i, id in ipairs(self.ids) do
+  for i, id in ipairs(self.ids or {}) do
     c.ids[i] = id
+  end
+  c.tiles = {}
+  for i, tile in ipairs(self.tiles or {}) do
+    c.tiles[i] = tile
   end
   return c
 end
@@ -190,11 +194,9 @@ end
 ---@param n integer
 ---@return ItemRequirement
 function ItemRequirement:quantity(n)
-  local copy = ItemRequirement:new(self.text, self.ids, n)
-  copy.notConsumed = self.notConsumed
-  copy.equippedOnly = self.equippedOnly
-  copy.tooltip = self.tooltip
-  copy.conditionToHide = self.conditionToHide
+  local copy = self:copy()
+  copy.qty = n
+
   return copy
 end
 

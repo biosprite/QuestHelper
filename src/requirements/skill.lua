@@ -31,6 +31,8 @@ function SkillRequirement:check()
   return current ~= nil and current >= self.level
 end
 
+function SkillRequirement:indeterminate() return not Player.IsAvailable() end
+
 ---@enum SKILLS
 local SKILLS = {
   "Attack",

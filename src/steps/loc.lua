@@ -1,5 +1,6 @@
 -- LocStep: highlight a scenery object to interact with.
 local DetailedStep = require("src/steps/detailed")
+local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep
 ---@field locIdMap integer[]
@@ -41,7 +42,6 @@ function LocStep:setMaxDistance(d) self._maxDistance = d end
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
 
-  --TODO: atm only can take 1 loc
   return LocList.Filter({
     range = self._maxDistance,
     coordGrid = Player.GetEntity().coordGrid,
@@ -60,21 +60,57 @@ function LocStep:minimapTarget()
   return self:resolvedCoord()
 end
 
+---@param l LocEntity
+local function locKey(l)
+  -- using string.format instead of formatStr for the float options etc
+  return string.format("%d:%.0f:%.0f:%.0f:%d", l.configID, l.position.x, l.position.y, l.position.z, l.coordGrid.level)
+end
+
 ---@param overlay Overlay
-function LocStep:render(overlay)
+---@protected
+function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
-
   for _, l in ipairs(locs) do
-    local p = CoordFine.new(l.coordGrid.level, l.position.x - 1, l.position.y - 1, l.position.z - 1)
-    p.position = p.position - Vector3.new(l.aabb.width / 2, 0, l.aabb.length / 2)
-    overlay:markBox(p, l.aabb.width + 2, l.aabb.height + 2, l.aabb.length + 2)
-  end
+    if not l.isValid then goto continue end
+    local key = locKey(l) -- unfortunately LocEntities don't have a uid
+    local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
 
-  if #locs == 0 then
-    local coord = self:resolvedCoord()
-    if coord then overlay:markTarget(coord) end
+    if l.aabb then
+      self._entityMarked = true
+
+      local p = CoordFine.new(l.coordGrid.level, l.position.x - 1, l.position.y - 1, l.position.z - 1)
+      p.position = p.position - Vector3.new(l.aabb.width / 2, 0, l.aabb.length / 2)
+      local w, h, d = l.aabb.width + 2, l.aabb.height + 2, l.aabb.length + 2
+
+      self._boxInstances:update(key, "constant", Shapes.buildBox(w, h, d), p, col)
+    else
+      local p = CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)
+      local tileW, tileH = math.ceil(l.width / Shapes.TILE_SIZE), math.ceil(l.length / Shapes.TILE_SIZE)
+
+      self._zoneEntities:update(
+        key .. ":b",
+        Shapes.buildTileEntityBorder(tileW, tileH),
+        p,
+        col,
+        { drawDistFar = self._maxRenderDistance, lineWidth = 2 }
+      )
+      self._zoneEntities:update(
+        key .. ":f",
+        Shapes.buildTileEntityShape(tileW, tileH),
+        p,
+        0x00000060,
+        { drawDistFar = self._maxRenderDistance }
+      )
+    end
+    ::continue::
   end
-  self:renderExtras(overlay)
+end
+
+---@param overlay Overlay
+---@protected
+function LocStep:_renderContent(overlay)
+  DetailedStep._renderContent(self, overlay)
+  self:_renderLocs(overlay)
 end
 
 return LocStep

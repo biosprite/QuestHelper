@@ -1,4 +1,5 @@
 -- Tracked via ASH1_MAIN (varbit in ASH1_MAIN1, mask 0x7F), values 0 -> 100 in 5s.
+local Combat = require("src/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -12,7 +13,6 @@ local Reward = require("src/rewards")
 local Section = require("src/section")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
-local Combat = require("src/combat")
 local Zone = Coords.Zone
 
 local C = CoordGrid.new
@@ -20,9 +20,7 @@ local C = CoordGrid.new
 ---@class AShadowOverAshdale : QuestHelper
 local AShadowOverAshdale = QuestHelper:new("A Shadow over Ashdale", "ASH1")
 
-function AShadowOverAshdale:setupRequirements()
-  self.itemReqs = {}
-end
+function AShadowOverAshdale:setupRequirements() self.itemReqs = {} end
 
 function AShadowOverAshdale:setupZones()
   self.islandFirst = Zone:new(C(2, 55, 104, 47, 55), C(2, 57, 106, 10, 0))
@@ -40,12 +38,7 @@ function AShadowOverAshdale:setupSteps()
   self.stepStart = NpcStep:new(self, "Talk to Gudrik, east of Gerrant's Fishy Business in Port Sarim.", gudrik, gudrikCoord)
     :addDialogStep("Ask about A Shadow over Ashdale.")
 
-  self.stepTravel = NpcStep:new(
-    self,
-    "Bring combat equipment and food, then ask Gudrik to take you to Ashdale.",
-    gudrik,
-    gudrikCoord
-  )
+  self.stepTravel = NpcStep:new(self, "Bring combat equipment and food, then ask Gudrik to take you to Ashdale.", gudrik, gudrikCoord)
     :addDialogStep("Can you take me to the island of Ashdale?")
     :addDialogStep("Ashdale by night")
 
@@ -85,71 +78,98 @@ function AShadowOverAshdale:setupSteps()
     :addStep(ZoneRequirement:new(self.sewer), self.stepSewer)
     :addStep(ZoneRequirement:new(self.islandFirst), self.stepToDrain)
 
-  self.condToDrain = ConditionalStep:new(self, self.condRoute, "Head north through the village; after Lucy's scene, enter the storm drain behind her house.")
-    :addStep(ZoneRequirement:new(self.islandFirst), self.stepToDrain)
-  self.condSewer = ConditionalStep:new(self, self.condRoute, "Go through the sewer, killing or running past the crassians, and climb the ladder at the end.")
-    :addStep(ZoneRequirement:new(self.sewer), self.stepSewer)
-  self.condToHouse = ConditionalStep:new(self, self.condRoute, "Run west then south through the gate, enter the house and inspect the bust by the fireplace.")
-    :addStep(ZoneRequirement:new(self.house), self.stepBust)
+  self.condToDrain =
+    ConditionalStep:new(self, self.condRoute, "Head north through the village; after Lucy's scene, enter the storm drain behind her house.")
+      :addStep(ZoneRequirement:new(self.islandFirst), self.stepToDrain)
+  self.condSewer =
+    ConditionalStep
+      :new(self, self.condRoute, "Go through the sewer, killing or running past the crassians, and climb the ladder at the end.")
+      :addStep(ZoneRequirement:new(self.sewer), self.stepSewer)
+  self.condToHouse =
+    ConditionalStep
+      :new(self, self.condRoute, "Run west then south through the gate, enter the house and inspect the bust by the fireplace.")
+      :addStep(ZoneRequirement:new(self.house), self.stepBust)
   self.condStairs = ConditionalStep:new(self, self.condRoute, "Climb down the staircase revealed in the house.")
     :addStep(ZoneRequirement:new(self.house), self.stepStairs)
 
   do
-    local function waterAt(coord)
-      return LocRequirement:new(nil, id.Loc.ASH1_WATERPUZZLE_TANK_FULL):addCoords(coord):addRange(30)
-    end
+    local function waterAt(coord) return LocRequirement:new(nil, id.Loc.ASH1_WATERPUZZLE_TANK_FULL):addCoords(coord):addRange(30) end
 
     self.condValves = ConditionalStep:new(
       self,
       DetailedStep:new(self, "Turn the valve on the filled barrel, following the water around the room."),
       "Work the valves to move the water along."
     )
-      :addStep(ItemRequirement:new("Pitch", id.Obj.ASH1_PIPE), LocStep:new(
-        self,
-        "Repair the leaking pipe with the pitch.",
-        { id.Loc.ASH1_WATERPUZZLE_PIPE_DAMAGED, id.Loc.ASH1_WATERPUZZLE_PIPE_LEAKING },
-        C(0, 60, 105, 50, 34)
-      ):addIcon(id.Obj.ASH1_PIPE))
-      :addStep(ItemRequirement:new("Valve wheel", 31252), LocStep:new(
-        self,
-        "Use the valve wheel on the socket of the dry central barrel.",
-        id.Loc.ASH1_WATERPUZZLE_VALVE3_SOCKET,
-        C(0, 60, 105, 45, 35)
-      ):addIcon(31252))
+      :addStep(
+        ItemRequirement:new("Pitch", id.Obj.ASH1_PIPE),
+        LocStep:new(
+          self,
+          "Repair the leaking pipe with the pitch.",
+          { id.Loc.ASH1_WATERPUZZLE_PIPE_DAMAGED, id.Loc.ASH1_WATERPUZZLE_PIPE_LEAKING },
+          C(0, 60, 105, 50, 34)
+        ):addIcon(id.Obj.ASH1_PIPE)
+      )
+      :addStep(
+        ItemRequirement:new("Valve wheel", 31252),
+        LocStep:new(
+          self,
+          "Use the valve wheel on the socket of the dry central barrel.",
+          id.Loc.ASH1_WATERPUZZLE_VALVE3_SOCKET,
+          C(0, 60, 105, 45, 35)
+        ):addIcon(31252)
+      )
       :addStep(
         ItemRequirement:new("Valve wheels", { id.Obj.ASH1_WHEEL_OUTER, id.Obj.ASH1_WHEEL_INNER }, 2),
         DetailedStep:new(self, "Combine the valve inner wheel with the valve outer wheel.")
-          :addRequirement(ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER):setHighlightInInventory())
-          :addRequirement(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER):setHighlightInInventory())
+          :addRequirements(ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER):setHighlightInInventory())
+          :addRequirements(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER):setHighlightInInventory())
       )
       :addStep(
         ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER),
         DetailedStep:new(self, "Pick up the valve inner wheel.", C(0, 60, 105, 52, 32))
-          :addRequirement(ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER))
+          :addRequirements(ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER))
       )
       :addStep(
         ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER),
         DetailedStep:new(self, "Pick up the valve outer wheel.", C(0, 60, 105, 52, 41))
-          :addRequirement(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
+          :addRequirements(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
       )
       :addStep(
         VarRequirement:new("ASH1_PIPE_REPAIRED", 0, "==", "VarPlayer"),
         DetailedStep:new(self, "Pick up the tin of pitch.", C(0, 60, 105, 52, 25))
-          :addRequirement(ItemRequirement:new("Pitch", id.Obj.ASH1_PIPE))
+          :addRequirements(ItemRequirement:new("Pitch", id.Obj.ASH1_PIPE))
       )
       :addStep(
         VarRequirement:new("ASH1_VALVE3_REPAIRED", 0, "==", "VarPlayer"),
         DetailedStep:new(self, "Pick up the valve outer wheel.", C(0, 60, 105, 52, 41))
-          :addRequirement(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
+          :addRequirements(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
       )
-      :addStep(waterAt(C(0, 60, 105, 47, 38)), LocStep:new(self, "Turn the first valve.", id.Loc.ASH1_WATERPUZZLE_VALVE1, C(0, 60, 105, 47, 39)))
-      :addStep(waterAt(C(0, 60, 105, 43, 38)), LocStep:new(self, "Turn the second valve.", id.Loc.ASH1_WATERPUZZLE_VALVE2, C(0, 60, 105, 42, 38)))
-      :addStep(waterAt(C(0, 60, 105, 45, 36)), LocStep:new(self, "Turn the third valve.", id.Loc.ASH1_WATERPUZZLE_VALVE3, C(0, 60, 105, 45, 35)))
-      :addStep(waterAt(C(0, 60, 105, 43, 34)), LocStep:new(self, "Turn the fourth valve.", id.Loc.ASH1_WATERPUZZLE_VALVE4, C(0, 60, 105, 42, 34)))
-      :addStep(waterAt(C(0, 60, 105, 47, 34)), LocStep:new(self, "Turn the fifth valve.", id.Loc.ASH1_WATERPUZZLE_VALVE5, C(0, 60, 105, 47, 33)))
+      :addStep(
+        waterAt(C(0, 60, 105, 47, 38)),
+        LocStep:new(self, "Turn the first valve.", id.Loc.ASH1_WATERPUZZLE_VALVE1, C(0, 60, 105, 47, 39))
+      )
+      :addStep(
+        waterAt(C(0, 60, 105, 43, 38)),
+        LocStep:new(self, "Turn the second valve.", id.Loc.ASH1_WATERPUZZLE_VALVE2, C(0, 60, 105, 42, 38))
+      )
+      :addStep(
+        waterAt(C(0, 60, 105, 45, 36)),
+        LocStep:new(self, "Turn the third valve.", id.Loc.ASH1_WATERPUZZLE_VALVE3, C(0, 60, 105, 45, 35))
+      )
+      :addStep(
+        waterAt(C(0, 60, 105, 43, 34)),
+        LocStep:new(self, "Turn the fourth valve.", id.Loc.ASH1_WATERPUZZLE_VALVE4, C(0, 60, 105, 42, 34))
+      )
+      :addStep(
+        waterAt(C(0, 60, 105, 47, 34)),
+        LocStep:new(self, "Turn the fifth valve.", id.Loc.ASH1_WATERPUZZLE_VALVE5, C(0, 60, 105, 47, 33))
+      )
 
-    self.stepPuzzle = ConditionalStep:new(self, self.condRoute, "Pick up the valve wheels and pitch, repair the pipe and socket, then turn the valves to move the water along and open the door.")
-      :addStep(ZoneRequirement:new(self.dungeon), self.condValves)
+    self.stepPuzzle = ConditionalStep:new(
+      self,
+      self.condRoute,
+      "Pick up the valve wheels and pitch, repair the pipe and socket, then turn the valves to move the water along and open the door."
+    ):addStep(ZoneRequirement:new(self.dungeon), self.condValves)
   end
 
   self.stepThroughDoor = DetailedStep:new(self, "Go through the opened door.", C(0, 60, 105, 55, 36))
@@ -168,18 +188,34 @@ function AShadowOverAshdale:setupSteps()
     :addSafeTiles(C(0, 61, 105, 54, 45), C(0, 61, 105, 54, 55))
   self.stepLever4 = LocStep:new(self, leverText .. " Wait on the marked safe tile.", id.Loc.ASH1_CAVE4_LEVER_OFF, C(0, 61, 106, 30, 24))
     :addSafeTiles(C(0, 61, 106, 30, 24), C(0, 61, 106, 23, 33))
-  self.condLever1 = ConditionalStep:new(self, self.condRoute, "Trap the first crassian warrior: wait for it to look away, then pull the lever. Being spotted resets the attempt.")
-    :addStep(ZoneRequirement:new(self.dungeon), self.stepLever1)
-  self.condLever2 = ConditionalStep:new(self, self.condRoute, "Trap the second crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
-    :addStep(ZoneRequirement:new(self.dungeon), self.stepLever2)
-  self.condLever3 = ConditionalStep:new(self, self.condRoute, "Trap the third crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
-    :addStep(ZoneRequirement:new(self.dungeon), self.stepLever3)
-  self.condLever4 = ConditionalStep:new(self, self.condRoute, "Trap the fourth crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
-    :addStep(ZoneRequirement:new(self.dungeon), self.stepLever4)
+  self.condLever1 = ConditionalStep:new(
+    self,
+    self.condRoute,
+    "Trap the first crassian warrior: wait for it to look away, then pull the lever. Being spotted resets the attempt."
+  ):addStep(ZoneRequirement:new(self.dungeon), self.stepLever1)
+  self.condLever2 =
+    ConditionalStep
+      :new(self, self.condRoute, "Trap the second crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
+      :addStep(ZoneRequirement:new(self.dungeon), self.stepLever2)
+  self.condLever3 =
+    ConditionalStep
+      :new(self, self.condRoute, "Trap the third crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
+      :addStep(ZoneRequirement:new(self.dungeon), self.stepLever3)
+  self.condLever4 =
+    ConditionalStep
+      :new(self, self.condRoute, "Trap the fourth crassian warrior: wait on the safe tile until it looks away, then pull the lever.")
+      :addStep(ZoneRequirement:new(self.dungeon), self.stepLever4)
 
-  self.stepBoardShip = DetailedStep:new(self, "Run west past the scouts - you don't need to fight them - and board the ship at the west end of the cavern, ready for a fight.", C(0, 60, 106, 33, 33))
-  self.condShip = ConditionalStep:new(self, self.condRoute, "Run west past the scouts - you don't need to fight them - and board the ship at the west end of the cavern, ready for a fight.")
-    :addStep(ZoneRequirement:new(self.dungeon), self.stepBoardShip)
+  self.stepBoardShip = DetailedStep:new(
+    self,
+    "Run west past the scouts - you don't need to fight them - and board the ship at the west end of the cavern, ready for a fight.",
+    C(0, 60, 106, 33, 33)
+  )
+  self.condShip = ConditionalStep:new(
+    self,
+    self.condRoute,
+    "Run west past the scouts - you don't need to fight them - and board the ship at the west end of the cavern, ready for a fight."
+  ):addStep(ZoneRequirement:new(self.dungeon), self.stepBoardShip)
 
   self.stepBoss = NpcStep:new(
     self,
@@ -193,7 +229,8 @@ function AShadowOverAshdale:setupSteps()
     }
   )
 
-  self.condBoss = ConditionalStep:new(self, self.condRoute, "Kill the four tentacles, then Agoroth himself. Keep moving to avoid the water jets.")
+  self.condBoss = ConditionalStep
+    :new(self, self.condRoute, "Kill the four tentacles, then Agoroth himself. Keep moving to avoid the water jets.")
     :addStep(ZoneRequirement:new(self.dungeon), self.stepBoss)
 
   self.stepReward = NpcStep:new(
@@ -201,14 +238,14 @@ function AShadowOverAshdale:setupSteps()
     "Continue the dialogue after the fight, then talk to Lucy and choose Yes to sail home.",
     id.NPC.ASH1_LUCY,
     C(2, 39, 42, 6, 17)
-  )
-    :addDialogStep("Yes.")
+  ):addDialogStep("Yes.")
 
   self.stepRewardGudrik = NpcStep:new(self, "Talk to Gudrik in Port Sarim for your reward.", gudrik, gudrikCoord)
     :addDialogStep("Ask about A Shadow over Ashdale.")
     :addDialogStep("Is there a reward?")
 
-  self.condReward = ConditionalStep:new(self, self.stepRewardGudrik, "Sail home with Lucy, then talk to Gudrik in Port Sarim for your reward.")
+  self.condReward = ConditionalStep
+    :new(self, self.stepRewardGudrik, "Sail home with Lucy, then talk to Gudrik in Port Sarim for your reward.")
     :addStep(NpcRequirement:new("Lucy is nearby", { id.NPC.ASH1_LUCY }), self.stepReward)
 end
 
@@ -241,7 +278,12 @@ end
 function AShadowOverAshdale:getCombatRequirements()
   return {
     Combat.encounter("Crassian scouts", id.NPC.ASH1_SCOUT),
-    Combat.encounter("Tentacles", { id.NPC.ASH1_BOSS_TENTACLE_LEFT_A, id.NPC.ASH1_BOSS_TENTACLE_LEFT_B, id.NPC.ASH1_BOSS_TENTACLE_RIGHT_A, id.NPC.ASH1_BOSS_TENTACLE_RIGHT_B }),
+    Combat.encounter("Tentacles", {
+      id.NPC.ASH1_BOSS_TENTACLE_LEFT_A,
+      id.NPC.ASH1_BOSS_TENTACLE_LEFT_B,
+      id.NPC.ASH1_BOSS_TENTACLE_RIGHT_A,
+      id.NPC.ASH1_BOSS_TENTACLE_RIGHT_B,
+    }),
     Combat.encounter("Agoroth", id.NPC.ASH1_BOSS_FINAL),
   }
 end

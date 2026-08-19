@@ -57,8 +57,8 @@ end
 function BuyersAndCellars:setupZones()
   self.thievesGuild = Coords.Zone:new(CoordGrid.new(0, 72, 92, 51, 2), CoordGrid.new(0, 72, 92, 62, 18))
   self.robinLumbrige = CoordGrid.new(0, 50, 50, 12, 8)
-  self.southLumbridgeCastle = Coords.Zone:new(CoordGrid.new(0, 50, 50, 1, 2), CoordGrid.new(0, 50, 50, 25, 14))
-  self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 10, 15), CoordGrid.new(0, 50, 49, 3, 11))
+  self.southLumbridgeCastle = Coords.Zone:new(CoordGrid.new(0, 50, 50, 1, 2), CoordGrid.new(0, 50, 50, 26, 20))
+  self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 11, 16), CoordGrid.new(0, 50, 49, 3, 11))
 
   self.thievesEntrance = CoordGrid.new(0, 50, 51, 23, 4)
   self.thievesExit = CoordGrid.new(0, 72, 92, 56, 2)
@@ -111,19 +111,19 @@ function BuyersAndCellars:setupSteps()
     local gtrCond = ConditionalStep:new(self, gtrDefault, "Go to Chief Thief Robin, south of the Lumbridge castle")
 
     gtrCond:addStep(
-      NPCRequirement:new("Chief Thief Robin", robin, self.robinLumbrige),
-      NpcStep:new(self, "Talk to Chief Thief Robin.", robin, self.robinLumbrige):addDialogStep("Go ahead")
+      Logic.AND(NPCRequirement:new("Chief Thief Robin", robin), ZoneRequirement:new(self.southLumbridgeCastle)),
+      NpcStep:new(self, "Talk to Chief Thief Robin.", robin):addDialogStep("Go ahead")
     )
 
     gtrCond:addStep(
       ZoneRequirement:new(self.thievesGuild, true),
-      DetailedStep:new(self, "Head south of the Lumbridge castle, within the walls."):addHighlightZone(self.southLumbridgeCastle)
+      NpcStep:new(self, "Head south of the Lumbridge castle, within the walls.", robin):addHighlightZones(self.southLumbridgeCastle)
     )
     self.goToRobin = gtrCond
 
     cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 7, "<="), self.goToRobin)
 
-    local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp.", CoordGrid.new(0, 50, 49, 7, 16))
+    local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp."):addHighlightZones(self.urhneyHouse)
     local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
 
     urhneyCond:addStep(

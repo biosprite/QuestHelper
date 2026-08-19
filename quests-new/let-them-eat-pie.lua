@@ -83,7 +83,7 @@ function LetThemEatPie:setupSteps()
     self.getPieShell = getPieShell
 
     -- bottom but no flour available
-    local climbStairs = DetailedStep:new(self, "Climb the stairs."):addTileMarker(CoordGrid.new(0, 45, 53, 10, 35))
+    local climbStairs = DetailedStep:new(self, "Climb the stairs."):addTileMarkers(CoordGrid.new(0, 45, 53, 10, 35))
     cond:addStep(
       Logic.AND(
         self.millBottomReq,

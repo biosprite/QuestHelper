@@ -6,7 +6,7 @@ local UI = require("src/ui/main")
 ---@class QuestHelper: Helper
 ---@field eventRequirements Requirement[]
 ---@field questConfigName string?
----@field questConfig QuestType?
+---@field questConfig QuestTypeConfig?
 ---@field masterQuestVar MasterQuestVarPlayer?
 ---
 ---@field private _currentVarValue integer? The master var value, changed upon Event.VarTransmit
@@ -131,9 +131,7 @@ function QuestHelper:getQuestRequirements()
   if not self.questConfig then return {} end
 
   local names = {}
-  for _, q in
-    ipairs(self.questConfig.preReqQuests --[[@as QuestType[] ]])
-  do
+  for _, q in ipairs(self.questConfig.preReqQuests) do
     names[#names + 1] = QuestRequirement:new(q.configName, q.name)
   end
 

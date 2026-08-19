@@ -30,6 +30,7 @@ end
 ---@field maxX integer
 ---@field maxZ integer
 ---@field level integer
+---@field drawArrow boolean Whether to draw an arrow pointing to the zone when far away
 local Zone = {}
 Zone.__index = Zone
 
@@ -56,13 +57,34 @@ function Zone:new(corner1, corner2)
   z.minZ = math.min(corner1.z, corner2.z)
   z.maxZ = math.max(corner1.z, corner2.z)
   z.level = corner1.level
+  z.drawArrow = false
   return z
+end
+
+---Enables the drawing of the arrow pointing towards the zone when far away
+---@param v boolean?
+---@return Zone
+function Zone:showArrow(v)
+  self.drawArrow = v ~= false
+  return self
 end
 
 function Zone:contains(coord)
   if coord == nil then return false end
   return coord.level == self.level and coord.x >= self.minX and coord.x <= self.maxX and coord.z >= self.minZ and coord.z <= self.maxZ
 end
+
+---Centre tile of the zone, in authored (source) space.
+---@return CoordGrid
+function Zone:centre()
+  local cx = math.floor((self.minX + self.maxX) / 2)
+  local cz = math.floor((self.minZ + self.maxZ) / 2)
+  return Coords.worldPoint(cx, cz, self.level)
+end
+
+function Zone:SW() return Coords.worldPoint(self.minX, self.minZ, self.level) end
+
+function Zone:dimensions() return self.maxX - self.minX + 1, self.maxZ - self.minZ + 1 end
 
 ---Closest tile inside the zone to the given coord (on the zone's level).
 ---@param coord CoordGrid
@@ -111,7 +133,6 @@ local cache, cacheEpoch = {}, -1
 ---@return CoordGrid[]
 function Coords.resolveAll(c)
   if c == nil then return {} end
-  local RegionMap = require("src/game/regionmap")
   if cacheEpoch ~= RegionMap.epoch then
     cache, cacheEpoch = {}, RegionMap.epoch
   end
