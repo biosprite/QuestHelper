@@ -45,7 +45,6 @@ function ChatMessageRequirement:matchesType(chatType)
 end
 
 function ChatMessageRequirement:onChatMessage(event)
-  log(event.chatMessage)
   if self.seen then return end
   if not self:matchesType(event.chatType) then return end
   local msg = (event.chatMessage or ""):lower()
