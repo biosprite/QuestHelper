@@ -578,8 +578,8 @@ return {
   },
   {
     name = "Dwarf Cannon",
-    implementation = "table",
-    path = "quests/dwarfcannon",
+    implementation = "class",
+    path = "quests-new/dwarf-cannon",
     configName = "DWARF_CANNON",
   },
   {
