@@ -25,7 +25,6 @@ function NpcStep:new(helper, text, npcIds, coord, ...)
   s.npcIds = type(npcIds) == "table" and npcIds or { npcIds }
   s.allowMultipleHighlights = true
   s.maxRoamRange = 48
-  s.coord = coord
   s.mustBeFocusedOnPlayer = false
   s.npcName = nil
 
@@ -200,12 +199,6 @@ function NpcStep:_renderNpcs(overlay)
 
   local tilesToMark = {}
 
-  local coord = self:resolvedCoord()
-  if coord then
-    tilesToMark[#tilesToMark + 1] = { c = coord:ToCoordFine(false), id = tostring(self) .. ":coord", w = 1, l = 1 }
-    overlay:markTarget(coord:ToCoordFine(true))
-  end
-
   for _, e in ipairs(found) do
     local c, l, w
     if not e.npc.aabb then goto continue end
@@ -223,8 +216,8 @@ function NpcStep:_renderNpcs(overlay)
 
     tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l }
 
-    if not self._entitymarked then
-      self._entitymarked = true
+    if not self._entityMarked then
+      self._entityMarked = true
       local center = CoordFine.new(e.npc.coordGrid.level, e.npc.position)
       overlay:markTarget(center)
       if not self.allowMultipleHighlights then break end
@@ -241,8 +234,9 @@ end
 ---@param overlay Overlay
 ---@protected
 function NpcStep:_renderContent(overlay)
-  DetailedStep._renderContent(self, overlay)
+  -- First render NPCs to ensure we set self._entityMarked
   self:_renderNpcs(overlay)
+  DetailedStep._renderContent(self, overlay)
   self:_clearRoofRemovals()
 end
 

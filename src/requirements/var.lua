@@ -53,8 +53,8 @@ local subCounter = 0
 
 ---@generic T
 ---@param self T
----@param wanted string | integer? The expected value
----@param type "VarPlayer" | "VarClient"
+---@param wanted string | integer | nil The expected value
+---@param type "VarPlayer" | "VarClient" | nil
 ---@param op VarOP?
 ---@param configName string?
 ---@param text string?

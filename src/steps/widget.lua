@@ -1,12 +1,8 @@
 local Step = require("src/steps/step")
 
----@class StaticPair
----@field id integer
----@field parentID integer
-
 ---@class WidgetStep: Step
 ---@field type "static" | "dynamic"
----@field staticPairs StaticPair[] In the static case
+---@field staticIds integer[] the static case
 ---@field dynamicPairs DynamicEntry[] In the dynamic case
 ---@field private _components table<string, Rectangle> Currently drawn components
 local WidgetStep = setmetatable({}, Step)
@@ -15,17 +11,17 @@ WidgetStep.__index = WidgetStep
 ---@generic T
 ---@param self T
 ---@param text string?
----@param ids StaticPair|StaticPair[]|DynamicEntry|DynamicEntry[]
+---@param ids integer|integer[]|DynamicEntry|DynamicEntry[]
 ---@param componentType ("static" | "dynamic")?
 ---@return T
 function WidgetStep:new(helper, text, ids, componentType)
   local s = Step.new(self, helper, text or "")
   componentType = componentType or "static"
 
-  ids = type(ids[1]) == "table" and ids or { ids }
+  ids = type(ids) == "table" and ids[1] and ids or { ids }
 
   if componentType == "static" then
-    s.staticPairs = ids
+    s.staticIds = ids
   else
     s.dynamicPairs = ids
   end
@@ -39,7 +35,7 @@ end
 ---@param c Component
 ---@return string
 local function compSig(c)
-  if c.dynamicID then -- dynamic case
+  if c.dynamicID and c.dynamicID ~= -1 then -- dynamic case
     return formatStr("{}|{}|{}", c.interfaceID, c.categoryID, c.dynamicID)
   end
 
@@ -87,17 +83,17 @@ end
 function WidgetStep:_renderContent()
   local col = Vector4.new(0, 1, 1, 0.5)
 
-  if self.staticPairs then -- static case
-    for _, c in ipairs(self.staticPairs) do
-      local comp = ui.Interfaces:GetComponent(c.id)
+  if self.staticIds then -- static case
+    for _, c in ipairs(self.staticIds) do
+      local comp = ui.Interfaces:GetComponent(c)
       if not comp then
         log(formatStr("[WidgetStep] component id {} not found", c))
         goto continue
       end
 
-      local parent = ui.Interfaces:GetComponent(c.parentID) --[[@as ui.ComponentCollection]]
+      local parent = comp.parent
       if not parent then
-        log(formatStr("[WidgetStep] parent id {} not found", c))
+        log("PARENT NOT FOUND")
         goto continue
       end
 

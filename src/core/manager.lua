@@ -298,7 +298,8 @@ function Manager:start()
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
     RegionMap.tick()
-
+  end)
+  Event.Logic.Subscribe("questhelper:fasttick", function()
     if self.activeHelper and self.started then self.activeHelper:tick() end
   end)
 
@@ -343,12 +344,13 @@ function Manager:start()
     if not self.activeHelper then return end
 
     -- cutscenes rebuild the game UI under us; a dead component raises mid-frame
-    local ok, err = pcall(drawFrame, e)
-    if not ok then
-      log("[questhelper] draw failed, rebuilding overlay:", err)
-      self.overlay:destroy()
-      self.invhl:destroy()
-    end
+    drawFrame(e)
+    -- local ok, err = pcall(drawFrame, e)
+    -- if not ok then
+    --   log("[questhelper] draw failed, rebuilding overlay:", err)
+    --   self.overlay:destroy()
+    --   self.invhl:destroy()
+    -- end
   end)
 end
 

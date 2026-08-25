@@ -72,15 +72,17 @@ function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
   for _, l in ipairs(locs) do
     if not l.isValid then goto continue end
+
+    self._entityMarked = true
+
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
     local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
 
     if l.aabb then
       self._entityMarked = true
 
-      local p = CoordFine.new(l.coordGrid.level, l.position.x - 1, l.position.y - 1, l.position.z - 1)
-      p.position = p.position - Vector3.new(l.aabb.width / 2, 0, l.aabb.length / 2)
-      local w, h, d = l.aabb.width + 2, l.aabb.height + 2, l.aabb.length + 2
+      local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
+      local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
 
       self._boxInstances:update(key, "constant", Shapes.buildBox(w, h, d), p, col)
     else
@@ -109,8 +111,8 @@ end
 ---@param overlay Overlay
 ---@protected
 function LocStep:_renderContent(overlay)
+  self:_renderLocs(overlay) -- First do locs to ensure entity_marked is set
   DetailedStep._renderContent(self, overlay)
-  self:_renderLocs(overlay)
 end
 
 return LocStep

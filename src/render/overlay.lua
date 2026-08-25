@@ -276,6 +276,24 @@ function Overlay:drawIconMarker(coord, spriteId)
   s.hidden = false
 end
 
+---A tile marked with an arbitrary sprite floating above it.
+---@param coord CoordGrid?
+---@param objId integer
+function Overlay:drawObjIconMarker(coord, objId)
+  if not coord then return end
+  if not self:ensureLayer() then return end
+
+  local screen = ScreenConvert.CoordGridToScreen(coord, 100)
+  if not screen then return end
+
+  local s = self:nextIcon()
+  if not s then return end
+
+  s:SetAssociatedObject(objId)
+  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
+  s.hidden = false
+end
+
 function Overlay:drawItemIcon(screen)
   local itemId = self.iconItem
   if not itemId or not screen then return end
@@ -424,14 +442,15 @@ function Overlay:farTargetEdge(coord, w, h, m)
   local o = self.origin
   if not o or w <= 0 or h <= 0 then return nil end
 
-  local dx, dz = coord.x - o.x, coord.z - o.z
+  local grid = coord:ToCoordGrid()
+  local dx, dz = grid.x - o.x, grid.z - o.z
   local len = math.sqrt(dx * dx + dz * dz)
   if len < 1 then return nil end
 
   local po = ScreenConvert.CoordGridToScreen(o, 0)
   if not po then return nil end
 
-  local stepLen = math.min(8, len)
+  local stepLen = math.min(4, len)
   local probe = Coords.worldPoint(math.floor(o.x + dx / len * stepLen + 0.5), math.floor(o.z + dz / len * stepLen + 0.5), o.level or 0)
   local pp = ScreenConvert.CoordGridToScreen(probe, 0)
   if not pp then return nil end

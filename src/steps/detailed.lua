@@ -9,7 +9,7 @@ local Step = require("src/steps/step")
 local REMOVE_ROOF_MARGIN = 4
 
 ---@class DetailedStep: Step
----@field coord (CoordGrid | RegionRelativePoint)?
+---@field coord (CoordGrid | RegionRelativePoint)? This specific-given coord is a destination coord. Usually, when no other entities are marked (such as NPCs)
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]
 ---@field routes (CoordGrid | RegionRelativePoint)[][]?
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
@@ -36,7 +36,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s.iconMarkers = {}
   s.requirements = { ... }
   s.coord = coord
-  s.tileMarkers = { coord }
+  s.tileMarkers = {}
   s.routes = {}
 
   s._highlightZones = {}
@@ -285,9 +285,8 @@ function DetailedStep:_renderGroundItem(overlay, coord)
   if item and item.isValid then
     local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
     if item.aabb then
-      local p = CoordFine.new(item.coordGrid.level, item.position.x - 1, item.position.y - 1, item.position.z - 1)
-      p.position = p.position - Vector3.new(item.aabb.width / 2, 0, item.aabb.length / 2)
-      local w, h, d = item.aabb.width + 2, item.aabb.height + 2, item.aabb.length + 2
+      local p = CoordFine.new(item.coordGrid.level, item.aabb.minX - 2, item.aabb.minY - 2, item.aabb.minZ - 2)
+      local w, h, d = item.aabb.width + 4, item.aabb.height + 4, item.aabb.length + 4
 
       self._boxInstances:update(key, "constant", Shapes.buildBox(w, h, d), p, col)
       return true
