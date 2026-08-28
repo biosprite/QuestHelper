@@ -23,6 +23,17 @@ function ConditionalStep:new(helper, defaultStep, text)
   return c
 end
 
+---Shorthand for a gated step. This constructs a function to be re-used which:
+---when req is met, fix will be active. If req is not met, the returned function's argument
+---will be active.
+---@param helper Helper
+---@param req Requirement
+---@param fix Step
+---@return function
+function ConditionalStep:gated(helper, req, fix)
+  return function(step, text) return ConditionalStep:new(helper, step, text):addStep(req, fix) end
+end
+
 ---Add a branch to the step. The (chronologically) first step that has the requirement met will be active.
 ---@param req Requirement
 ---@param step Step

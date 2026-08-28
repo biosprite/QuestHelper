@@ -37,7 +37,6 @@ function WidgetRequirement:new(componentType, ids, onlyVisible, latch)
     log("[widget-requirement] invalid type passed: " .. componentType)
   end
 
-  -- `x or true` is always true, so neither of these could be passed as false
   w.onlyVisible = onlyVisible == nil or onlyVisible ~= false
   w.latch = latch == nil or latch ~= false
   w._seen = false
@@ -73,12 +72,12 @@ function WidgetRequirement:check()
   local comps = self:getComponents()
 
   if not self.onlyVisible then
-    self._seen = true
-    return true
+    self._seen = #comps > 0
+    return self._seen
   end
 
   for _, c in ipairs(comps) do
-    if not c.hidden and c.visible then
+    if not c.hidden and c.visible and c.alpha ~= 0 then
       self._seen = true
       return true
     end

@@ -241,9 +241,8 @@ function ListUI:_populate()
   end
   local park = #res + 1
   self.list:Add("", park)
-  self.list:UnselectAll()
-  self.list:SetEntrySelected(park, true, false)
-  self.list:SetEntryVisible(park, false)
+  self.list:SetEntrySelected(park - 1, true, false)
+  self.list:SetEntryVisible(park - 1, false)
 
   self:updateCount(#helpers, #res)
 end
