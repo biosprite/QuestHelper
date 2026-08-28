@@ -195,7 +195,7 @@ end
 ---@protected
 function NpcStep:_renderNpcs(overlay)
   local mode, found = self:_resolveHighlight()
-  if mode == "name" then log("[NpcStep] npc found by name: " .. found[1] and tostring(found[1].npc.configID) or "N/A") end
+  if mode == "name" then log("[NpcStep] npc found by name: " .. tostring(found[1].npc.parentConfigID)) end
 
   local tilesToMark = {}
 

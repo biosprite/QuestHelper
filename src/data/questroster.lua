@@ -1642,8 +1642,8 @@ return {
   },
   {
     name = "Stolen Hearts",
-    implementation = "table",
-    path = "quests/stolenhearts",
+    implementation = "class",
+    path = "quests-new/stolen-hearts/stolen-hearts",
     configName = "OZAN1",
   },
   {

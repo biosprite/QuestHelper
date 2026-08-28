@@ -1,5 +1,6 @@
 -- LocStep: highlight a scenery object to interact with.
 local DetailedStep = require("src/steps/detailed")
+local RegionMap = require("src/game/regionmap")
 local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep
@@ -38,19 +39,24 @@ function LocStep:allowMultipleHighlights(v) self._allowMultipleHighlights = not 
 ---@param d integer
 function LocStep:setMaxDistance(d) self._maxDistance = d end
 
+---TODO: ultimately we always want to filter by distance but atm this doesn't work with regions
 ---@private
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
-
-  return LocList.Filter({
-    range = self._maxDistance,
-    coordGrid = Player.GetEntity().coordGrid,
+  local filter = {
     func = function(locEntity)
       if locEntity.isHidden then return false end
       if self.locIdMap[locEntity.configID] then return true end
       return false
     end,
-  })
+  }
+
+  if not RegionMap.isRegion() then
+    filter.range = self._maxDistance
+    filter.coordGrid = Player.GetEntity().coordGrid
+  end
+
+  return LocList.Filter(filter)
 end
 
 ---@return CoordGrid?
