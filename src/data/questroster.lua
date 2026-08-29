@@ -2079,8 +2079,8 @@ return {
   },
   {
     name = "Vampyre Slayer",
-    implementation = "table",
-    path = "quests/vampyreslayer",
+    implementation = "class",
+    path = "quests-new/vampyre-slayer",
     configName = "VAMPYRE_SLAYER",
   },
   {
