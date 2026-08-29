@@ -21,6 +21,7 @@ local REMOVE_ROOF_MARGIN = 4
 ---@field protected _zoneEntities EntitySet? Shape Entity for static elements such as zones
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
+---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -118,40 +119,70 @@ function DetailedStep:resolvedCoord() return Coords.resolve(self.coord) end
 ---@return CoordGrid?
 function DetailedStep:minimapTarget() return self:resolvedCoord() end
 
---TODO: make configurable
 local GROUND_ITEM_RADIUS = 30
+
+local BEAM_WIDTH = 12
+local BEAM_HEIGHT = Shapes.TILE_SIZE
+local BEAM_SEGMENTS = 24
+-- Fractions of the overlay's own box alpha, so both still answer to the user's setting.
+local FILL_ALPHA = 0x40 -- 25%
+local BEAM_ALPHA = 0xC0 -- 75%
+
+---How far a dropped item is looked for, in tiles. The default suits a kill that drops where you are
+---standing; widen it when the drop lands somewhere you have to walk to.
+---@param v integer
+---@return DetailedStep
+function DetailedStep:setGroundItemRange(v)
+  self._groundItemRange = v
+  return self
+end
 
 ---Check if the item we need is on the ground near the specified coord
 ---@param coord CoordGrid? the step's resolved coord, in the current world's space
 ---@return ObjStackEntity?
 function DetailedStep:groundItemTile(coord)
   if not coord then return nil end
-
-  local lvl = coord.level or 0
-  local best, bestD
+  --TODO: Test with other quest item drops.
+  -- Which ids first, so a step carrying no item requirement never pays for the sweep. A requirement
+  -- already met is skipped with it: an item you are holding does not want finding on the floor, and
+  -- most steps name items you have, so this is what keeps the sweep off almost all of them.
+  local wanted = {}
   for _, r in ipairs(self.requirements) do
-    if getmetatable(r) ~= ItemRequirement then goto nextReq end
+    if getmetatable(r) == ItemRequirement and not r:check() then
+      for _, id in
+        ipairs(r--[[@as ItemRequirement]].ids)
+      do
+        wanted[#wanted + 1] = id
+      end
+    end
+  end
+  if #wanted == 0 then return nil end
 
-    for _, id in
-      ipairs(r--[[@as ItemRequirement]].ids)
-    do
-      local found = ObjStackList.ByConfigID(id)
-      if not found then goto continue end
+  -- Sweep from the player when there is one, the way NpcStep picks its origin. The step's coord is
+  -- where to go; a drop lands where the fight ended, which can be further off it than the radius.
+  local origin = coord
+  if Player.IsAvailable() then origin = Player.GetEntity().coordGrid end
 
-      for _, e in ipairs(found) do
-        local c = e.coordGrid
-        if c and (c.level or 0) == lvl then
-          local cz = c.z or 0
-          local d = math.max(math.abs(c.x - coord.x), math.abs(cz - coord.z))
-          if d <= GROUND_ITEM_RADIUS and (not bestD or d < bestD) then
+  -- A stack has no configID of its own; the items inside answer HasObjID.
+  local range = self._groundItemRange or GROUND_ITEM_RADIUS
+  local found = ObjStackList.ByDistance(origin, range)
+  if not found then return nil end
+
+  local lvl = origin.level or 0
+  local best, bestD
+  for _, e in ipairs(found) do
+    local c = e.isValid and e.coordGrid or nil
+    if c and (c.level or 0) == lvl then
+      for _, id in ipairs(wanted) do
+        if e:HasObjID(id) then
+          local d = math.max(math.abs(c.x - origin.x), math.abs((c.z or 0) - origin.z))
+          if not bestD or d < bestD then
             best, bestD = e, d
           end
+          break
         end
       end
-
-      ::continue::
     end
-    ::nextReq::
   end
 
   return best
@@ -249,6 +280,7 @@ end
 ---@param tiles CoordGrid[]|nil
 ---@protected
 function DetailedStep:_renderStaticTiles(overlay, tiles, hideMarkers)
+  if overlay.showTiles == false then return end
   local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 255)
 
   -- default to self, the override is used by steps overriding DetailedStep
@@ -278,22 +310,42 @@ end
 ---@return boolean # Whether the item was drawn
 ---@protected
 function DetailedStep:_renderGroundItem(overlay, coord)
-  local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 255)
+  if overlay.showGroundItems == false then return false end
+
   local item = coord and self:groundItemTile(coord)
   self._groundItem = item
 
-  if item and item.isValid then
-    local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
-    if item.aabb then
-      local p = CoordFine.new(item.coordGrid.level, item.aabb.minX - 2, item.aabb.minY - 2, item.aabb.minZ - 2)
-      local w, h, d = item.aabb.width + 4, item.aabb.height + 4, item.aabb.length + 4
+  if not (item and item.isValid) then return false end
+  local bb = item.aabb
+  if not bb then return false end
 
-      self._boxInstances:update(key, "constant", Shapes.buildBox(w, h, d), p, col)
-      return true
-    end
-  end
+  local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
+  local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
+  local foot, lid = bb.minY - item.position.y, bb.maxY - item.position.y
 
-  return false
+  local at = item.coordGrid:ToCoordFine(true)
+  local floor = at.position.y
+
+  at.position = Vector3.new(cx, floor + foot, cz)
+  self._boxInstances:update(
+    key .. ":fill",
+    "constant",
+    Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
+    at,
+    0x00FFFF00 | math.floor(overlay.boxAlpha * FILL_ALPHA)
+  )
+
+  local up = item.coordGrid:ToCoordFine(true)
+  up.position = Vector3.new(cx, floor + lid, cz)
+  self._boxInstances:update(
+    key .. ":beam",
+    "constant",
+    Shapes.buildBeam(BEAM_WIDTH, BEAM_HEIGHT, BEAM_SEGMENTS),
+    up,
+    0xFFD70000 | math.floor(overlay.boxAlpha * BEAM_ALPHA)
+  )
+
+  return true
 end
 
 ---@param overlay Overlay

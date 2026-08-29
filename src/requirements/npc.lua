@@ -35,7 +35,7 @@ end
 
 function NpcRequirement:check()
   for _, id in ipairs(self.ids) do
-    local found = NPCList.ByConfigID(id)
+    local found = NPCList.ByConfigID(id) or {}
     for _, npc in ipairs(found) do
       if not self.zone then return true end
 

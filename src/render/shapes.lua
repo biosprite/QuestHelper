@@ -4,6 +4,8 @@ local Shapes = {
 }
 
 local function boxShapeName(w, h, d) return formatStr("box:{}:{}:{}", w, h, d) end
+local function centredBoxShapeName(w, h, d) return formatStr("cbox:{}:{}:{}", w, h, d) end
+local function beamShapeName(w, h, seg) return formatStr("beam:{}:{}:{}", w, h, seg) end
 
 ---8-corner box, local coords, origin at bottom-centre-ish (BL of base at 0,0,0).
 ---@param width number
@@ -38,6 +40,105 @@ function Shapes.buildBox(width, height, depth, register)
     0, 3, 7, 0, 7, 4, -- left
     1, 2, 6, 1, 6, 5, -- right
   }
+
+  local registered = false
+  if register then registered = ShapeData.Register(name, s) end
+  return registered and name or s
+end
+
+---@param width number
+---@param height number
+---@param depth number
+---@param register boolean? Defaults to true
+---@return ShapeData|string
+function Shapes.buildCentredBox(width, height, depth, register)
+  register = register ~= false
+
+  local name = centredBoxShapeName(width, height, depth)
+  if ShapeData.IsRegistered(name) then return name end
+
+  local halfWidth, halfDepth = width / 2, depth / 2
+  local s = ShapeData.new()
+  s.positions = {
+    Vector3.new(-halfWidth, 0, -halfDepth),
+    Vector3.new(halfWidth, 0, -halfDepth),
+    Vector3.new(halfWidth, 0, halfDepth),
+    Vector3.new(-halfWidth, 0, halfDepth),
+    Vector3.new(-halfWidth, height, -halfDepth),
+    Vector3.new(halfWidth, height, -halfDepth),
+    Vector3.new(halfWidth, height, halfDepth),
+    Vector3.new(-halfWidth, height, halfDepth),
+  }
+  --stylua: ignore
+  s.tris = {
+    0, 2, 1, 0, 3, 2, -- bottom
+    4, 5, 6, 4, 6, 7, -- top
+    3, 2, 6, 3, 6, 7, -- front
+    0, 5, 1, 0, 4, 5, -- back
+    0, 3, 7, 0, 7, 4, -- left
+    1, 2, 6, 1, 6, 5, -- right
+  }
+
+  local registered = false
+  if register then registered = ShapeData.Register(name, s) end
+  return registered and name or s
+end
+
+---A capped cylinder standing on its anchor, for marking something too small or too flat to see from
+---across a room. Centred in x and z like buildCentredBox, so it is placed by where it stands.
+
+---Wall and lid are both triangles, so they are one shape rather than two draws. Each wall quad is
+---wound both ways, since a cylinder facing the wrong way is invisible rather than obviously wrong.
+---@param width number across, in fine units
+---@param height number
+---@param segments integer? sides of the cylinder, defaults to 24
+---@param register boolean? Defaults to true
+---@return ShapeData|string
+function Shapes.buildBeam(width, height, segments, register)
+  segments = segments or 24
+  register = register ~= false
+
+  local name = beamShapeName(width, height, segments)
+  if ShapeData.IsRegistered(name) then return name end
+
+  local radius = width / 2
+  local s = ShapeData.new()
+
+  -- Two rings of vertices, then the lid's middle. Segment i owns bottom 2i and top 2i+1, which is
+  -- what the index math below reads off. Indices are 0-based while the table is 1-based, so
+  -- centre is taken BEFORE the append: it is the index of the vertex about to be added.
+  local positions = {}
+  for i = 0, segments - 1 do
+    local angle = (i / segments) * math.pi * 2
+    local x, z = math.cos(angle) * radius, math.sin(angle) * radius
+    positions[#positions + 1] = Vector3.new(x, 0, z) -- bottom ring
+    positions[#positions + 1] = Vector3.new(x, height, z) -- top ring
+  end
+  local centre = #positions
+  positions[#positions + 1] = Vector3.new(0, height, 0) -- lid centre
+  s.positions = positions
+
+  -- Each call is the same three corners wound both ways, so six indices and two faces, not one.
+  local tris = {}
+  local function tri(a, b, c)
+    tris[#tris + 1] = a
+    tris[#tris + 1] = b
+    tris[#tris + 1] = c
+    tris[#tris + 1] = c
+    tris[#tris + 1] = b
+    tris[#tris + 1] = a
+  end
+  -- One slice per side: the four corners of its wall quad, split into two triangles because nothing
+  -- draws quads, plus the lid wedge above it. The modulo is what joins the last side back to the
+  -- first; without it the cylinder has a slit down one edge.
+  for i = 0, segments - 1 do
+    local nxt = (i + 1) % segments
+    local bi, ti, bn, tn = i * 2, i * 2 + 1, nxt * 2, nxt * 2 + 1
+    tri(bi, ti, tn) -- wall, upper half
+    tri(bi, tn, bn) -- wall, lower half
+    tri(centre, ti, tn) -- lid wedge
+  end
+  s.tris = tris
 
   local registered = false
   if register then registered = ShapeData.Register(name, s) end

@@ -164,7 +164,8 @@ function VarRequirement:check() return compare(self.value, self.wanted, self.op)
 ---@return VarRequirement
 function VarRequirement:fromVarType(varType, value, op, text)
   local cfg = varType and varType.configName or nil
-  return VarRequirement:new(cfg, value, op, text)
+  -- text was landing in the type slot, so the lookup always failed.
+  return VarRequirement:new(cfg, value, op, "VarPlayer", text)
 end
 
 ---@param configName string
