@@ -7,7 +7,6 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
-local ObjRequirement = require("src/requirements/obj")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestRequirement = require("src/requirements/quest")
 local Reward = require("src/rewards")
@@ -19,9 +18,21 @@ local natureitems = require("quests/fairy-tale-i/natureitems")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
-local FAIRY_GODFATHER = { id.NPC.FAIRY_GODFATHER, id.NPC.FAIRY_GODFATHER2 }
-local FAIRY_NUFF = { id.NPC.FAIRY_NUFF, id.NPC.FAIRY_NUFF2 }
-local NATURE_SPIRIT = { id.NPC.FILLIMAN_TARLOCK_NS, id.NPC.FILLIMAN_TARLOCK_SPIRIT }
+local STANDING_WITH = 12
+
+---@return Zone
+local function standingWith(x, z, level)
+  return Zone:new(wp(x - STANDING_WITH, z - STANDING_WITH, level), wp(x + STANDING_WITH, z + STANDING_WITH, level))
+end
+
+local FAIRY_GODFATHER = { id.NPC.FAIRY_GODFATHER_MULTI, id.NPC.FAIRY_GODFATHER, id.NPC.FAIRY_GODFATHER2 }
+local FAIRY_NUFF = { id.NPC.FAIRY_NUFF_MULTI2, id.NPC.FAIRY_NUFF, id.NPC.FAIRY_NUFF2 }
+local NATURE_SPIRIT = {
+  id.NPC.NATURE_SPIRIT_FILLIMAN_GROTTO,
+  id.NPC.NATURE_SPIRIT_FILLIMAN,
+  id.NPC.FILLIMAN_TARLOCK_NS,
+  id.NPC.FILLIMAN_TARLOCK_SPIRIT,
+}
 local GARDENERS = {
   { npc = id.NPC.FARMING_GARDENER_SPIRIT_TREE_1, x = 3060, z = 3256, lead = "Talk to Frizzy Skernip, north of Port Sarim." },
   { npc = id.NPC.ELSTAN, x = 3053, z = 3308, lead = "Talk to Elstan, on the allotment south-east of Falador." },
@@ -29,9 +40,13 @@ local GARDENERS = {
   { npc = id.NPC.DANTAERA, x = 2784, z = 3463, lead = "Talk to Dantaera, north of Catherby." },
   { npc = id.NPC.FARMING_GARDENER_FRUIT_4, x = 2861, z = 3432, lead = "Talk to Ellena, south-east of Catherby." },
 }
-local ZANARIS_SHED = { id.Loc.ZANARISDOOR, id.Loc.ZANARISDOOR_OPEN }
+local ZANARIS_SHED = { id.Loc.ZANARISDOOR_MULTI, id.Loc.ZANARISDOOR, id.Loc.ZANARISDOOR_OPEN }
 local TOWER_STAIRS = { id.Loc.FAI_DARKWIZTOWER_SPIRALSTAIRS, id.Loc.FAI_DARKWIZTOWER_SPIRALSTAIRS_MIDDLE }
-local GROVE_MOUTH = { id.Loc.FAIRYKIT_TANGLEFOOT_OUTSIDE_ENTRANCE_CLOSED, id.Loc.FAIRYKIT_TANGLEFOOT_OUTSIDE_ENTRANCE_OPEN }
+local GROVE_MOUTH = {
+  id.Loc.FAIRYKIT_TANGLEFOOT_OUTSIDE_ENTRANCE,
+  id.Loc.FAIRYKIT_TANGLEFOOT_OUTSIDE_ENTRANCE_CLOSED,
+  id.Loc.FAIRYKIT_TANGLEFOOT_OUTSIDE_ENTRANCE_OPEN,
+}
 local DRAYNOR_GRAVESTONE = { id.Loc.FAIRY_DRAYNOR_GRAVESTONE }
 
 local AT = {
@@ -47,11 +62,10 @@ local AT = {
   natureSpirit = wp(3439, 3339, 0),
   groveMouth = wp(2400, 4380, 0),
   groveRoom = wp(2326, 4397, 0),
-  tanglefoot = wp(2375, 4385, 0),
+  tanglefoot = wp(2324, 4398, 0),
   shadyOpening = wp(2349, 4385, 0),
 }
 
-local STANDING_WITH = 12
 local SAFE_FROM_DARK_WIZARDS = 25
 local TOWER_CHAPTER = 40
 local QUEST_VAR = "FAIRY_FARMERS_QUEST"
@@ -90,17 +104,18 @@ function AFairyTaleIGrowingPains:setupRequirements()
   self.itemReqs = { self.dramenStaff, self.secateurs, self.spade, self.ghostspeak }
 
   self.inZanaris = ZoneRequirement:new(self.zanaris)
-  self.atTheNatureSpirit = NpcRequirement:new("At the Nature Spirit", NATURE_SPIRIT):within(STANDING_WITH)
-  self.atTheTanglefoot = NpcRequirement:new("At the Tanglefoot", { id.NPC.FAIRY_TANGLEFOOT }):within(STANDING_WITH)
-  self.atTheGodfather = NpcRequirement:new("With the Fairy Godfather", FAIRY_GODFATHER):within(STANDING_WITH)
-  self.hasWhatHeAsksFor = natureitems.carrying(self)
   self.inTheGrove = ZoneRequirement:new(self.shadyGrove)
+  self.atTheNatureSpirit = ZoneRequirement:new(self.natureGrotto, false, "At the Nature Spirit")
+  self.hasWhatHeAsksFor = natureitems.carrying(self)
   self.belowZandar = Logic.OR(ZoneRequirement:new(self.towerGround), ZoneRequirement:new(self.towerMiddle))
   self.atZandar = ZoneRequirement:new(self.towerTop)
 
-  self.queensSecateurs = ItemRequirement:new("Queen's secateurs", id.Obj.FAIRY_QUEEN_SECATEURS)
-  self.secateursOnTheFloor = ObjRequirement:new("The Queen's secateurs are on the floor", { id.Obj.FAIRY_QUEEN_SECATEURS })
-    :within(STANDING_WITH)
+  self.inTheArena = ZoneRequirement:new(self.tanglefootArena, false, "In the Tanglefoot's room")
+  self.tanglefootIsAlive = NpcRequirement:new("The Tanglefoot is alive", { id.NPC.FAIRY_TANGLEFOOT })
+  self.atTheTanglefoot = Logic.AND(self.inTheArena, self.tanglefootIsAlive)
+  self.secateursOnTheFloor = Logic.AND(self.inTheArena, Logic.NOT(self.tanglefootIsAlive))
+
+  self.queensSecateurs = ItemRequirement:new("Queen's secateurs", { id.Obj.FAIRY_QUEEN_SECATEURS, id.Obj.FAIRY_QUEEN_SECATEURS2 })
 end
 
 function AFairyTaleIGrowingPains:setupZones()
@@ -109,6 +124,13 @@ function AFairyTaleIGrowingPains:setupZones()
   self.towerGround = Zone:new(wp(2880, 3330, 0), wp(2898, 3342, 0))
   self.towerMiddle = Zone:new(wp(2880, 3330, 1), wp(2898, 3342, 1))
   self.towerTop = Zone:new(wp(2880, 3330, 2), wp(2898, 3342, 2))
+  self.natureGrotto = standingWith(AT.natureSpirit.x, AT.natureSpirit.z, 0)
+  self.tanglefootArena = standingWith(AT.tanglefoot.x, AT.tanglefoot.z, 0)
+
+  self.gardenerPatches = {}
+  for i, g in ipairs(GARDENERS) do
+    self.gardenerPatches[i] = standingWith(g.x, g.z, 0)
+  end
 end
 
 function AFairyTaleIGrowingPains:setupSteps()
@@ -122,7 +144,7 @@ function AFairyTaleIGrowingPains:setupSteps()
   for i, g in ipairs(GARDENERS) do
     self.gardenerSteps[i] = NpcStep:new(self, g.lead, { g.npc }, wp(g.x, g.z, 0)):addDialogStep(GARDENER_CHAT)
     self.gardenerVisited[i] =
-      Logic.ONCEAND(NpcRequirement:new(g.lead, { g.npc }):within(STANDING_WITH), DialogRequirement:new({ GARDENER_CHAT }, true, false))
+      Logic.ONCEAND(ZoneRequirement:new(self.gardenerPatches[i], false, g.lead), DialogRequirement:new({ GARDENER_CHAT }, true, false))
   end
 
   self.talkToMartinAgain = NpcStep:new(self, "Talk to Martin again.", id.NPC.MARTIN_THE_MASTER_FARMER, AT.martin)
@@ -213,7 +235,7 @@ function AFairyTaleIGrowingPains:setupSteps()
     AT.tanglefoot,
     self.magicSecateurs
   )
-  self.takeTheQueensSecateurs = DetailedStep:new(self, "Take the Queen's secateurs.", nil, self.queensSecateurs)
+  self.takeTheQueensSecateurs = DetailedStep:new(self, "Take the Queen's secateurs.", AT.tanglefoot, self.queensSecateurs)
   self.leaveTheGrove =
     LocStep:new(self, "Leave through the shady opening, back to Zanaris.", { id.Loc.FAIRYKIT_WALL_ENTRANCE }, AT.shadyOpening)
   self.returnToTheFairyGodfather = NpcStep:new(self, "Talk to the Fairy Godfather.", FAIRY_GODFATHER, AT.godfather)
@@ -230,8 +252,8 @@ function AFairyTaleIGrowingPains:setupSteps()
   self.withHerSecateurs:addStep(self.inTheGrove, self.leaveTheGrove)
 
   self.theTanglefoot:addStep(self.queensSecateurs, self.withHerSecateurs)
-  self.theTanglefoot:addStep(self.secateursOnTheFloor, self.takeTheQueensSecateurs)
   self.theTanglefoot:addStep(self.atTheTanglefoot, self.killTanglefoot)
+  self.theTanglefoot:addStep(self.secateursOnTheFloor, self.takeTheQueensSecateurs)
   self.theTanglefoot:addStep(self.inTheGrove, self.runThroughTheGrove)
   self.theTanglefoot:addStep(self.inZanaris, self.enterTheShadyGrove)
 
@@ -255,9 +277,10 @@ end
 function AFairyTaleIGrowingPains:getWarning()
   local at = questStage(QUEST_VAR)
   if at < TOWER_CHAPTER or at >= TOWER_CHAPTER + 10 then return nil end
+  if not Player.IsAvailable() then return nil end
   local level = Player.GetCombatLevel()
   if level == nil or level >= SAFE_FROM_DARK_WIZARDS then return nil end
-  return "Beware the dark wizards, and space through Zandar's dialogue."
+  return "Beware the dark wizards, and close the door behind you at the top of the tower then proceed with Zandar's dialogue."
 end
 
 function AFairyTaleIGrowingPains:loadSteps()

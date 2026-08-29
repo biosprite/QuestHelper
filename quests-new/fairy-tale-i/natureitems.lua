@@ -13,6 +13,7 @@ local function keyIn(slot)
 end
 
 ---@type table<integer, {name: string, obj: integer}>
+--- Items sourced from the Wiki/Quest Journal
 local ITEM_FOR_KEY = {
   [0] = { name = "White berries", obj = id.Obj.WHITE_BERRIES },
   [1] = { name = "Mort myre pear", obj = id.Obj.MORTMYREPEAR },
@@ -54,6 +55,7 @@ for _, item in pairs(ITEM_FOR_KEY) do
   OBJ_FOR_NAME[item.name] = item.obj
 end
 
+---The item behind one of the names wanted() gives back, for building a requirement from it.
 ---@param name string
 ---@return integer?
 function natureitems.objFor(name) return OBJ_FOR_NAME[name] end
