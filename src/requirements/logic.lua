@@ -39,10 +39,12 @@ function Composite:new(logic, parts, latch)
   return c
 end
 
+local function isPart(r) return type(r) == "table" and type(r.check) == "function" end
+
 local function countPasses(parts)
   local passes, total = 0, 0
   for _, r in ipairs(parts) do
-    if type(r) == "table" and type(r.check) == "function" then
+    if isPart(r) then
       total = total + 1
       if r:check() then passes = passes + 1 end
     end
@@ -69,6 +71,27 @@ function Composite:check()
   end
   if self.latch and result then self.passed = true end
   return result
+end
+
+---True when a part cannot answer and none of the others have settled the result anyway.
+function Composite:indeterminate()
+  if self.latch and self.passed then return false end
+
+  -- a true part settles an OR, a false part settles an AND, and the rest cannot then change it
+  local settles = self.logic == "OR" or self.logic == "NOR"
+  local unknown = false
+
+  for _, r in ipairs(self.parts) do
+    if isPart(r) then
+      if type(r.indeterminate) == "function" and r:indeterminate() then
+        unknown = true
+      elseif r:check() == settles then
+        return false
+      end
+    end
+  end
+
+  return unknown
 end
 
 function Composite:reset() self.passed = false end
@@ -130,7 +153,7 @@ setmetatable(Composite, {
     if isBuilder(k) then
       return function(self) return self end
     end
-    return nil
+    return v
   end,
 })
 

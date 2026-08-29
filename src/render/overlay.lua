@@ -16,6 +16,8 @@ local Coords = require("src/coords")
 ---@field labelIndex integer
 ---@field itemIconIndex integer
 ---@field disabled boolean
+---@field showTiles boolean Whether tile markers are drawn
+---@field showGroundItems boolean Whether a dropped item is boxed and beamed
 ---
 ---@field CYAN number[]
 ---@field WARN number[]
@@ -64,6 +66,10 @@ function Overlay:new()
   o.itemIconIndex = 0
   o.iconIndex = 0
   o.disabled = false
+  -- Highlight kinds, on unless something turns them off. They live here rather than on the step so
+  -- one place answers for the whole overlay, and so a settings panel has somewhere to write to.
+  o.showTiles = true
+  o.showGroundItems = true
   o._warned = false
   o.origin = nil
 

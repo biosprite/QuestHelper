@@ -2187,8 +2187,8 @@ return {
   },
   {
     name = "Wolf Whistle",
-    implementation = "table",
-    path = "quests/wolfwhistle",
+    implementation = "class",
+    path = "quests-new/wolf-whistle",
     configName = "WOLF_WHISTLE",
   },
   {
