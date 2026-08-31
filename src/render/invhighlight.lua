@@ -97,6 +97,7 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
 
   local want, shown, slot, filled = {}, 0, 0, 0
   local loaded = IfaceWalk.walk(interfaceId, function(comp, parent)
+    if not comp then return end
     local oid = comp.associatedObjectID
     if type(oid) ~= "number" or oid < 0 then return end
     slot = slot + 1
@@ -135,9 +136,7 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
 end
 
 ---Drop cached slot layers; they die when the client rebuilds the interface.
-function InvHighlight:reset()
-  self.byKey = {}
-end
+function InvHighlight:reset() self.byKey = {} end
 
 function InvHighlight:destroy()
   for _, rec in pairs(self.byKey) do

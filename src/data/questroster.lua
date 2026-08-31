@@ -2115,8 +2115,8 @@ return {
   },
   {
     name = "Visions of Havenhythe",
-    implementation = "table",
-    path = "quests/visionsofhavenhythe",
+    implementation = "class",
+    path = "quests-new/visions-of-havenhythe",
     configName = "QUEST_WENDLE_CONNECTIONS",
   },
   {
