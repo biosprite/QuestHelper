@@ -221,12 +221,13 @@ function NpcStep:_renderNpcs(overlay)
       self._entityMarked = true
       local center = CoordFine.new(e.npc.coordGrid.level, e.npc.position)
       overlay:markTarget(center)
-      if not self.allowMultipleHighlights then break end
     end
 
     ::continue::
     --TODO: configurable with remove roof
     self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid)
+
+    if not self.allowMultipleHighlights then break end
   end
 
   self:_renderDynamicTiles(overlay, tilesToMark, true)

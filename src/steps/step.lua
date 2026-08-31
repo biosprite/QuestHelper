@@ -66,6 +66,14 @@ function Step:addDialogStep(...)
   return self
 end
 
+---@generic T: Step
+---@param self T
+---@param s string[]
+function Step:setDialogSteps(s)
+  self.dialogSteps = s
+  return self
+end
+
 ---Substeps are used for the UI. Sometimes we don't want to add a ConditionalStep to the UI, since
 ---if a child is active, this ConditionalStep will still be shown as the active one in the sidebar.
 ---An example would be a master quest var which does not change often, where most logic is done in the
@@ -233,8 +241,10 @@ function Step:addIcon(itemId)
 end
 
 ---Set the text (shown in the UI) of the step
+---@generic T
+---@param self T
 ---@param text string | string[]
----@return Step
+---@return T
 function Step:setText(text)
   self.text = type(text) == "table" and text or { text or "" }
   return self

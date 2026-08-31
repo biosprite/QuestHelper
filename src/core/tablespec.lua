@@ -1,10 +1,8 @@
 -- QuestSpec: the synthesis-spec interpreter (docs/quest.schema.json). A readable flat guide —
-local ChatReq = require("src/requirements/chat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local FreeInvSlotReq = require("src/requirements/freeinvslot")
-local Ids = require("src/ids")
 local ItemReq = require("src/requirements/item")
 local ItemSets = require("src/data/itemsets")
 local L = require("src/requirements/logic")
@@ -40,8 +38,8 @@ local function resolveId(v, kind)
     local ok, r = pcall(function() return id.Loc[v] end)
     return ok and r or v
   end
-  if kind == "npc" then return Ids.npc(v) end
-  return Ids.obj(v)
+  if kind == "npc" then return id.NPC[v] end
+  return id.Obj[v]
 end
 
 local function itemReqOf(it)

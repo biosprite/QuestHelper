@@ -22,7 +22,7 @@ function LocStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
   locIds = type(locIds) == "table" and locIds or { locIds }
   s._allowMultipleHighlights = true
-  s._maxDistance = 100
+  s._maxDistance = 35
   s.locIdMap = {}
 
   for _, loc in ipairs(locIds) do
