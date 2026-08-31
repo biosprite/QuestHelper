@@ -5,6 +5,7 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
+local Reward = require("src/rewards")
 local Section = require("src/section")
 local SkillRequirement = require("src/requirements/skill")
 local VarRequirement = require("src/requirements/var")
@@ -140,8 +141,6 @@ function AllFiredUp:getSkillRequirements()
   }
 end
 
-function AllFiredUp:getGeneralRequirements() return {} end
-
 function AllFiredUp:getSections()
   return {
     Section:new("Start the quest", { self.talkToKing, self.talkToBlaze }),
@@ -154,10 +153,10 @@ end
 
 function AllFiredUp:getRewards()
   return {
-    "1 Quest Point",
-    "5,500 Firemaking XP",
-    "20,000 coins",
-    "Access to the All Fired Up beacon network",
+    Reward.questPoints(1),
+    Reward.experience("Firemaking", 5500),
+    Reward.item("Coins", 20000, id.Obj.COINS),
+    Reward.unlock("Access to the All Fired Up beacon network"),
   }
 end
 

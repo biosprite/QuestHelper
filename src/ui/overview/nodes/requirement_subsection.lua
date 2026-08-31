@@ -41,6 +41,12 @@ function RequirementSubsection:build(data)
   self:addChild(label)
   label:rebuild({ text = data.label, cfg = Layout.subHeaderTxtCfg })
 
+  local line = ui.Line.new(self.layer)
+  line.colour = Vector4.new(1, 1, 1, 0.3)
+  line:SetPos(0, label.height - 1)
+  line:SetSize(0, 0, 1)
+  line.width = 1
+
   for _, row in ipairs(data.rows) do
     local node = RequirementRow:new(self.layer)
     self:addChild(node)

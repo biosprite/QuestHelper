@@ -302,9 +302,9 @@ function ItemRequirement:getDisplayText()
   if self.qty > 1 then
     local txt
     if self._lastCount then
-      txt = formatStr("{} ({}/{})", self.text, self._lastCount, self.qty)
+      txt = formatStr("{} [{}/{}]", self.text, self._lastCount, self.qty)
     else
-      txt = formatStr("{} (unknown/{})", self.text, self.qty)
+      txt = formatStr("{} [?/{}]", self.text, self.qty)
     end
     return txt
   end

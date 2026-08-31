@@ -1,5 +1,4 @@
--- Tracked via OZAN_PERM_VARP1 varbit (shift 25, width 7), values 0 -> 120 with mid-stage keys.
-local Combat = require("src/combat")
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -44,7 +43,8 @@ function DiamondInTheRough:setupSteps()
   local osmanCoord = C(0, 51, 49, 26, 21)
 
   local ozanNotFollowing = VarRequirement:new("FOLLOWER_OBJ", id.Obj.OZAN1_OZAN_FOLLOWER_OBJ, "~=", "VarPlayer")
-  local ozanRefollowPalace = NpcStep:new(self, "Talk to Ozan outside the palace to get him to follow you again.", ozan, C(0, 51, 49, 26, 44))
+  local ozanRefollowPalace =
+    NpcStep:new(self, "Talk to Ozan outside the palace to get him to follow you again.", ozan, C(0, 51, 49, 26, 44))
   local ozanRefollowHet = NpcStep:new(self, "Talk to Ozan by the Het sundial to get him to follow you again.", ozan, C(0, 51, 48, 31, 38))
   local ozanRefollowApmeken =
     NpcStep:new(self, "Talk to Ozan by the Apmeken sundial to get him to follow you again.", ozan, C(0, 51, 48, 9, 15))
@@ -57,12 +57,8 @@ function DiamondInTheRough:setupSteps()
   ---@return ConditionalStep
   local function sundial(locId, coord, buttonId, icon)
     local inspect = LocStep:new(self, "Inspect the sundial.", locId, coord)
-    local click = WidgetStep:new(
-      self,
-      "Click " .. icon .. ".",
-      { id = buttonId, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER },
-      "static"
-    )
+    local click =
+      WidgetStep:new(self, "Click " .. icon .. ".", { id = buttonId, parentID = id.Component.OZAN2_SUNDIAL__BACKGROUND_LAYER }, "static")
     return ConditionalStep:new(self, inspect, "Inspect the sundial, then click " .. icon .. ".")
       :addStep(WidgetRequirement:new("static", id.Component.OZAN2_SUNDIAL__COM_0, true, false), click)
   end
@@ -104,19 +100,17 @@ function DiamondInTheRough:setupSteps()
   self.step30 = NpcStep:new(self, "Talk to Ozan just south of the Shantay Pass.", ozan, C(0, 51, 48, 41, 44))
     :addDialogStep("Let's keep going.")
 
-  self.step35 = sundial(id.Loc.OZAN2_SUNDIAL_HET_MULTI, C(0, 51, 48, 31, 36), id.Component.OZAN2_SUNDIAL__BUTTON_04, "the 'x' icon on the outer ring")
+  self.step35 =
+    sundial(id.Loc.OZAN2_SUNDIAL_HET_MULTI, C(0, 51, 48, 31, 36), id.Component.OZAN2_SUNDIAL__BUTTON_04, "the 'x' icon on the outer ring")
 
   do
     local default = DetailedStep:new(self, "Head south-west to the Apmeken sundial.", C(0, 51, 48, 10, 15))
-    self.step40 = ConditionalStep:new(self, default, "Head south-west to the Apmeken sundial.")
-      :addStep(ozanNotFollowing, ozanRefollowHet)
+    self.step40 = ConditionalStep:new(self, default, "Head south-west to the Apmeken sundial."):addStep(ozanNotFollowing, ozanRefollowHet)
   end
 
   do
-    local inspect = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15))
-      :addDialogStep("Yes")
-    self.step45 = ConditionalStep:new(self, inspect, "Inspect the Apmeken sundial.")
-      :addStep(ozanNotFollowing, ozanRefollowHet)
+    local inspect = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)):addDialogStep("Yes")
+    self.step45 = ConditionalStep:new(self, inspect, "Inspect the Apmeken sundial."):addStep(ozanNotFollowing, ozanRefollowHet)
   end
 
   self.step50 = NpcStep:new(self, "Kill the bandits.", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }, C(0, 51, 48, 11, 14))
@@ -161,26 +155,32 @@ function DiamondInTheRough:setupSteps()
     return ConditionalStep:new(self, sinkThrough, step:getText()[1]):addStep(ZoneRequirement:new(self.kalphite), step)
   end
 
-  self.step65 = inKalphite(LocStep:new(
-    self,
-    "Finish talking to Ozan, then keep entering tunnels until he says he's sitting on something uncomfortable, and talk to him again.",
-    id.Loc.KALPHITE_DNG_IMP_WALL_TUNNEL_3X3_VAR1,
-    C(0, 55, 147, 22, 50)
-  ))
+  self.step65 = inKalphite(
+    LocStep:new(
+      self,
+      "Finish talking to Ozan, then keep entering tunnels until he says he's sitting on something uncomfortable, and talk to him again.",
+      id.Loc.KALPHITE_DNG_IMP_WALL_TUNNEL_3X3_VAR1,
+      C(0, 55, 147, 22, 50)
+    )
+  )
 
-  self.step67 = inKalphite(sundial(
-    id.Loc.OZAN2_SUNDIAL_CRONDIS_MULTI,
-    C(0, 55, 147, 22, 44),
-    id.Component.OZAN2_SUNDIAL__BUTTON_10,
-    "the sun-like icon at the bottom-right of the outer ring"
-  ))
+  self.step67 = inKalphite(
+    sundial(
+      id.Loc.OZAN2_SUNDIAL_CRONDIS_MULTI,
+      C(0, 55, 147, 22, 44),
+      id.Component.OZAN2_SUNDIAL__BUTTON_10,
+      "the sun-like icon at the bottom-right of the outer ring"
+    )
+  )
 
-  self.step70 = inKalphite(LocStep:new(
-    self,
-    "Enter the south-west tunnel and follow it to the end, then enter the tunnel there.",
-    id.Loc.OZAN2_KALPHITE_TUNNEL_EXIT_WEST,
-    C(0, 54, 147, 35, 15)
-  ):addTileMarkers(C(0, 55, 147, 16, 43)))
+  self.step70 = inKalphite(
+    LocStep:new(
+      self,
+      "Enter the south-west tunnel and follow it to the end, then enter the tunnel there.",
+      id.Loc.OZAN2_KALPHITE_TUNNEL_EXIT_WEST,
+      C(0, 54, 147, 35, 15)
+    ):addTileMarkers(C(0, 55, 147, 16, 43))
+  )
 
   self.step72 = inKalphite(DetailedStep:new(self, "Finish the conversation with Ozan."))
 
@@ -197,9 +197,8 @@ function DiamondInTheRough:setupSteps()
       :addRequirements(self.kharidIb)
   )
 
-  self.step80 = inKalphite(
-    LocStep:new(self, "Climb up the rope after the cutscene.", id.Loc.OZAN2_KALPHITE_NURSERY_ROPE_MULTI, C(0, 54, 147, 34, 42))
-  )
+  self.step80 =
+    inKalphite(LocStep:new(self, "Climb up the rope after the cutscene.", id.Loc.OZAN2_KALPHITE_NURSERY_ROPE_MULTI, C(0, 54, 147, 34, 42)))
 
   local leelaCoord = C(0, 50, 48, 21, 43)
   self.step85 = NpcStep:new(self, "Talk with Leela or Ozan.", leela, leelaCoord)
@@ -212,12 +211,10 @@ function DiamondInTheRough:setupSteps()
     "the pi-like icon on the right of the outer ring"
   )
 
-  self.step95 = NpcStep:new(
-    self,
-    "Head south-west and talk to Lady Keli.",
-    { id.NPC.OZAN2_LADY_KELI, id.NPC.OZAN2_LADY_KELI_MULTI },
-    C(0, 50, 48, 7, 9)
-  ):addDialogStep("Yes")
+  self.step95 =
+    NpcStep
+      :new(self, "Head south-west and talk to Lady Keli.", { id.NPC.OZAN2_LADY_KELI, id.NPC.OZAN2_LADY_KELI_MULTI }, C(0, 50, 48, 7, 9))
+      :addDialogStep("Yes")
 
   do
     local fight = NpcStep:new(
@@ -232,12 +229,8 @@ function DiamondInTheRough:setupSteps()
     ):addStep(ZoneRequirement:new(self.fightArena), fight)
   end
 
-  self.step105 = NpcStep:new(
-    self,
-    "Talk to Prince Ali Mirza.",
-    { id.NPC.OZAN1_PRINCE_KNEELING, id.NPC.OZAN2_PRINCE_ALI_KIDNAP },
-    C(0, 50, 48, 5, 11)
-  )
+  self.step105 =
+    NpcStep:new(self, "Talk to Prince Ali Mirza.", { id.NPC.OZAN1_PRINCE_KNEELING, id.NPC.OZAN2_PRINCE_ALI_KIDNAP }, C(0, 50, 48, 5, 11))
 
   local continue = NpcStep:new(self, "Talk to Osman and Leela in the Al Kharid Palace and watch the cutscene.", osman, osmanCoord)
   self.step110 = continue
@@ -314,9 +307,9 @@ end
 ---@return CombatEncounter[]
 function DiamondInTheRough:getCombatRequirements()
   return {
-    Combat.encounter("Bandits", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }),
-    Combat.encounter("Apep", id.NPC.OZAN2_APEP_COMBAT),
-    Combat.encounter("Heru", id.NPC.OZAN2_HERU_SPECIAL),
+    Combat:new("Bandits", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }),
+    Combat:new("Apep", id.NPC.OZAN2_APEP_COMBAT),
+    Combat:new("Heru", id.NPC.OZAN2_HERU_SPECIAL),
   }
 end
 

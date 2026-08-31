@@ -50,7 +50,7 @@ function RequirementRow:build(data)
   local availableW = self.layer.width - Style.X_BULLET
   local height = TextLayout.drawWrapped(
     self.layer,
-    Layout.txtCfg,
+    Layout.detailCfg,
     Style.X_BULLET,
     0,
     availableW,

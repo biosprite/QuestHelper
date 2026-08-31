@@ -17,7 +17,7 @@ SkillRequirement.__index = SkillRequirement
 ---@param text string?
 ---@return T
 function SkillRequirement:new(skillType, level, boostable, text)
-  local s = Requirement.new(self, text or tostring(skillType))
+  local s = Requirement.new(self, text or tostring(level))
   s.skillType = skillType
   s.level = level
   s.boostable = boostable or false
