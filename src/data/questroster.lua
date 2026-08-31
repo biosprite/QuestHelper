@@ -160,7 +160,7 @@ return {
     name = "Beneath Scabaras' Sands",
     implementation = "table",
     path = "quests/beneathscabarassands",
-    configName = "DEALING_WITH_SCABARAS",
+    configName = "BENEATH_SCABARAS_SANDS",
   },
   {
     name = "Benedict's World Tour (miniquest)",
@@ -392,8 +392,8 @@ return {
   },
   {
     name = "Dealing with Scabaras",
-    implementation = "table",
-    path = "quests/dealingwithscabaras",
+    implementation = "class",
+    path = "quests-new/dealing-with-scabaras",
     configName = "DEALING_WITH_SCABARAS",
   },
   {

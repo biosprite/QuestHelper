@@ -32,10 +32,10 @@ function MetaPanel:new(parent, onSelect)
   m._skill = SkillRow:new(m.layer)
 
   m:addChild(m._quests)
-  m:addChild(m._skill)
   m:addChild(m._general)
-  m:addChild(m._combat)
+  m:addChild(m._skill)
   m:addChild(m._items)
+  m:addChild(m._combat)
   m:addChild(m._recommended)
   m:addChild(m._rewards)
 

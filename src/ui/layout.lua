@@ -13,6 +13,10 @@ local txtCfg = ui.TextDataConfig.new()
 txtCfg.font = id.Font.MUSEO_SANS_15PT_REGULAR
 txtCfg.alignVertical = ui.AlignMode.CENTRE
 
+local detailCfg = ui.TextDataConfig.new()
+detailCfg.font = id.Font.MUSEO_SANS_13PT_REGULAR
+detailCfg.alignVertical = ui.AlignMode.CENTRE
+
 local subHeaderTxtCfg = ui.TextDataConfig.new()
 subHeaderTxtCfg.font = id.Font.MUSEO_SANS_15PT_BOLD
 subHeaderTxtCfg.alignVertical = ui.AlignMode.CENTRE
@@ -29,6 +33,7 @@ accentCfg.alignVertical = ui.AlignMode.CENTRE
 accentCfg.colour = Layout.goldAccent
 
 Layout.txtCfg = txtCfg
+Layout.detailCfg = detailCfg
 Layout.accentCfg = accentCfg
 Layout.headerTxtCfg = headerTxtCfg
 Layout.subHeaderTxtCfg = subHeaderTxtCfg

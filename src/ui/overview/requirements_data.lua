@@ -16,7 +16,6 @@ function RequirementsData.metState(req)
   return req:check()
 end
 
----TODO: Not everything is a req
 ---@param req Requirement
 ---@return boolean
 function RequirementsData.isVisible(req)
@@ -33,8 +32,16 @@ function RequirementsData.rows(reqs, dim)
   ---@param req Requirement
   local function consider(req)
     if not RequirementsData.isVisible(req) then return end
+    local met
+    if dim then
+      -- TODO: figure out a way to improve this?
+      -- we need to check to update the number but just throw away the result
+      RequirementsData.metState(req)
+      met = nil
+    else
+      met = RequirementsData.metState(req)
+    end
 
-    local met = dim and nil or RequirementsData.metState(req)
     local skillIcon = Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
     rows[#rows + 1] = { text = req:getDisplayText(), met = met, icon = skillIcon }
   end

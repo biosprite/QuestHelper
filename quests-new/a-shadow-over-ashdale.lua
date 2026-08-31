@@ -1,5 +1,5 @@
 -- Tracked via ASH1_MAIN (varbit in ASH1_MAIN1, mask 0x7F), values 0 -> 100 in 5s.
-local Combat = require("src/combat")
+local Combat = require("src/requiremtnts/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -277,14 +277,14 @@ end
 
 function AShadowOverAshdale:getCombatRequirements()
   return {
-    Combat.encounter("Crassian scouts", id.NPC.ASH1_SCOUT),
-    Combat.encounter("Tentacles", {
+    Combat:new("Crassian scouts", id.NPC.ASH1_SCOUT),
+    Combat:new("Tentacles", {
       id.NPC.ASH1_BOSS_TENTACLE_LEFT_A,
       id.NPC.ASH1_BOSS_TENTACLE_LEFT_B,
       id.NPC.ASH1_BOSS_TENTACLE_RIGHT_A,
       id.NPC.ASH1_BOSS_TENTACLE_RIGHT_B,
     }),
-    Combat.encounter("Agoroth", id.NPC.ASH1_BOSS_FINAL),
+    Combat:new("Agoroth", id.NPC.ASH1_BOSS_FINAL),
   }
 end
 
