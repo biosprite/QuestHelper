@@ -93,25 +93,6 @@ function Step:addSubSteps(...)
   return self
 end
 
----Hide a step from the UI in case the given requirements are met
----@generic T: Step
----@param self T
----@param ... Requirement
----@return T
-function Step:hideConditioned(...)
-  self._hideConds = { ... }
-  return self
-end
-
----Show a step in the UI, overriding the hide condition if set.
----@generic T: Step
----@param self T
----@return T
-function Step:showConditioned(...)
-  self._showConds = { ... }
-  return self
-end
-
 function Step:getSubSteps() return self.substeps end
 
 ---Add a requirement to the step, which are used to

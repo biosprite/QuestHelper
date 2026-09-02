@@ -82,11 +82,12 @@ end
 
 local subCounter = 0
 
-local Puzzle = setmetatable({}, { __index = Step })
-Puzzle.__index = Puzzle
+---@class ILHPuzzle: Step
+local ILHPuzzle = setmetatable({}, { __index = Step })
+ILHPuzzle.__index = ILHPuzzle
 
-function Puzzle.new(helper)
-  local s = Step.new(Puzzle, helper, "Click the highlighted tiles to solve the door puzzle.")
+function ILHPuzzle.new(helper)
+  local s = Step.new(ILHPuzzle, helper, "Click the highlighted tiles to solve the door puzzle.")
   s._rects = {}
   s._clickMask = 0
   s._state = 0
@@ -95,10 +96,10 @@ function Puzzle.new(helper)
   return s
 end
 
-function Puzzle:_recompute() self._clickMask = solve(self._state) end
+function ILHPuzzle:_recompute() self._clickMask = solve(self._state) end
 
 -- Idempotent; driven from render() too, since this quest's step lifecycle isn't reliably invoked.
-function Puzzle:_ensureLive()
+function ILHPuzzle:_ensureLive()
   if self._live then return end
   self._live = true
   self._state = decode(safe(function()
@@ -116,21 +117,21 @@ function Puzzle:_ensureLive()
   end)
 end
 
-function Puzzle:_clearRects()
+function ILHPuzzle:_clearRects()
   for _, rect in pairs(self._rects) do
     pcall(function() rect:Destroy() end)
   end
   self._rects = {}
 end
 
-function Puzzle:startUp() self:_ensureLive() end
+function ILHPuzzle:startUp() self:_ensureLive() end
 
-function Puzzle:shutDown()
+function ILHPuzzle:shutDown()
   self:_clearRects()
   self._host = nil
 end
 
-function Puzzle:render()
+function ILHPuzzle:render()
   self:_ensureLive()
   local iface = safe(function() return ui.Interfaces:GetInterface(IFACE) end)
   local host = iface and safe(function() return iface:GetComponent(HOST_STATIC) end) or nil
@@ -170,4 +171,4 @@ function Puzzle:render()
   end
 end
 
-return setmetatable({ build = Puzzle.new }, { __call = function(_, helper) return Puzzle.new(helper) end })
+return setmetatable({ build = ILHPuzzle.new }, { __call = function(_, helper) return ILHPuzzle.new(helper) end })
