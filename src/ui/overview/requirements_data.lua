@@ -8,6 +8,7 @@ local RequirementsData = {}
 ---@field text string
 ---@field met boolean? # true/false if known, nil if unknown/not applicable
 ---@field icon integer?
+---@field rightAlign string?
 
 ---@param req Requirement
 ---@return boolean? met
@@ -43,7 +44,17 @@ function RequirementsData.rows(reqs, dim)
     end
 
     local skillIcon = Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
-    rows[#rows + 1] = { text = req:getDisplayText(), met = met, icon = skillIcon }
+    local rightAlign
+    if
+      (req--[[@as ItemRequirement]]).getQuantityText
+    then
+      rightAlign = (req--[[@as ItemRequirement]]):getQuantityText()
+    elseif
+      (req--[[@as CombatEncounter]]).getLevel
+    then
+      rightAlign = (req--[[@as CombatEncounter]]):getLevel()
+    end
+    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = skillIcon }
   end
 
   for _, r in ipairs(reqs or {}) do

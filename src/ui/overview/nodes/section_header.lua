@@ -24,14 +24,9 @@ end
 ---@param data SectionHeaderData
 function SectionHeader:build(data)
   local palette = Style.SectionPalette[data.status]
-  local innerW = self.layer.width - Style.SCROLLBAR_MARGIN_X
+  local innerW = self.layer.width
 
   self:addOnClick(self._onClick, Style.SECTION_H)
-  -- local bg = ui.Rectangle.new(self.layer)
-  -- bg:SetSize(innerW, Style.SECTION_H)
-  -- bg:SetPos(0, 0)
-  -- bg.fill = true
-  -- bg.colour = palette.bg
 
   local accent = ui.Rectangle.new(self.layer)
   accent:SetSize(Style.SECTION_ACCENT_W, Style.SECTION_H)
@@ -41,10 +36,16 @@ function SectionHeader:build(data)
 
   local label = ui.Text.new(self.layer)
   label:SetConfig(Layout.txtCfg)
-  label:SetPos(Style.X_SECTX, 3)
-  label:SetSize(innerW - Style.X_SECTX, Style.LINE_H)
+  label:SetPos(Style.SECTION_ACCENT_W + 4, 3)
+  label:SetSize(innerW, Style.LINE_H)
   label.content = data.text:upper()
   label.colour = palette.text
+
+  local line = ui.Line.new(self.layer)
+  line:SetSize(-Style.SECTION_ACCENT_W, 0, 1)
+  line.width = 1
+  line.colour = Layout.goldAccent
+  line:SetPos(Style.SECTION_ACCENT_W + 4, Style.SECTION_H + 2)
 
   self.height = Style.SECTION_H + Style.HEADER_MARGIN_Y
 end

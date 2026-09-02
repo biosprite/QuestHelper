@@ -3,6 +3,7 @@ local Node = require("src/ui/overview/core/node")
 ---A Node that owns a sequence of child Nodes and stacks them vertically.
 ---@class ContainerUI : Node
 ---@field protected _children Node[]
+---@field private _batch boolean
 local ContainerUI = setmetatable({}, Node)
 ContainerUI.__index = ContainerUI
 
@@ -13,6 +14,7 @@ ContainerUI.__index = ContainerUI
 function ContainerUI:new(parent)
   local c = Node.new(self, parent)
   c._children = {}
+  c._batch = false
   return c
 end
 
@@ -43,8 +45,20 @@ function ContainerUI:removeChild(child)
   end
 end
 
+function ContainerUI:beginBatch()
+  self._batch = true
+  self._heightAtBatchStart = self.height
+end
+
+function ContainerUI:endBatch()
+  self._batch = false
+  self:restack()
+end
+
 ---Positions all (non-hidden) children self.height to the total.
 function ContainerUI:restack()
+  if self._batch then return end
+
   local prevHeight = self.height
   local y = 0
   for _, child in ipairs(self._children) do

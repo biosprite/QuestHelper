@@ -34,7 +34,7 @@ function OverviewUI.new(root, helper, unloadHelper, selectHelper)
   o.scroll = prettyui.SimpleView.new(root, {
     x = Style.PAD_X,
     y = Style.HEADER_H + Style.HEADER_MARGIN_Y,
-    width = root.width - Style.PAD_X * 2,
+    width = root.width - Style.PAD_X,
     height = root.height - Style.HEADER_H - Style.HEADER_MARGIN_Y,
     contentHeight = root.height - Style.HEADER_H - Style.HEADER_MARGIN_Y + 1,
     scrollStep = 40,

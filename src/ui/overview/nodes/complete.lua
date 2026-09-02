@@ -18,7 +18,7 @@ function CompleteBanner:new(parent, onClick)
 end
 
 function CompleteBanner:build()
-  local innerW = self.layer.width - Style.SCROLLBAR_MARGIN_X
+  local innerW = self.layer.width
   local y = 0
 
   local label = ui.Text.new(self.layer)

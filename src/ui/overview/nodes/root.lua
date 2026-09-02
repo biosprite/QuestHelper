@@ -10,6 +10,7 @@ local SectionsList = require("src/ui/overview/nodes/section_list")
 ---@field private _body SectionsList|CompleteBanner|nil
 ---@field private _bodyIsComplete boolean?
 ---@field private _helper Helper?
+---@field private _inset Inset
 local ContentRoot = setmetatable({}, Container)
 ContentRoot.__index = ContentRoot
 
@@ -78,6 +79,6 @@ function ContentRoot:onRequirementsChanged()
   if self._body then self._body:onRequirementsChanged() end
 end
 
-function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self._metaPanel.layer.height, self.layer.height) end
+function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self._metaPanel.height, self.layer.height) end
 
 return ContentRoot

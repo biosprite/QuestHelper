@@ -20,13 +20,14 @@ function StepList:build(data)
   self._stepToComp = {}
   self:clearChildren()
 
+  self:beginBatch()
   for i, stepData in ipairs(data) do
     local row = StepRow:new(self.layer)
     self:addChild(row)
     row:rebuild(stepData)
     self._stepToComp[i] = row
   end
-  self:restack()
+  self:endBatch()
 end
 
 ---@param scroll table

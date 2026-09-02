@@ -55,8 +55,6 @@ function TextLayout.drawWrapped(parent, cfg, x, y, availableW, content, colour, 
   t.content = content
   t.maxLines = 0
   t.colour = colour
-  t.hidden = false
-  t.clickthrough = true
   t:SetSize(availableW, height)
 
   if onSelect then
