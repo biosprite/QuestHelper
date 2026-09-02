@@ -2103,8 +2103,8 @@ return {
   },
   {
     name = "Violet is Blue",
-    implementation = "table",
-    path = "quests/violetisblue",
+    implementation = "class",
+    path = "quests-new/violet-is-blue",
     configName = "XMAS18",
   },
   {
