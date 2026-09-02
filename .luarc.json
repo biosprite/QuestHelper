@@ -11,6 +11,7 @@
       "unusedLocalExclude": [
         "_*"
       ],
+      "globals": [ "prettyui" ]
     },
     "Lua.completion.requireSeparator": "/"
 }
