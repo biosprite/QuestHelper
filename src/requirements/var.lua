@@ -19,6 +19,9 @@ local Requirement = require("src/requirements/requirement")
 ---@field value integer | string?
 ---@field bit integer?
 ---@field type string?
+---@field latch boolean?
+---@field result boolean?
+---@field private _ref string
 local VarRequirement = setmetatable({}, Requirement)
 VarRequirement.__index = VarRequirement
 
@@ -104,6 +107,12 @@ function VarRequirement:new(configName, wanted, op, type, text)
   return r
 end
 
+function VarRequirement:latched(configName, wanted, op, type, text)
+  local v = VarRequirement:new(configName, wanted, op, type, text)
+  v.latch = true
+  return v
+end
+
 ---@param var VarType
 ---@param newValue any
 ---@private
@@ -147,6 +156,8 @@ function VarRequirement:register(ref)
     log(formatStr("New value for {}: {}", self.configName, self.value))
   end
   Event.VarTransmit.Subscribe(ref, function(e) handleChange(e.var, e.newValue) end)
+
+  self.ref = ref
 end
 
 function VarRequirement:unregister(ref)
@@ -155,7 +166,17 @@ function VarRequirement:unregister(ref)
   Event.VarTransmit.Unsubscribe(ref)
 end
 
-function VarRequirement:check() return compare(self.value, self.wanted, self.op) end
+function VarRequirement:check()
+  if self.latch and self.result then return self.result end
+
+  local res = compare(self.value, self.wanted, self.op)
+  if self.latch and res then
+    self.result = true
+    self:unregister(self._ref)
+  end
+
+  return res
+end
 
 ---@param varType VarType
 ---@param value string | integer

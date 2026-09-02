@@ -4,18 +4,15 @@ local Requirement = require("src/requirements/requirement")
 ---@field name string
 ---@field level integer?
 ---@field npcIds integer[]?
-local Combat = setmetatable({}, Requirement)
-Combat.__index = Combat
+local CombatEncounter = setmetatable({}, Requirement)
+CombatEncounter.__index = CombatEncounter
 
 ---@param name string
 ---@param npcIds (integer | integer[])?
 ---@param level integer?
 ---@return CombatEncounter
-function Combat:new(name, npcIds, level)
-  local text = name
-  if level then text = text .. " (level " .. level .. ")" end
-
-  local r = Requirement.new(self, text)
+function CombatEncounter:new(name, npcIds, level)
+  local r = Requirement.new(self, name)
   r.npcIds = type(npcIds) == "table" and npcIds or (npcIds ~= nil and { npcIds } or nil)
   r.level = level
   r.name = name
@@ -23,4 +20,6 @@ function Combat:new(name, npcIds, level)
   return r
 end
 
-return Combat
+function CombatEncounter:getLevel() return formatStr("(level {})", self.level) end
+
+return CombatEncounter
