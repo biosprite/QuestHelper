@@ -393,7 +393,7 @@ return {
   {
     name = "Dealing with Scabaras",
     implementation = "class",
-    path = "quests-new/dealing-with-scabaras",
+    path = "quests-new/dealing-with-scabaras/dealing-with-scabaras",
     configName = "DEALING_WITH_SCABARAS",
   },
   {
