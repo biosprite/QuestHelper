@@ -1,7 +1,9 @@
 local Container = require("src/ui/overview/core/container")
+local Inset = require("src/ui/overview/core/inset")
 local RequirementSubsection = require("src/ui/overview/nodes/requirement_subsection")
 local SectionHeader = require("src/ui/overview/nodes/section_header")
 local StepList = require("src/ui/overview/nodes/step_list")
+local Style = require("src/ui/style")
 
 ---@class SectionNodeData
 ---@field header string
@@ -28,19 +30,21 @@ SectionNode.__index = SectionNode
 function SectionNode:new(parent)
   local c = Container.new(self, parent)
 
+  c._itemsNeeded = RequirementSubsection:new(c.layer, nil, { alwaysOpen = true, isSection = true })
+  c._recommended = RequirementSubsection:new(c.layer, nil, { alwaysOpen = true, isSection = true })
+  c.opened = false
   c._header = SectionHeader:new(c.layer, function()
     c.opened = not c.opened
     if c.lastData then c:rebuild(c.lastData) end
   end)
-  c._itemsNeeded = RequirementSubsection:new(c.layer)
-  c._recommended = RequirementSubsection:new(c.layer)
-  c._stepList = StepList:new(c.layer)
-  c.opened = false
 
   c:addChild(c._header)
   c:addChild(c._itemsNeeded)
   c:addChild(c._recommended)
-  c:addChild(c._stepList)
+  local inset = Inset:new(c.layer, Style.STEP_MARGIN_X)
+  c._stepList = StepList:new(inset.layer)
+  inset:addChild(c._stepList)
+  c:addChild(inset)
 
   return c
 end
@@ -54,9 +58,9 @@ function SectionNode:build(data)
   local open = self.opened or data.sectionActive
 
   if data.showRequirements then
-    self._itemsNeeded:setVisible(true and open)
+    self._itemsNeeded:setVisible(open)
     self._itemsNeeded:rebuild({ label = "Items needed:", rows = data.itemsNeeded, bg = true })
-    self._recommended:setVisible(true and open)
+    self._recommended:setVisible(open)
     self._recommended:rebuild({ label = "Recommended:", rows = data.recommended, bg = true })
   else
     self._itemsNeeded:setVisible(false)

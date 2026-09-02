@@ -20,9 +20,10 @@ detailCfg.alignVertical = ui.AlignMode.CENTRE
 local subHeaderTxtCfg = ui.TextDataConfig.new()
 subHeaderTxtCfg.font = id.Font.MUSEO_SANS_15PT_BOLD
 subHeaderTxtCfg.alignVertical = ui.AlignMode.CENTRE
+subHeaderTxtCfg.colour = Layout.goldAccent
 
 local headerTxtCfg = ui.TextDataConfig.new()
-headerTxtCfg.font = id.Font.MUSEO_SANS_19PT_REGULAR
+headerTxtCfg.font = id.Font.MUSEO_SANS_19PT_BOLD
 headerTxtCfg.alignVertical = ui.AlignMode.CENTRE
 headerTxtCfg.alignHorizontal = ui.AlignMode.CENTRE
 headerTxtCfg.colour = Layout.goldAccent

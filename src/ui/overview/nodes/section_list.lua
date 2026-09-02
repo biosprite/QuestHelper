@@ -1,4 +1,5 @@
 local Container = require("src/ui/overview/core/container")
+local Inset = require("src/ui/overview/core/inset")
 local RequirementsData = require("src/ui/overview/requirements_data")
 local SectionNode = require("src/ui/overview/nodes/section_node")
 local Style = require("src/ui/style")
@@ -82,15 +83,17 @@ local function buildSectionData(section, sectionIdx, stepIdxOffset, curSectionId
   for _, st in ipairs(section.steps) do
     stepIdx = stepIdx + 1
     local txt = stepText(st)
-    if txt ~= "" and st:isVisible() then
-      local stepStatus = Style.StepStatus.TODO
-      if curStepIdx and stepIdx < curStepIdx then
-        stepStatus = Style.StepStatus.DONE
-      elseif stepIdx == curStepIdx then
-        stepStatus = Style.StepStatus.CURRENT
-      end
-      steps[#steps + 1] = { text = txt, status = stepStatus }
+    if txt == "" or not st:isVisible() then goto continue end
+
+    local stepStatus = Style.StepStatus.TODO
+    if curStepIdx and stepIdx < curStepIdx then
+      stepStatus = Style.StepStatus.DONE
+    elseif stepIdx == curStepIdx then
+      stepStatus = Style.StepStatus.CURRENT
     end
+    steps[#steps + 1] = { text = txt, status = stepStatus }
+
+    ::continue::
   end
 
   return {
@@ -98,7 +101,7 @@ local function buildSectionData(section, sectionIdx, stepIdxOffset, curSectionId
     status = status,
     showRequirements = showRequirements,
     itemsNeeded = showRequirements and RequirementsData.rows(section.requirements) or {},
-    recommended = showRequirements and RequirementsData.rows(section.recommended) or {},
+    recommended = showRequirements and RequirementsData.rows(section.recommended, true) or {},
     steps = steps,
     sectionActive = active or not curSectionIdx,
   }

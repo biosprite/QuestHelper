@@ -25,7 +25,7 @@ function MetaPanel:new(parent, onSelect)
 
   m._items = RequirementSubsection:new(m.layer)
   m._recommended = RequirementSubsection:new(m.layer)
-  m._quests = RequirementSubsection:new(m.layer, onSelect)
+  m._quests = RequirementSubsection:new(m.layer, onSelect, { alwaysOpen = true })
   m._rewards = RequirementSubsection:new(m.layer)
   m._general = RequirementSubsection:new(m.layer)
   m._combat = RequirementSubsection:new(m.layer)
@@ -35,8 +35,8 @@ function MetaPanel:new(parent, onSelect)
   m:addChild(m._general)
   m:addChild(m._skill)
   m:addChild(m._items)
-  m:addChild(m._combat)
   m:addChild(m._recommended)
+  m:addChild(m._combat)
   m:addChild(m._rewards)
 
   return m
@@ -61,7 +61,7 @@ function MetaPanel:build(helper)
   self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) })
   self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended, true) })
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
-  self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true) })
+  self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true), variant = "reward" })
 
   self:restack()
 

@@ -80,7 +80,7 @@ end
 function Node:makeHoverable(height)
   local bg = ui.Rectangle.new(self.layer)
   if height then
-    bg:SetSize(0, height, 1, 0)
+    bg:SetSize(0, height, 1)
   else
     bg:SetSize(0, 0, 1, 1)
   end
@@ -101,6 +101,6 @@ function Node:addOnClick(fun, height)
 end
 
 ---@protected
-function Node:_syncLayerHeight() self.layer:SetSize(0, self.height, 1) end
+function Node:_syncLayerHeight() self.layer:SetHeight(self.height) end
 
 return Node

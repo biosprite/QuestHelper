@@ -7,21 +7,24 @@ Style.LINE_H = Layout.txtHeight + 2
 Style.HEADER_H = Layout.headerTxtHeight + 8 + 2
 Style.STEP_GAP = 8
 Style.BLANK_MARGIN_Y = 6
-Style.HEADER_MARGIN_Y = 8
-Style.PAD_X = 8
+Style.HEADER_MARGIN_Y = 14
 Style.SPRITE_SIZE = 20
 Style.SKILL_MARGIN = 4
-Style.SWATCH = 6
+Style.MARGIN_Y_GENERAL = 6
+Style.SWATCH = 6 -- swatch size (bullet point)
 Style.SECTION_ACCENT_W = 3
 Style.SECTION_H = Style.LINE_H + 3
-Style.SCROLLBAR_MARGIN_X = 20
+Style.BUTTON_H = Style.LINE_H - 6
 
-Style.X_SWATCH = 2
-Style.X_BULLET = Style.X_SWATCH + Style.SWATCH + 6
+Style.CURR_STEP_PAD = 8
+Style.PAD_X = 8
+Style.STEP_MARGIN_X = 12
+Style.SECTION_REQS_PAD = 8
+Style.RIGHTALIGN_W = 0
+
+Style.X_BULLET = Style.SWATCH + 6 -- space between bullet and text
 Style.X_STEP = 8
 Style.X_STEPTX = Style.X_STEP + 10
-Style.X_SUB = 12
-Style.X_SECTX = 12
 
 ---@enum StepStatus
 Style.StepStatus = { TODO = "todo", CURRENT = "current", DONE = "done" }

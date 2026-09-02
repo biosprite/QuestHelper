@@ -31,18 +31,24 @@ function SkillRequirementRow:build(data)
     return
   end
 
-  local availableW = self.layer.width - Style.SCROLLBAR_MARGIN_X
+  local availableW = self.layer.width
 
   local label = Label:new(self.layer)
   label:rebuild({ text = data.label, cfg = Layout.subHeaderTxtCfg })
 
-  local x = Style.X_BULLET
-  local y = label.height
+  local x = 0
+  local y = label.height + Style.HEADER_MARGIN_Y
+
+  local line = ui.Line.new(self.layer)
+  line.colour = Vector4.new(1, 1, 1, 0.3)
+  line:SetPos(0, label.height - 1)
+  line:SetSize(0, 0, 1)
+  line.width = 1
 
   for _, skill in ipairs(data.rows) do
     local lines = TextLayout.measureWrapped(Layout.txtCfg.font, skill.text, availableW - x - Style.SPRITE_SIZE - 2) -- 2 = margin
     if lines > 1 then
-      x = Style.X_BULLET
+      x = 0
       y = y + Style.SPRITE_SIZE
     end
 

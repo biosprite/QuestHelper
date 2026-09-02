@@ -25,9 +25,9 @@ end
 
 ---@param data LabelData
 function Label:build(data)
-  local x = data.x or Style.X_SUB
+  local x = data.x or 0
   local cfg = data.cfg or Layout.txtCfg
-  local colour = data.colour or Style.Col.subhead
+  local colour = data.colour or data.cfg.colour or Style.Col.subhead
   self.height = TextLayout.drawWrapped(self.layer, cfg, x, 0, self.layer.width - x, data.text, colour, Style.LINE_H)
 end
 
