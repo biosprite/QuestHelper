@@ -1,3 +1,4 @@
+local WidgetRequirement = require("src/requirements/widget")
 local WidgetTextRequirement = require("src/requirements/widgettext")
 
 ---@class DialogRequirement: WidgetTextRequirement
@@ -5,7 +6,7 @@ local WidgetTextRequirement = require("src/requirements/widgettext")
 local DialogRequirement = setmetatable({}, WidgetTextRequirement)
 DialogRequirement.__index = DialogRequirement
 
-local DIALOG_IDS = {
+DialogRequirement.DIALOG_IDS = {
   id.Component.CHAT_V2_LEFT__CHAT_TEXT,
   id.Component.CHAT_V2_RIGHT__CHAT_TEXT,
 }
@@ -19,8 +20,19 @@ local DIALOG_IDS = {
 function DialogRequirement:new(substrings, onlyVisible, latch)
   substrings = type(substrings) == "table" and substrings or { substrings }
 
-  local w = WidgetTextRequirement.new(self, "static", DIALOG_IDS, substrings, onlyVisible, latch)
+  local w = WidgetTextRequirement.new(self, "static", DialogRequirement.DIALOG_IDS, substrings, onlyVisible, latch)
 
+  return w
+end
+
+---Use this to just check if a dialog is active, regardless which text is shown
+---@generic T
+---@param self T
+---@param onlyVisible boolean?
+---@param latch boolean?
+---@return T
+function DialogRequirement:active(onlyVisible, latch)
+  local w = WidgetRequirement:new("static", DialogRequirement.DIALOG_IDS, onlyVisible, latch)
   return w
 end
 

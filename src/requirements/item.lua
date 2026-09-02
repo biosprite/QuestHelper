@@ -121,6 +121,10 @@ function ItemRequirement:setHighlightInInventory(v)
   self.highlightInv = (v ~= false)
   return self
 end
+
+---@param ids integer[]
+function ItemRequirement:setObjectIds(ids) self.ids = ids end
+
 function ItemRequirement:equipped()
   self.equippedOnly = true
   return self
@@ -298,17 +302,23 @@ function ItemRequirement:totalCountWithBank()
   return count, origCount
 end
 
-function ItemRequirement:getDisplayText()
-  if self.qty > 1 then
-    local txt
-    if self._lastCount then
-      txt = formatStr("{} [{}/{}]", self.text, self._lastCount, self.qty)
-    else
-      txt = formatStr("{} [?/{}]", self.text, self.qty)
-    end
-    return txt
-  end
-  return self.text
+function ItemRequirement:getQuantityText()
+  if self.qty == 1 then return nil end
+  if self._lastCount then return formatStr("[{}/{}]", self._lastCount, self.qty) end
+  return formatStr("[?/{}]", self.qty)
 end
+
+-- function ItemRequirement:getDisplayText()
+--   if self.qty > 1 then
+--     local txt
+--     if self._lastCount then
+--       txt = formatStr("{} [{}/{}]", self.text, self._lastCount, self.qty)
+--     else
+--       txt = formatStr("{} [?/{}]", self.text, self.qty)
+--     end
+--     return txt
+--   end
+--   return self.text
+-- end
 
 return ItemRequirement
