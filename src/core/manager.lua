@@ -3,6 +3,7 @@ local FreeInvSlot = require("src/requirements/freeinvslot")
 local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
+local QuestMenu = require("src/game/questmenu")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
@@ -20,6 +21,7 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field overlay Overlay
 ---@field widget WidgetHighlight
 ---@field invhl InvHighlight
+---@field questMenu QuestMenu
 ---@field surveyor any?
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
@@ -41,6 +43,7 @@ function Manager:new()
 
   m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
   m.invhl = InvHighlight:new()
+  m.questMenu = QuestMenu:new()
 
   m.loaders = {
     table = require("src/core/tablespec"),
@@ -205,6 +208,19 @@ function Manager:selectEntry(type, idx)
   return true
 end
 
+---The list and journal show the config.Quest name, the roster can differ; match either.
+---@param entry Entry
+---@param name string
+---@return boolean
+local function entryMatchesName(entry, name)
+  if entry.name == name then return true end
+
+  local q = config.Quest[
+    (entry --[[@as Quest]]).configName or ""
+  ]
+  return (q ~= nil and q.name == name)
+end
+
 ---Select an entry to start by the name and type. Useful when we are
 ---booting up again and the names were saved to PersistentDB
 ---@param name string
@@ -218,16 +234,27 @@ function Manager:selectByNameAndType(type, name)
   end
 
   for i, e in ipairs(entries) do
-    if e.name == name then return self:selectEntry(type, i) end
-    -- The list shows the config.Quest display name (see getHelperInfo), which can differ from the
-    -- roster entry name; match that too so clicking a quest still resolves.
-    local q = config.Quest[
-      (e--[[@as Quest]]).configName or ""
-    ]
-    if q and q.name == name then return self:selectEntry(type, i) end
+    if entryMatchesName(e, name) then return self:selectEntry(type, i) end
   end
 
   log(formatStr("[manager] no named entry '{}' found for type {}", name, type))
+  return false
+end
+
+---Whether the named entry is the helper currently running.
+---@param type EntryType
+---@param name string
+---@return boolean
+function Manager:isActiveEntry(type, name)
+  if not self.activeHelper then return false end
+
+  local entries = self.entries[type]
+  if not entries then return false end
+
+  for _, e in ipairs(entries) do
+    if e._helper == self.activeHelper then return entryMatchesName(e, name) end
+  end
+
   return false
 end
 
@@ -279,6 +306,17 @@ function Manager:start()
 
     ::continue::
   end
+
+  -- before the UI, so a failure building that doesn't take the menu options down with it
+  self.questMenu:start(self.entries, {
+    onSelect = function(type, name) self:selectByNameAndType(type, name) end,
+    -- as the UI's own deactivate button does
+    onStop = function()
+      self:clearSelection()
+      UI:drawList()
+    end,
+    isActive = function(type, name) return self:isActiveEntry(type, name) end,
+  })
 
   UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:clearSelection() end)
 
@@ -377,6 +415,7 @@ end
 
 function Manager:stop()
   self:stopActive()
+  self.questMenu:stop()
   UI:destroy()
   self.overlay:destroy()
   self.invhl:destroy()
