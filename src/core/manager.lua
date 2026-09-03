@@ -382,7 +382,9 @@ function Manager:stop()
   self.invhl:destroy()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
-  Event.Draw.Unsubscribe("questhelper:draw")
+  -- both sit on Logic; move the draw one back with the TODO above
+  Event.Logic.Unsubscribe("questhelper:fasttick")
+  Event.Logic.Unsubscribe("questhelper:draw")
 end
 
 return Manager
