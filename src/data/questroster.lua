@@ -2109,8 +2109,8 @@ return {
   },
   {
     name = "Violet is Blue Too",
-    implementation = "table",
-    path = "quests/violetisbluetoo",
+    implementation = "class",
+    path = "quests-new/violet-is-blue-too",
     configName = "VIB2",
   },
   {
