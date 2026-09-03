@@ -1,5 +1,5 @@
 -- Tracked via ASH1_MAIN (varbit in ASH1_MAIN1, mask 0x7F), values 0 -> 100 in 5s.
-local Combat = require("src/requiremtnts/combat")
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
