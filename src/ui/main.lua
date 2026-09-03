@@ -124,7 +124,7 @@ local function resolveParent()
   if not builtin then
     for _, iid in ipairs(PARENT_INTERFACES) do
       local ok, comp = pcall(function() return ui.Interfaces:GetComponent(iid, 0) end)
-      if ok and comp ~= nil then return builtin end
+      if ok and comp ~= nil then return comp end
     end
   end
 
