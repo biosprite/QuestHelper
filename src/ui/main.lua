@@ -275,6 +275,19 @@ function UI:setWindowVisible(which, visible)
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
+---Show both windows; the saved state is written even before mount so the ribbon picks it up.
+function UI:revealWindows()
+  self.mainVisible = true
+  self.detailVisible = true
+  setHidden(self.mainWindow, false)
+  setHidden(self.detailWindow, false)
+  if self.visCheck then
+    self.visCheck:SetSelected("main", true, false)
+    self.visCheck:SetSelected("detail", true, false)
+  end
+  PersistentDB:SetStructuredData(VIS_KEY, { main = true, detail = true })
+end
+
 function UI:onWindowClosed(which)
   if which == "detail" then
     self.detailVisible = false

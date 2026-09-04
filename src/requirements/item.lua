@@ -123,7 +123,19 @@ function ItemRequirement:setHighlightInInventory(v)
 end
 
 ---@param ids integer[]
-function ItemRequirement:setObjectIds(ids) self.ids = ids end
+function ItemRequirement:setObjectIds(ids)
+  self.ids = ids
+  self._dirty = true
+end
+
+---Renaming changes what the row says, so the panel has to rebuild even when the count has not moved.
+---@param name string
+---@return ItemRequirement
+function ItemRequirement:setName(name)
+  Requirement.setName(self, name)
+  self._dirty = true
+  return self
+end
 
 function ItemRequirement:equipped()
   self.equippedOnly = true
@@ -187,6 +199,7 @@ end
 
 function ItemRequirement:setQuantity(n)
   self.qty = n
+  self._dirty = true
   return self
 end
 

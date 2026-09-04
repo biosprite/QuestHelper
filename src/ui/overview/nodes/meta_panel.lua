@@ -59,7 +59,7 @@ function MetaPanel:build(helper)
   self._skill:rebuild({ label = "Skill Requirements", rows = RequirementsData.rows(skillReqs) })
   self._general:rebuild({ label = "General Requirements", rows = RequirementsData.rows(generalReqs) })
   self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) })
-  self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended, true) })
+  self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended) })
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
   self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true), variant = "reward" })
 
