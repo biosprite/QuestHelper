@@ -309,7 +309,9 @@ function Manager:start()
 
   -- before the UI, so a failure building that doesn't take the menu options down with it
   self.questMenu:start(self.entries, {
-    onSelect = function(type, name) self:selectByNameAndType(type, name) end,
+    onSelect = function(type, name)
+      if self:selectByNameAndType(type, name) then UI:revealWindows() end
+    end,
     -- as the UI's own deactivate button does
     onStop = function()
       self:clearSelection()
@@ -341,6 +343,12 @@ function Manager:start()
     if self.activeHelper and self.started then self.activeHelper:tick() end
   end)
 
+  -- Cutscenes are not exposed to the plugin API; this client var reads false only while one plays.
+  local function inCutscene()
+    local v = var.VarClient["CUTSCENE_SUBTITLE_HIDE"]
+    return v ~= nil and v.value == false
+  end
+
   --TODO: after bug is fixed; replace 0.02 back to e.timeDeltaSecs
   --and the Logic event to Draw event
   local function drawFrame(e)
@@ -358,6 +366,13 @@ function Manager:start()
     if leaf ~= self._lastLeaf then
       self._lastLeaf = leaf
       UI:onStepChanged()
+    end
+
+    if inCutscene() and not leaf._allowInCutscene then
+      leaf:clearRender()
+      self.widget:highlightMatching({}, 0.02)
+      self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
+      goto endDraw
     end
 
     self.overlay:setIconItem(leaf.iconItemId)
@@ -397,6 +412,7 @@ end
 function Manager:checkRequirementsRefresh(leaf)
   local skillReqs = self.activeHelper:getSkillRequirements()
   local itemReqs = self.activeHelper:getRequiredItems()
+  local recommendedReqs = self.activeHelper:getRecommendedItems()
   local generalReqs = self.activeHelper:getGeneralRequirements()
   local leafReqs = leaf and leaf:getRequirements() or {}
 
@@ -404,7 +420,7 @@ function Manager:checkRequirementsRefresh(leaf)
 
   -- we want to iterate all reqs and not short circuit cause this is also a trigger
   -- for them to update their status
-  for _, t in ipairs({ skillReqs, itemReqs, generalReqs, leafReqs }) do
+  for _, t in ipairs({ skillReqs, itemReqs, recommendedReqs, generalReqs, leafReqs }) do
     for _, req in ipairs(t) do
       if req:isDirty() then dirty = true end
     end
