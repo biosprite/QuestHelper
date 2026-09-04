@@ -9,6 +9,7 @@ local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
+local VarRequirement = require("src/requirements/var")
 
 local mapping = {
   [1] = {
@@ -108,6 +109,9 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   local oxidisedReq = ItemRequirement:new("Oxidised items [TBC]")
   local crateReq = ItemRequirement:new("Empty crate", id.Obj.SCAB_CRATE_EMPTY)
   local crateFullReq = ItemRequirement:new("Smelly crate", id.Obj.SCAB_CRATE_FULL)
+  local crateCleanReq = ItemRequirement:new("Full crate", id.Obj.SCAB_CRATE_FULL_CLEAN)
+  local anyCrateReq = Logic.OR(crateReq, crateCleanReq, crateFullReq)
+  local bronzeDelivered = VarRequirement:new("SCAB_ST_BRONZE", 1)
 
   local default = Step:new(helper, "Get the bronze items [This step will automatically be modified once talked with the archaeologists].")
   self.bronzeStep = default
@@ -116,16 +120,17 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   r.req = bronzeReq
   r.oxidisedReq = oxidisedReq
 
-  local turnIn = NpcStep:new(helper, "Talk to Simon Templeton at the Agility Pyramid.", id.NPC.AGILITY_PYRAMID_SIMON, C(0, 52, 44, 21, 11))
+  local turnIn = NpcStep:new(helper, "Bring the gold artefacts, pyramid top and smelly crate to Simon Templeton at the Agility Pyramid.", id.NPC.AGILITY_PYRAMID_SIMON, C(0, 52, 44, 21, 11))
     :addItemRequirements(crateFullReq)
     :addItemRequirements(turnInReqs)
     :addDialogStep("Some archaeologists asked me to deliver some artefacts", "I'd like to supply")
   self.turnInStep = turnIn
   r:addStep(crateFullReq, turnIn)
+  r:addStep(bronzeDelivered, turnIn)
 
   local getCrate = NpcStep:new(helper, "Continue the conversation with the archaeologists until you get an empty crate.", archIds, coord)
     :addRequirements(FreeInvSlotReq:new(1))
-  r:addStep(Logic.NOT(crateReq), getCrate)
+  r:addStep(Logic.NOT(anyCrateReq), getCrate)
   self.crateStep = getCrate
 
   -- has 60 crafting
@@ -166,7 +171,21 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
 
   r:addStep(Logic.AND(noDungReq, craftReq), getDung)
 
-  -- does not have 60 crafting
+  -- does not have 60 crafting: the archaeologists distress the gear instead, over three hours
+
+  local fillPlain = DetailedStep:new(helper, "Use the bronze items on the crate.")
+    :addItemRequirements({ r.req, crateReq:setHighlightInInventory() })
+  self.fillPlainStep = fillPlain
+  r:addStep(Logic.AND(Logic.NOT(craftReq), crateReq, r.req), fillPlain)
+
+  local giveToArchs = NpcStep:new(
+    helper,
+    "Bring the full crate to the archaeologists to be distressed. It takes them three hours, so come back after that and tell them you are willing to help.",
+    archIds,
+    coord
+  ):addItemRequirements(crateCleanReq:setHighlightInInventory())
+  self.archDistressStep = giveToArchs
+  r:addStep(crateCleanReq, giveToArchs)
 
   local v = var.VarPlayer.SCAB_ST_ITEM
   if v.value ~= 0 then
@@ -213,6 +232,16 @@ function DWSBronzeStep:_setChosen(c)
   self.bronzeStep:setText(formatStr("Buy or smith {} {}.", tostring(c.qty), c.txt))
 end
 
+---Every bronze item the quest can roll for, so the pre-quest requirement lists the same ids.
+---@return integer[]
+function DWSBronzeStep.allBronzeObjs()
+  local out = {}
+  for _, m in pairs(mapping) do
+    out[#out + 1] = m.obj
+  end
+  return out
+end
+
 function DWSBronzeStep:getBronzeReq() return self.req end
 
 function DWSBronzeStep:getCrateStep() return self.crateStep end
@@ -222,6 +251,10 @@ function DWSBronzeStep:getBronzeGatherStep() return self.bronzeStep end
 function DWSBronzeStep:getUgthankiStep() return self.ugthankiStep end
 
 function DWSBronzeStep:getDistressStep() return self.useDungStep end
+
+function DWSBronzeStep:getArchDistressStep() return self.archDistressStep end
+
+function DWSBronzeStep:getFillPlainStep() return self.fillPlainStep end
 
 function DWSBronzeStep:getFillStep() return self.fillStep end
 
