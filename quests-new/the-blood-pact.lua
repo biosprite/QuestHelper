@@ -77,7 +77,7 @@ function TheBloodPact:setupSteps()
   local condCaitlinFight = ConditionalStep:new(
     self,
     DetailedStep:new(self, "Take Kayle's chargebow and equip it.", kayleCoord)
-      :addRequirement(ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):setHighlightInInventory()),
+      :addRequirements(ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):setHighlightInInventory()),
     "Take and equip Kayle's chargebow, then open the door to the west and defeat Caitlin."
   ):addStep(
     hasBow,
@@ -86,7 +86,7 @@ function TheBloodPact:setupSteps()
       "Open the door to the west and defeat Caitlin. She uses magic, so attack her with the chargebow from range.",
       id.NPC.LUMBCAT_MAGE,
       caitlinCoord
-    ):addRequirement(ItemRequirement:new("Kayle's chargebow (equipped)", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory())
+    ):addRequirements(ItemRequirement:new("Kayle's chargebow (equipped)", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory())
   )
   self.condCaitlin =
     ConditionalStep
@@ -109,7 +109,7 @@ function TheBloodPact:setupSteps()
   local condDescend = ConditionalStep:new(
     self,
     DetailedStep:new(self, "Take Caitlin's staff and equip it.", caitlinCoord)
-      :addRequirement(ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):setHighlightInInventory()),
+      :addRequirements(ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):setHighlightInInventory()),
     "Take and equip Caitlin's staff, then climb down the grand staircase. Any dialogue choice is fine."
   ):addStep(hasStaff, self.stepStairsDown)
   self.condStaffDescend =
@@ -130,7 +130,7 @@ function TheBloodPact:setupSteps()
   self.condFightReese = ConditionalStep:new(self, self.routeLower, reeseText):addStep(
     ZoneRequirement:new(self.cryptLower),
     NpcStep:new(self, reeseText, id.NPC.LUMBCAT_WARRIOR, reeseCoord)
-      :addRequirement(ItemRequirement:new("Caitlin's staff (equipped)", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory())
+      :addRequirements(ItemRequirement:new("Caitlin's staff (equipped)", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory())
   )
 
   self.condTalkReese = ConditionalStep:new(self, self.routeLower, "Talk to the defeated Reese."):addStep(

@@ -1,4 +1,3 @@
-local CombatRequirement = require("src/requirements")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
