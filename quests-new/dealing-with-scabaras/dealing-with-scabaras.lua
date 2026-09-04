@@ -18,6 +18,7 @@ local ZoneRequirement = require("src/requirements/zone")
 local BronzeStep = require("quests-new/dealing-with-scabaras/bronze-step")
 local DungeonStep = require("quests-new/dealing-with-scabaras/dungeon-puzzle-step")
 local LoreReq = require("quests-new/dealing-with-scabaras/lore-requirement")
+local MathsStep = require("quests-new/dealing-with-scabaras/maths-step")
 
 local C = CoordGrid.new
 
@@ -26,28 +27,40 @@ local DealingWithScabaras = QuestHelper:new("Dealing with Scabaras", "DEALING_WI
 
 function DealingWithScabaras:setupRequirements()
   self.healingReq = ItemRequirement:new("Equipment and high-healing food")
-  self.dungReq = ItemRequirement:new("Ugthanki dung", id.Obj.FEUD_CAMEL_POOH_BUCKET)
+  self.dungReq = ItemRequirement:new("Ugthanki dung (needs a bucket to collect)", id.Obj.FEUD_CAMEL_POOH_BUCKET)
+  self.dungReq.notConsumed = true
   self.goldenArtefactsReq = ItemRequirement:new(
     "Gold artefacts from Pyramid Plunder (unnoted)",
     { id.Obj.NTK_SEAL_GOLD, id.Obj.NTK_SCARAB_GOLD, id.Obj.NTK_STATUETTE_GOLD },
     10
   )
   self.pyramidTopReq = ItemRequirement:new("Pyramid top from the agility pyramid", id.Obj.AGILITY_PYRAMID_GOLD_PYRAMID)
-  self.bronzeGearReq = ItemRequirement:new("Up to 36 bronze gear or bronze bars (randomized per player, see later)")
+  self.bronzeGearReq = ItemRequirement:new("Bronze gear, one type chosen per player", BronzeStep.allBronzeObjs(), 36)
 
-  self.ropeReq = ItemRequirement:new("Rope (agility shortcut)", id.Obj.ROPE)
+  self.ropeReq = ItemRequirement:new("Rope", id.Obj.ROPE)
   self.logsRecommended = ItemRequirement:category("Logs lightable at your firemaking level minus 20", id.Category.LOGS, 6)
 
   self.craftingReq = SkillRequirement:new(SkillType.CRAFTING, 60, true)
 
   self.itemReqs = { self.healingReq, self.dungReq, self.goldenArtefactsReq, self.pyramidTopReq, self.bronzeGearReq }
+
+  self.recommendedReqs = {
+    ItemRequirement:new("Desert Amulet 2 (teleports to Nardah)", id.Obj.ATDES_AMULET_MED),
+    ItemRequirement:new("Salve amulet (e)", id.Obj.LOTR_CRYSTALSHARD_NECKLACE_UPGRADE),
+    self.logsRecommended,
+    self.ropeReq,
+    ItemRequirement:new("Antipoison or super antipoison"),
+    ItemRequirement:new("Summer pie or agility potion, for low agility levels"),
+    ItemRequirement:category("Prayer potions", id.Category.SETS_POTION_PRAYER),
+    ItemRequirement:new("Keris (when melee)", id.Obj.CONTACT_KERIS),
+  }
 end
 
 function DealingWithScabaras:setupZones()
   self.templeCentre = C(0, 51, 42, 47, 40)
-  self.archLoc = C(1, 53, 45, 17, 60)
-  self.archZone = Coords.Zone:new(C(1, 53, 43, 30, 49), C(1, 52, 44, 53, 11))
-  self.dungeon = Coords.Zone:new(C(1, 53, 144, 56, 24), C(1, 53, 144, 0, 48))
+  self.archLoc = C(1, 53, 43, 17, 60)
+  self.archZone = Coords.Zone:new(C(1, 52, 43, 50, 35), C(1, 53, 44, 62, 47))
+  self.dungeon = Coords.Zone:new(C(1, 52, 144, 37, 22), C(1, 53, 144, 58, 51))
 end
 
 function DealingWithScabaras:setupSteps()
@@ -86,19 +99,20 @@ function DealingWithScabaras:setupSteps()
         id.Loc.SCAB_DESERT_ROCK_NOROPE,
         C(1, 52, 44, 54, 8)
       )
+      :addIcon(id.Obj.ROPE)
       :addRecommended(self.ropeReq)
       :setVisibleWhen(hasNoShortcut)
 
-    cond:addStep(Logic.AND(self.ropeReq, hasNoShortcut), ifNotShortcutAndRope)
+    cond:addStep(Logic.AND(hasNoShortcut, Logic.OR(self.ropeReq, ZoneRequirement:new(self.archZone))), ifNotShortcutAndRope)
     self.addShortcut = ifNotShortcutAndRope
 
-    local talk = NpcStep:new(self, "Talk to the archaeologists.", archs, self.archLoc)
-    cond:addStep(ZoneRequirement:new(self.archZone), talk)
+    local talk = NpcStep:new(self, "Talk to the archaeologists at the camp in Ullek.", archs, self.archLoc)
+    cond:addStep(Logic.AND(ZoneRequirement:new(self.archZone), hasShortcut), talk)
     self.talkArchs = talk
 
     local ifNotShortcut = LocStep:new(
       self,
-      "[Highly recommended to bring the rope] Go into the swamp south-east, go north and climb the fallen pillar.",
+      "Bring a rope, then go into the swamp south-east, go north and climb the fallen pillar, so you can unlock the shortcut.",
       id.Loc.SCAB_SWAMP_PILLAR_JUMP,
       C(0, 53, 43, 28, 49)
     )
@@ -111,10 +125,14 @@ function DealingWithScabaras:setupSteps()
     self.step215 = cond
   end
 
-  self.step225 = NpcStep
-    :new(self, "Talk to the archaeologists. The answers input answers are respectively 445, 494 and 123", archs, self.archLoc)
-    :addDialogStep("feel free to test me")
-    :addDialogStep("99 multiplied by 2.5")
+  self.step225 = MathsStep
+    :new(
+      self,
+      "Talk to the archaeologists and answer their three maths questions.",
+      archs,
+      self.archLoc
+    )
+    :setBaseDialog("feel free to test me")
 
   self.step300 = NpcStep:new(self, "Talk to the archaeologists again to receive an empty crate.", archs, self.archLoc)
 
@@ -139,13 +157,13 @@ function DealingWithScabaras:setupSteps()
 
   do
     local default =
-      NpcStep:new(self, "Kill nearby undead creatures until you get 4 different scabarite notes (they have different examine texts).", {
+      NpcStep:new(self, "Kill nearby scabarites until you get 4 different scabarite notes (they have different examine texts).", {
         id.NPC.SCAB_LOCUST,
         id.NPC.SCAB_LOCUST_LANCE,
         id.NPC.SCAB_LOCUST_BOW,
         id.NPC.SCAB_INSECTOID_LANCER,
         id.NPC.SCAB_INSECTOID_ARCHER,
-        id.NPC.SCAB_SCAB_MUMMY_2,
+        id.NPC.SCAB_MUMMY_2,
         id.NPC.SCAB_MUMMY_3,
         id.NPC.SCAB_MUMMY_4,
         id.NPC.SCAB_MUMMY_5,
@@ -161,7 +179,7 @@ function DealingWithScabaras:setupSteps()
     local cond = ConditionalStep:new(
       self,
       default,
-      "Go down and kill nearby undead creatures, take any scabarite notes and copy them to your log until you've copied 4 distinct ones. Then go back to the archaeologists."
+      "Go down the stairs south-west of the archaeologists and kill the scabarites, taking any scabarite notes and copying them to your log until you've copied 4 distinct ones. Then go back to the archaeologists."
     )
 
     cond:addStep(LoreReq:new(), NpcStep:new(self, "Go back and talk to the archaeologists.", archs, self.archLoc))
@@ -175,9 +193,9 @@ function DealingWithScabaras:setupSteps()
 
   do
     local scabKey = ItemRequirement:new("Scabarite Key", id.Obj.SCAB_KEY_COPY)
-    local default = LocStep:new(self, "Run north and enter the dungeon.", id.Loc.SCAB_DUNGEON_ENTRANCE, C(1, 53, 44, 19, 32))
+    local default = LocStep:new(self, "Go north and down the stairs into the dungeon.", id.Loc.SCAB_DUNGEON_ENTRANCE, C(1, 53, 44, 19, 32))
       :addItemRequirements(scabKey)
-    local cond = ConditionalStep:new(self, default, "Run north and enter the dungeon.")
+    local cond = ConditionalStep:new(self, default, "Go north and down the stairs into the dungeon.")
     cond:addStep(Logic.NOT(scabKey), NpcStep:new(self, "Talk with the archaeologists to receive another key.", archs, self.archLoc))
 
     self.step475 = cond
@@ -231,6 +249,13 @@ function DealingWithScabaras:setupSteps()
       NpcStep:new(self, "Continue the dialogue, increasing the insanity.", scabHP)
         :addDialogStep("Conversion, eh", "I sense the hand of the Devourer in this")
     )
+
+    -- SCAB_SANITY is a 3-bit field, so it can hold values the rounds above don't name
+    cond:addStep(
+      Logic.AND(RegionRequirement:new("Region check"), VarRequirement:new("SCAB_SANITY", 0, ">")),
+      NpcStep:new(self, "Continue the dialogue with the high priest, then defeat him again.", scabHP)
+    )
+
     self.step575 = cond
   end
 
@@ -279,18 +304,20 @@ function DealingWithScabaras:getSections()
       self.talkArchs,
       self.step225,
       self.step300,
-    }, {}, self.ropeReq),
+    }, {}, { self.ropeReq }),
     Section:new("Distressing bronze gear", {
       self.step350:getCrateStep(),
       self.step350:getBronzeGatherStep(),
       self.step350:getUgthankiStep(),
       self.step350:getDistressStep(),
+      self.step350:getFillPlainStep(),
+      self.step350:getArchDistressStep(),
       self.step350:getFillStep(),
       self.step350:getTurnInStep(),
     }, { self.dungReq, self.step350:getBronzeReq(), self.goldenArtefactsReq, self.pyramidTopReq }),
     Section:new("Collecting scabarite notes", { self.step450, self.step460, self.step475 }),
     Section:new("Dungeon puzzles", { self.step510, table.unpack(self.step515:getIndividualSteps()) }, {}, { self.logsRecommended }),
-    Section:new("Vault area", { self.step575, self.step600 }, {}, self.healingReq),
+    Section:new("Vault area", { self.step575, self.step600 }, {}, { self.healingReq }),
   }
 end
 
@@ -305,17 +332,7 @@ function DealingWithScabaras:getSkillRequirements()
   }
 end
 
-function DealingWithScabaras:getRecommendedItems()
-  return {
-    ItemRequirement:new("Desert Amulet 2 (teleports to Nardah)", id.Obj.ATDES_AMULET_MED),
-    ItemRequirement:new("Salve amulet (e)", id.Obj.LOTR_CRYSTALSHARD_NECKLACE_UPGRADE),
-    self.logsRecommended,
-    ItemRequirement:new("Antipoison or super antipoison"),
-    ItemRequirement:new("Summer pie or agility poition, for low agility levels"),
-    ItemRequirement:category("Prayer potions", id.Category.SETS_POTION_PRAYER),
-    ItemRequirement:new("Keris (when melee)", id.Obj.CONTACT_KERIS),
-  }
-end
+function DealingWithScabaras:getRecommendedItems() return self.recommendedReqs end
 
 function DealingWithScabaras:getCombatRequirements()
   return {

@@ -106,7 +106,7 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
   local shouldDoRoom3 = Logic.AND(fireReq, setupReq, VarRequirement:new("SCAB_SUCCESS_STR", 1))
   local shouldDoRoom4 = Logic.AND(fireReq, setupReq, VarRequirement:new("SCAB_SUCCESS_COM", 1))
 
-  local agilZone = Coords.Zone:new(C(1, 53, 144, 38, 40), C(1, 53, 144, 44, 43))
+  local agilZone = Coords.Zone:new(C(1, 53, 144, 38, 40), C(1, 53, 144, 49, 46))
   local agilLeverZone = Coords.Zone:new(C(1, 53, 144, 39, 48), C(1, 53, 144, 43, 49))
   local strengthZone = Coords.Zone:new(C(1, 53, 144, 44, 32), C(1, 53, 144, 38, 25))
   local thievingZone = Coords.Zone:new(C(1, 53, 144, 31, 32), C(1, 53, 144, 37, 25))
@@ -124,19 +124,23 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
     "Set the narrow walkway room to second lowest power"
   )
   self.setupGolem = setupGolem
-  cond:addStep(shouldTalkGolem, setupGolem)
 
-  local lightFire = LocStep:new(helper, "Stoke the furnace by using your logs on it.", id.Loc.SCAB_DUNGEON_FURNACE_INACTIVE)
-    :addItemRequirements(logsReq:setHighlightInInventory())
+  local lightFire = LocStep:new(
+    helper,
+    "Stoke the furnace by using your logs on it. Talking to the golem puts it out again, so expect to stoke it twice.",
+    id.Loc.SCAB_DUNGEON_FURNACE_INACTIVE
+  ):addItemRequirements(logsReq:setHighlightInInventory())
   cond:addStep(shouldLightFire, lightFire)
   self.lightFire = lightFire
   lightFire:addSubSteps(enterDung)
+
+  cond:addStep(shouldTalkGolem, setupGolem)
 
   local doThieving = MysteriousPuzzleStep:new(helper, thievingZone)
   self.doThieving = doThieving
   cond:addStep(shouldDoRoom4, doThieving)
 
-  local enterCombat = DetailedStep:new(helper, "Enter the scarab room."):addHighlightZones(combatZone)
+  local enterCombat = DetailedStep:new(helper, "Enter the scarab room and defeat the giant scarab."):addHighlightZones(combatZone)
   local doCombat = ConditionalStep:new(helper, enterCombat, "Enter the scarab room, kill the scarab and pull the lever.")
   doCombat:addStep(
     Logic.AND(ZoneRequirement:new(combatZone), Logic.NOT(NPCRequirement:new("Scarab", { id.NPC.SCAB_SCARAB_BOSS_PUZZLE }))),
