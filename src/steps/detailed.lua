@@ -380,6 +380,12 @@ function DetailedStep:render(overlay)
   self:_endFrames()
 end
 
+---Begin and end a frame without drawing, so every shape from the last frame is destroyed.
+function DetailedStep:clearRender()
+  self:_beginFrames()
+  self:_endFrames()
+end
+
 ---@param t CoordGrid
 function DetailedStep:getTileKey(t) return formatStr("{}:{}:{}:{}", tostring(self), t.level, t.x, t.z) end
 ---@param t Zone

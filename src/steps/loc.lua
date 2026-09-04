@@ -76,17 +76,45 @@ end
 ---@protected
 function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
+
+  local lvl, minX, minY, minZ, maxX, maxY, maxZ
+  for _, l in ipairs(locs) do
+    if l.isValid and l.aabb then
+      lvl = lvl or l.coordGrid.level
+      local aX, aY, aZ = l.aabb.minX, l.aabb.minY, l.aabb.minZ
+      local bX, bY, bZ = aX + l.aabb.width, aY + l.aabb.height, aZ + l.aabb.length
+      minX = minX and math.min(minX, aX) or aX
+      minY = minY and math.min(minY, aY) or aY
+      minZ = minZ and math.min(minZ, aZ) or aZ
+      maxX = maxX and math.max(maxX, bX) or bX
+      maxY = maxY and math.max(maxY, bY) or bY
+      maxZ = maxZ and math.max(maxZ, bZ) or bZ
+    end
+  end
+
+  if minX then
+    self._entityMarked = true
+    local groundY = World.GetGroundHeight(lvl, (minX + maxX) / 2, (minZ + maxZ) / 2, HeightOffsetType.GROUND_DECOR) or minY
+    overlay:markTarget(
+      CoordFine.new(lvl, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
+      nil,
+      -- match how the box is placed: minY - 2, the instance's 78 lift, then half of height + 4
+      { iconHeight = (minY - groundY) - 2 + 78 + (maxY - minY + 4) / 2 }
+    )
+  end
+
   for _, l in ipairs(locs) do
     if not l.isValid then goto continue end
 
-    self._entityMarked = true
+    if not self._entityMarked then
+      self._entityMarked = true
+      overlay:markTarget(CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z))
+    end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
     local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
 
     if l.aabb then
-      self._entityMarked = true
-
       local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
       local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
 

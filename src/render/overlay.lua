@@ -31,7 +31,6 @@ local Coords = require("src/coords")
 ---@field gameAreaW integer?
 ---@field gameAreaH integer?
 ---@field private _diag boolean?
----@field private _iconDiag any?
 ---@field private _probeKey any?
 ---@field private _warned boolean
 local Overlay = {}
@@ -39,6 +38,7 @@ Overlay.__index = Overlay
 
 Overlay.CYAN = { 0.0, 1.0, 1.0 }
 Overlay.WARN = { 1.0, 0.55, 0.0 }
+local ICON_BG = Vector4.new(0.78, 0.78, 0.78, 0.85)
 
 --TODO: make configurable
 local POOL_SIZE = 16
@@ -46,7 +46,10 @@ local MARKER_PX = 28
 local ARROW_EDGE_MARGIN = 56
 local ARROW_W, ARROW_H = 40, 52
 local ARROW_HEIGHT_FINE = 900
+local ICON_HEIGHT_FINE = 300
 local ITEM_ICON_PX = 30
+local WORLD_ITEM_PX = 42
+local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
 
 ---@generic T
@@ -169,7 +172,7 @@ function Overlay:ensureLayer()
 
   for i = 1, POOL_SIZE do
     local s = ui.Sprite.new(self.layer)
-    s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
+    s:SetSize(WORLD_ITEM_PX, WORLD_ITEM_PX)
     s.clickthrough = true
     s.hidden = true
     self.itemIcons[i] = s
@@ -306,13 +309,12 @@ function Overlay:drawItemIcon(screen)
   local s = self:nextItemIcon()
   if not s then return end
 
-  local ok = s:SetAssociatedObject(itemId)
-  if not ok then
-    self:_warnOnce("could not set associated object id " .. tostring(itemId))
-    return
-  end
+  -- SetAssociatedObject returns nothing, so there is no result to test here
+  s:SetAssociatedObject(itemId)
 
-  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - MARKER_PX / 2 - ITEM_ICON_PX - 4)
+  self:drawDisc(screen.x, screen.y, WORLD_ITEM_PX / 2 + WORLD_ITEM_PAD, ICON_BG)
+
+  s:SetPos(screen.x - WORLD_ITEM_PX / 2, screen.y - WORLD_ITEM_PX / 2)
   s.hidden = false
 end
 
@@ -394,9 +396,35 @@ function Overlay:drawRoute(coords, colour)
   end
 end
 
+---A filled disc on the canvas, which sits behind every pooled sprite.
+---@param cx number
+---@param cy number
+---@param r number
+---@param colour Vector4
+function Overlay:drawDisc(cx, cy, r, colour)
+  if not self.canvas then return end
+  -- a projection can hand back values the native call will not accept
+  if cx ~= cx or cy ~= cy or r ~= r then return end
+  if math.abs(cx) > 1e5 or math.abs(cy) > 1e5 or r <= 0 then return end
+  local segments = 20
+  local step = (2 * math.pi) / segments
+  for i = 0, segments - 1 do
+    local a0, a1 = i * step, (i + 1) * step
+    self.canvas:AddTriangle(
+      cx,
+      cy,
+      cx + math.cos(a0) * r,
+      cy + math.sin(a0) * r,
+      cx + math.cos(a1) * r,
+      cy + math.sin(a1) * r,
+      colour
+    )
+  end
+end
+
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
----@param opts { onlyShowEdge: boolean?, maxDistance: integer?}?
+---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?}?
 function Overlay:markTarget(coord, opts)
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
@@ -424,7 +452,9 @@ function Overlay:markTarget(coord, opts)
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen and not tooFar and not opts.onlyShowEdge then
     self:drawArrow(coord)
-    self:drawItemIcon(screen)
+    -- CoordFineToScreen takes the height as its own argument; coord.y does not move the projection
+    local iconAt = ScreenConvert.CoordFineToScreen(coord, opts.iconHeight or ICON_HEIGHT_FINE) or screen
+    self:drawItemIcon(iconAt)
   else
     local ex, ey = Overlay.edgePoint(w / 2, h / 2, screen.x, screen.y, w, h, ARROW_EDGE_MARGIN)
     local angle = Overlay.angleTo(w / 2, h / 2, screen.x, screen.y)

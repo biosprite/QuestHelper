@@ -250,6 +250,9 @@ end
 ---@return boolean
 function Step:isVisible() return self.visibleWhen == nil or (self.visibleWhen:check() and true or false) end
 
+---Drop anything this step drew in the world, without drawing again.
+function Step:clearRender() end
+
 function Step:startUp() end
 function Step:shutDown() end
 function Step:getActiveStep() return self end
