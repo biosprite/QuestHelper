@@ -1870,7 +1870,7 @@ return {
   {
     name = "The Knight's Sword",
     implementation = "table",
-    path = "quests/theknightssword",
+    path = "quests-new/the-knights-sword",
     configName = "KNIGHTS_SWORD",
   },
   {
