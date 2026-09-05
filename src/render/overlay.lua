@@ -49,6 +49,7 @@ local ARROW_HEIGHT_FINE = 900
 local ICON_HEIGHT_FINE = 300
 local ITEM_ICON_PX = 30
 local WORLD_ITEM_PX = 42
+local CROSS_PX = 14
 local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
 local ROUTE_PROBE_FINE = 512
@@ -391,6 +392,7 @@ function Overlay:drawRoute(coords, colour)
   for i = 1, #coords do
     local c = coords[i]
     local pt = nil
+    -- CoordGrid is userdata, so an unresolved point is the boolean false, never a table
     if c then pt = ScreenConvert.CoordGridToScreen(c, 0) end
     if pt then
       local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
@@ -399,6 +401,25 @@ function Overlay:drawRoute(coords, colour)
     if prev ~= nil and pt ~= nil then self.canvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
     prev = pt
   end
+end
+
+---A cross on the canvas at a world tile. Canvas draws in screen space, so it stays visible
+---through terrain.
+---@param coord CoordGrid
+---@param size number? Half-width in pixels
+---@param colour Vector4?
+function Overlay:drawCross(coord, size, colour)
+  if not coord or not self.canvas then return end
+  if not self:ensureLayer() then return end
+
+  local at = ScreenConvert.CoordGridToScreen(coord, 0)
+  if not at then return end
+  if at.x ~= at.x or at.y ~= at.y then return end
+
+  local h = size or CROSS_PX
+  local col = colour or Vector4.new(1.0, 0.1, 0.1, 0.95)
+  self.canvas:AddLine(at.x - h, at.y - h, at.x + h, at.y + h, 4, col)
+  self.canvas:AddLine(at.x - h, at.y + h, at.x + h, at.y - h, 4, col)
 end
 
 ---A filled disc on the canvas, which sits behind every pooled sprite.

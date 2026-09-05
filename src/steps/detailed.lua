@@ -7,12 +7,17 @@ local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
 
 local REMOVE_ROOF_MARGIN = 4
+local TILE_COLOUR = 0x00FFFF
+local TILE_FILL = 0x000000
+local TILE_FILL_ALPHA = 0x60
+local NO_OPTS = {}
 
 ---@class DetailedStep: Step
 ---@field coord (CoordGrid | RegionRelativePoint)? This specific-given coord is a destination coord. Usually, when no other entities are marked (such as NPCs)
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]
 ---@field routes (CoordGrid | RegionRelativePoint)[][]?
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
+---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field protected _highlightZones Zone[] Zones to highlight
 ---@field protected _tileBorderInstances InstanceSet? Shape Instances of tile borders for dynamic elements such as moving NPCs
 ---@field protected _tileFillInstances InstanceSet? Shape Instances for tile fills for dynamic elements such as moving NPCs
@@ -38,6 +43,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s.requirements = { ... }
   s.coord = coord
   s.tileMarkers = {}
+  s.markedTiles = {}
   s.routes = {}
 
   s._highlightZones = {}
@@ -102,6 +108,24 @@ end
 function DetailedStep:addSafeTiles(...)
   for _, c in ipairs({ ... }) do
     self.iconMarkers[#self.iconMarkers + 1] = { coord = c, sprite = id.Sprite.STATICONS_2 }
+  end
+  return self
+end
+
+---@class TileMarkOpts
+---@field colour integer? Tile colour as RRGGBB; defaults to the cyan used by tile markers
+---@field sprite integer? id.Sprite.* drawn floating above the tile
+---@field cross boolean? Draw a cross on the canvas, which stays visible through terrain
+---@field blocksRoute boolean? Routes drawn by this step break across these tiles
+
+---Tiles marked with a colour, and optionally an icon, a cross, or a break in the step's route.
+---@param coords CoordGrid[]
+---@param opts TileMarkOpts?
+---@return DetailedStep
+function DetailedStep:addTiles(coords, opts)
+  opts = opts or {}
+  for _, c in ipairs(coords) do
+    self.markedTiles[#self.markedTiles + 1] = { coord = c, opts = opts }
   end
   return self
 end
@@ -188,6 +212,51 @@ function DetailedStep:groundItemTile(coord)
   return best
 end
 
+---@param coord CoordGrid
+local function tileKey(coord) return formatStr("{}:{}:{}", coord.level, coord.x, coord.z) end
+
+---@param rgb integer 0xRRGGBB
+---@return Vector4
+local function rgbVector(rgb)
+  return Vector4.new(((rgb >> 16) & 0xFF) / 255, ((rgb >> 8) & 0xFF) / 255, (rgb & 0xFF) / 255, 0.95)
+end
+
+---@return integer key for a tile, cheaper than formatting a string every frame
+local function tileNum(level, x, z) return ((level or 0) << 28) | (x << 14) | z end
+
+---A leg is straight, so only the ends of each unblocked run are drawn: the line breaks where a
+---hazard sits and picks up after it, instead of one segment per tile.
+---@param out (CoordGrid|false)[]
+---@param a CoordGrid
+---@param b CoordGrid
+---@param blocked table<integer, boolean>
+local function appendLeg(out, a, b, blocked)
+  local dx, dz = b.x - a.x, b.z - a.z
+  local steps = math.max(math.abs(dx), math.abs(dz))
+  if steps == 0 then return end
+
+  local first, last = nil, nil
+  local function flush()
+    if not first then return end
+    out[#out + 1] = Coords.resolve(first) or false
+    if last ~= first then out[#out + 1] = Coords.resolve(last) or false end
+    first, last = nil, nil
+  end
+
+  for i = 0, steps - 1 do
+    local x, z = a.x + dx * i // steps, a.z + dz * i // steps
+    if blocked[tileNum(a.level, x, z)] then
+      flush()
+      out[#out + 1] = false
+    else
+      local c = Coords.worldPoint(x, z, a.level)
+      first = first or c
+      last = c
+    end
+  end
+  flush()
+end
+
 ---Tile markers, routes, icon markers and highlight zones — everything but the
 ---primary target. Subclasses that replace render() should still call this.
 ---@param overlay Overlay
@@ -195,19 +264,19 @@ end
 function DetailedStep:_renderExtras(overlay)
   for _, r in ipairs(self.routes) do
     local pts = {}
-    for i, c in ipairs(r) do
-      pts[i] = Coords.resolve(c) or false
+    if self._blockedTiles then
+      for i = 1, #r - 1 do
+        appendLeg(pts, r[i], r[i + 1], self._blockedTiles)
+      end
+      pts[#pts + 1] = Coords.resolve(r[#r]) or false
+    else
+      for i, c in ipairs(r) do
+        pts[i] = Coords.resolve(c) or false
+      end
     end
     overlay:drawRoute(pts)
   end
-  for _, im in ipairs(self.iconMarkers) do
-    self:_renderStaticTiles(overlay, im.coord, true)
-    overlay:drawIconMarker(Coords.resolve(im.coord), im.sprite)
-  end
 end
-
----@param coord CoordGrid
-local function tileKey(coord) return formatStr("{}:{}:{}", coord.level, coord.x, coord.z) end
 
 ---@param zone Zone
 local function zoneKey(zone) return formatStr("{}:{}:{}:{}:{}", zone.level, zone.maxX, zone.maxZ, zone.minX, zone.minZ) end
@@ -276,33 +345,50 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers)
   end
 end
 
+---Draws every marked tile: the plain markers, icon markers, and anything from addTiles.
 ---@param overlay Overlay
----@param tiles CoordGrid[]|nil
 ---@protected
-function DetailedStep:_renderStaticTiles(overlay, tiles, hideMarkers)
+function DetailedStep:_renderMarkedTiles(overlay)
+  self._blockedTiles = nil
   if overlay.showTiles == false then return end
-  local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 255)
 
-  -- default to self, the override is used by steps overriding DetailedStep
-  local cs = tiles or self.tileMarkers or {}
+  local border = Shapes.buildTileEntityBorder(1, 1)
+  local fillShape = Shapes.buildTileEntityShape(1, 1)
+  local alpha = math.floor(overlay.boxAlpha * 255)
+  local blocked, n = nil, 0
 
-  local borderShape = Shapes.buildTileEntityBorder(1, 1)
-  local tileShape = Shapes.buildTileEntityShape(1, 1)
+  local function draw(coord, opts)
+    n = n + 1
+    if opts.blocksRoute then
+      blocked = blocked or {}
+      blocked[tileNum(coord.level, coord.x, coord.z)] = true
+    end
 
-  for _, c in ipairs(cs) do
-    local res = Coords.resolve(c)
-    if not res then goto continue end
+    local res = Coords.resolve(coord)
+    if not res then return end
 
+    local rgb = opts.colour or TILE_COLOUR
     local fine = res:ToCoordFine(true)
+    local key = formatStr("mark{}:{}", n, tileKey(res))
 
-    local key = tileKey(res)
-    self._zoneEntities:update(key .. ":b", borderShape, fine, col)
-    self._zoneEntities:update(key .. ":f", tileShape, fine, 0x00000060)
+    self._zoneEntities:update(key .. ":b", border, fine, (rgb << 8) | alpha, opts.lineWidth and { lineWidth = opts.lineWidth } or nil)
+    self._zoneEntities:update(key .. ":f", fillShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
 
-    if not hideMarkers then overlay:markTarget(fine) end
-
-    ::continue::
+    if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
+    if opts.sprite then overlay:drawIconMarker(res, opts.sprite) end
   end
+
+  for _, c in ipairs(self.tileMarkers or {}) do
+    draw(c, NO_OPTS)
+  end
+  for _, im in ipairs(self.iconMarkers or {}) do
+    draw(im.coord, { sprite = im.sprite })
+  end
+  for _, m in ipairs(self.markedTiles) do
+    draw(m.coord, m.opts)
+  end
+
+  self._blockedTiles = blocked
 end
 
 ---@param overlay Overlay
@@ -352,8 +438,8 @@ end
 ---@protected
 function DetailedStep:_renderContent(overlay)
   Step._renderContent(self, overlay)
-  self:_renderStaticTiles(overlay, nil, true)
   self:_renderZones(overlay)
+  self:_renderMarkedTiles(overlay)
   self:_renderExtras(overlay)
 
   if self._entityMarked then return end
@@ -395,9 +481,15 @@ function DetailedStep:getZoneKey(t) return formatStr("{}:{}:{}:{}:{}:{}", tostri
 function DetailedStep:startUp()
   Step.startUp(self)
 
-  local tiles = self.tileMarkers
+  local tiles = {}
+  for _, t in ipairs(self.tileMarkers) do
+    tiles[#tiles + 1] = t
+  end
   for _, t in ipairs(self.iconMarkers) do
     tiles[#tiles + 1] = t.coord
+  end
+  for _, m in ipairs(self.markedTiles) do
+    tiles[#tiles + 1] = m.coord
   end
 
   for _, t in ipairs(tiles) do
