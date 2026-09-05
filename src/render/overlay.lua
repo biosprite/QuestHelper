@@ -51,6 +51,7 @@ local ITEM_ICON_PX = 30
 local WORLD_ITEM_PX = 42
 local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
+local ROUTE_PROBE_FINE = 512
 
 ---@generic T
 ---@param self T
