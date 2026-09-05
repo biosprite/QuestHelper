@@ -53,7 +53,18 @@ end
 ---@param reqs Requirement[]
 ---@param recommended Requirement[]
 ---@private
+---@param list Requirement[]?
+---@return Requirement[]
+local function visibleOnly(list)
+  local out = {}
+  for _, r in ipairs(list or {}) do
+    if not r.shouldDisplay or r:shouldDisplay() then out[#out + 1] = r end
+  end
+  return out
+end
+
 function DetailUI:buildReqs(reqs, recommended)
+  reqs, recommended = visibleOnly(reqs), visibleOnly(recommended)
   if #reqs > 0 then
     local y = TextLayout.drawWrapped(
       self.scroll.content,
@@ -69,7 +80,8 @@ function DetailUI:buildReqs(reqs, recommended)
   end
 
   for _, req in ipairs(reqs) do
-    local col = Style.metColour(req:check())
+    local met = req:check()
+    local col = Style.metColour(met)
     local swatch = ui.Rectangle.new(self.scroll.content)
     swatch.fill = true
     swatch:SetSize(Style.SWATCH, Style.SWATCH)
@@ -87,6 +99,21 @@ function DetailUI:buildReqs(reqs, recommended)
       Style.LINE_H
     )
     self.y = self.y + y
+
+    local note = not met and req.getNote and req:getNote() or nil
+    if note then
+      self.y = self.y
+        + TextLayout.drawWrapped(
+          self.scroll.content,
+          Layout.txtCfg,
+          36,
+          self.y,
+          self.scroll.width - MARGIN_X * 2 - 24,
+          "- " .. note,
+          Style.NOTE,
+          Style.LINE_H
+        )
+    end
   end
 
   if #recommended > 0 then
@@ -104,7 +131,8 @@ function DetailUI:buildReqs(reqs, recommended)
   end
 
   for _, req in ipairs(recommended) do
-    local col = Style.Col.unknown
+    local met = req:check()
+    local col = Style.metColour(met)
     local swatch = ui.Rectangle.new(self.scroll.content)
     swatch.fill = true
     swatch:SetSize(Style.SWATCH, Style.SWATCH)
