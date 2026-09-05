@@ -119,7 +119,6 @@ function LocStep:_renderLocs(overlay)
     local groundY = World.GetGroundHeight(lvl, (minX + maxX) / 2, (minZ + maxZ) / 2, HeightOffsetType.GROUND_DECOR) or minY
     overlay:markTarget(
       CoordFine.new(lvl, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
-      nil,
       -- match how the box is placed: minY - 2, the instance's 78 lift, then half of height + 4
       { iconHeight = (minY - groundY) - 2 + 78 + (maxY - minY + 4) / 2 }
     )
