@@ -8,7 +8,6 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local QuestRequirement = require("src/requirements/quest")
 local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
@@ -273,7 +272,6 @@ local VioletIsBlueToo = QuestHelper:new("Violet is Blue Too", "VIB2")
 
 function VioletIsBlueToo:setupRequirements()
   self.itemReqs = {}
-  self.violetIsBlue = QuestRequirement:new("XMAS18", "Violet is Blue")
 
   self.atPostysSpot = ZoneRequirement:new(self.postysSpot, false, "At Posty's letters")
   self.onTheHill = ZoneRequirement:new(self.theHill, false, "On the hill below Violet's house")
@@ -489,7 +487,6 @@ function VioletIsBlueToo:loadSteps()
 end
 
 function VioletIsBlueToo:getRequiredItems() return self.itemReqs end
-function VioletIsBlueToo:getQuestRequirements() return { self.violetIsBlue } end
 function VioletIsBlueToo:getSkillRequirements() return {} end
 function VioletIsBlueToo:getGeneralRequirements() return {} end
 

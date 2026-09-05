@@ -1,10 +1,12 @@
 -- LocStep: highlight a scenery object to interact with.
+local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local RegionMap = require("src/game/regionmap")
 local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep
 ---@field locIdMap integer[]
+---@field coords CoordGrid[]?
 ---@field private _allowMultipleHighlights boolean
 ---@field private _maxDistance integer
 ---@field private _aabb AABB?
@@ -39,6 +41,25 @@ function LocStep:allowMultipleHighlights(v) self._allowMultipleHighlights = not 
 ---@param d integer
 function LocStep:setMaxDistance(d) self._maxDistance = d end
 
+---Add coordinates on which the locs must be. This is an OR operation
+---@param coords CoordGrid|CoordGrid[]
+---@return self
+function LocStep:addCoords(coords)
+  self.coords = coords[1] and coords or { coords }
+  return self
+end
+
+---@param ec CoordGrid
+---@return boolean
+---@private
+function LocStep:_onCoords(ec)
+  for _, c in ipairs(self.coords) do
+    local rc = Coords.resolve(c) or c
+    if rc.level == ec.level and rc.x == ec.x and rc.z == ec.z then return true end
+  end
+  return false
+end
+
 ---TODO: ultimately we always want to filter by distance but atm this doesn't work with regions
 ---@private
 function LocStep:resolve()
@@ -46,8 +67,9 @@ function LocStep:resolve()
   local filter = {
     func = function(locEntity)
       if locEntity.isHidden then return false end
-      if self.locIdMap[locEntity.configID] then return true end
-      return false
+      if not self.locIdMap[locEntity.configID] then return false end
+      if self.coords then return self:_onCoords(locEntity.coordGrid) end
+      return true
     end,
   }
 

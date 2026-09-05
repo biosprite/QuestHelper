@@ -1184,8 +1184,8 @@ return {
   },
   {
     name = "New Foundations",
-    implementation = "table",
-    path = "quests/newfoundations",
+    implementation = "class",
+    path = "quests-new/new-foundations",
     configName = "QUEST_FORT_INTRO",
   },
   {
