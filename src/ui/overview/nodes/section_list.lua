@@ -209,6 +209,31 @@ function SectionsList:onStepChanged()
   self:restack()
 end
 
+---Requirement state feeds the item rows, so every section showing them has to be rebuilt.
+function SectionsList:onRequirementsChanged()
+  if not self._helper then return end
+
+  local showRequirements = #self._sections > 1
+  if not showRequirements then return end
+
+  local leaf = self._helper:getCurrentLeaf()
+  local curSectionIdx, curStepIdx = findCurrent(self._sections, self._helper.topStep, leaf)
+  if self._helper.isComplete and self._helper:isComplete() then
+    curSectionIdx, curStepIdx = #self._sections + 1, math.maxinteger
+  end
+
+  local stepOffset = 0
+  for si, section in ipairs(self._sections) do
+    local data = buildSectionData(section, si, stepOffset, curSectionIdx, curStepIdx, showRequirements)
+    stepOffset = stepOffset + #section.steps
+
+    self._sectionNodes[si]:rebuild(data)
+    self._sectionStatus[si] = data.status
+  end
+
+  self:restack()
+end
+
 ---Find the active section and tell it to scroll
 function SectionsList:scrollToActive(scroll, y, height)
   if not self._curStepIdx then return end

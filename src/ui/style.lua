@@ -54,6 +54,8 @@ Style.Col = {
 ---Colour for a requirement row's swatch/text, keyed by its met-state.
 ---@param met boolean?
 ---@return Vector4
+Style.NOTE = Vector4.new(1.0, 1.0, 1.0, 1.0)
+
 function Style.metColour(met)
   if met == true then return Style.Col.met end
   if met == false then return Style.Col.unmet end
