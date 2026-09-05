@@ -1,7 +1,6 @@
 local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
@@ -29,16 +28,20 @@ function DealingWithScabaras:setupRequirements()
   self.healingReq = ItemRequirement:new("Equipment and high-healing food")
   self.dungReq = ItemRequirement:new("Ugthanki dung (needs a bucket to collect)", id.Obj.FEUD_CAMEL_POOH_BUCKET)
   self.dungReq.notConsumed = true
-  self.goldenArtefactsReq = ItemRequirement:new(
-    "Gold artefacts from Pyramid Plunder (unnoted)",
-    { id.Obj.NTK_SEAL_GOLD, id.Obj.NTK_SCARAB_GOLD, id.Obj.NTK_STATUETTE_GOLD },
-    10
-  )
-  self.pyramidTopReq = ItemRequirement:new("Pyramid top from the agility pyramid", id.Obj.AGILITY_PYRAMID_GOLD_PYRAMID)
+  self.goldenArtefactsReq = ItemRequirement
+    :new("Gold artefacts from Pyramid Plunder (unnoted)", { id.Obj.NTK_SEAL_GOLD, id.Obj.NTK_SCARAB_GOLD, id.Obj.NTK_STATUETTE_GOLD }, 10)
+    :hideConditioned(VarRequirement:new("SCAB_ST_PP", 1))
+  self.pyramidTopReq = ItemRequirement
+    :new("Pyramid top from the agility pyramid", id.Obj.AGILITY_PYRAMID_GOLD_PYRAMID)
+    :hideConditioned(VarRequirement:new("SCAB_ST_AP", 1))
   self.bronzeGearReq = ItemRequirement:new("Bronze gear, one type chosen per player", BronzeStep.allBronzeObjs(), 36)
 
+  self.receiptReq = ItemRequirement:new("Artefact receipt", id.Obj.SCAB_RECEIPT)
+    :setNote("Simon Templeton will give you another if you have lost it.")
+  self.notesReq = LoreReq:new()
+
   self.ropeReq = ItemRequirement:new("Rope", id.Obj.ROPE)
-  self.logsRecommended = ItemRequirement:category("Logs lightable at your firemaking level minus 20", id.Category.LOGS, 6)
+  self.logsRecommended = ItemRequirement:category("Logs lightable at your firemaking level minus 20", id.Category.LOGS)
 
   self.craftingReq = SkillRequirement:new(SkillType.CRAFTING, 60, true)
 
@@ -60,7 +63,13 @@ function DealingWithScabaras:setupZones()
   self.templeCentre = C(0, 51, 42, 47, 40)
   self.archLoc = C(1, 53, 43, 17, 60)
   self.archZone = Coords.Zone:new(C(1, 52, 43, 50, 35), C(1, 53, 44, 62, 47))
-  self.dungeon = Coords.Zone:new(C(1, 52, 144, 37, 22), C(1, 53, 144, 58, 51))
+  self.swampLedge = Coords.Zone:new(C(1, 52, 43, 48, 38), C(1, 53, 44, 33, 20))
+  self.dungeon = Coords.Zone:new(C(1, 52, 144, 20, 1), C(1, 53, 145, 59, 3))
+  self.agilZone = Coords.Zone:new(C(1, 53, 144, 39, 40), C(1, 53, 144, 43, 43))
+  self.agilLeverZone = Coords.Zone:new(C(1, 53, 144, 39, 44), C(1, 53, 144, 43, 49))
+  self.strengthZone = Coords.Zone:new(C(1, 53, 144, 44, 32), C(1, 53, 144, 38, 25))
+  self.thievingZone = Coords.Zone:new(C(1, 53, 144, 31, 32), C(1, 53, 144, 37, 25))
+  self.combatZone = Coords.Zone:new(C(1, 53, 144, 37, 40), C(1, 53, 144, 27, 50))
 end
 
 function DealingWithScabaras:setupSteps()
@@ -103,7 +112,14 @@ function DealingWithScabaras:setupSteps()
       :addRecommended(self.ropeReq)
       :setVisibleWhen(hasNoShortcut)
 
-    cond:addStep(Logic.AND(hasNoShortcut, Logic.OR(self.ropeReq, ZoneRequirement:new(self.archZone))), ifNotShortcutAndRope)
+    cond:addStep(
+      Logic.AND(
+        hasNoShortcut,
+        ZoneRequirement:new(self.swampLedge),
+        Logic.OR(self.ropeReq, ZoneRequirement:new(self.archZone))
+      ),
+      ifNotShortcutAndRope
+    )
     self.addShortcut = ifNotShortcutAndRope
 
     local talk = NpcStep:new(self, "Talk to the archaeologists at the camp in Ullek.", archs, self.archLoc)
@@ -113,8 +129,8 @@ function DealingWithScabaras:setupSteps()
     local ifNotShortcut = LocStep:new(
       self,
       "Bring a rope, then go into the swamp south-east, go north and climb the fallen pillar, so you can unlock the shortcut.",
-      id.Loc.SCAB_SWAMP_PILLAR_JUMP,
-      C(0, 53, 43, 28, 49)
+      { id.Loc.SCAB_SWAMP_PILLAR_JUMP, id.Loc.SCAB_SWAMP_PILLAR_JUMP_BLANK },
+      C(1, 53, 43, 28, 50)
     )
       :setVisibleWhen(hasNoShortcut)
       :addRecommended(self.ropeReq)
@@ -140,24 +156,25 @@ function DealingWithScabaras:setupSteps()
 
   do
     local hasShortcut = VarRequirement:new("SCAB_SHORTCUT", 1)
-    local default = NpcStep:new(self, "Go back to the archaeologists for a book.", archs, self.archLoc)
+    local default = NpcStep:new(self, "Take the receipt back to the archaeologists for a book.", archs, self.archLoc)
+      :addItemRequirements(self.receiptReq)
 
-    local cond = ConditionalStep:new(self, default, "Go back to the archaeologists for a book.")
+    local cond = ConditionalStep:new(self, default, "Take the receipt back to the archaeologists for a book.")
     cond:addStep(
       Logic.AND(hasShortcut, ZoneRequirement:new(self.archZone, true)),
       LocStep:new(
         self,
-        "Go south-east of the Agility Pyramid and go up the shortcut into Ullek.",
+        "Take the receipt south-east of the Agility Pyramid and go up the shortcut into Ullek.",
         id.Loc.SCAB_DESERT_FLOOR_ROPE,
         C(0, 52, 44, 53, 9)
-      )
+      ):addItemRequirements(self.receiptReq)
     )
     self.step450 = cond
   end
 
   do
     local default =
-      NpcStep:new(self, "Kill nearby scabarites until you get 4 different scabarite notes (they have different examine texts).", {
+      NpcStep:new(self, "Kill the scabarites for scabarite notes, pick them up, then click each note to copy it into your research book. You need 4 different pages.", {
         id.NPC.SCAB_LOCUST,
         id.NPC.SCAB_LOCUST_LANCE,
         id.NPC.SCAB_LOCUST_BOW,
@@ -175,14 +192,14 @@ function DealingWithScabaras:setupSteps()
         id.NPC.SCAB_ZOMBIE,
         id.NPC.SCAB_ZOMBIE_2,
         id.NPC.SCAB_ZOMBIE_3,
-      })
+      }):addItemRequirements(self.notesReq)
     local cond = ConditionalStep:new(
       self,
       default,
-      "Go down the stairs south-west of the archaeologists and kill the scabarites, taking any scabarite notes and copying them to your log until you've copied 4 distinct ones. Then go back to the archaeologists."
+      "Go down the stairs south-west of the archaeologists, kill the scabarites for notes, and click each note to copy the page into your research book until you have 4 different ones. Then go back to the archaeologists."
     )
 
-    cond:addStep(LoreReq:new(), NpcStep:new(self, "Go back and talk to the archaeologists.", archs, self.archLoc))
+    cond:addStep(self.notesReq, NpcStep:new(self, "Go back and talk to the archaeologists.", archs, self.archLoc))
 
     cond:addStep(
       ZoneRequirement:new(self.archZone),
@@ -223,7 +240,34 @@ function DealingWithScabaras:setupSteps()
       "Go to the north-western room while avoiding the traps along the way and speak to the high priest.",
       scabHP,
       C(1, 52, 144, 40, 46)
-    ):addDialogStep("Conversion, eh", "I do not fear your pathetic beetle-brained magics")
+    )
+      :addDialogStep(
+        "Conversion, eh",
+        "I do not fear your pathetic beetle-brained magics",
+        "Try to avoid it, using your Agility skill"
+      )
+      :addTiles({
+        C(1, 52, 144, 35, 28),
+        C(1, 52, 144, 35, 29),
+        C(1, 52, 144, 40, 25),
+        C(1, 52, 144, 41, 25),
+        C(1, 52, 144, 53, 47),
+        C(1, 52, 144, 53, 48),
+        C(1, 52, 144, 55, 33),
+        C(1, 52, 144, 56, 33),
+        C(1, 53, 144, 24, 36),
+        C(1, 53, 144, 25, 36),
+      }, { colour = 0xFF0000, fill = 0xFF0000, lineWidth = 2, cross = true, blocksRoute = true })
+      :addRoute(
+        C(1, 53, 144, 28, 36),
+        C(1, 53, 144, 9, 36),
+        C(1, 53, 144, 9, 29),
+        C(1, 52, 144, 60, 29),
+        C(1, 52, 144, 58, 31),
+        C(1, 52, 144, 58, 33),
+        C(1, 52, 144, 40, 33),
+        C(1, 52, 144, 40, 44)
+      )
     local cond =
       ConditionalStep:new(self, default, "Go to the north-western room while avoiding the traps along the way and talk to the high priest.")
 
@@ -234,26 +278,27 @@ function DealingWithScabaras:setupSteps()
 
     cond:addStep(
       Logic.AND(RegionRequirement:new("Region check"), VarRequirement:new("SCAB_SANITY", 1)),
-      NpcStep:new(self, "Continue the dialogue, increasing the insanity.", scabHP)
+      NpcStep:new(self, "Continue the dialogue, and attack them when you can.", scabHP)
         :addDialogStep("By all the deities, what is going on here", "I sense the hand of the Devourer in this.")
     )
 
     cond:addStep(
       Logic.AND(RegionRequirement:new("Region check"), VarRequirement:new("SCAB_SANITY", 2)),
-      NpcStep:new(self, "Continue the dialogue, increasing the insanity.", scabHP)
+      NpcStep:new(self, "Continue the dialogue, and attack them when you can.", scabHP)
         :addDialogStep("By all the deities, what is going on here", "Sounds like the Devourer dragged you into heresy for her own ends")
     )
 
     cond:addStep(
       Logic.AND(RegionRequirement:new("Region check"), VarRequirement:new("SCAB_SANITY", 4)),
-      NpcStep:new(self, "Continue the dialogue, increasing the insanity.", scabHP)
+      NpcStep:new(self, "Continue the dialogue,and attack them when you can.", scabHP)
         :addDialogStep("Conversion, eh", "I sense the hand of the Devourer in this")
     )
 
     -- SCAB_SANITY is a 3-bit field, so it can hold values the rounds above don't name
     cond:addStep(
       Logic.AND(RegionRequirement:new("Region check"), VarRequirement:new("SCAB_SANITY", 0, ">")),
-      NpcStep:new(self, "Continue the dialogue with the high priest, then defeat him again.", scabHP)
+      NpcStep:new(self, "Continue the dialogue with the high priest once more.", scabHP)
+        :addDialogStep("Conversion, eh", "I sense the hand of the Devourer in this")
     )
 
     self.step575 = cond
@@ -286,6 +331,8 @@ function DealingWithScabaras:loadSteps()
   steps[475] = self.step475
   steps[510] = self.step510
   steps[515] = self.step515
+  -- the vault opening bumps the var mid-objective, so 525 is still the walk to the high priest
+  steps[525] = self.step575
   steps[575] = self.step575
   steps[600] = self.step600
 

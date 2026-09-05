@@ -1,5 +1,4 @@
 local ConditionalStep = require("src/steps/conditional")
-local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local FreeInvSlotReq = require("src/requirements/freeinvslot")
 local ItemRequirement = require("src/requirements/item")
@@ -91,6 +90,7 @@ local C = CoordGrid.new
 ---@class DWSBronzeStep: ConditionalStep
 ---@field chosen {txt:  string, obj: integer, qty: integer}
 ---@field req ItemRequirement The dynamic bronze item req
+---@field private _apply fun() Re-reads the rolled item
 ---@field oxidisedReq ItemRequirement
 ---@field bronzeStep Step
 local DWSBronzeStep = setmetatable({}, ConditionalStep)
@@ -103,15 +103,16 @@ DWSBronzeStep.__index = DWSBronzeStep
 function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   local dungReq = ItemRequirement:new("Ugthanki dung", id.Obj.FEUD_CAMEL_POOH_BUCKET)
   local noDungReq = Logic.NOT(dungReq)
+  local dungBanked = Logic.AND(ItemRequirement:new("Ugthanki dung", id.Obj.FEUD_CAMEL_POOH_BUCKET):alsoCheckBank(), noDungReq)
   local craftReq = SkillRequirement:new(SkillType.CRAFTING, 60, true)
   local hotSauceReq = ItemRequirement:new("Red hot sauce", id.Obj.SUPERHOT_KEBAB_SAUCE)
   local bronzeReq = ItemRequirement:new("Bronze items [TBC]")
   local oxidisedReq = ItemRequirement:new("Oxidised items [TBC]")
+  local bronzeDelivered = VarRequirement:new("SCAB_ST_BRONZE", 1)
   local crateReq = ItemRequirement:new("Empty crate", id.Obj.SCAB_CRATE_EMPTY)
-  local crateFullReq = ItemRequirement:new("Smelly crate", id.Obj.SCAB_CRATE_FULL)
+  local crateFullReq = ItemRequirement:new("Smelly crate", id.Obj.SCAB_CRATE_FULL):hideConditioned(bronzeDelivered)
   local crateCleanReq = ItemRequirement:new("Full crate", id.Obj.SCAB_CRATE_FULL_CLEAN)
   local anyCrateReq = Logic.OR(crateReq, crateCleanReq, crateFullReq)
-  local bronzeDelivered = VarRequirement:new("SCAB_ST_BRONZE", 1)
 
   local default = Step:new(helper, "Get the bronze items [This step will automatically be modified once talked with the archaeologists].")
   self.bronzeStep = default
@@ -136,7 +137,7 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   -- has 60 crafting
 
   local fill = DetailedStep:new(helper, "Use the oxidised items on the crate.")
-    :addItemRequirements({ oxidisedReq, crateReq:setHighlightInInventory() })
+    :addItemRequirements({ oxidisedReq:setHighlightInInventory(), crateReq:setHighlightInInventory() })
   self.fillStep = fill
   r:addStep(r.oxidisedReq, fill)
 
@@ -169,6 +170,10 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
       :addItemRequirements(hotSauceReq)
   )
 
+  local withdrawDung = DetailedStep:new(helper, "Withdraw your ugthanki dung from the bank.")
+  self.withdrawDungStep = withdrawDung
+  r:addStep(Logic.AND(dungBanked, craftReq, r.req), withdrawDung)
+
   r:addStep(Logic.AND(noDungReq, craftReq), getDung)
 
   -- does not have 60 crafting: the archaeologists distress the gear instead, over three hours
@@ -188,38 +193,56 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   r:addStep(crateCleanReq, giveToArchs)
 
   local v = var.VarPlayer.SCAB_ST_ITEM
-  if v.value ~= 0 then
-    local c = mapping[v.value]
+
+  -- SCAB_ST_ITEM is reused by the dungeon later on, so only trust it while the bronze is being gathered
+  -- masking suits either reading: SCAB is a varbit of SCAB_1, and its own range fits inside the mask
+  local function rolled()
+    local p = var.VarPlayer.SCAB
+    if not p or type(p.value) ~= "number" then return nil end
+    local progress = p.value & 0x3FF
+    if progress < 350 or progress >= 475 then return nil end
+    if not v or type(v.value) ~= "number" then return nil end
+    return mapping[v.value] or mapping[(v.value >> 24) & 0xF]
+  end
+
+  local function apply()
+    local c = rolled()
     if c then
-      r:_setChosen(c)
-      return r
+      if r.chosen ~= c then r:_setChosen(c) end
+    elseif r.chosen then
+      r:_clearChosen()
     end
   end
 
-  Event.VarTransmit.Subscribe("dws-get-bronzestep", function(e)
-    if e.var.configName == "SCAB_ST_ITEM" then
-      local c = mapping[e.newValue]
-      if c then r:_setChosen(c) end
-      return
-    end
-
-    if e.var.configName == "SCAB_1" then
-      if v.value == 0 then return end
-      local c = mapping[v.value]
-      if c then
-        r:_setChosen(c)
-        return
-      end
-    end
-  end)
+  r._apply = apply
+  apply()
 
   return r
 end
 
 ---@param c {txt:  string, obj: integer, obj2: integer, qty: integer}
+---Console commands change the vars without a transmit, so the roll is re-read each tick.
+function DWSBronzeStep:refresh()
+  ConditionalStep.refresh(self)
+  if self._apply then self._apply() end
+end
+
+---Back to the unknown-item wording, for before the archaeologists have rolled one.
+function DWSBronzeStep:_clearChosen()
+  self.chosen = nil
+
+  self.req:setName("Bronze items [TBC]")
+  self.req:setQuantity(1)
+  self.req:setObjectIds({})
+  self.oxidisedReq:setName("Oxidised items [TBC]")
+  self.oxidisedReq:setQuantity(1)
+  self.oxidisedReq:setObjectIds({})
+
+  self.bronzeStep:setText("Get the bronze items [This step will automatically be modified once talked with the archaeologists].")
+end
+
 function DWSBronzeStep:_setChosen(c)
   self.chosen = c
-  Event.VarTransmit.Unsubscribe("dws-get-bronzestep")
 
   self.req:setName(c.txt)
   self.req:setQuantity(c.qty)
@@ -260,9 +283,16 @@ function DWSBronzeStep:getFillStep() return self.fillStep end
 
 function DWSBronzeStep:getTurnInStep() return self.turnInStep end
 
+---Also re-read on the way in and out: refresh only runs while this is the active step, so the
+---roll can change without it (a reset drops the quest back to an earlier step entirely).
+function DWSBronzeStep:startUp()
+  ConditionalStep.startUp(self)
+  if self._apply then self._apply() end
+end
+
 function DWSBronzeStep:shutDown()
-  Event.VarTransmit.Unsubscribe("dws-get-bronzestep")
   ConditionalStep.shutDown(self)
+  if self._apply then self._apply() end
 end
 
 return DWSBronzeStep

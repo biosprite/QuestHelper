@@ -1,89 +1,148 @@
 local ConditionalStep = require("src/steps/conditional")
-local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
-local DialogRequirement = require("src/requirements/dialog")
-local FreeInvSlotReq = require("src/requirements/freeinvslot")
 local ItemRequirement = require("src/requirements/item")
-local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MysteriousPuzzleStep = require("quests-new/dealing-with-scabaras/mysterious-puzzle-step")
 local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local Requirement = require("src/requirements/requirement")
-local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 
 local INTENSITIES = { "THI", "STR", "AGI", "COM" }
+local FAILURES = { "AGI", "COM", "STR", "THI" }
 local C = CoordGrid.new
 
+---@return integer[]
+local function powerLevels()
+  local levels = {}
+  for _, i in ipairs(INTENSITIES) do
+    local v = var.VarPlayer["SCAB_INTENSITY_" .. i]
+    if v and type(v.value) == "number" then levels[#levels + 1] = v.value end
+  end
+  return levels
+end
+
 ---@class DWSSetupReq: Requirement
----@field private _intensities table<string, integer>
 local DWSSetupReq = setmetatable({}, Requirement)
 DWSSetupReq.__index = DWSSetupReq
 
-function DWSSetupReq:new()
-  local r = Requirement.new(self, "Dungeon setup requirement")
-  r._intensities = {}
+---@return DWSSetupReq
+function DWSSetupReq:new() return Requirement.new(self, "Dungeon power set up") end
 
-  r:register()
-  r:_checkIntensities()
+---Every room holds a different power level once the golem has run through all four.
+---@return boolean
+function DWSSetupReq:check()
+  local seen, distinct = {}, 0
+  for _, level in ipairs(powerLevels()) do
+    if not seen[level] then
+      seen[level] = true
+      distinct = distinct + 1
+    end
+  end
+  return distinct == #INTENSITIES
+end
 
+---@class DWSPoweredRoomReq: Requirement
+local DWSPoweredRoomReq = setmetatable({}, Requirement)
+DWSPoweredRoomReq.__index = DWSPoweredRoomReq
+
+---@return DWSPoweredRoomReq
+function DWSPoweredRoomReq:new() return Requirement.new(self, "A room has been given power") end
+
+---@return boolean
+function DWSPoweredRoomReq:check()
+  for _, level in ipairs(powerLevels()) do
+    if level ~= 0 then return true end
+  end
+  return false
+end
+
+---@return integer?
+local function fireStatus()
+  local v = var.VarPlayer.SCAB_FIRE_STATUS
+  if v and type(v.value) == "number" then return v.value end
+  return nil
+end
+
+---@param room string
+---@return integer?
+local function failStatus(room)
+  local v = var.VarPlayer["SCAB_FAIL_" .. room]
+  if v and type(v.value) == "number" then return v.value end
+  return nil
+end
+
+---A room that has been failed and not since completed.
+---@return boolean
+local function unsolvedFailure()
+  for _, f in ipairs(FAILURES) do
+    local failed = var.VarPlayer["SCAB_FAIL_" .. f]
+    local done = var.VarPlayer["SCAB_SUCCESS_" .. f]
+    if failed and failed.value == 1 and (not done or done.value ~= 1) then return true end
+  end
+  return false
+end
+
+---@class DWSPowerNeededReq: Requirement
+---@field private _needed boolean
+---@field private _fireWas integer?
+---@field private _failWas table<string, integer?>
+local DWSPowerNeededReq = setmetatable({}, Requirement)
+DWSPowerNeededReq.__index = DWSPowerNeededReq
+
+---@return DWSPowerNeededReq
+function DWSPowerNeededReq:new()
+  local r = Requirement.new(self, "The rooms need powering again")
+  r._needed = false
+  r._failWas = {}
+  r:register("dws-power-needed")
   return r
 end
 
-function DWSSetupReq:register()
-  Event.VarTransmit.Subscribe("dws-intensity-setup", function(e)
-    if e.var.configName == "SCAB_1" then self:_checkIntensities() end
+---@param refName string
+function DWSPowerNeededReq:register(refName)
+  self._ref = refName
+  self._needed = unsolvedFailure()
+  self._fireWas = fireStatus()
+  for _, f in ipairs(FAILURES) do
+    self._failWas[f] = failStatus(f)
+  end
+
+  -- leaving the puzzle spends the power without failing a room, and only says so in chat
+  Event.ChatMessage.Subscribe(refName, function(e)
+    if string.find((e.chatMessage or ""):lower(), "the power dissipated", 1, true) then self._needed = true end
+  end)
+
+  Event.Logic.Subscribe(refName, function()
+    -- a room's first failure is worded differently in chat, so take it from the varbit
+    for _, f in ipairs(FAILURES) do
+      local now = failStatus(f)
+      if self._failWas[f] == 0 and now == 1 then self._needed = true end
+      self._failWas[f] = now
+    end
+
+    -- setting the levers diverts the furnace, so fire 1 -> 0 means the rooms are live again
+    local fire = fireStatus()
+    if self._fireWas == 1 and fire == 0 then self._needed = false end
+    self._fireWas = fire
   end)
 end
 
-function DWSSetupReq:_checkIntensities()
-  for _, i in ipairs(INTENSITIES) do
-    local v = var.VarPlayer["SCAB_INTENSITY_" .. i]
-    if v then self._intensities[i] = v.value end
-  end
-end
-
-function DWSSetupReq:unregister()
-  Event.VarTransmit.Unsubscribe("dws-intensity-setup")
+function DWSPowerNeededReq:unregister()
+  Event.ChatMessage.Unsubscribe(self._ref)
+  Event.Logic.Unsubscribe(self._ref)
   Requirement.unregister(self)
 end
 
----Check if the puzzle has been set up by talking to the golem
----@private
-function DWSSetupReq:check()
-  local check = {
-    [0] = 0,
-    [1] = 0,
-    [2] = 0,
-    [3] = 0,
-  }
-
-  for _, v in pairs(self._intensities) do
-    check[v] = 1
-  end
-
-  for i, v in pairs(check) do
-    if v == 0 then return false end
-  end
-
-  return true
-end
+---@return boolean
+function DWSPowerNeededReq:check() return self._needed end
 
 ---@class DWSPuzzleStep: ConditionalStep
 local DWSPuzzleStep = setmetatable({}, ConditionalStep)
 DWSPuzzleStep.__index = DWSPuzzleStep
-
--- This is quite a tough one, as many states are changing during the puzzle.
--- 1. Furnace must be lit
--- 2. Must talk to golem, after the first dialog the furnace will go out
--- 3. Even though furnace is out, we must continue our dialogue with golem
--- 4. Then we must re-enable the furnace
--- 5. Do all the challenges
--- 6. If the fire goes out -> instruct to restart somehow
 
 ---@param helper Helper
 ---@param notDungeonReq Requirement
@@ -96,28 +155,33 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
   local notSetupReq = Logic.NOT(setupReq)
   local fireReq = VarRequirement:new("SCAB_FIRE_STATUS", 1)
   local notFireReq = Logic.NOT(fireReq)
-  local inDialog = DialogRequirement:active(true, false)
-  local notInDialog = Logic.NOT(inDialog)
+  -- the furnace only powers the golem's levers: it dies on the first power pick and stays out
+  local poweredReq = DWSPoweredRoomReq:new()
 
-  local shouldLightFire = Logic.AND(notFireReq, notInDialog)
-  local shouldTalkGolem = Logic.OR(notSetupReq, inDialog)
-  local shouldDoRoom1 = Logic.AND(fireReq, setupReq)
-  local shouldDoRoom2 = Logic.AND(fireReq, setupReq, VarRequirement:new("SCAB_SUCCESS_AGI", 1))
-  local shouldDoRoom3 = Logic.AND(fireReq, setupReq, VarRequirement:new("SCAB_SUCCESS_STR", 1))
-  local shouldDoRoom4 = Logic.AND(fireReq, setupReq, VarRequirement:new("SCAB_SUCCESS_COM", 1))
+  -- a failed challenge dissipates the power: stoke the furnace, then have the golem divert it
+  local powerNeededReq = DWSPowerNeededReq:new()
 
-  local agilZone = Coords.Zone:new(C(1, 53, 144, 38, 40), C(1, 53, 144, 49, 46))
-  local agilLeverZone = Coords.Zone:new(C(1, 53, 144, 39, 48), C(1, 53, 144, 43, 49))
-  local strengthZone = Coords.Zone:new(C(1, 53, 144, 44, 32), C(1, 53, 144, 38, 25))
-  local thievingZone = Coords.Zone:new(C(1, 53, 144, 31, 32), C(1, 53, 144, 37, 25))
-  local combatZone = Coords.Zone:new(C(1, 53, 144, 37, 40), C(1, 53, 144, 27, 50))
+  local shouldLightFire = Logic.AND(notFireReq, Logic.OR(Logic.NOT(poweredReq), powerNeededReq))
+  local shouldTalkGolem = Logic.OR(notSetupReq, Logic.AND(fireReq, powerNeededReq))
+
+  -- the helper owns these so the dev tooling can list and edit them
+  -- showArrow points the overlay at each room's centre while the player is still outside it
+  local agilZone = helper.agilZone:showArrow()
+  local agilLeverZone = helper.agilLeverZone
+  local strengthZone = helper.strengthZone:showArrow()
+  local thievingZone = helper.thievingZone:showArrow()
+  local combatZone = helper.combatZone:showArrow()
 
   local cond = ConditionalStep.new(self, helper, default)
 
   local enterDung = LocStep:new(helper, "Enter the dungeon.", id.Loc.SCAB_DUNGEON_ENTRANCE, C(1, 53, 44, 19, 32))
   cond:addStep(notDungeonReq, enterDung)
 
-  local setupGolem = NpcStep:new(helper, "Talk to the golem and set up the power.", id.NPC.SCAB_GOLEM):addDialogStep(
+  local setupGolem = NpcStep:new(
+    helper,
+    "Talk to the golem and set up the power. Doing this again clears every room you have already completed.",
+    id.NPC.SCAB_GOLEM
+  ):addDialogStep(
     "I am ready for you to operate the levers",
     "Set the mysterious box room to highest power",
     "Set the empty room to second highest power",
@@ -127,9 +191,10 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
 
   local lightFire = LocStep:new(
     helper,
-    "Stoke the furnace by using your logs on it. Talking to the golem puts it out again, so expect to stoke it twice.",
-    id.Loc.SCAB_DUNGEON_FURNACE_INACTIVE
+    "Stoke the furnace by using your logs on it, then set every power level in one go. Stopping partway means stoking it again.",
+    { id.Loc.SCAB_DUNGEON_FURNACE_MULTI, id.Loc.SCAB_DUNGEON_FURNACE_INACTIVE }
   ):addItemRequirements(logsReq:setHighlightInInventory())
+  lightFire:addIcon(id.Obj.LOGS)
   cond:addStep(shouldLightFire, lightFire)
   self.lightFire = lightFire
   lightFire:addSubSteps(enterDung)
@@ -138,7 +203,6 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
 
   local doThieving = MysteriousPuzzleStep:new(helper, thievingZone)
   self.doThieving = doThieving
-  cond:addStep(shouldDoRoom4, doThieving)
 
   local enterCombat = DetailedStep:new(helper, "Enter the scarab room and defeat the giant scarab."):addHighlightZones(combatZone)
   local doCombat = ConditionalStep:new(helper, enterCombat, "Enter the scarab room, kill the scarab and pull the lever.")
@@ -148,13 +212,11 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
   )
   doCombat:addStep(ZoneRequirement:new(combatZone), NpcStep:new(helper, "Kill the Scarab.", id.NPC.SCAB_SCARAB_BOSS_PUZZLE))
   self.doCombat = doCombat
-  cond:addStep(shouldDoRoom3, doCombat)
 
   local enterStrength = DetailedStep:new(helper, "Enter the empty room."):addHighlightZones(strengthZone)
   local doStrength = ConditionalStep:new(helper, enterStrength, "Enter the empty room and pull the lever.")
   doStrength:addStep(ZoneRequirement:new(strengthZone), LocStep:new(helper, "Pull the lever.", id.Loc.SCAB_DUNGEON_LEVER03))
   self.doStrength = doStrength
-  cond:addStep(shouldDoRoom2, doStrength)
 
   local enterAgil = DetailedStep:new(helper, "Enter the narrow walkway room."):addHighlightZones(agilZone)
   local doAgil = ConditionalStep:new(helper, enterAgil, "Enter the narrow walkway room, cross the pipe and pull the lever.")
@@ -166,7 +228,25 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
   )
   doAgil:addStep(ZoneRequirement:new(agilLeverZone), LocStep:new(helper, "Pull the lever.", id.Loc.SCAB_DUNGEON_LEVER02))
 
-  cond:addStep(shouldDoRoom1, doAgil)
+  local rooms = {
+    { key = "AGI", step = doAgil, zones = { agilZone, agilLeverZone } },
+    { key = "STR", step = doStrength, zones = { strengthZone } },
+    { key = "COM", step = doCombat, zones = { combatZone } },
+    { key = "THI", step = doThieving, zones = { thievingZone } },
+  }
+
+  for _, room in ipairs(rooms) do
+    room.notDone = Logic.NOT(VarRequirement:new("SCAB_SUCCESS_" .. room.key, 1))
+  end
+
+  -- the room you are standing in wins, so the four can be done in any order
+  for _, room in ipairs(rooms) do
+    cond:addStep(Logic.AND(setupReq, room.notDone, ZoneRequirement:new(room.zones)), room.step)
+  end
+
+  for _, room in ipairs(rooms) do
+    cond:addStep(Logic.AND(setupReq, room.notDone), room.step)
+  end
 
   return cond
 end

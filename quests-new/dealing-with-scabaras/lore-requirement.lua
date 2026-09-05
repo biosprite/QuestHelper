@@ -1,44 +1,46 @@
 local Req = require("src/requirements/requirement")
 
 ---@class DWSLoreRequirement: Requirement
----@field count integer
 ---@field vars VarPlayer[]
+---@field ids integer[] The note items, so the panels can highlight them in the backpack
 local DWSLoreRequirement = setmetatable({}, Req)
 DWSLoreRequirement.__index = DWSLoreRequirement
 
-function DWSLoreRequirement:new()
-  local r = Req.new(self, "Scabarite lore requirement")
-  r.count = 0
-  r.vars = {}
+local NEEDED = 4
+local PAGES = 19
 
-  for i = 1, 19 do
-    r.vars[#r.vars + 1] = var.VarPlayer["SCAB_LORE_" .. tostring(i)]
+---The note item and the varbit it sets share a name, SCAB_LORE_1 through 19.
+function DWSLoreRequirement:new()
+  local r = Req.new(self, "Scabarite notes")
+  r.vars = {}
+  r.ids = {}
+
+  for i = 1, PAGES do
+    local lore = "SCAB_LORE_" .. tostring(i)
+    r.vars[#r.vars + 1] = var.VarPlayer[lore]
+    r.ids[#r.ids + 1] = id.Obj[lore]
   end
 
-  r:register()
-  r:_count()
+  r.qty = NEEDED
+  r.highlightInv = true
+  r:setNote("Click a note to copy its page into your research book.")
+
   return r
 end
 
-function DWSLoreRequirement:_count()
-  self.count = 0
+---@return integer
+function DWSLoreRequirement:copied()
+  local count = 0
   for _, v in ipairs(self.vars) do
-    local val = v and v.value or 0
-
-    if val == 1 then self.count = self.count + 1 end
+    if v and v.value == 1 then count = count + 1 end
   end
-
-  if self.count >= 4 then self:unregister() end
+  return count
 end
 
-function DWSLoreRequirement:register()
-  Event.VarTransmit.Subscribe("dws-scabarite-lore", function(e)
-    if e.var.configName == "SCAB_2" then self:_count() end
-  end)
-end
+function DWSLoreRequirement:getQuantityText() return formatStr("[{}/{}]", tostring(self:copied()), tostring(NEEDED)) end
 
-function DWSLoreRequirement:unregister() Event.VarTransmit.Unsubscribe("dws-scabarite-lore") end
+function DWSLoreRequirement:indeterminate() return false end
 
-function DWSLoreRequirement:check() return self.count >= 4 end
+function DWSLoreRequirement:check() return self:copied() >= NEEDED end
 
 return DWSLoreRequirement
