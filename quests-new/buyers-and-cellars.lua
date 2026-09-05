@@ -83,7 +83,7 @@ function BuyersAndCellars:setupSteps()
     speakDarren:addDialogStep("What are you doing down here"):addDialogStep("And what is it you need done")
     cond:addStep(NPCRequirement:new("Darren Lightfinger", darren), speakDarren)
 
-    self.start = cond
+    self.startStep = cond
   end
 
   -- This quest only has 1 more variable state, basically: 'has started quest'
@@ -176,7 +176,7 @@ end
 
 function BuyersAndCellars:getSections()
   return {
-    Section:new("Getting started", { self.start, self.acceptTask }),
+    Section:new("Getting started", { self.startStep, self.acceptTask }),
     Section:new(
       "Stealing the chalice",
       { self.goToRobin, self.talkToUrhney, self.lightFire, self.talkWhileFire, self.pickpocket, self.openChalice },
@@ -189,7 +189,7 @@ end
 function BuyersAndCellars:loadSteps()
   local steps = {}
 
-  steps[0] = self.start
+  steps[0] = self.startStep
   steps[5] = self.mainCond
   return steps
 end
