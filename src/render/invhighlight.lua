@@ -157,7 +157,7 @@ function InvHighlight.wantedFor(step)
   local wanted = {}
   local function scan(s)
     for _, r in ipairs(s.requirements or {}) do
-      if r.highlightInv then
+      if r.highlightInv and (not r.shouldDisplay or r:shouldDisplay()) then
         for _, oid in ipairs(r.ids) do
           wanted[oid] = true
         end
