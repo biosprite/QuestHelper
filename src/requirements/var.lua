@@ -163,6 +163,9 @@ end
 function VarRequirement:unregister(ref)
   if not self.configName then return end
 
+  ref = ref or self._ref
+  if not ref then return end
+
   Event.VarTransmit.Unsubscribe(ref)
 end
 
