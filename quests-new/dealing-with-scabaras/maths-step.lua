@@ -7,7 +7,7 @@ local NpcStep = require("src/steps/npc")
 ---@field private _baseDialog string[] Dialog options that always apply, kept when no answer is known
 ---@field private _baseText string The authored text, before any answer is appended
 ---@field private _labelUnwritable boolean? Set when the client refuses the prompt rewrite
----@field private _sumDone boolean? The first typed question has been answered
+---@field private _answerIdx integer? Which typed answer comes next
 local DWSMathsStep = setmetatable({}, { __index = NpcStep })
 DWSMathsStep.__index = DWSMathsStep
 
@@ -79,7 +79,8 @@ function DWSMathsStep.answersFromStats()
   local rng = levelOf("RANGED", "Ranged", "RANGE", "Range")
   local def = levelOf("DEFENCE", "Defence", "DEFENSE", "Defense")
   local con = levelOf("CONSTITUTION", "Constitution", "HITPOINTS", "Hitpoints")
-  if not (att and str and mag and rng and def and con) then return nil end
+  local pray = levelOf("PRAYER", "Prayer")
+  if not (att and str and mag and rng and def and con and pray) then return nil end
 
   local melee, magic, ranged = att + str, math.floor(mag * 1.5), math.floor(rng * 2.5)
   local largest = math.max(melee, magic, ranged)
@@ -92,8 +93,14 @@ function DWSMathsStep.answersFromStats()
     pick = formatStr("{} multiplied by 2.5", tostring(rng))
   end
 
-  local sum = largest + def + con
-  return pick, sum, math.floor(sum / 4)
+  -- half a Prayer level of 1 rounds to nothing, so that question is skipped on a fresh account
+  local z = largest + def + con
+  local half = math.floor(pray / 2)
+  local typed = { z }
+  if half > 0 then typed[#typed + 1] = z + half end
+  typed[#typed + 1] = math.floor((z + half) / 4)
+
+  return pick, typed
 end
 
 ---The number in a confirmation such as "The answer was indeed 99", i.e. a question just finished.
@@ -218,13 +225,13 @@ end
 ---question in the step text, since those have to be entered by hand.
 function DWSMathsStep:startUp()
   NpcStep.startUp(self)
-  self._sumDone = false
+  self._answerIdx = 1
 end
 
 function DWSMathsStep:refresh()
   NpcStep.refresh(self)
 
-  local pick, sum, quarter = DWSMathsStep.answersFromStats()
+  local pick, typed = DWSMathsStep.answersFromStats()
 
   local texts = optionTexts()
   local asked = false
@@ -234,7 +241,7 @@ function DWSMathsStep:refresh()
 
   if asked then
     -- the multiple-choice question opens every attempt, so seeing it means starting over
-    self._sumDone = false
+    self._answerIdx = 1
     local best = pick or DWSMathsStep.largestOf(texts)
     self.dialogSteps = best and { best } or {}
   else
@@ -247,17 +254,19 @@ function DWSMathsStep:refresh()
   end
   -- the box stays open across both typed questions, so the confirmation of the first is what
   -- says we have moved on to the second
+  local idx = self._answerIdx or 1
   for _, r in ipairs(chatRows()) do
     local done = DWSMathsStep.confirmedAnswer(r.text)
-    if done and sum and done == sum then self._sumDone = true end
-  end
-
-  local label, labelText = entryLabel()
-  if label then
-    if not answer and sum then
-      answer = self._sumDone and quarter or sum
+    if done and typed then
+      for i, a in ipairs(typed) do
+        if a == done and i >= idx then idx = i + 1 end
+      end
     end
   end
+  self._answerIdx = idx
+
+  local label, labelText = entryLabel()
+  if label and not answer and typed then answer = typed[idx] end
 
   if label and answer and labelText and not labelText:find(tostring(answer), 1, true) then
     local ok = pcall(function()
@@ -272,7 +281,7 @@ function DWSMathsStep:refresh()
   elseif answer then
     self.text = { formatStr("{} Type {}.", self._baseText, tostring(answer)) }
   elseif pick then
-    self.text = { formatStr("{} Pick '{}', then type {}, then {}.", self._baseText, pick, tostring(sum), tostring(quarter)) }
+    self.text = { formatStr("{} Pick '{}', then type {}.", self._baseText, pick, table.concat(typed, ", then ")) }
   else
     self.text = { self._baseText }
   end

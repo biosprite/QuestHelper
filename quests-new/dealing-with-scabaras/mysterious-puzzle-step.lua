@@ -8,12 +8,14 @@ local VarRequirement = require("src/requirements/var")
 local WidgetRequirement = require("src/requirements/widget")
 local ZoneRequirement = require("src/requirements/zone")
 
+local SEED_EVENT = "dws-mysterious-step"
+
 ---@class DWSMysteriousStep: ConditionalStep
----@field puzzleActive WidgetRequirement
 ---@field private _solvedFor integer?
 ---@field private _solution table<integer, integer[]>
 ---@field private _var VarPlayer
 ---@field private _conditional ConditionalStep
+---@field private _fixedBranches integer Branches kept when the solution is rebuilt
 local DWSMysteriousStep = setmetatable({}, ConditionalStep)
 DWSMysteriousStep.__index = DWSMysteriousStep
 
@@ -22,11 +24,10 @@ DWSMysteriousStep.__index = DWSMysteriousStep
 ---@return DWSMysteriousStep
 function DWSMysteriousStep:new(helper, thievingZone)
   local puzzleActive = WidgetRequirement:new("static", { id.Component.SCAB_RUNE_GAME__CONTENT_LAYER }, true)
-  self.puzzleActive = puzzleActive
 
   local clickDevice = LocStep:new(
     helper,
-    "DO NOT CLICK OUT OF THE INTERFACE ONCE OPEN, or you'll have to restart. Interact with the mysterious mechanism.",
+    "DO NOT CLICK OUT OF THE INTERFACE ONCE OPEN, or you'll have to restart. Interact with the mysterious mechanism in the south-western room.",
     id.Loc.SCAB_DUNGEON_RUNE_PUZZLE
   )
   local s = ConditionalStep.new(
@@ -39,13 +40,12 @@ function DWSMysteriousStep:new(helper, thievingZone)
 
   local enter = DetailedStep:new(helper, "Go inside the room with the mysterious device."):addHighlightZones(thievingZone)
   s:addStep(ZoneRequirement:new(thievingZone, true), enter)
+  s:addStep(Logic.NOT(puzzleActive), clickDevice)
+  s._fixedBranches = #s.branches
 
   s._var = var.VarPlayer.SCAB_SEED_SERVERSIDE
   s:_solve()
-
-  Event.VarTransmit.Subscribe("dws-mysterious-step", function(e)
-    if e.var.configName == "SCAB_TEMP_1" then s:_solve() end
-  end)
+  s:_watchSeed()
 
   return s
 end
@@ -53,18 +53,11 @@ end
 function DWSMysteriousStep:_addSolutionSteps()
   local s = self._conditional
 
-  for _, b in ipairs(s.branches) do
-    b.req:unregister()
-    b.step:shutDown()
+  for i = #s.branches, s._fixedBranches + 1, -1 do
+    s.branches[i].req:unregister()
+    s.branches[i].step:shutDown()
+    s.branches[i] = nil
   end
-  s.branches = {}
-
-  local clickDevice = LocStep:new(
-    self.helper,
-    "DO NOT CLICK OUT OF THE INTERFACE ONCE OPEN, or you'll have to restart. Interact with the mysterious mechanism.",
-    id.Loc.SCAB_DUNGEON_RUNE_PUZZLE
-  )
-  s:addStep(Logic.NOT(self.puzzleActive), clickDevice)
 
   local varReqs = {}
   for i = 0, 11 do
@@ -126,16 +119,28 @@ function DWSMysteriousStep:_solve()
   local val = self._var.value
   if val == 0 then return end
 
-  if self.solvedFor == val then return end
+  if self._solvedFor == val then return end
 
   self._solution = findTriplets(val)
-  self.solvedFor = val
+  self._solvedFor = val
   self:_addSolutionSteps()
+end
+
+---The puzzle reseeds on every attempt, and this step is nested so its lifecycle hooks
+---are not driven by the helper: poll rather than rely on a transmit arriving.
+function DWSMysteriousStep:_watchSeed()
+  Event.Logic.Subscribe(SEED_EVENT, function() self:_solve() end)
+end
+
+function DWSMysteriousStep:startUp()
+  ConditionalStep.startUp(self)
+  self:_watchSeed()
+  self:_solve()
 end
 
 function DWSMysteriousStep:shutDown()
   ConditionalStep.shutDown(self)
-  Event.VarTransmit.Unsubscribe("dws-mysterious-step")
+  Event.Logic.Unsubscribe(SEED_EVENT)
 end
 
 return DWSMysteriousStep
