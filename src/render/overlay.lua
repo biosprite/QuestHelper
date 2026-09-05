@@ -390,7 +390,11 @@ function Overlay:drawRoute(coords, colour)
   for i = 1, #coords do
     local c = coords[i]
     local pt = nil
-    if type(c) == "table" then pt = ScreenConvert.CoordGridToScreen(c, 0) end
+    if c then pt = ScreenConvert.CoordGridToScreen(c, 0) end
+    if pt then
+      local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
+      if up == nil or up.y >= pt.y then pt = nil end
+    end
     if prev ~= nil and pt ~= nil then self.canvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
     prev = pt
   end
