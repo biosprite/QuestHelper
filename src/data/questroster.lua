@@ -2139,8 +2139,8 @@ return {
   },
   {
     name = "Waterfall Quest",
-    implementation = "table",
-    path = "quests/waterfallquest",
+    implementation = "class",
+    path = "quests-new/waterfall-quest",
     configName = "WATERFALL",
   },
   {
