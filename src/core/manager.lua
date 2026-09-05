@@ -67,8 +67,14 @@ function Manager:new()
     byId = function(objId) return m.worn:count(objId) end,
     byCategory = function(id) return m.worn:countCategory(id) end,
   })
+  -- the bank only answers while it is open, so remember what was there the last time we looked
+  local bankSeen = {}
   ItemReq.setBankProvider({
-    byId = function(objId) return m.bank:count(objId) end,
+    byId = function(objId)
+      local c = m.bank:count(objId)
+      if c ~= nil then bankSeen[objId] = c end
+      return bankSeen[objId]
+    end,
     byCategory = function(id) return m.bank:countCategory(id) end,
   })
   ItemReq.setMetalBankProvider({
@@ -394,7 +400,16 @@ function Manager:start()
     self._drawTick = 0
 
     if not Player.IsAvailable() then return end
-    if not self.activeHelper then return end
+    if not self.activeHelper then
+      -- an empty frame still hides last frame's arrows, labels and icons
+      if self._drewLastFrame then
+        self.overlay:beginFrame(0.02)
+        self.overlay:endFrame()
+        self._drewLastFrame = false
+      end
+      return
+    end
+    self._drewLastFrame = true
 
     -- cutscenes rebuild the game UI under us; a dead component raises mid-frame
     drawFrame(e)
@@ -415,12 +430,13 @@ function Manager:checkRequirementsRefresh(leaf)
   local recommendedReqs = self.activeHelper:getRecommendedItems()
   local generalReqs = self.activeHelper:getGeneralRequirements()
   local leafReqs = leaf and leaf:getRequirements() or {}
+  local leafRecommended = leaf and leaf:getRecommended() or {}
 
   local dirty = false
 
   -- we want to iterate all reqs and not short circuit cause this is also a trigger
   -- for them to update their status
-  for _, t in ipairs({ skillReqs, itemReqs, recommendedReqs, generalReqs, leafReqs }) do
+  for _, t in ipairs({ skillReqs, itemReqs, recommendedReqs, generalReqs, leafReqs, leafRecommended }) do
     for _, req in ipairs(t) do
       if req:isDirty() then dirty = true end
     end

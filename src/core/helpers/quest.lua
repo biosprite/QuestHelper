@@ -264,6 +264,7 @@ function QuestHelper:activateTopStep()
   self.topStep = self.steps[v]
   if not self.topStep then
     log(formatStr("[quest-helper] invalid top step {}", self._currentVarValue))
+    UI:onStepChanged()
     return
   end
 
