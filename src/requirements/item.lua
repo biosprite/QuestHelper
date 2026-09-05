@@ -103,6 +103,16 @@ end
 -- Count the item where it lies as well as where it is carried, the same "also look here" idea
 -- as alsoCheckBank. Quests use it for the ground spawn a step sends you to, so the step is
 -- satisfied whether the item is still on the floor or already picked up.
+---Count the item in the bank as well as on the player. The bank only reports while it is open,
+---so this answers from the last time it was seen.
+---@generic T: ItemRequirement
+---@param self T
+---@return T
+function ItemRequirement:alsoCheckBank()
+  self.checkBank = true
+  return self
+end
+
 ---@param coord CoordGrid
 function ItemRequirement:addTile(coord)
   if coord == nil then return self end
@@ -236,6 +246,14 @@ function ItemRequirement:totalCount()
       end
     end
 
+    if self.checkBank then
+      c = bankProvider.byId(id)
+      if c then
+        anyKnown = true
+        total = total + c
+      end
+    end
+
     if countInv then
       for _, coord in ipairs(self.tiles or {}) do
         local g = groundProvider(id, coord)
@@ -305,10 +323,10 @@ function ItemRequirement:totalCountWithBank()
   local count = origCount
 
   for _, id in ipairs(self.ids) do
-    local c = bankProvider(id)
+    local c = bankProvider.byId(id)
     if c then count = count + c end
 
-    c = metalBankProvider(id)
+    c = metalBankProvider.byId(id)
     if c then count = count + c end
   end
 
