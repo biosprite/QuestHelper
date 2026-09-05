@@ -62,7 +62,7 @@ function LetThemEatPie:setupSteps()
   self.talkToNails = talkToNails
 
   local start = NpcStep:new(self, "Speak to Nails Newton in Taverly to start the quest.", nails, self.nailsCoord)
-  self.start = start
+  self.startStep = start
 
   local continueConversation = NpcStep:new(self, "Continue the conversation.", nails, self.nailsCoord):addDialogStep("What do you need")
   self.continueConversation = continueConversation
@@ -268,7 +268,7 @@ end
 
 function LetThemEatPie:loadSteps()
   local steps = {}
-  steps[0] = self.start
+  steps[0] = self.startStep
 
   steps[5] = self.continueConversation
   steps[6] = self.maggotyPieShell
@@ -288,7 +288,7 @@ end
 
 function LetThemEatPie:getSections()
   return {
-    Section:new("Starting up", { self.start }),
+    Section:new("Starting up", { self.startStep }),
     Section:new(
       "The pie shell",
       { self.getBait, self.getWheat, self.goTopmill, self.investigateHopper, self.operateControls, self.collectFlour, self.getPieShell }
