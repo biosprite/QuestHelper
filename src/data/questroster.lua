@@ -1773,8 +1773,8 @@ return {
   },
   {
     name = "The Death of Chivalry",
-    implementation = "table",
-    path = "quests/thedeathofchivalry",
+    implementation = "class",
+    path = "quests-new/the-death-of-chivalry",
     configName = "OWEN1",
   },
   {
