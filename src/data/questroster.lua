@@ -2031,8 +2031,8 @@ return {
   },
   {
     name = "Tree Gnome Village",
-    implementation = "table",
-    path = "quests/treegnomevillage",
+    implementation = "class",
+    path = "quests-new/tree-gnome-village",
     configName = "TREE_GNOME_VILLAGE",
   },
   {
