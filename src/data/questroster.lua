@@ -1671,8 +1671,8 @@ return {
   },
   {
     name = "Swept Away",
-    implementation = "table",
-    path = "quests/sweptaway",
+    implementation = "class",
+    path = "quests-new/swept-away",
     configName = "SWEPT_AWAY",
   },
   {
