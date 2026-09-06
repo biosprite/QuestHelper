@@ -2193,8 +2193,8 @@ return {
   },
   {
     name = "You Are It",
-    implementation = "table",
-    path = "quests/youareit",
+    implementation = "class",
+    path = "quests-new/you-are-it",
     configName = "TRAIL",
   },
   {

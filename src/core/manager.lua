@@ -41,7 +41,10 @@ function Manager:new()
   m.started = false
   m.overlay = Overlay:new()
 
-  m.widget = WidgetHighlight:new({ interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT } })
+  -- MODAL_CHOICE is the numbered "Select an Option" list, the statues in You Are It for one
+  m.widget = WidgetHighlight:new({
+    interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT, id.Interface.MODAL_CHOICE },
+  })
   m.invhl = InvHighlight:new()
   m.questMenu = QuestMenu:new()
 
@@ -384,7 +387,7 @@ function Manager:start()
     self.overlay:setIconItem(leaf.iconItemId)
     self.activeHelper:render(self.overlay)
 
-    self.widget:highlightMatching(leaf.dialogSteps, 0.02 or nil)
+    self.widget:highlightMatching(leaf:openDialogSteps(), 0.02 or nil)
 
     wanted = InvHighlight.wantedFor(leaf)
     self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
