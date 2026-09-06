@@ -2151,8 +2151,8 @@ return {
   },
   {
     name = "What's Mine is Yours",
-    implementation = "table",
-    path = "quests/whatsmineisyours",
+    implementation = "class",
+    path = "quests-new/whats-mine-is-yours",
     configName = "WHATS_MINE_IS_YOURS",
   },
   {
