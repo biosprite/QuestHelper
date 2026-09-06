@@ -377,9 +377,10 @@ function Manager:start()
       UI:onStepChanged()
     end
 
+    -- only the world comes down: a cutscene can stop on an option box, so its options stay lit
     if inCutscene() and not leaf._allowInCutscene then
       leaf:clearRender()
-      self.widget:highlightMatching({}, 0.02)
+      self.widget:highlightMatching(leaf:openDialogSteps(), 0.02)
       self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
       goto endDraw
     end
