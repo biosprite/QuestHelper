@@ -23,8 +23,21 @@ local ICE_GIANTS =
 
 local IRON_BARS = 2
 local VYVINS_DOOR = wp(2981, 3336, 2)
-local HEADINGS = { "south", "west", "north", "east" }
 local LOOKS_AWAY = { west = true, south = true }
+local lastSeen = {}
+
+local function vyvinWay(c)
+  if lastSeen.x ~= nil and (c.x ~= lastSeen.x or c.z ~= lastSeen.z) then
+    local dx, dz = c.x - lastSeen.x, c.z - lastSeen.z
+    if math.abs(dx) >= math.abs(dz) then
+      lastSeen.way = dx > 0 and "east" or "west"
+    else
+      lastSeen.way = dz > 0 and "north" or "south"
+    end
+  end
+  lastSeen.x, lastSeen.z = c.x, c.z
+  return lastSeen.way
+end
 
 ---@class ThurgoStep: NpcStep
 ---@field private _menu string
@@ -47,17 +60,6 @@ function ThurgoStep:getActiveText()
   local first = self._cape:check() and 3 or 2
   return base .. " (Chat " .. first .. self._menu .. ")"
 end
-
--- So I dont lose the thought
--- Degrees to a compass word, the game counting a turn from south:
---   deg 0   = south
---   deg 90  = west
---   deg 180 = north
---   deg 270 = east
--- The + 45 puts the seams on the diagonals, so 340 is still south and 135 is already north.
----@param deg number
----@return string
-local function heading(deg) return HEADINGS[math.floor((deg % 360 + 45) / 90) % 4 + 1] end
 
 ---@class CupboardStep: LocStep
 ---@field private _room Zone
@@ -96,9 +98,10 @@ function CupboardStep:vyvinReport()
   local c = npc.coordGrid
   if not self._room:contains(c) then return "Sir Vyvin is out of his room. Search it now." end
   if c.x == self._door.x and c.z == self._door.z then return "Sir Vyvin is behind the door. Search it now." end
-  local way = heading(npc.facing)
-  if LOOKS_AWAY[way] then return "Sir Vyvin is facing " .. way .. ". Search it now." end
-  return "Wait, Sir Vyvin is facing " .. way .. ". Search once he faces west or south, or leaves the room."
+  local way = vyvinWay(c)
+  if way == nil then return "Wait, Sir Vyvin has not moved yet. Search once he walks west or south, or leaves the room." end
+  if LOOKS_AWAY[way] then return "Sir Vyvin is walking " .. way .. ". Search it now." end
+  return "Wait, Sir Vyvin is walking " .. way .. ". Search once he walks west or south, or leaves the room."
 end
 
 function CupboardStep:getActiveText()

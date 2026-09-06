@@ -36,6 +36,11 @@ end
 function NpcRequirement:check()
   for _, id in ipairs(self.ids) do
     local found = NPCList.ByConfigID(id) or {}
+    -- TODO: Remove When Fix is in place
+    if #found == 0 then
+      local cfg = config.NPC.FromID(id)
+      if cfg and cfg.name and cfg.name ~= "" then found = NPCList.ByName(cfg.name) or {} end
+    end
     for _, npc in ipairs(found) do
       if not self.zone then return true end
 

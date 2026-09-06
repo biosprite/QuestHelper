@@ -2169,8 +2169,8 @@ return {
   },
   {
     name = "Witchs House",
-    implementation = "table",
-    path = "quests/witchshouse",
+    implementation = "class",
+    path = "quests-new/witchs-house",
     configName = "WITCHS_HOUSE",
   },
   {
