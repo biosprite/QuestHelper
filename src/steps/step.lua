@@ -8,6 +8,7 @@
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
+---@field private _dialogExclusions table<string, Requirement[]>?
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
 ---@field private _hideConds Requirement[]?
@@ -176,15 +177,44 @@ function Step:copy()
   return c
 end
 
----TODO: doesn't do anything yet
----Add a dialog step, but hide it when the exlusion requirement is met
+---Add a dialog step that stops lighting once the exclusion is met. A latched DialogRequirement on
+---a line only that branch speaks retires the option when it has been taken. Options added this
+---way light one at a time, in the order added, so two of them in one box do not both light.
 ---@param dialog string
-function Step:addDialogStepWithExclusion(dialog) return self:addDialogStep(dialog) end
+---@param exclusion Requirement
+function Step:addDialogStepWithExclusion(dialog, exclusion) return self:addDialogStepWithExclusions(dialog, exclusion) end
 
----TODO: doesn't do anything yet
----Add a dialog step, but hide it when the exlusion requirement is met
+---As above, retired when any of the exclusions is met.
 ---@param dialog string
-function Step:addDialogStepWithExclusions(dialog) return self:addDialogStep(dialog) end
+---@param ... Requirement
+function Step:addDialogStepWithExclusions(dialog, ...)
+  self._dialogExclusions = self._dialogExclusions or {}
+  self._dialogExclusions[dialog] = { ... }
+  return self:addDialogStep(dialog)
+end
+
+---The dialog steps to highlight now: every plain one, plus the first excludable one not yet retired.
+---@return string[]
+function Step:openDialogSteps()
+  if self._dialogExclusions == nil then return self.dialogSteps end
+  local open, lit = {}, false
+  for _, dialog in ipairs(self.dialogSteps) do
+    local exclusions = self._dialogExclusions[dialog]
+    if exclusions == nil then
+      open[#open + 1] = dialog
+    elseif not lit then
+      local taken = false
+      for _, req in ipairs(exclusions) do
+        if req:check() then taken = true end
+      end
+      if not taken then
+        open[#open + 1] = dialog
+        lit = true
+      end
+    end
+  end
+  return open
+end
 
 ---TODO: necessary? Apparently for when entity stays the same but ID changes
 function Step:setRevalidateObjects(v)
