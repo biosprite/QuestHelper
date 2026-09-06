@@ -1346,14 +1346,8 @@ return {
   },
   {
     name = "Rag and Bone Man",
-    implementation = "table",
-    path = "quests/ragandbonemani",
-    configName = "RAG_AND_BONE_MAN",
-  },
-  {
-    name = "Rag And Bone Man I I",
-    implementation = "table",
-    path = "quests/ragandbonemanii",
+    implementation = "class",
+    path = "quests-new/rag-and-bone-man",
     configName = "RAG_AND_BONE_MAN",
   },
   {
