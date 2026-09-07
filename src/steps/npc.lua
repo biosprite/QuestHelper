@@ -92,7 +92,6 @@ function NpcStep:findEntities()
   end
 
   for _, cfgId in ipairs(self.npcIds) do
-    -- findByName guards its own list the same way. ipairs(nil) raises, and this runs during a draw.
     local found = NPCList.ByConfigID(cfgId) or {}
     for _, npc in ipairs(found) do
       local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0

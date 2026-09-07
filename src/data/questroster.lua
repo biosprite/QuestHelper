@@ -1857,8 +1857,8 @@ return {
   },
   {
     name = "The Jack of Spades",
-    implementation = "table",
-    path = "quests/thejackofspades",
+    implementation = "class",
+    path = "quests-new/the-jack-of-spades",
     configName = "OZAN3",
   },
   {

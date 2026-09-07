@@ -19,7 +19,7 @@ function FollowerRequirement:new(text, objId)
 end
 
 ---Shorthand of making a follower requirement that is true for any
----object (also none) that is currently our follower
+---object (also none) that is currently our follower, except the given one.
 ---@param text string?
 ---@param objId integer
 ---@return FollowerRequirement

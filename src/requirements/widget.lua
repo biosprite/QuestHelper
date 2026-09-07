@@ -20,7 +20,7 @@ WidgetRequirement.__index = WidgetRequirement
 ---@generic T
 ---@param self T
 ---@param componentType "static" | "dynamic"
----@param ids integer[] | table<integer, integer[]>
+---@param ids integer | integer[] | table<integer, integer[]>
 ---@param onlyVisible boolean?
 ---@param latch boolean?
 ---@return T
