@@ -1322,8 +1322,8 @@ return {
   },
   {
     name = "Priest In Peril",
-    implementation = "table",
-    path = "quests/priestinperil",
+    implementation = "class",
+    path = "quests-new/priest-in-peril",
     configName = "PRIEST_IN_PERIL",
   },
   {

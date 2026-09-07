@@ -1,3 +1,4 @@
+local Reward = require("src/rewards")
 local Util = require("src/ui/util")
 
 -- Requirement -> display-row transforms.
@@ -43,7 +44,7 @@ function RequirementsData.rows(reqs, dim)
       met = RequirementsData.metState(req)
     end
 
-    local skillIcon = Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
+    local icon = req.icon or Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
     local rightAlign
     if
       (req--[[@as ItemRequirement]]).getQuantityText
@@ -54,7 +55,7 @@ function RequirementsData.rows(reqs, dim)
     then
       rightAlign = (req--[[@as CombatEncounter]]):getLevel()
     end
-    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = skillIcon }
+    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon }
   end
 
   for _, r in ipairs(reqs or {}) do

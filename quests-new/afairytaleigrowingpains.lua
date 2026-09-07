@@ -344,9 +344,9 @@ end
 function AFairyTaleIGrowingPains:getRewards()
   return {
     Reward.questPoints(2),
-    Reward.experience("Farming", 3500),
-    Reward.experience("Attack", 2000),
-    Reward.experience("Magic", 1000),
+    Reward.experience(SkillType.FARMING, 3500),
+    Reward.experience(SkillType.ATTACK, 2000),
+    Reward.experience(SkillType.MAGIC, 1000),
     Reward.item("Magic secateurs", 1, id.Obj.FAIRY_ENCHANTED_SECATEURS),
   }
 end

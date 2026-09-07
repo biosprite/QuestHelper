@@ -216,11 +216,11 @@ end
 function TheBloodPact:getRewards()
   return {
     Reward.questPoints(1),
-    Reward.experience("Attack", 100),
-    Reward.experience("Strength", 100),
-    Reward.experience("Defence", 100),
-    Reward.experience("Ranged", 100),
-    Reward.experience("Magic", 100),
+    Reward.experience(SkillType.ATTACK, 100),
+    Reward.experience(SkillType.STRENGTH, 100),
+    Reward.experience(SkillType.DEFENCE, 100),
+    Reward.experience(SkillType.RANGED, 100),
+    Reward.experience(SkillType.MAGIC, 100),
     Reward.item("Kayle's chargebow", 1, id.Obj.LUMBCAT_BOW),
     Reward.item("Caitlin's staff", 1, id.Obj.LUMBCAT_STAFF),
     Reward.item("Reese's sword", 1),

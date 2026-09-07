@@ -14,6 +14,7 @@ local TextLayout = require("src/ui/text_layout")
 ---A row that automatically colours the skill requirement. Positions
 ---the different elements horizontally rather than vertically
 ---@class SkillRequirementRow: Node
+---@field sprites Sprite[]
 local SkillRequirementRow = setmetatable({}, Node)
 SkillRequirementRow.__index = SkillRequirementRow
 
@@ -21,6 +22,7 @@ SkillRequirementRow.__index = SkillRequirementRow
 ---@return SkillRequirementRow
 function SkillRequirementRow:new(parent)
   local r = Node.new(self, parent)
+  r.sprites = {}
   return r
 end
 
@@ -56,6 +58,7 @@ function SkillRequirementRow:build(data)
     s.spriteID = skill.icon
     s:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
     s:SetPos(x, y)
+    self.sprites[#self.sprites + 1] = s
 
     x = x + Style.SPRITE_SIZE + 2
 
@@ -66,6 +69,14 @@ function SkillRequirementRow:build(data)
   end
 
   self.height = y + Style.SPRITE_SIZE + Style.HEADER_MARGIN_Y
+end
+
+function SkillRequirementRow:destroy()
+  Node.destroy(self)
+  for i, s in ipairs(self.sprites) do
+    s:Destroy()
+    self.sprites[i] = nil
+  end
 end
 
 return SkillRequirementRow

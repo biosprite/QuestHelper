@@ -68,6 +68,9 @@ function MetaPanel:build(helper)
   self.helper = helper
 end
 
-function MetaPanel:onRequirementsChanged() self:rebuild() end
+function MetaPanel:onRequirementsChanged()
+  log("reqs changed")
+  self:rebuild()
+end
 
 return MetaPanel

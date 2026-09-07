@@ -244,7 +244,7 @@ end
 function DwarfCannon:getRewards()
   return {
     Reward.questPoints(1),
-    Reward.experience("Crafting", 750),
+    Reward.experience(SkillType.CRAFTING, 750),
     Reward.unlock("The ability to buy and use a Dwarf multicannon"),
     Reward.unlock("The ability to smith cannonballs"),
     Reward.unlock("The ability add the ammo mould to your tool belt"),

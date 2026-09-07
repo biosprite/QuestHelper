@@ -14,12 +14,14 @@ local Shapes = require("src/render/shapes")
 local NpcStep = setmetatable({}, { __index = DetailedStep })
 NpcStep.__index = NpcStep
 
+---@generic T
+---@param self T
 ---@param helper Helper
 ---@param text string
 ---@param npcIds integer|integer[]|nil
 ---@param coord CoordGrid?
 ---@param ... Requirement[]?
----@return NpcStep
+---@return T
 function NpcStep:new(helper, text, npcIds, coord, ...)
   local s = DetailedStep.new(self, helper, text, coord, ...)
   s.npcIds = type(npcIds) == "table" and npcIds or { npcIds }

@@ -50,9 +50,6 @@ function DetailUI:getText()
   return leaf:getActiveText()
 end
 
----@param reqs Requirement[]
----@param recommended Requirement[]
----@private
 ---@param list Requirement[]?
 ---@return Requirement[]
 local function visibleOnly(list)
@@ -63,6 +60,9 @@ local function visibleOnly(list)
   return out
 end
 
+---@param reqs Requirement[]
+---@param recommended Requirement[]
+---@private
 function DetailUI:buildReqs(reqs, recommended)
   reqs, recommended = visibleOnly(reqs), visibleOnly(recommended)
   if #reqs > 0 then

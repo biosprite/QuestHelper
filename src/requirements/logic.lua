@@ -13,6 +13,8 @@ local Requirement = require("src/requirements/requirement")
 ---@field parts Requirement[]
 ---@field latch boolean If set, will remember the requirement result (one time pass)
 ---@field passed boolean
+---@field private _checkedThisFrame boolean
+---@field private _lastResult boolean
 local Composite = {} -- metatable is set at the bottom
 Composite.__index = Composite
 
@@ -35,6 +37,8 @@ function Composite:new(logic, parts, latch)
   c.parts = parts
   c.latch = latch or false
   c.passed = false
+  c._checkedThisFrame = false
+  c._lastResult = false
 
   return c
 end
@@ -70,7 +74,15 @@ function Composite:check()
     result = false
   end
   if self.latch and result then self.passed = true end
+
   return result
+end
+
+function Composite:isDirty()
+  for _, r in ipairs(self.parts) do
+    if r:isDirty() then return true end
+  end
+  return false
 end
 
 ---True when a part cannot answer and none of the others have settled the result anyway.

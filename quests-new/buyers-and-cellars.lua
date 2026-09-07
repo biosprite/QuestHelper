@@ -198,7 +198,7 @@ function BuyersAndCellars:getRequiredItems() return self.itemReqs end
 function BuyersAndCellars:getSkillRequirements() return self.skillReqs end
 function BuyersAndCellars:getRewards()
   return {
-    Reward.experience("Thieving", 500),
+    Reward.experience(SkillType.THIEVING, 500),
     Reward.unlock("Access to the Thieves' guild and collect Hanky points"),
   }
 end
