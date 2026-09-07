@@ -312,10 +312,10 @@ end
 function JackOfSpades:getRewards()
   return {
     Reward.questPoints(1),
-    Reward.experience("Agility", 500),
-    Reward.experience("Construction", 500),
-    Reward.experience("Dungeoneering", 500),
-    Reward.experience("Thieving", 500),
+    Reward.experience(SkillType.AGILITY, 500),
+    Reward.experience(SkillType.CONSTRUCTION, 500),
+    Reward.experience(SkillType.DUNGEONEERING, 500),
+    Reward.experience(SkillType.THIEVING, 500),
     Reward.unlock("Access to Menaphos"),
     Reward.unlock("Access to the Shifting Tombs"),
   }

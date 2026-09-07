@@ -307,18 +307,18 @@ end
 ---@return CombatEncounter[]
 function DiamondInTheRough:getCombatRequirements()
   return {
-    Combat:new("Bandits", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }),
-    Combat:new("Apep", id.NPC.OZAN2_APEP_COMBAT),
-    Combat:new("Heru", id.NPC.OZAN2_HERU_SPECIAL),
+    Combat:new("Bandits", { id.NPC.OZAN2_BANDIT1_COMBAT, id.NPC.OZAN2_BANDIT2_COMBAT }, 2),
+    Combat:new("Apep", id.NPC.OZAN2_APEP_COMBAT, 5),
+    Combat:new("Heru", id.NPC.OZAN2_HERU_SPECIAL, 5),
   }
 end
 
 function DiamondInTheRough:getRewards()
   return {
     Reward.questPoints(1),
-    Reward.experience("Agility", 250),
-    Reward.experience("Thieving", 250),
-    Reward.experience("Constitution", 250),
+    Reward.experience(SkillType.AGILITY, 250),
+    Reward.experience(SkillType.THIEVING, 250),
+    Reward.experience(SkillType.HITPOINTS, 250),
     Reward.item("250 combat XP lamp"),
     Reward.unlock("Access to the Kalphite Nursery"),
   }

@@ -298,9 +298,9 @@ end
 function StolenHearts:getRewards()
   return {
     Reward.questPoints(3),
-    Reward.experience("Constitution", 250),
-    Reward.experience("Agility", 250),
-    Reward.experience("Thieving", 250),
+    Reward.experience(SkillType.HITPOINTS, 250),
+    Reward.experience(SkillType.AGILITY, 250),
+    Reward.experience(SkillType.THIEVING, 250),
     Reward.unlock("250 XP lamp for any combat skill (except summoning)."),
   }
 end

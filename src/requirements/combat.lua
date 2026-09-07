@@ -20,6 +20,9 @@ function CombatEncounter:new(name, npcIds, level)
   return r
 end
 
-function CombatEncounter:getLevel() return formatStr("(level {})", self.level) end
+function CombatEncounter:getLevel()
+  if not self.level then return "" end
+  return formatStr("(level {})", self.level)
+end
 
 return CombatEncounter

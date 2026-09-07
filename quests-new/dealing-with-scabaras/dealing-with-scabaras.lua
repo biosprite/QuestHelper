@@ -28,11 +28,11 @@ function DealingWithScabaras:setupRequirements()
   self.healingReq = ItemRequirement:new("Equipment and high-healing food")
   self.dungReq = ItemRequirement:new("Ugthanki dung (needs a bucket to collect)", id.Obj.FEUD_CAMEL_POOH_BUCKET)
   self.dungReq.notConsumed = true
-  self.goldenArtefactsReq = ItemRequirement
-    :new("Gold artefacts from Pyramid Plunder (unnoted)", { id.Obj.NTK_SEAL_GOLD, id.Obj.NTK_SCARAB_GOLD, id.Obj.NTK_STATUETTE_GOLD }, 10)
-    :hideConditioned(VarRequirement:new("SCAB_ST_PP", 1))
-  self.pyramidTopReq = ItemRequirement
-    :new("Pyramid top from the agility pyramid", id.Obj.AGILITY_PYRAMID_GOLD_PYRAMID)
+  self.goldenArtefactsReq =
+    ItemRequirement
+      :new("Gold artefacts from Pyramid Plunder (unnoted)", { id.Obj.NTK_SEAL_GOLD, id.Obj.NTK_SCARAB_GOLD, id.Obj.NTK_STATUETTE_GOLD }, 10)
+      :hideConditioned(VarRequirement:new("SCAB_ST_PP", 1))
+  self.pyramidTopReq = ItemRequirement:new("Pyramid top from the agility pyramid", id.Obj.AGILITY_PYRAMID_GOLD_PYRAMID)
     :hideConditioned(VarRequirement:new("SCAB_ST_AP", 1))
   self.bronzeGearReq = ItemRequirement:new("Bronze gear, one type chosen per player", BronzeStep.allBronzeObjs(), 36)
 
@@ -113,11 +113,7 @@ function DealingWithScabaras:setupSteps()
       :setVisibleWhen(hasNoShortcut)
 
     cond:addStep(
-      Logic.AND(
-        hasNoShortcut,
-        ZoneRequirement:new(self.swampLedge),
-        Logic.OR(self.ropeReq, ZoneRequirement:new(self.archZone))
-      ),
+      Logic.AND(hasNoShortcut, ZoneRequirement:new(self.swampLedge), Logic.OR(self.ropeReq, ZoneRequirement:new(self.archZone))),
       ifNotShortcutAndRope
     )
     self.addShortcut = ifNotShortcutAndRope
@@ -141,13 +137,7 @@ function DealingWithScabaras:setupSteps()
     self.step215 = cond
   end
 
-  self.step225 = MathsStep
-    :new(
-      self,
-      "Talk to the archaeologists and answer their three maths questions.",
-      archs,
-      self.archLoc
-    )
+  self.step225 = MathsStep:new(self, "Talk to the archaeologists and answer their three maths questions.", archs, self.archLoc)
     :setBaseDialog("feel free to test me")
 
   self.step300 = NpcStep:new(self, "Talk to the archaeologists again to receive an empty crate.", archs, self.archLoc)
@@ -173,26 +163,31 @@ function DealingWithScabaras:setupSteps()
   end
 
   do
-    local default =
-      NpcStep:new(self, "Kill the scabarites for scabarite notes, pick them up, then click each note to copy it into your research book. You need 4 different pages.", {
-        id.NPC.SCAB_LOCUST,
-        id.NPC.SCAB_LOCUST_LANCE,
-        id.NPC.SCAB_LOCUST_BOW,
-        id.NPC.SCAB_INSECTOID_LANCER,
-        id.NPC.SCAB_INSECTOID_ARCHER,
-        id.NPC.SCAB_MUMMY_2,
-        id.NPC.SCAB_MUMMY_3,
-        id.NPC.SCAB_MUMMY_4,
-        id.NPC.SCAB_MUMMY_5,
-        id.NPC.SCAB_SKELETON_1,
-        id.NPC.SCAB_SKELETON_2,
-        id.NPC.SCAB_SKELETON_3,
-        id.NPC.SCAB_SKELETON_4,
-        id.NPC.SCAB_SKELETON_5,
-        id.NPC.SCAB_ZOMBIE,
-        id.NPC.SCAB_ZOMBIE_2,
-        id.NPC.SCAB_ZOMBIE_3,
-      }):addItemRequirements(self.notesReq)
+    local default = NpcStep
+      :new(
+        self,
+        "Kill the scabarites for scabarite notes, pick them up, then click each note to copy it into your research book. You need 4 different pages.",
+        {
+          id.NPC.SCAB_LOCUST,
+          id.NPC.SCAB_LOCUST_LANCE,
+          id.NPC.SCAB_LOCUST_BOW,
+          id.NPC.SCAB_INSECTOID_LANCER,
+          id.NPC.SCAB_INSECTOID_ARCHER,
+          id.NPC.SCAB_MUMMY_2,
+          id.NPC.SCAB_MUMMY_3,
+          id.NPC.SCAB_MUMMY_4,
+          id.NPC.SCAB_MUMMY_5,
+          id.NPC.SCAB_SKELETON_1,
+          id.NPC.SCAB_SKELETON_2,
+          id.NPC.SCAB_SKELETON_3,
+          id.NPC.SCAB_SKELETON_4,
+          id.NPC.SCAB_SKELETON_5,
+          id.NPC.SCAB_ZOMBIE,
+          id.NPC.SCAB_ZOMBIE_2,
+          id.NPC.SCAB_ZOMBIE_3,
+        }
+      )
+      :addItemRequirements(self.notesReq)
     local cond = ConditionalStep:new(
       self,
       default,
@@ -241,11 +236,7 @@ function DealingWithScabaras:setupSteps()
       scabHP,
       C(1, 52, 144, 40, 46)
     )
-      :addDialogStep(
-        "Conversion, eh",
-        "I do not fear your pathetic beetle-brained magics",
-        "Try to avoid it, using your Agility skill"
-      )
+      :addDialogStep("Conversion, eh", "I do not fear your pathetic beetle-brained magics", "Try to avoid it, using your Agility skill")
       :addTiles({
         C(1, 52, 144, 35, 28),
         C(1, 52, 144, 35, 29),
@@ -402,10 +393,10 @@ end
 function DealingWithScabaras:getRewards()
   return {
     Reward.questPoints(1),
-    Reward.experience("Strength", 7000),
-    Reward.experience("Agility", 7000),
-    Reward.experience("Prayer", 7000),
-    Reward.experience("Thieving", 7000),
+    Reward.experience(SkillType.STRENGTH, 7000),
+    Reward.experience(SkillType.AGILITY, 7000),
+    Reward.experience(SkillType.PRAYER, 7000),
+    Reward.experience(SkillType.THIEVING, 7000),
     Reward.unlock("The ability to craft an enchanted water tiara"),
   }
 end

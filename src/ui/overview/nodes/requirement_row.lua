@@ -19,6 +19,7 @@ local TextLayout = require("src/ui/text_layout")
 ---@see SkillRequirementRow
 
 ---@class RequirementRow: Node
+---@field private _sprite Sprite?
 local RequirementRow = setmetatable({}, Node)
 RequirementRow.__index = RequirementRow
 
@@ -60,11 +61,25 @@ function RequirementRow:build(data)
     rightAlign.alignVertical = ui.AlignMode.BOTTOMRIGHT
   end
 
+  local x = Style.X_BULLET
+  if data.icon then
+    if not self._sprite then
+      local s = ui.Sprite.new(self.layer)
+      s:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
+      s:SetX(x)
+      s.spriteID = data.icon
+      x = x + Style.SPRITE_SIZE + 2
+      self._sprite = s
+    else
+      self._sprite:SetX(x)
+    end
+  end
+
   local availableW = self.layer.width - Style.X_BULLET - rightAlignW - 20 -- the 20 here is such that there is always a gap between text and right align
   local height = TextLayout.drawWrapped(
     self.layer,
     Layout.detailCfg,
-    Style.X_BULLET,
+    x,
     0,
     availableW,
     data.text,
@@ -74,6 +89,15 @@ function RequirementRow:build(data)
     data.onSelectData
   )
   self.height = height + Style.MARGIN_Y_GENERAL
+end
+
+function RequirementRow:destroy()
+  Node.destroy(self)
+
+  if self._sprite then
+    self._sprite:Destroy()
+    self._sprite = nil
+  end
 end
 
 return RequirementRow

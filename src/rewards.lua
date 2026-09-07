@@ -1,15 +1,18 @@
--- Quest reward value types: display text plus structured fields (skill/xp/item id/amount)
--- so tooling can render real rows and link items by id.
----@class Reward
+local Requirement = require("src/requirements/requirement")
+
+---A reward is technically not a requirement, but it behaves the same way in the UI. For consistency's sake, it is a requirement under the hood.
+---@class Reward: Requirement
 ---@field rewardType RewardType
 ---@field name string?
 ---@field quantity integer?
 ---@field itemId integer?
----@field skill string?
+---@field icon integer?
+---@field skillType SkillType?
 ---@field xp integer?
 ---@field amount integer?
 ---@field getDisplayText fun(self: Reward?): string
-local Reward = {}
+local Reward = setmetatable({}, Requirement)
+Reward.__index = Reward
 
 ---@alias RewardType
 ---| "QUEST_POINT"
@@ -22,7 +25,7 @@ local Reward = {}
 ---@param fields table?
 ---@return Reward
 local function reward(kind, text, fields)
-  local r = fields or {}
+  local r = setmetatable(fields or {}, Reward)
   r.rewardType = kind
   r.getDisplayText = function() return text end
   return r
@@ -31,15 +34,13 @@ end
 ---@param n integer
 ---@return Reward
 function Reward.questPoints(n)
-  return reward("QUEST_POINT", n .. " Quest Point" .. (n == 1 and "" or "s"), { amount = n })
+  return reward("QUEST_POINT", formatStr("{} Quest Point{}", n, n > 1 and "s" or ""), { amount = n, icon = id.Sprite.STONEMENUSIDEICONS_2 })
 end
 
----@param skillName string
+---@param skill SkillType
 ---@param xp integer
 ---@return Reward
-function Reward.experience(skillName, xp)
-  return reward("EXPERIENCE", xp .. " " .. skillName .. " XP", { skill = skillName, xp = xp })
-end
+function Reward.experience(skill, xp) return reward("EXPERIENCE", xp .. " XP", { skillType = skill, xp = xp }) end
 
 ---@param name string
 ---@param quantity integer?

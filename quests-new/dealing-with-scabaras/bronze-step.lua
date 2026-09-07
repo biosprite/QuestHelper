@@ -121,7 +121,12 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   r.req = bronzeReq
   r.oxidisedReq = oxidisedReq
 
-  local turnIn = NpcStep:new(helper, "Bring the gold artefacts, pyramid top and smelly crate to Simon Templeton at the Agility Pyramid.", id.NPC.AGILITY_PYRAMID_SIMON, C(0, 52, 44, 21, 11))
+  local turnIn = NpcStep:new(
+    helper,
+    "Bring the gold artefacts, pyramid top and smelly crate to Simon Templeton at the Agility Pyramid.",
+    id.NPC.AGILITY_PYRAMID_SIMON,
+    C(0, 52, 44, 21, 11)
+  )
     :addItemRequirements(crateFullReq)
     :addItemRequirements(turnInReqs)
     :addDialogStep("Some archaeologists asked me to deliver some artefacts", "I'd like to supply")
@@ -183,12 +188,14 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   self.fillPlainStep = fillPlain
   r:addStep(Logic.AND(Logic.NOT(craftReq), crateReq, r.req), fillPlain)
 
-  local giveToArchs = NpcStep:new(
-    helper,
-    "Bring the full crate to the archaeologists to be distressed. It takes them three hours, so come back after that and tell them you are willing to help.",
-    archIds,
-    coord
-  ):addItemRequirements(crateCleanReq:setHighlightInInventory())
+  local giveToArchs = NpcStep
+    :new(
+      helper,
+      "Bring the full crate to the archaeologists to be distressed. It takes them three hours, so come back after that and tell them you are willing to help.",
+      archIds,
+      coord
+    )
+    :addItemRequirements(crateCleanReq:setHighlightInInventory())
   self.archDistressStep = giveToArchs
   r:addStep(crateCleanReq, giveToArchs)
 
@@ -220,7 +227,6 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   return r
 end
 
----@param c {txt:  string, obj: integer, obj2: integer, qty: integer}
 ---Console commands change the vars without a transmit, so the roll is re-read each tick.
 function DWSBronzeStep:refresh()
   ConditionalStep.refresh(self)

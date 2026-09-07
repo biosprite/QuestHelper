@@ -5,10 +5,11 @@
 ---@field tooltip string
 ---@field conditionToHide any?
 ---@field considerForFilter boolean
+---@field note string? Advice drawn under the requirement
+---@field icon integer?
 ---@field private _mustBeActive boolean?
 ---@field private _talkerName string?
 ---@field private _showConds any[]? -- TODO: figure these out
----@field note string? Advice drawn under the requirement
 ---@field private _hideConds Requirement[]? Met conditions hide this from the panels
 local Requirement = {}
 Requirement.__index = Requirement

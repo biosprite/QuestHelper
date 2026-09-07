@@ -21,8 +21,7 @@ local function num(s) return tonumber((tostring(s):gsub("%.+$", ""))) end
 ---Evaluate one option, rounding down after a multiply or divide as the quest does.
 ---@param text string
 ---@return number?
-local valueOf
-function valueOf(text)
+local function valueOf(text)
   local t = strip(text):lower()
 
   local a, b = t:match("([%d%.]+)%s+added to%s+([%d%.]+)")
@@ -54,11 +53,10 @@ end
 
 ---The three answers, worked out from your own levels the way the trial does: the largest of the
 ---combat pairings, that plus Defence and Constitution, then a quarter of it rounded down.
----@return integer? largest
----@return integer? sum
----@return integer? quarter
+---@return string? pick
+---@return integer[]?
 function DWSMathsStep.answersFromStats()
-  if not Player.IsAvailable() then return nil end
+  if not Player.IsAvailable() then return nil, nil end
 
   -- the enum is spelled inconsistently in the docs and health has two names, so try each and
   -- give up quietly rather than hand GetLevelUncapped a nil
@@ -280,7 +278,7 @@ function DWSMathsStep:refresh()
     self.text = { formatStr("{} Pick '{}'.", self._baseText, pick) }
   elseif answer then
     self.text = { formatStr("{} Type {}.", self._baseText, tostring(answer)) }
-  elseif pick then
+  elseif pick and typed then
     self.text = { formatStr("{} Pick '{}', then type {}.", self._baseText, pick, table.concat(typed, ", then ")) }
   else
     self.text = { self._baseText }

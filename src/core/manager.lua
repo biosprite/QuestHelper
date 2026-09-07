@@ -442,10 +442,14 @@ function Manager:checkRequirementsRefresh(leaf)
   -- for them to update their status
   for _, t in ipairs({ skillReqs, itemReqs, recommendedReqs, generalReqs, leafReqs, leafRecommended }) do
     for _, req in ipairs(t) do
-      if req:isDirty() then dirty = true end
+      if req:isDirty() then
+        dirty = true
+        goto checkdirty
+      end
     end
   end
 
+  ::checkdirty::
   if dirty then UI:onRequirementsChanged() end
 end
 
