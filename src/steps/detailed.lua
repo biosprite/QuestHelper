@@ -405,7 +405,7 @@ function DetailedStep:_renderGroundItem(overlay, coord)
   at.position = Vector3.new(cx, floor + foot, cz)
   self._boxInstances:update(
     key .. ":fill",
-    "constant",
+    formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
     Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
     at,
     0x00FFFF00 | math.floor(overlay.boxAlpha * FILL_ALPHA)

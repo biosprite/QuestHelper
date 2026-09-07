@@ -139,7 +139,8 @@ function LocStep:_renderLocs(overlay)
       local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
       local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
 
-      self._boxInstances:update(key, "constant", Shapes.buildBox(w, h, d), p, col)
+      --Keyed on size because the client reported it but never rebuilt
+      self._boxInstances:update(key, formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
     else
       local p = CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)
       local tileW, tileH = math.ceil(l.width / Shapes.TILE_SIZE), math.ceil(l.length / Shapes.TILE_SIZE)
