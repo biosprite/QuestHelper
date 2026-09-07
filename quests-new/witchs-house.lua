@@ -148,9 +148,9 @@ function WitchsHouse:setupRequirements()
   self.inTheGarden = ZoneRequirement:new({ self.gardenSouth, self.gardenNorth }, false, "In the garden")
   self.inTheShed = ZoneRequirement:new(self.shed, false, "In the shed")
   self.mouseOut = NpcRequirement:new({ id.NPC.WITCHRAT }, self.house, "The mouse is out")
-  self.gardenUnlocked = VarRequirement:player("BALLQUEST", GARDEN_UNLOCKED, ">=")
+  self.gardenUnlocked = VarRequirement:new("BALLQUEST", GARDEN_UNLOCKED, ">=")
   self.shedEntered = Logic.ONCEAND(self.inTheShed)
-  self.experimentDead = VarRequirement:player("BALLQUEST", EXPERIMENT_DEAD, ">=")
+  self.experimentDead = VarRequirement:new("BALLQUEST", EXPERIMENT_DEAD, ">=")
 end
 
 local function toTheHouse(self, goal)
@@ -354,7 +354,7 @@ end
 function WitchsHouse:getRewards()
   return {
     Rewards.questPoints(4),
-    Rewards.experience("Constitution", 6325),
+    Rewards.experience(SkillType.HITPOINTS, 6325),
   }
 end
 

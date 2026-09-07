@@ -147,7 +147,7 @@ function DealingWithScabaras:setupSteps()
   do
     local hasShortcut = VarRequirement:new("SCAB_SHORTCUT", 1)
     local default = NpcStep:new(self, "Take the receipt back to the archaeologists for a book.", archs, self.archLoc)
-      :addItemRequirements(self.receiptReq)
+      :addRequirements(self.receiptReq)
 
     local cond = ConditionalStep:new(self, default, "Take the receipt back to the archaeologists for a book.")
     cond:addStep(
@@ -157,7 +157,7 @@ function DealingWithScabaras:setupSteps()
         "Take the receipt south-east of the Agility Pyramid and go up the shortcut into Ullek.",
         id.Loc.SCAB_DESERT_FLOOR_ROPE,
         C(0, 52, 44, 53, 9)
-      ):addItemRequirements(self.receiptReq)
+      ):addRequirements(self.receiptReq)
     )
     self.step450 = cond
   end
@@ -187,7 +187,7 @@ function DealingWithScabaras:setupSteps()
           id.NPC.SCAB_ZOMBIE_3,
         }
       )
-      :addItemRequirements(self.notesReq)
+      :addRequirements(self.notesReq)
     local cond = ConditionalStep:new(
       self,
       default,
@@ -206,7 +206,7 @@ function DealingWithScabaras:setupSteps()
   do
     local scabKey = ItemRequirement:new("Scabarite Key", id.Obj.SCAB_KEY_COPY)
     local default = LocStep:new(self, "Go north and down the stairs into the dungeon.", id.Loc.SCAB_DUNGEON_ENTRANCE, C(1, 53, 44, 19, 32))
-      :addItemRequirements(scabKey)
+      :addRequirements(scabKey)
     local cond = ConditionalStep:new(self, default, "Go north and down the stairs into the dungeon.")
     cond:addStep(Logic.NOT(scabKey), NpcStep:new(self, "Talk with the archaeologists to receive another key.", archs, self.archLoc))
 

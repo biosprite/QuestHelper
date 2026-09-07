@@ -193,7 +193,7 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
     helper,
     "Stoke the furnace by using your logs on it, then set every power level in one go. Stopping partway means stoking it again.",
     { id.Loc.SCAB_DUNGEON_FURNACE_MULTI, id.Loc.SCAB_DUNGEON_FURNACE_INACTIVE }
-  ):addItemRequirements(logsReq:setHighlightInInventory())
+  ):addRequirements(logsReq:setHighlightInInventory())
   lightFire:addIcon(id.Obj.LOGS)
   cond:addStep(shouldLightFire, lightFire)
   self.lightFire = lightFire

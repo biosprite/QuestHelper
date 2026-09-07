@@ -349,11 +349,11 @@ function RuneMysteries:setupRequirements()
   self.inTheStairwell = ZoneRequirement:new(self.stairwell, false, "In the stairwell room")
   self.inTheChamber = ZoneRequirement:new(self.chamber, false, "In the spellcasting chamber")
 
-  self.libraryFight = VarRequirement:player("ARIANE1_LIBRARY_SEQUENCE_IN_PROGRESS", 1)
-  self.spokenToTraiborn = VarRequirement:player("ARIANE1_SPOKEN_TO_TRAIBORN", 1)
-  self.spokenToSedridor = VarRequirement:player("ARIANE1_SPOKEN_TO_SEDRIDOR", 1)
-  self.spokenToEllaron = VarRequirement:player("ARIANE1_SPOKEN_TO_ELLARON", 1)
-  self.orderJoined = VarRequirement:player("ARIANE1_ORDER_JOINED", 1, ">=")
+  self.libraryFight = VarRequirement:new("ARIANE1_LIBRARY_SEQUENCE_IN_PROGRESS", 1)
+  self.spokenToTraiborn = VarRequirement:new("ARIANE1_SPOKEN_TO_TRAIBORN", 1)
+  self.spokenToSedridor = VarRequirement:new("ARIANE1_SPOKEN_TO_SEDRIDOR", 1)
+  self.spokenToEllaron = VarRequirement:new("ARIANE1_SPOKEN_TO_ELLARON", 1)
+  self.orderJoined = VarRequirement:new("ARIANE1_ORDER_JOINED", 1, ">=")
   self.feltSomething = DialogRequirement:new({ "surely you feel something" }, true, true)
   self.wishedForMoreTime = DialogRequirement:new({ "spend more time exploring the ruins" }, true, true)
 end
@@ -545,7 +545,7 @@ function RuneMysteries:getRewards()
   return {
     Rewards.questPoints(1),
     Rewards.item("Magic lamp (250 xp)", 1, id.Obj.ARIANE1_MAGIC_LAMP),
-    Rewards.experience("Runecrafting", 250),
+    Rewards.experience(SkillType.RUNECRAFTING, 250),
     Rewards.item("Tower mindspike", 1, id.Obj.ARIANE1_MINDSPIKE_AIR),
     Rewards.item("First tower hat", 1, id.Obj.ARIANE1_REWARD_HAT_BLUE),
     Rewards.item("Air talisman", 1, id.Obj.AIR_TALISMAN),

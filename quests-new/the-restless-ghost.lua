@@ -38,7 +38,7 @@ function TheRestlessGhost:setupRequirements()
 
   self.itemReqs = { self.ghostSpeak }
   self.ghostIsUp = NpcRequirement:new("The ghost is out of its coffin", { id.NPC.GHOSTX })
-  self.rewardTaken = VarRequirement:player("RESTLESS_GHOST_GOTEXTRA_REWARDS", 1)
+  self.rewardTaken = VarRequirement:new("RESTLESS_GHOST_GOTEXTRA_REWARDS", 1)
 end
 
 function TheRestlessGhost:setupZones() end
@@ -58,7 +58,7 @@ function TheRestlessGhost:setupSteps()
     :addDialogStep("Father Aereck sent me to talk to you.")
     :addDialogStep("A ghost is haunting his graveyard.")
 
-  self.openCoffin = LocStep:new(self, "Open the coffin in the Lumbridge graveyard.", COFFIN_SHUT, COFFIN):setHeight(1.7)
+  self.openCoffin = LocStep:new(self, "Open the coffin in the Lumbridge graveyard.", COFFIN_SHUT, COFFIN)
 
   self.speakToGhost = NpcStep:new(self, "Wear the Ghostspeak amulet and talk to the ghost.", id.NPC.GHOSTX, wp(3250, 3195, 0))
     :addDialogStep("Yep. Now, tell me what the problem is.")
@@ -71,12 +71,11 @@ function TheRestlessGhost:setupSteps()
     wp(3235, 3146, 0)
   )
 
-  self.reopenCoffin = LocStep:new(self, "Open the coffin again.", COFFIN_SHUT, COFFIN):setHeight(1.7)
+  self.reopenCoffin = LocStep:new(self, "Open the coffin again.", COFFIN_SHUT, COFFIN)
 
   self.putSkullInCoffin = LocStep:new(self, "Use the ghost's skull on the open coffin.", COFFIN_OPEN, COFFIN)
     :addRequirements(self.skull)
     :setOverlayText("Use the Ghost's skull on the coffin")
-    :setHeight(1.7)
 
   self.openThenTalk = ConditionalStep:new(self, self.openCoffin)
   self.openThenTalk:addStep(self.ghostIsUp, self.speakToGhost)

@@ -50,7 +50,7 @@ function VampyreSlayer:setupRequirements()
   self.itemReqs = { self.beer }
   self.recommended = { self.garlic }
 
-  self.countIsDead = VarRequirement:player("VAMPIRE_KILLED", 1, ">=")
+  self.countIsDead = VarRequirement:new("VAMPIRE_KILLED", 1, ">=")
   self.countIsOut = NpcRequirement:new("Count Draynor is out", { id.NPC.VAMPIRE_SLAYER_QIP_COUNT })
   self.talkedToHarlow = DialogRequirement:new({ HARLOW_STAKE }, true, true)
   self.drawersAreOpen = LocRequirement:new("The drawers are open", { id.Loc.VAMPIRE_SLAYER_QIP_MORGAN_DRAWERS_OPEN }):addRange(10)
@@ -141,7 +141,7 @@ end
 function VampyreSlayer:getRewards()
   return {
     Rewards.questPoints(3),
-    Rewards.experience("Attack", 4825),
+    Rewards.experience(SkillType.ATTACK, 4825),
   }
 end
 

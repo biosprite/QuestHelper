@@ -89,8 +89,8 @@ function LetThemEatPie:setupSteps()
         self.millBottomReq,
         self.baitReq,
         self.wheatReq,
-        VarRequirement:player("OMGE_MILL_FLOUR_VALUE", 0, "=="),
-        VarRequirement:player("OMGE_MILL_HOPPER_FULL", 0, "==")
+        VarRequirement:new("OMGE_MILL_FLOUR_VALUE", 0, "=="),
+        VarRequirement:new("OMGE_MILL_HOPPER_FULL", 0, "==")
       ),
       climbStairs
     )
@@ -103,8 +103,8 @@ function LetThemEatPie:setupSteps()
         self.millTopReq,
         self.baitReq,
         self.wheatReq,
-        VarRequirement:player("OMGE_MILL_FLOUR_VALUE", 0, "=="),
-        VarRequirement:player("OMGE_MILL_HOPPER_FULL", 0, "==")
+        VarRequirement:new("OMGE_MILL_FLOUR_VALUE", 0, "=="),
+        VarRequirement:new("OMGE_MILL_HOPPER_FULL", 0, "==")
       ),
       hopper
     )
@@ -113,22 +113,18 @@ function LetThemEatPie:setupSteps()
     -- hopper is full, not yet controlled
     local controls = DetailedStep:new(self, "Operate the controls.", CoordGrid.new(1, 45, 53, 14, 33))
     cond:addStep(
-      Logic.AND(
-        self.millTopReq,
-        VarRequirement:player("OMGE_MILL_FLOUR_VALUE", 0, "=="),
-        VarRequirement:player("OMGE_MILL_HOPPER_FULL", 1, "==")
-      ),
+      Logic.AND(self.millTopReq, VarRequirement:new("OMGE_MILL_FLOUR_VALUE", 0, "=="), VarRequirement:new("OMGE_MILL_HOPPER_FULL", 1, "==")),
       controls
     )
     self.operateControls = controls
 
     -- flour available but still up
     local goDown = DetailedStep:new(self, "Go down the stairs.", CoordGrid.new(1, 45, 53, 10, 34))
-    cond:addStep(Logic.AND(self.millTopReq, VarRequirement:player("OMGE_MILL_FLOUR_VALUE", 0, ">")), goDown)
+    cond:addStep(Logic.AND(self.millTopReq, VarRequirement:new("OMGE_MILL_FLOUR_VALUE", 0, ">")), goDown)
 
     -- flour available and down
     local collect = DetailedStep:new(self, "Collect the flour from the bin", CoordGrid.new(0, 45, 53, 14, 32))
-    cond:addStep(Logic.AND(self.millBottomReq, VarRequirement:player("OMGE_MILL_FLOUR_VALUE", 0, ">")), collect)
+    cond:addStep(Logic.AND(self.millBottomReq, VarRequirement:new("OMGE_MILL_FLOUR_VALUE", 0, ">")), collect)
     collect:addSubSteps(goDown)
     self.collectFlour = collect
 
@@ -192,9 +188,8 @@ function LetThemEatPie:setupSteps()
     cond:addStep(Logic.NOT(self.stinkingPotatoReq), getStinkingPotato)
 
     -- Terrible pie (uncooked)
-    local combine =
-      DetailedStep:new(self, "Use the stinking potato on the maggoty pie shell.")
-        :addItemRequirements({ self.stinkingPotatoReq:setHighlightInInventory(), self.maggotyPieShellReq:setHighlightInInventory() })
+    local combine = DetailedStep:new(self, "Use the stinking potato on the maggoty pie shell.")
+      :addRequirements({ self.stinkingPotatoReq:setHighlightInInventory(), self.maggotyPieShellReq:setHighlightInInventory() })
     self.makeTerriblePie = combine
     cond:addStep(Logic.NOT(self.terriblePieUncookedReq), combine)
   end
@@ -208,9 +203,8 @@ function LetThemEatPie:setupSteps()
     local cond = ConditionalStep:new(self, pickpocketPierre)
     self.spicePie = cond
 
-    local spicePie =
-      DetailedStep:new(self, "Use the expensive spices on the pie.")
-        :addItemRequirements({ self.expensiveSpicecReq:setHighlightInInventory(), self.terriblePieReq:setHighlightInInventory() })
+    local spicePie = DetailedStep:new(self, "Use the expensive spices on the pie.")
+      :addRequirements({ self.expensiveSpicecReq:setHighlightInInventory(), self.terriblePieReq:setHighlightInInventory() })
     cond:addStep(self.expensiveSpicecReq, spicePie)
     self.useSpicesOnPie = spicePie
   end

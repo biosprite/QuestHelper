@@ -57,7 +57,6 @@ function ChatMessageRequirement:onChatMessage(event)
 end
 
 function ChatMessageRequirement:register(refName)
-  log("REGISTERED ", refName)
   self._ref = refName
   Event.ChatMessage.Subscribe(refName, function(e) self:onChatMessage(e) end)
 end

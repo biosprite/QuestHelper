@@ -313,8 +313,8 @@ end
 function WaterfallQuest:getRewards()
   return {
     Rewards.questPoints(1),
-    Rewards.experience("Attack", 13750),
-    Rewards.experience("Strength", 13750),
+    Rewards.experience(SkillType.ATTACK, 13750),
+    Rewards.experience(SkillType.STRENGTH, 13750),
     Rewards.item("Diamond", 2, id.Obj.DIAMOND),
     Rewards.item("Gold bar", 2, id.Obj.GOLD_BAR),
     Rewards.item("Mithril seeds", 40, id.Obj.MITHRIL_SEED),

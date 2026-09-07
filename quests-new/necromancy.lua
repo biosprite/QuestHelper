@@ -74,7 +74,7 @@ function Necromancy:setupSteps()
     LocStep:new(self, "Interact with the Well of Souls again, and unlock the Conjure Skeleton Warrior talent.", WELL, wp(1037, 1786, 1))
   self.questComplete = DetailedStep:new(self, "Quest complete!")
 
-  local function atRitual(v) return VarRequirement:player(RITUAL_VAR, v, ">=") end
+  local function atRitual(v) return VarRequirement:new(RITUAL_VAR, v, ">=") end
   self.ritual = ConditionalStep:new(self, self.talkToMalignius)
   self.ritual:addStep(atRitual(10), self.standOnTheNearby)
   self.ritual:addStep(atRitual(9), self.speakToMaligniusAgain3)
@@ -84,7 +84,7 @@ function Necromancy:setupSteps()
   self.ritual:addStep(atRitual(5), self.placeTheBasicRitual)
   self.ritual:addStep(atRitual(2), self.placeTheBonesOn)
   self.ritual:addStep(atRitual(1), self.clearTheMoundsOf)
-  local function atSkill(v) return VarRequirement:player(SKILL_TREE_VAR, v, ">=") end
+  local function atSkill(v) return VarRequirement:new(SKILL_TREE_VAR, v, ">=") end
 
   self.wellAndTrolls = ConditionalStep:new(self, self.afterTheDialogueManage)
   self.wellAndTrolls:addStep(atSkill(5), self.interactWithTheWell)

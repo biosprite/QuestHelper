@@ -215,10 +215,10 @@ function SliskesEndgame:setupSteps()
     self.shadowPuzzle = shadowPuzzle
 
     local cond = ConditionalStep:new(self, shadowPuzzle, "Attend Sliske's summit at the Heart of Gielinor.")
-    cond:addStep(VarRequirement:player("QUEST_ENDGAME_MAIN_RESET", 10, "<="), returnRelomia)
-    cond:addStep(VarRequirement:player("QUEST_ENDGAME_MAIN_RESET", 15, "<="), heartCamp)
-    cond:addStep(VarRequirement:player("QUEST_ENDGAME_MAIN_RESET", 20, "<="), summit)
-    cond:addStep(VarRequirement:player("QUEST_ENDGAME_MAIN_RESET", 35, "<="), killNomad)
+    cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 10, "<="), returnRelomia)
+    cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 15, "<="), heartCamp)
+    cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 20, "<="), summit)
+    cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 35, "<="), killNomad)
     local backToSW = MazeRouteStep:new(
       self,
       "Return south through a barrier to the first area — the beam-of-light puzzle must be solved first.",
@@ -239,7 +239,7 @@ function SliskesEndgame:setupSteps()
 
     cond:addStep(outsideMaze, reenterMaze)
     -- <=40: light puzzle not yet solved; above: SW quadrant exits NE, elsewhere -> mask room
-    cond:addStep(VarRequirement:player("QUEST_ENDGAME_MAIN_RESET", 40, "<="), preSolve)
+    cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 40, "<="), preSolve)
     cond:addStep(inSW, toBarrierNE)
     self.postInvites = cond
   end

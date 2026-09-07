@@ -72,7 +72,7 @@ end
 ---@param chamber string A to G
 ---@param which integer
 ---@return VarRequirement
-local function creature(chamber, which) return VarRequirement:player("SWEPT_CHAMBER_" .. chamber, which) end
+local function creature(chamber, which) return VarRequirement:new("SWEPT_CHAMBER_" .. chamber, which) end
 
 function SweptAway:setupRequirements()
   self.broom = ItemRequirement:new("Broomstick", id.Obj.SWEPT_BROOM):setHighlightInInventory(true)
@@ -94,13 +94,13 @@ function SweptAway:setupRequirements()
   self.inBettysBasement = ZoneRequirement:new(self.bettysBasement, false, "In Betty's basement")
   self.inHettysCellar = ZoneRequirement:new(self.hettysCellar, false, "In Hetty's cellar")
 
-  self.aggieExplained = VarRequirement:player("SWEPT_PUZZLE3_INFO", 1)
-  self.fourLinesSwept = VarRequirement:player("SWEPT_PUZZLE3_LINES", 4, ">=")
-  self.aggieDone = VarRequirement:player("SWEPT_PUZZLE3", 1)
+  self.aggieExplained = VarRequirement:new("SWEPT_PUZZLE3_INFO", 1)
+  self.fourLinesSwept = VarRequirement:new("SWEPT_PUZZLE3_LINES", 4, ">=")
+  self.aggieDone = VarRequirement:new("SWEPT_PUZZLE3", 1)
 
-  self.bettyAsked = VarRequirement:player("SWEPT_PUZZLE2_INFO", 1, ">=")
-  self.creaturesSorted = VarRequirement:player("SWEPT_PUZZLE2", 1)
-  self.bettyDone = VarRequirement:player("SWEPT_PUZZLE2_ENCHANT", 1)
+  self.bettyAsked = VarRequirement:new("SWEPT_PUZZLE2_INFO", 1, ">=")
+  self.creaturesSorted = VarRequirement:new("SWEPT_PUZZLE2", 1)
+  self.bettyDone = VarRequirement:new("SWEPT_PUZZLE2_ENCHANT", 1)
   self.blackbirdHeld = creature("A", BLACKBIRD)
   self.ratInTheBlackbirdPen = creature("C", RAT)
   self.blackbirdHome = creature("C", BLACKBIRD)
@@ -110,21 +110,21 @@ function SweptAway:setupRequirements()
   self.creaturesHome = Logic.OR(self.creaturesSorted, Logic.AND(self.blackbirdHome, self.ratHome, self.spiderHome, self.lizardHome))
 
   self.hettyAsked = DialogRequirement:new({ "I'll need a newt" }, true, true)
-  self.crateSampled = VarRequirement:player("SWEPT_PUZZLE1_CRATE", 3)
-  self.wrongCrateSampled = Logic.OR(VarRequirement:player("SWEPT_PUZZLE1_CRATE", 1), VarRequirement:player("SWEPT_PUZZLE1_CRATE", 2))
-  self.toadDrawn = VarRequirement:player("SWEPT_CRATE_CREATURE", 1)
+  self.crateSampled = VarRequirement:new("SWEPT_PUZZLE1_CRATE", 3)
+  self.wrongCrateSampled = Logic.OR(VarRequirement:new("SWEPT_PUZZLE1_CRATE", 1), VarRequirement:new("SWEPT_PUZZLE1_CRATE", 2))
+  self.toadDrawn = VarRequirement:new("SWEPT_CRATE_CREATURE", 1)
   self.newtDrawn = Logic.AND(self.crateSampled, Logic.NOT(self.toadDrawn))
-  self.westIsToads = VarRequirement:player("SWEPT_CRATE1", 2)
-  self.westIsMixed = VarRequirement:player("SWEPT_CRATE1", 3)
-  self.middleIsNewts = VarRequirement:player("SWEPT_CRATE2", 1)
-  self.middleIsMixed = VarRequirement:player("SWEPT_CRATE2", 3)
-  self.eastIsNewts = VarRequirement:player("SWEPT_CRATE3", 1)
-  self.eastIsToads = VarRequirement:player("SWEPT_CRATE3", 2)
+  self.westIsToads = VarRequirement:new("SWEPT_CRATE1", 2)
+  self.westIsMixed = VarRequirement:new("SWEPT_CRATE1", 3)
+  self.middleIsNewts = VarRequirement:new("SWEPT_CRATE2", 1)
+  self.middleIsMixed = VarRequirement:new("SWEPT_CRATE2", 3)
+  self.eastIsNewts = VarRequirement:new("SWEPT_CRATE3", 1)
+  self.eastIsToads = VarRequirement:new("SWEPT_CRATE3", 2)
   self.cratesLabelled = Logic.OR(
     Logic.AND(self.eastIsNewts, self.middleIsMixed, self.westIsToads),
     Logic.AND(self.eastIsToads, self.westIsMixed, self.middleIsNewts)
   )
-  self.hettyDone = VarRequirement:player("SWEPT_PUZZLE1", 6, ">=")
+  self.hettyDone = VarRequirement:new("SWEPT_PUZZLE1", 6, ">=")
 
   self.broomEnchanted = Logic.AND(self.aggieDone, self.bettyDone, self.hettyDone)
 end

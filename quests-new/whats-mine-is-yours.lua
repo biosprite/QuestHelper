@@ -99,22 +99,22 @@ function WhatsMineIsYours:setupRequirements()
   self.inVarrockWestMine = ZoneRequirement:new(self.varrockWestMine, false, "In the Varrock west mine")
   self.inVarrockEastMine = ZoneRequirement:new(self.varrockEastMine, false, "In the Varrock east mine")
   self.inTheWorkshop = ZoneRequirement:new(self.workshop, false, "In Doric's underground workshop")
-  self.dwarvenOreFound = VarRequirement:player("PNR_COLLECTED_ORE1", 1)
-  self.varrockWestOreFound = VarRequirement:player("PNR_COLLECTED_ORE2", 1)
-  self.varrockEastOreFound = VarRequirement:player("PNR_COLLECTED_ORE3", 1)
-  self.rimmingtonOreFound = VarRequirement:player("PNR_COLLECTED_ORE4", 1)
+  self.dwarvenOreFound = VarRequirement:new("PNR_COLLECTED_ORE1", 1)
+  self.varrockWestOreFound = VarRequirement:new("PNR_COLLECTED_ORE2", 1)
+  self.varrockEastOreFound = VarRequirement:new("PNR_COLLECTED_ORE3", 1)
+  self.rimmingtonOreFound = VarRequirement:new("PNR_COLLECTED_ORE4", 1)
   self.allOres = Logic.AND(self.dwarvenOreFound, self.rimmingtonOreFound, self.varrockWestOreFound, self.varrockEastOreFound)
-  self.oresChecked = VarRequirement:player("PNR_QUEST", ORES_CHECKED, ">=")
-  self.weaponsShown = VarRequirement:player("PNR_QUEST", WEAPONS_SHOWN, ">=")
-  self.boricHome = VarRequirement:player("PNR_QUEST", BORIC_HOME, ">=")
-  self.madeUp = VarRequirement:player("PNR_QUEST", MADE_UP, ">=")
-  self.partners = VarRequirement:player("PNR_QUEST", PARTNERS, ">=")
+  self.oresChecked = VarRequirement:new("PNR_QUEST", ORES_CHECKED, ">=")
+  self.weaponsShown = VarRequirement:new("PNR_QUEST", WEAPONS_SHOWN, ">=")
+  self.boricHome = VarRequirement:new("PNR_QUEST", BORIC_HOME, ">=")
+  self.madeUp = VarRequirement:new("PNR_QUEST", MADE_UP, ">=")
+  self.partners = VarRequirement:new("PNR_QUEST", PARTNERS, ">=")
   self.graduationTold = DialogRequirement:new({ "finish with Honours" }, true, true)
   self.kittensTold = DialogRequirement:new({ "just so cute" }, true, true)
   self.itemsHeld = Logic.AND(self.platebody, self.chainbody, self.sign)
-  self.itemsHanded = VarRequirement:player("PNR_QUEST", ITEMS_HANDED, ">=")
+  self.itemsHanded = VarRequirement:new("PNR_QUEST", ITEMS_HANDED, ">=")
   self.smithingBegun = Logic.OR(self.platebody, self.chainbody, self.sign)
-  self.rockCleared = VarRequirement:player("PNR_ROCK_CLEARED", 1)
+  self.rockCleared = VarRequirement:new("PNR_ROCK_CLEARED", 1)
 end
 
 function WhatsMineIsYours:setupSteps()
@@ -330,8 +330,8 @@ end
 function WhatsMineIsYours:getRewards()
   return {
     Rewards.questPoints(1),
-    Rewards.experience("Mining", 1000),
-    Rewards.experience("Smithing", 400),
+    Rewards.experience(SkillType.MINING, 1000),
+    Rewards.experience(SkillType.SMITHING, 400),
     Rewards.item("Coins", 180, id.Obj.COINS),
     Rewards.item("Gofannon amulet", 1, id.Obj.PNR_AMULET),
     Rewards.unlock("Doric & Son's forge and anvil, and Doric's tasks"),

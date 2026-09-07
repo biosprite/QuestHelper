@@ -302,8 +302,8 @@ return {
   },
   {
     name = "Clock Tower",
-    implementation = "table",
-    path = "quests/clocktower",
+    implementation = "class",
+    path = "quests-new/clock-tower",
     configName = "CLOCK_TOWER",
   },
   {
@@ -324,12 +324,6 @@ return {
     path = "quests-new/cooks-assistant",
     configName = "COOKS_ASSISTANT",
   },
-  -- {
-  --   name = "Cook's Assistant (OLD)",
-  --   implementation = "table",
-  --   path = "quests/cooksassistant",
-  --   configName = "COOKS_ASSISTANT",
-  -- },
   {
     name = "Corporate Egg-spionage",
     implementation = "table",

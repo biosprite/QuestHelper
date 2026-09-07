@@ -4,7 +4,7 @@ local Step = require("src/steps/step")
 ---@class ConditionalStep: Step
 ---@field super Step
 ---@field branches {req: Requirement, step: Step}[]
----@field defaultStep Step?
+---@field defaultStep Step
 local ConditionalStep = setmetatable({}, Step)
 ConditionalStep.__index = ConditionalStep
 
@@ -54,8 +54,7 @@ function ConditionalStep:getActiveStep()
   for _, b in ipairs(self.branches) do
     if b.req and b.step and b.req:check() then return b.step:getActiveStep() end
   end
-  if self.defaultStep then return self.defaultStep:getActiveStep() end
-  return self
+  return self.defaultStep:getActiveStep()
 end
 
 ---Get the text belonging to the active step
@@ -82,6 +81,9 @@ end
 
 function ConditionalStep:startUp()
   Step.startUp(self)
+  for _, b in ipairs(self.branches) do
+    b.req:register()
+  end
   self:refresh()
 end
 
@@ -97,6 +99,11 @@ end
 
 function ConditionalStep:shutDown()
   Step.shutDown(self)
+
+  for _, b in ipairs(self.branches) do
+    b.req:unregister()
+  end
+
   local cur = self._current
   self._current = nil
   if cur and cur ~= self then cur:shutDown() end

@@ -56,6 +56,25 @@ function Helper:getRecommendedItems() return {} end
 function Helper:getCombatRequirements() return {} end
 ---@return Reward[]
 function Helper:getRewards() return {} end
+
+---@return Requirement[]
+function Helper:getAllRequirements()
+  local result = {}
+  local len = 0
+  for _, t in ipairs({
+    self:getGeneralRequirements(),
+    self:getSkillRequirements(),
+    self:getRequiredItems(),
+    self:getRecommendedItems(),
+    self:getRewards(),
+  }) do
+    table.move(t, 1, #t, len + 1, result)
+    len = len + #t
+  end
+
+  return result
+end
+
 ---@return boolean
 function Helper:isComplete() return false end
 ---@return boolean

@@ -27,8 +27,8 @@ function Requirement:new(text)
   return r
 end
 
-function Requirement:register(_) end
-function Requirement:unregister(_) end
+function Requirement:register() end
+function Requirement:unregister() end
 function Requirement:reset() end
 
 function Requirement:check() return false end

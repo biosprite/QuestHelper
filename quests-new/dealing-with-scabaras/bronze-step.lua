@@ -127,8 +127,8 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
     id.NPC.AGILITY_PYRAMID_SIMON,
     C(0, 52, 44, 21, 11)
   )
-    :addItemRequirements(crateFullReq)
-    :addItemRequirements(turnInReqs)
+    :addRequirements(crateFullReq)
+    :addRequirements(turnInReqs)
     :addDialogStep("Some archaeologists asked me to deliver some artefacts", "I'd like to supply")
   self.turnInStep = turnIn
   r:addStep(crateFullReq, turnIn)
@@ -142,13 +142,13 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   -- has 60 crafting
 
   local fill = DetailedStep:new(helper, "Use the oxidised items on the crate.")
-    :addItemRequirements({ oxidisedReq:setHighlightInInventory(), crateReq:setHighlightInInventory() })
+    :addRequirements({ oxidisedReq:setHighlightInInventory(), crateReq:setHighlightInInventory() })
   self.fillStep = fill
   r:addStep(r.oxidisedReq, fill)
 
   -- TODO: highlighting the bronze items (r.req) crashes the client
   local useDung = DetailedStep:new(helper, "While standing in the desert, use the dung on your bronze items.")
-    :addItemRequirements({ r.req, dungReq:setHighlightInInventory() })
+    :addRequirements({ r.req, dungReq:setHighlightInInventory() })
   self.useDungStep = useDung
   r:addStep(Logic.AND(dungReq, craftReq, r.req), useDung)
 
@@ -166,13 +166,13 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   getDung:addStep(
     LocRequirement:new("Dung on ground", id.Loc.FEUD_UGTHANKI_POOH),
     LocStep:new(helper, "Pick up the dung with a bucket, there is a bucket in the house nearby.", id.Loc.FEUD_UGTHANKI_POOH)
-      :addItemRequirements(ItemRequirement:new("Bucket", id.Obj.BUCKET_EMPTY))
+      :addRequirements(ItemRequirement:new("Bucket", id.Obj.BUCKET_EMPTY))
   )
 
   getDung:addStep(
     hotSauceReq,
     LocStep:new(helper, "Use the red hot sauce on the through and wait a bit.", id.Loc.FEUD_FOODTROUGH2, C(0, 52, 46, 15, 17))
-      :addItemRequirements(hotSauceReq)
+      :addRequirements(hotSauceReq)
   )
 
   local withdrawDung = DetailedStep:new(helper, "Withdraw your ugthanki dung from the bank.")
@@ -184,7 +184,7 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
   -- does not have 60 crafting: the archaeologists distress the gear instead, over three hours
 
   local fillPlain = DetailedStep:new(helper, "Use the bronze items on the crate.")
-    :addItemRequirements({ r.req, crateReq:setHighlightInInventory() })
+    :addRequirements({ r.req, crateReq:setHighlightInInventory() })
   self.fillPlainStep = fillPlain
   r:addStep(Logic.AND(Logic.NOT(craftReq), crateReq, r.req), fillPlain)
 
@@ -195,7 +195,7 @@ function DWSBronzeStep:new(helper, archIds, coord, turnInReqs)
       archIds,
       coord
     )
-    :addItemRequirements(crateCleanReq:setHighlightInInventory())
+    :addRequirements(crateCleanReq:setHighlightInInventory())
   self.archDistressStep = giveToArchs
   r:addStep(crateCleanReq, giveToArchs)
 

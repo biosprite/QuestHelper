@@ -23,7 +23,7 @@ function CooksAssistant:loadSteps()
   steps[0] = start
 
   local finish = NpcStep:new(self, "Hand in the ingredients to the cook.", id.NPC.COW)
-    :addItemRequirements(self.itemReqs)
+    :addRequirements(self.itemReqs)
     :addSafeTiles(CoordGrid.new(0, 50, 50, 27, 42))
   steps[1] = finish
 

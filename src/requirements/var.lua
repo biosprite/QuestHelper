@@ -1,6 +1,23 @@
 -- Variable (varbit / varplayer) requirement.
 local Requirement = require("src/requirements/requirement")
 
+---@class VarRequirementEntry
+---@field req VarRequirement
+---@field count integer
+
+---@type table<string, VarRequirementEntry>
+local instanceCache = {}
+
+---@param type string
+---@param configName string
+---@param wanted integer|string
+---@param op VarOP
+---@param latch boolean?
+---@param bitMask integer?
+local function cacheKey(type, configName, wanted, op, latch, bitMask)
+  return formatStr("{}|{}|{}|{}|{}|{}", type, configName, wanted, op, latch or false, bitMask)
+end
+
 ---@alias VarOP
 ---|">="
 ---| ">"
@@ -21,7 +38,8 @@ local Requirement = require("src/requirements/requirement")
 ---@field type string?
 ---@field latch boolean?
 ---@field result boolean?
----@field private _ref string
+---@field private _key string
+---@field private _registered boolean?
 local VarRequirement = setmetatable({}, Requirement)
 VarRequirement.__index = VarRequirement
 
@@ -51,9 +69,6 @@ end
 ---@return integer
 local function shift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
 
--- Gives every self-registered VarRequirement a unique VarTransmit subscription ref.
-local subCounter = 0
-
 ---@generic T
 ---@param self T
 ---@param wanted string | integer | nil The expected value
@@ -61,30 +76,46 @@ local subCounter = 0
 ---@param op VarOP?
 ---@param configName string?
 ---@param text string?
+---@param latch boolean?
 ---@return T
-function VarRequirement:new(configName, wanted, op, type, text)
+function VarRequirement:new(configName, wanted, op, type, text, latch)
   local r = Requirement.new(self, text or "")
+  wanted = wanted or 0
+  op = op or "=="
+  type = type or "VarPlayer"
+  latch = latch or false
+
+  if not configName then
+    -- hard error: this should never happen in live
+    error("[var-requirement]: no configName given")
+  end
+
+  local key = cacheKey(type, configName, wanted, op, latch)
+  local existing = instanceCache[key]
+  if existing then
+    log("[DEBUG] Existing var Requirement found: ", key, existing.count + 1)
+    existing.count = existing.count + 1
+    return existing.req
+  end
 
   type = type or "VarPlayer"
   r.type = type
-  r.wanted = wanted or 0 -- the expected value to compare against
-  r.value = 0 -- the live value (updated in check()/register)
-  r.op = op or "=="
+  r.wanted = wanted
+  r.value = 0
+  r.op = op
   r.configName = configName
-
-  if not configName then
-    log("[var-requirement]: no configName given, requirement won't work")
-    return r
-  end
+  r.latch = latch
+  r._key = key
 
   local typed = var[type]
   if not typed then
-    log("[var-requirement]: no proper Type given, requirement won't work")
-    return r
+    -- also hard error
+    error("[var-requirement]: no proper Type given, requirement won't work")
   end
 
   local v = typed[configName]
   if not v then
+    -- let's not hard error here as vars might change with updates
     log(formatStr("[var-requirement]: no var with config {} found, requirement won't work", configName))
     return r
   end
@@ -97,21 +128,15 @@ function VarRequirement:new(configName, wanted, op, type, text)
 
   r:set(v, v.value)
 
-  -- Nothing calls register() on these branch conditions, so self-subscribe here
-  -- to keep self.value live. This is event-driven (fires only on var changes),
-  -- unlike reading .value each check() which crashes when done per-frame.
-  subCounter = subCounter + 1
-  r._ref = "varreq:" .. configName .. ":" .. subCounter
-  r:register(r._ref)
+  instanceCache[key] = {
+    count = 1,
+    req = r,
+  }
 
   return r
 end
 
-function VarRequirement:latched(configName, wanted, op, type, text)
-  local v = VarRequirement:new(configName, wanted, op, type, text)
-  v.latch = true
-  return v
-end
+function VarRequirement:latched(configName, wanted, op, type, text) return VarRequirement:new(configName, wanted, op, type, text, true) end
 
 ---@param var VarType
 ---@param newValue any
@@ -134,13 +159,14 @@ function VarRequirement:set(var, newValue)
   end
 end
 
-function VarRequirement:register(ref)
+function VarRequirement:register()
+  if self._registered then return end
+
   ---@param var VarType
   ---@param newValue any
   local function handleChange(var, newValue)
     if var.configName == self.configName then
       self:set(var, newValue)
-      log(formatStr("New value for {}: {}", self.configName, self.value))
       return
     end
 
@@ -153,20 +179,27 @@ function VarRequirement:register(ref)
     end
     local val = (newValue & self.bitMask) >> self.bitShift
     self.value = val
-    log(formatStr("New value for {}: {}", self.configName, self.value))
   end
-  Event.VarTransmit.Subscribe(ref, function(e) handleChange(e.var, e.newValue) end)
+  Event.VarTransmit.Subscribe(self._key, function(e) handleChange(e.var, e.newValue) end)
 
-  self.ref = ref
+  self._registered = true
 end
 
-function VarRequirement:unregister(ref)
-  if not self.configName then return end
+function VarRequirement:unregister()
+  if not self._registered then return end
 
-  ref = ref or self._ref
-  if not ref then return end
+  local instance = instanceCache[self._key]
+  if not instance then
+    log("[VarRequirement] instance returned nil on own unregister")
+  else
+    instance.count = instance.count - 1
+    -- if we still have a count, don't unregister
+    if instance.count > 0 then return end
+  end
 
-  Event.VarTransmit.Unsubscribe(ref)
+  Event.VarTransmit.Unsubscribe(self._key)
+  instanceCache[self._key] = nil
+  self._registered = false
 end
 
 function VarRequirement:check()
@@ -175,48 +208,10 @@ function VarRequirement:check()
   local res = compare(self.value, self.wanted, self.op)
   if self.latch and res then
     self.result = true
-    self:unregister(self._ref)
+    self:unregister()
   end
 
   return res
 end
-
----@param varType VarType
----@param value string | integer
----@param op VarOP
----@param text string
----@return VarRequirement
-function VarRequirement:fromVarType(varType, value, op, text)
-  local cfg = varType and varType.configName or nil
-  -- text was landing in the type slot, so the lookup always failed.
-  return VarRequirement:new(cfg, value, op, "VarPlayer", text)
-end
-
----@param configName string
----@param wanted integer|string
----@param op VarOP?
----@param text string?
----@return VarRequirement
-function VarRequirement:player(configName, wanted, op, text)
-  local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
-  return r
-end
-
----TODO: not necessary I think cause we do this in :new already
----A single-bit check on a varplayer, e.g. `{ bit = 14, eq = 1, var = "DRAGONQUESTVAR" }`.
----@param configName string
----@param bit integer bit index (0-based)
----@param wanted integer expected bit value (0 or 1)
----@param op VarOP?
-function VarRequirement:playerBit(configName, bit, wanted, op, text)
-  local r = VarRequirement:new(configName, wanted, op, "VarPlayer", text)
-  r.bitMask = 1 << bit
-  r.bitShift = bit
-  -- decode the construction-time raw value down to the single bit
-  if type(r.value) == "number" then r.value = (r.value & r.bitMask) >> r.bitShift end
-  return r
-end
-
-function VarRequirement:client(configName, wanted, op, text) return VarRequirement:new(configName, wanted, op, "VarClient", text) end
 
 return VarRequirement
