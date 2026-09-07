@@ -107,6 +107,11 @@ function VarRequirement:new(configName, wanted, op, type, text, latch)
   r.latch = latch
   r._key = key
 
+  instanceCache[key] = {
+    count = 1,
+    req = r,
+  }
+
   local typed = var[type]
   if not typed then
     -- also hard error
@@ -127,11 +132,6 @@ function VarRequirement:new(configName, wanted, op, type, text, latch)
   end
 
   r:set(v, v.value)
-
-  instanceCache[key] = {
-    count = 1,
-    req = r,
-  }
 
   return r
 end
@@ -159,35 +159,42 @@ function VarRequirement:set(var, newValue)
   end
 end
 
-function VarRequirement:register()
-  if self._registered then return end
-
-  ---@param var VarType
-  ---@param newValue any
-  local function handleChange(var, newValue)
-    if var.configName == self.configName then
-      self:set(var, newValue)
-      return
-    end
-
-    if not self.baseVarConfigName or var.configName ~= self.baseVarConfigName then return end
-    -- we have the basevar, just need to translate it to the varbit
-
-    if type(newValue) ~= "number" then
-      log("[VarRequirement]  varbit received but value was not a number: {} -> {}", var.configName, var.valueType)
-      return
-    end
-    local val = (newValue & self.bitMask) >> self.bitShift
-    self.value = val
+---@param var VarType
+---@param newValue any
+function VarRequirement:_handleChange(var, newValue)
+  if var.configName == self.configName then
+    self:set(var, newValue)
+    return
   end
-  Event.VarTransmit.Subscribe(self._key, function(e) handleChange(e.var, e.newValue) end)
 
-  self._registered = true
+  if not self.baseVarConfigName or var.configName ~= self.baseVarConfigName then return end
+  -- we have the basevar, just need to translate it to the varbit
+
+  if type(newValue) ~= "number" then
+    log("[VarRequirement]  varbit received but value was not a number: {} -> {}", var.configName, var.valueType)
+    return
+  end
+  local val = (newValue & self.bitMask) >> self.bitShift
+  self.value = val
+end
+
+function VarRequirement:register()
+  local instance = instanceCache[self._key]
+  if not instance then
+    -- inconsistency: reinsert
+    instance = { count = 0, req = self }
+    instanceCache[self._key] = instance
+  end
+
+  instance.count = instance.count + 1
+  if instance.count == 1 then Event.VarTransmit.Subscribe(self._key, function(e) self:_handleChange(e.var, e.newValue) end) end
+
+  -- update the value cause it might be stale after being unregistered
+  local v = var[self.type] and var[self.type][self.configName]
+  if v then self:set(v, v.value) end
 end
 
 function VarRequirement:unregister()
-  if not self._registered then return end
-
   local instance = instanceCache[self._key]
   if not instance then
     log("[VarRequirement] instance returned nil on own unregister")
@@ -198,8 +205,6 @@ function VarRequirement:unregister()
   end
 
   Event.VarTransmit.Unsubscribe(self._key)
-  instanceCache[self._key] = nil
-  self._registered = false
 end
 
 function VarRequirement:check()
