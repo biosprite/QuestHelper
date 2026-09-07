@@ -123,17 +123,17 @@ function NewFoundations:setupRequirements()
 
   self.inTheThroneRoom = LocRequirement:new("Inside the throne room", id.Loc.QUEST_FORT_INTRO_THRONE_ROOM_EXIT)
   self.inTheFight = LocRequirement:new("Inside the fort with the zombies", id.Loc.QUEST_FORT_INTRO_ZOMBIE_EVENT_EXIT)
-  self.workshopBuilt = VarRequirement:player("PLAYER_FORT_BUILDING_WORKSHOP", 1, ">=")
+  self.workshopBuilt = VarRequirement:new("PLAYER_FORT_BUILDING_WORKSHOP", 1, ">=")
   self.hotspotsUp = LocRequirement:new("Construction hotspots are up", HOTSPOTS)
 
   self.fortifications = {}
   for i, f in ipairs(FORTIFICATIONS) do
     local hotspots = {}
     for n = 1, #f.spots do
-      hotspots[n] = VarRequirement:player("PLAYER_FORT_BUILDING_" .. f.section .. "_HOTSPOT_" .. n, 1, ">=")
+      hotspots[n] = VarRequirement:new("PLAYER_FORT_BUILDING_" .. f.section .. "_HOTSPOT_" .. n, 1, ">=")
     end
     self.fortifications[i] = {
-      built = VarRequirement:player("PLAYER_FORT_FORT_" .. f.built, 1, ">="),
+      built = VarRequirement:new("PLAYER_FORT_FORT_" .. f.built, 1, ">="),
       hotspots = hotspots,
       started = Logic.OR(table.unpack(hotspots)),
     }

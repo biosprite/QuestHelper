@@ -55,10 +55,15 @@ function JackOfSpades:setupSteps()
   self.step0 = NpcStep:new(self, "Talk to Emir Ali in Al Kharid palace.", emir, C(0, 51, 49, 28, 12))
     :addDialogStep("Talk about Jack of Spades")
   self.step5 = DetailedStep:new(self, "Continue the dialogue.")
-  local continue = self.step5:copy():addDialogStep("Yes")
-  self.step5:addSubSteps(continue)
-  self.step10 = continue
-  self.step15 = continue:copy()
+  do
+    local continue = self.step5:copy():addDialogStep("Yes")
+    self.step5:addSubSteps(continue)
+    self.step10 = continue
+    local continue2 = continue:copy()
+    self.step5:addSubSteps(continue2)
+    self.step15 = continue2
+  end
+
   do
     local default = LocStep:new(self, "Go upstairs.", id.Loc.DESERT2012_PALACE_STAIRS_OP_UP, C(0, 51, 49, 36, 21))
     local cond = ConditionalStep:new(self, default, "Go upstairs and talk to Osman.")
@@ -203,13 +208,14 @@ function JackOfSpades:setupSteps()
     self.step75 = cond
   end
 
-  local continue2 = NpcStep:new(self, "Talk to the Jack of Spades.", id.NPC.OZAN3_OZAN_SHIFTING_TOMBS_MULTI)
-    :addDialogStep("Why steal from those people", "I've heard enough")
-  self.step75:addSubSteps(continue2)
-  self.step80 = continue2
-  local continue3 = continue2:copy()
-  self.step75:addSubSteps(continue3)
-  self.step85 = continue3
+  do
+    local continue = self.step75:addDialogStep("Why steal from those people", "I've heard enough")
+    self.step75:addSubSteps(continue)
+    self.step80 = continue
+    local continue2 = continue:copy()
+    self.step75:addSubSteps(continue2)
+    self.step85 = continue2
+  end
   do
     ---@type table<string, Requirement>
     local deliveredReqs = {}
@@ -243,28 +249,28 @@ function JackOfSpades:setupSteps()
       deliveredReqs.WORKER,
       goOut(
         NpcStep:new(self, "Deliver the item back to Batal.", id.NPC.MENAPHOS_BATAL_SLAVE_LEADER, C(0, 49, 43, 15, 38))
-          :addItemRequirements(itemReqs.WORKER)
+          :addRequirements(itemReqs.WORKER)
       )
     )
     cond:addStep(
       deliveredReqs.IMPERIAL,
       goOut(
         NpcStep:new(self, "Deliver the item back to Commander Akhomet.", id.NPC.MENAPHOS_AKHOMET_IMPERIAL_LEADER, C(0, 49, 42, 35, 41))
-          :addItemRequirements(itemReqs.IMPERIAL)
+          :addRequirements(itemReqs.IMPERIAL)
       )
     )
     cond:addStep(
       deliveredReqs.PORTS,
       goOut(
         NpcStep:new(self, "Deliver the item back to 'Admiral' Wadud.", id.NPC.MENAPHOS_WADUD_SAILOR_LEADER, C(0, 49, 41, 42, 25))
-          :addItemRequirements(itemReqs.PORTS)
+          :addRequirements(itemReqs.PORTS)
       )
     )
     cond:addStep(
       deliveredReqs.MERCHANT,
       goOut(
         NpcStep:new(self, "Deliver the item back to Grand Vizier Ehsan.", id.NPC.MENAPHOS_EHSAN_MERCHANT_LEADER, C(0, 49, 43, 61, 19))
-          :addItemRequirements(itemReqs.MERCHANT)
+          :addRequirements(itemReqs.MERCHANT)
       )
     )
 

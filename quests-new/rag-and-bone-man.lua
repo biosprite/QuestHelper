@@ -219,7 +219,7 @@ function RagAndBoneMan:setupRequirements()
   self.pots = ItemRequirement:new("Empty pot", id.Obj.POT_EMPTY, 8)
   self.logs = ItemRequirement:new("Logs, any core type", LOGS, 8)
   self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 8)
-  self.holeRoped = VarRequirement:player("SWAMP_CAVES_ROPED_ENTRANCE", 1)
+  self.holeRoped = VarRequirement:new("SWAMP_CAVES_ROPED_ENTRANCE", 1)
   self.rope = ItemRequirement:new("Rope, to tie at the swamp cave hole", id.Obj.ROPE):setConditionToHide(self.holeRoped)
   self.lightSource = ItemRequirement:new("A lit light source, or a cape or headband that acts as one", LIGHT_SOURCES):includeWorn()
   self.jugs = ItemRequirement:new("Jug of vinegar", id.Obj.RAG_VINEGAR):setHighlightInInventory(true)
@@ -235,17 +235,17 @@ function RagAndBoneMan:setupRequirements()
 
   self.have = {}
   for i, b in ipairs(BONES) do
-    self.have[i] = Logic.OR(VarRequirement:player(b.given, 1), ItemRequirement:new(b.name, { b.bone, b.soaked, b.polished }))
+    self.have[i] = Logic.OR(VarRequirement:new(b.given, 1), ItemRequirement:new(b.name, { b.bone, b.soaked, b.polished }))
   end
 
   self.inTheSwampCaves = ZoneRequirement:new(self.swampCaves, false, "In the Lumbridge Swamp caves")
   self.inTaverleyDungeon = ZoneRequirement:new(self.taverleyDungeon, false, "In Taverley Dungeon")
-  self.fortunatoAsked = VarRequirement:player("RAG_WINE", 1)
-  self.boilerEmpty = VarRequirement:player("RAG_BOILER", 0)
-  self.boilerHasLogs = VarRequirement:player("RAG_BOILER", 1)
-  self.boilerHasThePot = VarRequirement:player("RAG_BOILER", 2)
-  self.boilerLit = VarRequirement:player("RAG_BOILER", 3)
-  self.boilerLoaded = VarRequirement:player("RAG_BOILER", 2, ">=")
+  self.fortunatoAsked = VarRequirement:new("RAG_WINE", 1)
+  self.boilerEmpty = VarRequirement:new("RAG_BOILER", 0)
+  self.boilerHasLogs = VarRequirement:new("RAG_BOILER", 1)
+  self.boilerHasThePot = VarRequirement:new("RAG_BOILER", 2)
+  self.boilerLit = VarRequirement:new("RAG_BOILER", 3)
+  self.boilerLoaded = VarRequirement:new("RAG_BOILER", 2, ">=")
 end
 
 function RagAndBoneMan:setupSteps()
@@ -342,8 +342,8 @@ function RagAndBoneMan:getRecommendedItems() return {} end
 function RagAndBoneMan:getRewards()
   return {
     Rewards.questPoints(2),
-    Rewards.experience("Cooking", 500),
-    Rewards.experience("Prayer", 500),
+    Rewards.experience(SkillType.COOKING, 500),
+    Rewards.experience(SkillType.PRAYER, 500),
   }
 end
 

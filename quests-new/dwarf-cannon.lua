@@ -144,7 +144,7 @@ function DwarfCannon:setupSteps()
 
   do
     local default = LocStep:new(self, "Inspect the broken dwarven multicannon.", id.Loc.BROKEN_MULTICANNON)
-      :addItemRequirements(self.toolkitReq:setHighlightInInventory())
+      :addRequirements(self.toolkitReq:setHighlightInInventory())
     local cond = ConditionalStep:new(self, default)
     self.inspectCannon = default
 

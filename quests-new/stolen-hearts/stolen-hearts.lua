@@ -214,12 +214,12 @@ function StolenHearts:setupSteps()
 
     puzzle:addStep(
       Logic.OR(
-        VarRequirement:player("OZAN1_SCALES_LEFT1", 1),
-        VarRequirement:player("OZAN1_SCALES_LEFT2", 1),
-        VarRequirement:player("OZAN1_SCALES_LEFT3", 1),
-        VarRequirement:player("OZAN1_SCALES_RIGHT1", 1),
-        VarRequirement:player("OZAN1_SCALES_RIGHT2", 1),
-        VarRequirement:player("OZAN1_SCALES_RIGHT3", 1)
+        VarRequirement:new("OZAN1_SCALES_LEFT1", 1),
+        VarRequirement:new("OZAN1_SCALES_LEFT2", 1),
+        VarRequirement:new("OZAN1_SCALES_LEFT3", 1),
+        VarRequirement:new("OZAN1_SCALES_RIGHT1", 1),
+        VarRequirement:new("OZAN1_SCALES_RIGHT2", 1),
+        VarRequirement:new("OZAN1_SCALES_RIGHT3", 1)
       ),
       WidgetStep:new(
         self,

@@ -85,6 +85,22 @@ function Composite:isDirty()
   return false
 end
 
+function Composite:register()
+  Requirement.register(self)
+
+  for _, r in ipairs(self.parts) do
+    r:register()
+  end
+end
+
+function Composite:unregister()
+  Requirement.unregister(self)
+
+  for _, r in ipairs(self.parts) do
+    r:unregister()
+  end
+end
+
 ---True when a part cannot answer and none of the others have settled the result anyway.
 function Composite:indeterminate()
   if self.latch and self.passed then return false end

@@ -161,9 +161,7 @@ function QuestSpec:_cond(c)
         op, val = OPSYM[k], c[k]
       end
     end
-    -- `{ bit = N, eq = V, var = "X" }` checks a single bit of a varplayer, not the whole value.
-    if c.bit ~= nil then return VarReq:playerBit(tostring(vn), c.bit, val, op) end
-    return VarReq:player(tostring(vn), val, op)
+    return VarReq:new(tostring(vn), val, op)
   end
   if c.has ~= nil then
     local req

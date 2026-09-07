@@ -293,20 +293,14 @@ function ItemRequirement:check()
   local count = self:totalCount()
   if not count then
     self._indeterminate = true
-    if self._lastCount then
-      log("setting dirty in nil")
-      self._dirty = true
-    end
+    if self._lastCount then self._dirty = true end
 
     self._lastCount = nil
     return false
   end
   self._indeterminate = false
 
-  if count ~= self._lastCount then
-    log("setting dirty cause ", count, "is not ", self._lastCount)
-    self._dirty = true
-  end
+  if count ~= self._lastCount then self._dirty = true end
   self._lastCount = count
 
   return count >= self.qty

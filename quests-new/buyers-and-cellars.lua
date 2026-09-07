@@ -93,10 +93,10 @@ function BuyersAndCellars:setupSteps()
 
     local cond = ConditionalStep:new(self, default)
     local acceptTask = NpcStep:new(self, "Accept Darren's first assignment.", darren)
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 0, "<="), acceptTask)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 0, "<="), acceptTask)
 
     local continueTalkDarren = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 1, "<="), continueTalkDarren)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 1, "<="), continueTalkDarren)
     self.acceptTask = continueTalkDarren
     self.mainCond = cond
     --continueTalkDarren:addSubSteps(acceptTask)
@@ -104,7 +104,7 @@ function BuyersAndCellars:setupSteps()
     local continueTalk = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
       :addDialogStep("Let's get down to business")
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 5, "<="), continueTalk)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 5, "<="), continueTalk)
 
     -- gtr = go to robin
     local gtrDefault = LocStep:new(self, "Exit the Thieves' Guild", id.Loc.THIGUI_LADDER, self.thievesExit)
@@ -121,7 +121,7 @@ function BuyersAndCellars:setupSteps()
     )
     self.goToRobin = gtrCond
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 7, "<="), self.goToRobin)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 7, "<="), self.goToRobin)
 
     local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp."):addHighlightZones(self.urhneyHouse)
     local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
@@ -131,7 +131,7 @@ function BuyersAndCellars:setupSteps()
       NpcStep:new(self, "Talk to Father Urhney", urhney):addDialogStep("Nice chalice"):addDialogStep("Can I have a look at it")
     )
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 10, "<="), urhneyCond)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 10, "<="), urhneyCond)
     self.talkToUrhney = urhneyCond
 
     local windowCoord = CoordGrid.new(0, 50, 49, 9, 16)
@@ -159,7 +159,7 @@ function BuyersAndCellars:setupSteps()
     fireCond:addStep(Logic.NOT(self.logsReq), chopLogs)
     lightFire:addSubSteps(chopLogs)
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 22, "<="), fireCond)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 22, "<="), fireCond)
 
     local deliverDefault = LocStep:new(self, "Return to the Thieves' Guild.", id.Loc.THIGUI_TRAPDOOR)
     local deliverCond = ConditionalStep:new(self, deliverDefault, "Deliver the chalice back to Darren in the Thieves' Guild.")
@@ -170,7 +170,7 @@ function BuyersAndCellars:setupSteps()
     )
     self.deliver = deliverCond
 
-    cond:addStep(VarRequirement:player("THIGUI_HUMBLE", 25, "<="), deliverCond)
+    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 25, "<="), deliverCond)
   end
 end
 

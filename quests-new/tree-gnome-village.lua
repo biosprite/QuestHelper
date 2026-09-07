@@ -116,10 +116,10 @@ function TreeGnomeVillage:setupRequirements()
   self.xTold = Logic.OR(self.xIsOne, self.xIsTwo, self.xIsThree, self.xIsFour, self.xIsVague)
   self.warlordProvoked = DialogRequirement:new({ "you really think you stand a chance" }, true, true)
 
-  self.heightBit = VarRequirement:player("GNOMETRACKER_H", 1)
-  self.yBit = VarRequirement:player("GNOMETRACKER_Y", 1)
-  self.xBit = VarRequirement:player("GNOMETRACKER_X", 1)
-  self.ballista = VarRequirement:player("BALLISTA", 0)
+  self.heightBit = VarRequirement:new("GNOMETRACKER_H", 1)
+  self.yBit = VarRequirement:new("GNOMETRACKER_Y", 1)
+  self.xBit = VarRequirement:new("GNOMETRACKER_X", 1)
+  self.ballista = VarRequirement:new("BALLISTA", 0)
   self.heightKnown = Logic.OR(self.heightBit, self.heightTold)
   self.yKnown = Logic.OR(self.yBit, self.yTold)
   self.xKnown = Logic.OR(self.xBit, self.xTold)
@@ -321,7 +321,7 @@ end
 function TreeGnomeVillage:getRewards()
   return {
     Rewards.questPoints(2),
-    Rewards.experience("Attack", 11450),
+    Rewards.experience(SkillType.ATTACK, 11450),
     Rewards.item("Gnome amulet", 1, id.Obj.GNOME_AMULET),
     Rewards.unlock("Travel by spirit tree"),
   }

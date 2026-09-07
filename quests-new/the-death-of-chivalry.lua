@@ -240,35 +240,35 @@ function TheDeathOfChivalry:setupRequirements()
   self.onTheSecondFloor = ZoneRequirement:new(self.secondFloor, false, "On the fortress second floor")
   self.inTheRitualChamber = ZoneRequirement:new(self.ritualChamber, false, "In the ritual chamber")
 
-  self.saradominHasAppeared = VarRequirement:player("OWEN1_MANIFESTED", 1)
-  self.armourTaken = VarRequirement:player("OWEN1_ARMOUR", 0)
-  self.yorkSatisfied = VarRequirement:player("OWEN1_BKF_AIDE1", 2, ">=")
-  self.mariusSatisfied = VarRequirement:player("OWEN1_BKF_AIDE2", 2, ">=")
-  self.gravesDealtWith = VarRequirement:player("OWEN1_BKF_AIDE3", 1, ">=")
-  self.grimoireTaken = VarRequirement:player("OWEN1_RITUAL_SPELLBOOK", 1)
-  self.crateLooted = VarRequirement:player("OWEN1_LOOT_CAMP_CRATE", 1)
-  self.bonesInspected = VarRequirement:player("OWEN1_BONEPILE_CHOICE", 1, ">=")
+  self.saradominHasAppeared = VarRequirement:new("OWEN1_MANIFESTED", 1)
+  self.armourTaken = VarRequirement:new("OWEN1_ARMOUR", 0)
+  self.yorkSatisfied = VarRequirement:new("OWEN1_BKF_AIDE1", 2, ">=")
+  self.mariusSatisfied = VarRequirement:new("OWEN1_BKF_AIDE2", 2, ">=")
+  self.gravesDealtWith = VarRequirement:new("OWEN1_BKF_AIDE3", 1, ">=")
+  self.grimoireTaken = VarRequirement:new("OWEN1_RITUAL_SPELLBOOK", 1)
+  self.crateLooted = VarRequirement:new("OWEN1_LOOT_CAMP_CRATE", 1)
+  self.bonesInspected = VarRequirement:new("OWEN1_BONEPILE_CHOICE", 1, ">=")
   self.owenBriefed = DialogRequirement:new({ "should be somewhere in this room" }, true, true)
   self.toldWhereWeAre = DialogRequirement:new({ "buried tomb in the frozen north" }, true, true)
   self.toldOfElspeth = DialogRequirement:new({ "singer and musician" }, true, true)
   self.toldOfTheCapture = DialogRequirement:new({ "pilgrimage from the abbey" }, true, true)
   self.toldOfTheWards = DialogRequirement:new({ "blood must be freely given" }, true, true)
   self.ritualAgreed = Logic.OR(self.owenBriefed, self.letter, self.candles, self.chalk, self.grimoireTaken)
-  self.grimoireRead = VarRequirement:player("OWEN1_RITUAL_SPELLBOOK_READ", 1)
-  self.circleRepaired = VarRequirement:player("OWEN1_RITUAL_CIRCLE", 3, ">=")
+  self.grimoireRead = VarRequirement:new("OWEN1_RITUAL_SPELLBOOK_READ", 1)
+  self.circleRepaired = VarRequirement:new("OWEN1_RITUAL_CIRCLE", 3, ">=")
   self.candlesReplaced = Logic.NOR(
-    VarRequirement:player("OWEN1_RITUAL_CANDLE1", 0),
-    VarRequirement:player("OWEN1_RITUAL_CANDLE2", 0),
-    VarRequirement:player("OWEN1_RITUAL_CANDLE3", 0)
+    VarRequirement:new("OWEN1_RITUAL_CANDLE1", 0),
+    VarRequirement:new("OWEN1_RITUAL_CANDLE2", 0),
+    VarRequirement:new("OWEN1_RITUAL_CANDLE3", 0)
   )
   self.candlesLit = Logic.AND(
-    VarRequirement:player("OWEN1_RITUAL_CANDLE1", 2, ">="),
-    VarRequirement:player("OWEN1_RITUAL_CANDLE2", 2, ">="),
-    VarRequirement:player("OWEN1_RITUAL_CANDLE3", 2, ">=")
+    VarRequirement:new("OWEN1_RITUAL_CANDLE1", 2, ">="),
+    VarRequirement:new("OWEN1_RITUAL_CANDLE2", 2, ">="),
+    VarRequirement:new("OWEN1_RITUAL_CANDLE3", 2, ">=")
   )
-  self.wordsWereWrong = VarRequirement:player("OWEN1_RITUAL_WRONG_WORDS", 1)
-  self.northWestChanted = Logic.AND(VarRequirement:player("OWEN1_RITUAL_WORDS1", 2), Logic.NOT(self.wordsWereWrong))
-  self.northEastChanted = Logic.AND(VarRequirement:player("OWEN1_RITUAL_WORDS2", 2), Logic.NOT(self.wordsWereWrong))
+  self.wordsWereWrong = VarRequirement:new("OWEN1_RITUAL_WRONG_WORDS", 1)
+  self.northWestChanted = Logic.AND(VarRequirement:new("OWEN1_RITUAL_WORDS1", 2), Logic.NOT(self.wordsWereWrong))
+  self.northEastChanted = Logic.AND(VarRequirement:new("OWEN1_RITUAL_WORDS2", 2), Logic.NOT(self.wordsWereWrong))
 end
 
 local ORDINALS = { "first", "second", "third" }
@@ -688,8 +688,8 @@ end
 function TheDeathOfChivalry:getRewards()
   return {
     Rewards.questPoints(3),
-    Rewards.experience("Magic", 250),
-    Rewards.experience("Strength", 250),
+    Rewards.experience(SkillType.MAGIC, 250),
+    Rewards.experience(SkillType.STRENGTH, 250),
     Rewards.item("Combat XP lamp", 1, id.Obj.OWEN1_REWARD_COMBAT_LAMP),
     Rewards.item("Prayer XP lamp", 1, id.Obj.OWEN1_REWARD_PRAYER_LAMP),
     Rewards.item("Black Knight captain's armour", 1, id.Obj.OWEN1_CAPTAIN_BLACK_DUMMY),

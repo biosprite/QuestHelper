@@ -8,10 +8,10 @@
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
----@field private _dialogExclusions table<string, Requirement[]>?
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
----@field private _hideConds Requirement[]?
+---@field private _dialogExclusions table<string, Requirement[]>
+---@field private _hideConds Requirement[]
 ---@field protected _maxRenderDistance integer?
 local Step = {}
 Step.__index = Step
@@ -35,6 +35,7 @@ function Step:new(helper, text)
   s.dialogSteps = {}
   s.substeps = {}
   s._highlightZones = {}
+  s._dialogExclusions = {}
   return s
 end
 
@@ -137,18 +138,6 @@ function Step:setLinePoints(...)
   return self
 end
 
----TODO: necessary?
-function Step:setHideWorldArrow(v)
-  self._hideWorldArrow = (v ~= false)
-  return self
-end
-
----TODO: wiki integration
-function Step:setUrlSuffix(s)
-  self._urlSuffix = s
-  return self
-end
-
 ---Add some text to the overlay, wherever it will be drawn
 ---@param s string
 ---@return Step
@@ -167,12 +156,32 @@ function Step:addRecommended(...)
   return self
 end
 
+local function cloneContainer(t, seen)
+  if type(t) ~= "table" then return t end
+
+  if getmetatable(t) then
+    -- has a metatable => it's a class instance (Requirement, Step, Helper, ...)
+    -- meant to be shared
+    return t
+  end
+
+  seen = seen or {}
+  if seen[t] then return seen[t] end -- cycles protection
+
+  local c = {}
+  seen[t] = c
+  for k, v in pairs(t) do
+    c[k] = cloneContainer(v, seen)
+  end
+  return c
+end
+
 ---Return an exact copy of this step, allowing adjustements without affecting the original
 ---@return Step
 function Step:copy()
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do
-    c[k] = v
+    c[k] = cloneContainer(v)
   end
   return c
 end
@@ -196,7 +205,7 @@ end
 ---The dialog steps to highlight now: every plain one, plus the first excludable one not yet retired.
 ---@return string[]
 function Step:openDialogSteps()
-  if self._dialogExclusions == nil then return self.dialogSteps end
+  if not self._dialogExclusions then return self.dialogSteps end
   local open, lit = {}, false
   for _, dialog in ipairs(self.dialogSteps) do
     local exclusions = self._dialogExclusions[dialog]
@@ -216,12 +225,6 @@ function Step:openDialogSteps()
   return open
 end
 
----TODO: necessary? Apparently for when entity stays the same but ID changes
-function Step:setRevalidateObjects(v)
-  self._revalidateObjects = (v ~= false)
-  return self
-end
-
 ---Set a maximum to the render distance. If an overlay would be rendered at > the specified range, it will be skipped instead.
 ---@param v integer
 ---@return Step
@@ -237,12 +240,6 @@ function Step:setAllowInCutscene(v)
   self._allowInCutscene = (v ~= false)
   return self
 end
-
-function Step:setMustBeActive(v)
-  self._mustBeActive = (v ~= false)
-  return self
-end
-function Step:addWidgetChoice() return self end
 
 ---TODO: is this true?
 ---Add an icon to show wherever the overlay will draw
@@ -278,13 +275,51 @@ function Step:setVisibleWhen(req)
 end
 
 ---@return boolean
-function Step:isVisible() return self.visibleWhen == nil or (self.visibleWhen:check() and true or false) end
+function Step:isVisible() return not self.visibleWhen or (self.visibleWhen:check() and true or false) end
 
 ---Drop anything this step drew in the world, without drawing again.
 function Step:clearRender() end
 
-function Step:startUp() end
-function Step:shutDown() end
+---@return Requirement[]
+---@protected
+function Step:_getAllRequirements()
+  local result = {}
+  local len = 0
+
+  local dialogs = {}
+  for _, v in pairs(self._dialogExclusions) do
+    dialogs[#dialogs + 1] = v
+  end
+
+  local arrays = {
+    self.recommended,
+    self.requirements,
+    dialogs,
+  }
+  if self._hideConds then arrays[#arrays + 1] = self._hideConds end
+
+  for _, t in ipairs(arrays) do
+    table.move(t, 1, #t, len + 1, result)
+    len = len + #t
+  end
+
+  if self.visibleWhen then result[#result + 1] = self.visibleWhen end
+
+  return result
+end
+
+function Step:startUp()
+  for _, r in ipairs(self:_getAllRequirements()) do
+    r:register()
+  end
+end
+
+function Step:shutDown()
+  for _, r in ipairs(self:_getAllRequirements()) do
+    r:unregister()
+  end
+end
+
 function Step:getActiveStep() return self end
 
 ---@param _ Overlay

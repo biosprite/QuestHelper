@@ -56,14 +56,6 @@ function DetailedStep:new(helper, text, coord, ...)
   return s
 end
 
-function DetailedStep:addItemRequirements(reqs)
-  reqs = reqs[1] and reqs or { reqs }
-  for _, req in ipairs(reqs) do
-    self.requirements[#self.requirements + 1] = req
-  end
-  return self
-end
-
 ---Set zones to  highlight
 ---@param zones Zone|Zone[]
 ---@return Step
@@ -217,9 +209,7 @@ local function tileKey(coord) return formatStr("{}:{}:{}", coord.level, coord.x,
 
 ---@param rgb integer 0xRRGGBB
 ---@return Vector4
-local function rgbVector(rgb)
-  return Vector4.new(((rgb >> 16) & 0xFF) / 255, ((rgb >> 8) & 0xFF) / 255, (rgb & 0xFF) / 255, 0.95)
-end
+local function rgbVector(rgb) return Vector4.new(((rgb >> 16) & 0xFF) / 255, ((rgb >> 8) & 0xFF) / 255, (rgb & 0xFF) / 255, 0.95) end
 
 ---@return integer key for a tile, cheaper than formatting a string every frame
 local function tileNum(level, x, z) return ((level or 0) << 28) | (x << 14) | z end

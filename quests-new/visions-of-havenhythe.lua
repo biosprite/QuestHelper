@@ -45,7 +45,7 @@ function VisionsOfHavenhythe:setupSteps()
       :addDialogStep("Visions of Havenhythe")
   self.step3 = DetailedStep:new(self, "Continue the conversation with the bartender.")
   self.step6 = DetailedStep:new(self, "Drink the Dragonfire Mead and watch the cutscene afterwards.")
-    :addItemRequirements(self.dragonfireMead:setHighlightInInventory())
+    :addRequirements(self.dragonfireMead:setHighlightInInventory())
 
   do
     local default = self.step0:copy()
@@ -92,7 +92,7 @@ function VisionsOfHavenhythe:setupSteps()
       C(0, 53, 24, 29, 27)
     )
       :setAllowMultipleHighlights(false)
-      :addItemRequirements(self.limestoneOrBrickReq)
+      :addRequirements(self.limestoneOrBrickReq)
 
     self.boulderStep = default
 
@@ -138,7 +138,7 @@ function VisionsOfHavenhythe:setupSteps()
 
   do
     local default = LocStep:new(self, "Build the lodestone.", id.Loc.WENDLE_LODESTONE_HOTSPOT, C(0, 54, 23, 5, 48))
-      :addItemRequirements(self.limestoneBrickReq)
+      :addRequirements(self.limestoneBrickReq)
     local cond = ConditionalStep:new(self, default, "Go down and build the lodestone north of the lighthouse.")
 
     local goDown = LocStep:new(self, "Go down the stairs.", id.Loc.WENDLE_LIGHTHOUSE_STAIRS_DOWN)

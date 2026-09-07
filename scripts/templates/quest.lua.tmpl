@@ -1,24 +1,25 @@
 local ConditionalStep = require("src/steps/conditional")
-local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
-local DialogRequirement = require("src/requirements/dialog")
+local NpcStep = require("src/steps/npc")
+local LocStep = require("src/steps/loc")
+
+local Coords = require("src/coords")
 local ItemRequirement = require("src/requirements/item")
 local Logic = require("src/requirements/logic")
 local NPCRequirement = require("src/requirements/npc")
-local NpcStep = require("src/steps/npc")
+local SkillRequirement = require("src/requirements/skill")
+local VarRequirement = require("src/requirements/var")
+local ZoneRequirement = require("src/requirements/zone")
+
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
 local Section = require("src/section")
-local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
-local VarRequirement = require("src/requirements/var")
-local ZoneRequirement = require("src/requirements/zone")
 
 ---@class {{ .ClassName }}: QuestHelper
 local {{ .ClassName }} = QuestHelper:new("{{ .FriendlyName }}", "{{ .ConfigName }}")
 
 function {{ .ClassName }}:setupRequirements()
-  -- TODO: add requirements and add them in the array below
 
   self.itemReqs = { }
 end
@@ -58,14 +59,12 @@ end
 function {{ .ClassName }}:getRequiredItems() return self.itemReqs end
 
 function {{ .ClassName }}:getSections()
-  {
-  -- TODO: fill in the sections here
+  return {
   }
 end
 
 function {{ .ClassName }}:getRewards()
   return {
-  -- TODO: fill in rewards here
   }
 end
 

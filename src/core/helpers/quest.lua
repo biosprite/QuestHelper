@@ -14,10 +14,13 @@ local UI = require("src/ui/main")
 ---@field private _initialized boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
+---@field private _masterVarShift integer?
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
----@generic T
+local function getShift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
+
+---@generic T: QuestHelper
 ---@param self T
 ---@param name string
 ---@param configName string
@@ -57,28 +60,25 @@ function QuestHelper:new(name, configName)
   local v = q.masterQuestVar.varPlayer
   q._varQuestEndState = q.masterQuestVar.endState
 
-  log(formatStr("-- [debug] val: {}, end: {}, name: {}", q._currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
+  if v.isVarBit then q._masterVarShift = getShift(v.varBitMask) end
+
+  log(formatStr("[DEBUG] val: {}, end: {}, name: {}", q._currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
 
   Event.VarTransmit.Subscribe("var-" .. name, function(e)
     if e.var.configName == v.configName then
       q._currentVarValue = e.newValue
       q:syncToVar()
-      log(e.var.configName, e.oldValue, e.newValue)
       return
     end
     if v.baseVar and e.var.configName == v.baseVar.configName then
-      log(v.configName) -- > necessray for temporary crash
+      local affected = (e.newValue & v.varBitMask) >> q._masterVarShift ~= 0
+      if not affected then return end
       q._currentVarValue = v.value
       q:syncToVar()
     end
   end)
 
-  -- Prime with the live var value so a mid-quest (re)load lands on the correct step -- VarTransmit
-  -- only fires on subsequent changes, so without this a reload resets to the first step.
-  pcall(function()
-    local live = v.value
-    if type(live) == "number" then q._currentVarValue = live end
-  end)
+  q._currentVarValue = v.value
 
   return q
 end
@@ -138,11 +138,6 @@ function QuestHelper:getQuestRequirements()
   return names
 end
 
-function QuestHelper:track(req)
-  self.eventRequirements[#self.eventRequirements + 1] = req
-  return req
-end
-
 function QuestHelper:initializeRequirements()
   self:setupZones()
   self:setupRequirements()
@@ -150,12 +145,7 @@ function QuestHelper:initializeRequirements()
 end
 
 function QuestHelper:setupConfig()
-  if self.questConfig then
-    for _, p in ipairs(self.questConfig.params) do
-      log(formatStr("{} -> {} ({})", p.configName, p.typeName, p.valueType))
-    end
-    return
-  end
+  if self.questConfig then return end
 
   self.questConfig = config.Quest[self.questConfigName]
   if not self.questConfig then log(formatStr("[questhelper] no quest config found for {}", self.questConfigName)) end
@@ -189,63 +179,12 @@ function QuestHelper:start()
     self._keyIndex[k] = i
   end
 
+  for _, req in ipairs(self:getAllRequirements()) do
+    req:register()
+  end
+
   self:activateTopStep()
   return true
-end
-
-function QuestHelper:discoverEventRequirements()
-  local reqSeen, stepSeen, tracked = {}, {}, {}
-
-  local initial = {}
-  for _, r in ipairs(self.eventRequirements) do
-    tracked[r] = true
-    initial[#initial + 1] = r
-  end
-
-  local function addReq(req)
-    if type(req) ~= "table" or reqSeen[req] then return end
-    reqSeen[req] = true
-    if type(req.parts) == "table" then
-      for _, p in ipairs(req.parts) do
-        addReq(p)
-      end
-    end
-    if type(req.register) == "function" and not tracked[req] then
-      tracked[req] = true
-      self.eventRequirements[#self.eventRequirements + 1] = req
-    end
-  end
-
-  for _, r in ipairs(initial) do
-    if type(r.parts) == "table" then
-      for _, p in ipairs(r.parts) do
-        addReq(p)
-      end
-    end
-  end
-
-  local function walkStep(s)
-    if type(s) ~= "table" or stepSeen[s] then return end
-    stepSeen[s] = true
-    if type(s.requirements) == "table" then
-      for _, r in ipairs(s.requirements) do
-        addReq(r)
-      end
-    end
-    if type(s.branches) == "table" then
-      for _, b in ipairs(s.branches) do
-        addReq(b.req)
-        walkStep(b.step)
-      end
-      walkStep(s.defaultStep)
-    end
-  end
-
-  if type(self.steps) == "table" then
-    for _, s in pairs(self.steps) do
-      walkStep(s)
-    end
-  end
 end
 
 function QuestHelper:activateTopStep()
@@ -255,7 +194,6 @@ function QuestHelper:activateTopStep()
 
   -- the config endState is not a reliable completion value; past the last mapped step counts too
   if v >= self._varQuestEndState or (self._maxStepValue and v > self._maxStepValue) then
-    log("[quest-helper] Quest Complete!")
     self.topStep = nil
     UI:onStepChanged()
     return
@@ -297,10 +235,11 @@ function QuestHelper:stop()
   if self.topStep then self.topStep:shutDown() end
   self.topStep = nil
 
-  for i, req in ipairs(self.eventRequirements) do
-    if req.unregister then req:unregister(self.name .. ":evt:" .. i) end
-    if req.reset then req:reset() end
+  for _, req in ipairs(self:getAllRequirements()) do
+    req:unregister()
   end
+
+  Event.VarTransmit.Unsubscribe("var-" .. self.name)
 end
 
 return QuestHelper
