@@ -1490,8 +1490,8 @@ return {
   },
   {
     name = "Rune Memories",
-    implementation = "table",
-    path = "quests/runememories",
+    implementation = "class",
+    path = "quests-new/rune-memories",
     configName = "ARIANE2",
   },
   {
