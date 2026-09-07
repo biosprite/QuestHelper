@@ -1502,8 +1502,8 @@ return {
   },
   {
     name = "Rune Mysteries",
-    implementation = "table",
-    path = "quests/runemysteries",
+    implementation = "class",
+    path = "quests-new/rune-mysteries",
     configName = "ARIANE1",
   },
   {
