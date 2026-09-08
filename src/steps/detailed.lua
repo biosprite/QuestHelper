@@ -78,9 +78,12 @@ function DetailedStep:addTileMarkers(...)
 end
 
 ---A routing line drawn through the given tiles, in authoring order.
+---@generic T
+---@param self T
 ---@param ... CoordGrid
----@return DetailedStep
+---@return T
 function DetailedStep:addRoute(...)
+  ---@diagnostic disable-next-line
   self.routes[#self.routes + 1] = { ... }
   return self
 end
@@ -472,6 +475,7 @@ function DetailedStep:startUp()
   Step.startUp(self)
 
   local tiles = {}
+  if self.coord then tiles[#tiles + 1] = self.coord end
   for _, t in ipairs(self.tileMarkers) do
     tiles[#tiles + 1] = t
   end

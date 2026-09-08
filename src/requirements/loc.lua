@@ -6,6 +6,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field locIdMap table<integer, boolean>
 ---@field coords CoordGrid[]?
 ---@field range integer?
+---@field rangeFrom CoordGrid? If provided, checks the range from the given coord
 local LocRequirement = setmetatable({}, { __index = Requirement })
 LocRequirement.__index = LocRequirement
 
@@ -29,9 +30,11 @@ end
 
 ---Add a maximum range for the loc, calculated from the player position
 ---@param range integer
----@return self
-function LocRequirement:addRange(range)
+---@param rangeFrom CoordGrid? Where to measure the range from, defaulting to the player position
+---@return LocRequirement self
+function LocRequirement:addRange(range, rangeFrom)
   self.range = range
+  self.rangeFrom = rangeFrom
   return self
 end
 
@@ -67,9 +70,14 @@ function LocRequirement:check()
   end
 
   if self.range then
-    local srcCoord = Player.GetEntity().coordGrid
+    if self.rangeFrom then
+      filter.coordGrid = self.rangeFrom
+    else
+      if not Player.IsAvailable() then return false end
+      local srcCoord = Player.GetEntity().coordGrid
+      filter.coordGrid = srcCoord
+    end
     filter.range = self.range
-    filter.coordGrid = srcCoord
   end
 
   local locs = LocList.Filter(filter)

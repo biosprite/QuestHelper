@@ -9,7 +9,9 @@ local Shapes = require("src/render/shapes")
 ---@field coords CoordGrid[]?
 ---@field private _allowMultipleHighlights boolean
 ---@field private _maxDistance integer
+---@field private _maxRange integer?
 ---@field private _aabb AABB?
+---@field private _heightOffset integer?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -36,14 +38,36 @@ end
 
 ---Whether multiple locs can be highlighted. Defaults to true.
 ---@param v boolean?
-function LocStep:allowMultipleHighlights(v) self._allowMultipleHighlights = not (v == false) end
+function LocStep:allowMultipleHighlights(v)
+  self._allowMultipleHighlights = not (v == false)
+  return self
+end
 
+---@param i integer
+---@return LocStep self
+function LocStep:setHeightOffset(i)
+  self._heightOffset = i
+  return self
+end
+
+---Set the distance from your current player
 ---@param d integer
-function LocStep:setMaxDistance(d) self._maxDistance = d end
+function LocStep:setMaxDistance(d)
+  self._maxDistance = d
+  return self
+end
+
+---Set the distance from the coord
+---@param r integer
+---@return LocStep self
+function LocStep:setMaxRange(r)
+  self._maxRange = r
+  return self
+end
 
 ---Add coordinates on which the locs must be. This is an OR operation
 ---@param coords CoordGrid|CoordGrid[]
----@return self
+---@return LocStep self
 function LocStep:addCoords(coords)
   self.coords = coords[1] and coords or { coords }
   return self
@@ -74,8 +98,13 @@ function LocStep:resolve()
   }
 
   if not RegionMap.isRegion() then
-    filter.range = self._maxDistance
-    filter.coordGrid = Player.GetEntity().coordGrid
+    if self.coord and self._maxRange then
+      filter.range = self._maxRange
+      filter.coordGrid = self.coord
+    else
+      filter.range = self._maxDistance
+      filter.coordGrid = Player.GetEntity().coordGrid
+    end
   end
 
   return LocList.Filter(filter)
@@ -139,8 +168,14 @@ function LocStep:_renderLocs(overlay)
       local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
       local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
 
-      --Keyed on size because the client reported it but never rebuilt
-      self._boxInstances:update(key, formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
+      self._boxInstances:update(
+        key,
+        formatStr("{}:{}:{}", w, h, d),
+        Shapes.buildBox(w, h, d),
+        p,
+        col,
+        { heightOffset = self._heightOffset }
+      )
     else
       local p = CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)
       local tileW, tileH = math.ceil(l.width / Shapes.TILE_SIZE), math.ceil(l.length / Shapes.TILE_SIZE)
