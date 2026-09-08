@@ -92,11 +92,7 @@ function VarRequirement:new(configName, wanted, op, type, text, latch)
 
   local key = cacheKey(type, configName, wanted, op, latch)
   local existing = instanceCache[key]
-  if existing then
-    log("[DEBUG] Existing var Requirement found: ", key, existing.count + 1)
-    existing.count = existing.count + 1
-    return existing.req
-  end
+  if existing then return existing.req end
 
   type = type or "VarPlayer"
   r.type = type
@@ -108,7 +104,7 @@ function VarRequirement:new(configName, wanted, op, type, text, latch)
   r._key = key
 
   instanceCache[key] = {
-    count = 1,
+    count = 0,
     req = r,
   }
 

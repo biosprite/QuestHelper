@@ -15,7 +15,7 @@ function InstanceSet:beginFrame() self._used = {} end
 ---@param shapeData ShapeData|string
 ---@param coord CoordFine
 ---@param colour integer
----@param opts { ignoreDepth: boolean?, lineWidth: integer?  }?
+---@param opts { ignoreDepth: boolean?, lineWidth: integer?, heightOffset: integer?  }?
 function InstanceSet:update(key, sig, shapeData, coord, colour, opts)
   opts = opts or {}
   local entry = self._active[key]
@@ -51,7 +51,7 @@ function InstanceSet:update(key, sig, shapeData, coord, colour, opts)
   end
 
   -- 78 is approx the height of the native click display
-  entry.instance.translation = coord.position + Vector3.new(0, 78, 0)
+  entry.instance.translation = coord.position + Vector3.new(0, opts.heightOffset or 78, 0)
   entry.instance.colour = colour
   entry.instance.lineWidth = opts.lineWidth or 1
   entry.instance.ignoreDepth = opts.ignoreDepth or false
