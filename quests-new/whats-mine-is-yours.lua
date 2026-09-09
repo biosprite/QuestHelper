@@ -54,7 +54,7 @@ local FAMILY_TALK = {
 }
 
 local NearerTheLadder = Requirement:new("Nearer the Ice Mountain ladder")
-function NearerTheLadder:check()
+function NearerTheLadder:_check()
   if not Player.IsAvailable() then return false end
   local me = Player.GetEntity()
   local at = me and me.coordGrid

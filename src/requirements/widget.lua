@@ -66,7 +66,7 @@ function WidgetRequirement:getComponents()
   return comps
 end
 
-function WidgetRequirement:check()
+function WidgetRequirement:_check()
   if self.latch and self._seen then return true end
 
   local comps = self:getComponents()

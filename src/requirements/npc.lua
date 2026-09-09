@@ -33,7 +33,7 @@ function NpcRequirement:new(a, b, c)
   return n
 end
 
-function NpcRequirement:check()
+function NpcRequirement:_check()
   for _, id in ipairs(self.ids) do
     local found = NPCList.ByConfigID(id) or {}
     -- TODO: Remove When Fix is in place

@@ -19,7 +19,7 @@ end
 -- unmet rather than leaving it grey.
 function AllSkillsAtLeast:indeterminate() return not Player.IsAvailable() end
 
-function AllSkillsAtLeast:check()
+function AllSkillsAtLeast:_check()
   if not Player.IsAvailable() then return false end
   for id = FIRST_SKILL, LAST_SKILL do
     local lvl = Player.GetLevelUncapped(id)

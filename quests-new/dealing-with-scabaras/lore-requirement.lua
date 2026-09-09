@@ -43,6 +43,6 @@ function DWSLoreRequirement:getQuantityText() return formatStr("[{}/{}]", tostri
 
 function DWSLoreRequirement:indeterminate() return false end
 
-function DWSLoreRequirement:check() return self:copied() >= NEEDED end
+function DWSLoreRequirement:_check() return self:copied() >= NEEDED end
 
 return DWSLoreRequirement

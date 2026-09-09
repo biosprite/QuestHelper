@@ -10,6 +10,7 @@ local WidgetHighlight = require("src/render/widgethighlight")
 local Container = require("src/game/container")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
+local Requirement = require("src/requirements/requirement")
 
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
@@ -398,6 +399,8 @@ function Manager:start()
   end
 
   Event.Logic.Subscribe("questhelper:draw", function(e)
+    Requirement.beginTick()
+
     -- Limit draw events to the tickrate
     self._drawTick = self._drawTick + 1
     if self._drawTick ~= self._drawTickRate then return end
@@ -429,27 +432,20 @@ end
 ---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
 ---@param leaf Step?
 function Manager:checkRequirementsRefresh(leaf)
-  local skillReqs = self.activeHelper:getSkillRequirements()
-  local itemReqs = self.activeHelper:getRequiredItems()
-  local recommendedReqs = self.activeHelper:getRecommendedItems()
-  local generalReqs = self.activeHelper:getGeneralRequirements()
-  local leafReqs = leaf and leaf:getRequirements() or {}
-  local leafRecommended = leaf and leaf:getRecommended() or {}
+  if not leaf then return false end
 
+  local reqs = leaf:getAllRequirements()
   local dirty = false
+  for _, req in ipairs(reqs) do
+    if req:isDirty() then dirty = true end
+  end
 
   -- we want to iterate all reqs and not short circuit cause this is also a trigger
   -- for them to update their status
-  for _, t in ipairs({ skillReqs, itemReqs, recommendedReqs, generalReqs, leafReqs, leafRecommended }) do
-    for _, req in ipairs(t) do
-      if req:isDirty() then
-        dirty = true
-        goto checkdirty
-      end
-    end
+  for _, req in ipairs(reqs) do
+    if req:isDirty() then dirty = true end
   end
 
-  ::checkdirty::
   if dirty then UI:onRequirementsChanged() end
 end
 

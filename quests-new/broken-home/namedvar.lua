@@ -47,7 +47,7 @@ function NamedVar:onChange(fn)
   return self
 end
 
-function NamedVar:check() return type(self.value) == "number" and self.value >= self.atLeast end
+function NamedVar:_check() return type(self.value) == "number" and self.value >= self.atLeast end
 
 function NamedVar:indeterminate() return false end
 

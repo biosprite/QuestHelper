@@ -39,7 +39,6 @@ end
 ---@field latch boolean?
 ---@field result boolean?
 ---@field private _key string
----@field private _registered boolean?
 local VarRequirement = setmetatable({}, Requirement)
 VarRequirement.__index = VarRequirement
 
@@ -140,7 +139,11 @@ function VarRequirement:latched(configName, wanted, op, type, text) return VarRe
 function VarRequirement:set(var, newValue)
   local t = var.valueType
 
-  if t == ValueType.OBJ then
+  -- even though the var is said to be, e.g. Obj, it can still be a number sometimtes
+  -- e.g. FOLLOWER_OBJ which is -1 when empty
+  if type(newValue) == "number" or type(newValue) == "string" then
+    self.value = newValue
+  elseif t == ValueType.OBJ then
     self.value = (newValue --[[@as ObjType]]).id
   elseif t == ValueType.INV then
     self.value = (newValue --[[@as InvType]]).id
@@ -175,9 +178,9 @@ function VarRequirement:_handleChange(var, newValue)
 end
 
 function VarRequirement:register()
+  Requirement.register(self)
   local instance = instanceCache[self._key]
   if not instance then
-    -- inconsistency: reinsert
     instance = { count = 0, req = self }
     instanceCache[self._key] = instance
   end
@@ -191,6 +194,7 @@ function VarRequirement:register()
 end
 
 function VarRequirement:unregister()
+  Requirement.unregister(self)
   local instance = instanceCache[self._key]
   if not instance then
     log("[VarRequirement] instance returned nil on own unregister")
@@ -203,7 +207,7 @@ function VarRequirement:unregister()
   Event.VarTransmit.Unsubscribe(self._key)
 end
 
-function VarRequirement:check()
+function VarRequirement:_check()
   if self.latch and self.result then return self.result end
 
   local res = compare(self.value, self.wanted, self.op)
@@ -213,6 +217,12 @@ function VarRequirement:check()
   end
 
   return res
+end
+
+function VarRequirement:indeterminate()
+  local t = var[self.type]
+  local v = t and t[self.configName]
+  return v == nil
 end
 
 return VarRequirement

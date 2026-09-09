@@ -25,7 +25,7 @@ function SkillRequirement:new(skillType, level, boostable, text)
   return s
 end
 
-function SkillRequirement:check()
+function SkillRequirement:_check()
   if not Player.IsAvailable() then return false end
   local current = self.boostable and Player.GetLevelGameplay(self.skillType) or Player.GetLevelUncapped(self.skillType)
   return current ~= nil and current >= self.level

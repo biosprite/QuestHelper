@@ -41,7 +41,7 @@ function NpcNearby:resolveNames()
   return names
 end
 
-function NpcNearby:check()
+function NpcNearby:_check()
   local origin = nil
   pcall(function() origin = Player.GetEntity().coordGrid end)
   if origin == nil then return false end

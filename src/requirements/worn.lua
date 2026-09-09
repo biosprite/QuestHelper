@@ -56,7 +56,7 @@ end
 
 function WornRequirement:indeterminate() return not self._worn or not self._worn.isValid end
 
-function WornRequirement:check()
+function WornRequirement:_check()
   if not self._worn or not self._worn.isValid then
     self._worn = Inventory.Find(id.Inv.WORN)
     if not self._worn or not self._worn.isValid then return false end
