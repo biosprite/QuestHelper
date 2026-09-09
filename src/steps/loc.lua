@@ -1,7 +1,6 @@
 -- LocStep: highlight a scenery object to interact with.
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
-local RegionMap = require("src/game/regionmap")
 local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep

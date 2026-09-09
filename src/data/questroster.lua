@@ -782,8 +782,8 @@ return {
   },
   {
     name = "Goblin Diplomacy",
-    implementation = "table",
-    path = "quests/goblindiplomacy",
+    implementation = "class",
+    path = "quests-new/goblin-diplomacy",
     configName = "GOBLIN_DIPLOMACY",
   },
   {

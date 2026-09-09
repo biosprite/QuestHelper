@@ -17,21 +17,6 @@ function Helper:new(name)
   local h = setmetatable({}, self)
   h.steps = {}
   h.name = name
-
-  local result = {}
-  local len = 0
-  for _, t in ipairs({
-    h:getGeneralRequirements(),
-    h:getSkillRequirements(),
-    h:getRequiredItems(),
-    h:getRecommendedItems(),
-    h:getRewards(),
-  }) do
-    table.move(t, 1, #t, len + 1, result)
-    len = len + #t
-  end
-
-  self._allReqs = result
   return h
 end
 
@@ -45,6 +30,23 @@ function Helper.getHelperInfo(_)
     alphabeticName = "Unknown",
     state = Types.HelperState.UNKNOWN,
   }
+end
+
+function Helper:_consolidateAllReqs()
+  local result = {}
+  local len = 0
+  for _, t in ipairs({
+    self:getGeneralRequirements(),
+    self:getSkillRequirements(),
+    self:getRequiredItems(),
+    self:getRecommendedItems(),
+    self:getRewards(),
+  }) do
+    table.move(t, 1, #t, len + 1, result)
+    len = len + #t
+  end
+
+  self._allReqs = result
 end
 
 ---@return boolean
@@ -73,7 +75,10 @@ function Helper:getCombatRequirements() return {} end
 function Helper:getRewards() return {} end
 
 ---@return Requirement[]
-function Helper:getAllRequirements() return self._allReqs end
+function Helper:getAllRequirements()
+  if not self._allReqs then self:_consolidateAllReqs() end
+  return self._allReqs
+end
 
 ---@return boolean
 function Helper:isComplete() return false end

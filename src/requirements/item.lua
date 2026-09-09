@@ -17,7 +17,6 @@ local Requirement = require("src/requirements/requirement")
 ---@field displayItemId boolean?
 ---@field private _lastCount integer?
 ---@field private _dirty boolean?
----@field private _checkedThisFrame boolean?
 ---@field private _noAggregate boolean?
 ---@field private _indeterminate boolean
 local ItemRequirement = setmetatable({}, Requirement)
@@ -322,18 +321,5 @@ function ItemRequirement:getQuantityText()
   if self._lastCount then return formatStr("[{}/{}]", self._lastCount, self.qty) end
   return formatStr("[?/{}]", self.qty)
 end
-
--- function ItemRequirement:getDisplayText()
---   if self.qty > 1 then
---     local txt
---     if self._lastCount then
---       txt = formatStr("{} [{}/{}]", self.text, self._lastCount, self.qty)
---     else
---       txt = formatStr("{} [?/{}]", self.text, self.qty)
---     end
---     return txt
---   end
---   return self.text
--- end
 
 return ItemRequirement
