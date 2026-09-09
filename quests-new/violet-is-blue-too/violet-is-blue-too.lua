@@ -3,14 +3,18 @@ local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
 local ItemRequirement = require("src/requirements/item")
+local LaunchStep = require("quests-new/violet-is-blue-too/launch-step")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
+local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local NpcStepByName = require("quests-new/violet-is-blue-too/npc-step-by-name")
+local PickAssistant = require("quests-new/violet-is-blue-too/pick-assistant")
 local QuestHelper = require("src/core/helpers/quest")
-local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
+local TownStep = require("quests-new/violet-is-blue-too/town-step")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
@@ -120,152 +124,7 @@ local DOOR_UNKNOCKED = 1
 local DOOR_BARE = 4
 local LAMPPOST_BARE = 1
 
-local TREE_WONKY = 1
 local TREE_DONE = 4
-local LAUNCHES = 3
-
----@class NpcNamed: Requirement
----@field npcName string
-local NpcNamed = setmetatable({}, { __index = Requirement })
-NpcNamed.__index = NpcNamed
-
----@param text string
----@param name string
----@return NpcNamed
-function NpcNamed:new(text, name)
-  local r = Requirement.new(self, text)
-  r.npcName = name
-  return r
-end
-
-function NpcNamed:check()
-  local found = NPCList.ByName(self.npcName)
-  return found ~= nil and #found > 0
-end
-
-function NpcNamed:indeterminate() return not Player.IsAvailable() end
-
----@class NpcStepByName: NpcStep
----@field private _names string[]?
-local NpcStepByName = setmetatable({}, { __index = NpcStep })
-NpcStepByName.__index = NpcStepByName
-
----@return string[] # every display name behind the ids, not just the first
-function NpcStepByName:targetNames()
-  if self._names ~= nil then return self._names end
-
-  local seen, names = {}, {}
-  for _, cfgId in ipairs(self.npcIds) do
-    local cfg = config.NPC.FromID(cfgId)
-    local name = cfg ~= nil and cfg.name or nil
-    if name ~= nil and name ~= "" and not seen[name] then
-      seen[name] = true
-      names[#names + 1] = name
-    end
-  end
-  self._names = names
-  return names
-end
-
-function NpcStepByName:findByName()
-  local origin = self:resolvedCoord()
-  local range = self.maxRoamRange or 48
-  local out = {}
-  for _, name in ipairs(self:targetNames()) do
-    for _, npc in ipairs(NPCList.ByName(name) or {}) do
-      local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-      if d <= range then out[#out + 1] = { npc = npc, d = d } end
-    end
-  end
-  table.sort(out, function(a, b) return a.d < b.d end)
-  return out
-end
-
----@class PickAssistant: NpcStepByName
----@field private _offers { id: integer, done: Requirement }[]
-local PickAssistant = setmetatable({}, { __index = NpcStepByName })
-PickAssistant.__index = PickAssistant
-
----@param npcId integer
----@param done Requirement
----@return self
-function PickAssistant:offering(npcId, done)
-  self._offers = self._offers or {}
-  self._offers[#self._offers + 1] = { id = npcId, done = done }
-  return self
-end
-
-function PickAssistant:getActiveStep()
-  local ids = {}
-  for _, offer in ipairs(self._offers or {}) do
-    if not offer.done:check() then ids[#ids + 1] = offer.id end
-  end
-  self.npcIds = ids
-  self._names = nil
-  return self
-end
-
----@param spot table
----@param pending integer
----@return boolean
-local function stillPending(spot, pending)
-  local v = var.VarPlayer[spot.var]
-  return v ~= nil and v.value == pending
-end
-
----@class TownStep: LocStep
----@field private _rounds { spots: table[], pending: integer, label: string }[]
-local TownStep = setmetatable({}, { __index = LocStep })
-TownStep.__index = TownStep
-
----@param spots table[]
----@param pending integer
----@param label string
----@return self
-function TownStep:wanting(spots, pending, label)
-  self._rounds = self._rounds or {}
-  self._rounds[#self._rounds + 1] = { spots = spots, pending = pending, label = label }
-  return self
-end
-
-function TownStep:getActiveStep()
-  local marks = {}
-  for _, round in ipairs(self._rounds or {}) do
-    for _, spot in ipairs(round.spots) do
-      if stillPending(spot, round.pending) then marks[#marks + 1] = spot.at end
-    end
-  end
-  self.tileMarkers = marks
-  return self
-end
-
-function TownStep:getActiveText()
-  local base = LocStep.getActiveText(self)
-  if base == nil or self._rounds == nil then return base end
-
-  local counts = {}
-  for _, round in ipairs(self._rounds) do
-    local done = 0
-    for _, spot in ipairs(round.spots) do
-      if not stillPending(spot, round.pending) then done = done + 1 end
-    end
-    counts[#counts + 1] = done .. "/" .. #round.spots .. " " .. round.label
-  end
-  return base .. " (" .. table.concat(counts, ", ") .. ")"
-end
-
----@class LaunchStep: DetailedStep
-local LaunchStep = setmetatable({}, { __index = DetailedStep })
-LaunchStep.__index = LaunchStep
-
-function LaunchStep:getActiveText()
-  local base = DetailedStep.getActiveText(self)
-  local v = var.VarPlayer.VIB2_YETI_TOWN_FIXUP_CHRISTMAS_TREE_STATE
-  if base == nil or v == nil or type(v.value) ~= "number" then return base end
-
-  local flown = math.max(0, math.min(LAUNCHES, v.value - TREE_WONKY))
-  return base .. " (" .. flown .. "/" .. LAUNCHES .. ")"
-end
 
 ---@class VioletIsBlueToo: QuestHelper
 local VioletIsBlueToo = QuestHelper:new("Violet is Blue Too", "VIB2")
@@ -288,7 +147,7 @@ function VioletIsBlueToo:setupRequirements()
   self.fireplaceIsNext = VarRequirement:new("VIB2_CLUE_GAME_PROGRESS", 2, ">=")
   self.barrelIsNext = VarRequirement:new("VIB2_CLUE_GAME_PROGRESS", 3, ">=")
   self.cluesSolved = VarRequirement:new("VIB2_QUEST_MAIN", 35, ">=")
-  self.impsAreOut = NpcNamed:new("Snow imps are about", "Snow imp")
+  self.impsAreOut = NpcRequirement:new("Snow imps are about", YARD_IMPS)
   self.impsSpoken = VarRequirement:new("VIB2_QUEST_MAIN", 40, ">=")
 
   self.reachedTheFarm = VarRequirement:new("VIB2_QUEST_MAIN", 45, ">=")
@@ -316,7 +175,7 @@ function VioletIsBlueToo:setupRequirements()
   self.allPutUp = VarRequirement:new("VIB2_YETI_TOWN_ALL_DECORATIONS_PUTUP", 1, ">=")
   self.onTheDecorations = Logic.AND(self.susiAsked, Logic.NOT(self.susiDone))
 
-  self.postyIsAbout = NpcNamed:new("Posty is in town", "Posty")
+  self.postyIsAbout = NpcRequirement:new("Posty is in town", { POSTY_IN_TOWN })
   self.timothyThanked = VarRequirement:new("VIB2_YETI_TOWN_TIMOTHY_SPOKEN_TO", 2, ">=")
   self.postyHasAsked = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 1, ">=")
   self.elizabethTold = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 2, ">=")

@@ -1,8 +1,10 @@
 local Req = require("src/requirements/requirement")
 
 ---@class DWSLoreRequirement: Requirement
----@field vars VarPlayer[]
+---@field vars VarEntry[]
 ---@field ids integer[] The note items, so the panels can highlight them in the backpack
+---@field qty integer how many pages are wanted, read by the overview's quantity column
+---@field highlightInv boolean
 local DWSLoreRequirement = setmetatable({}, Req)
 DWSLoreRequirement.__index = DWSLoreRequirement
 

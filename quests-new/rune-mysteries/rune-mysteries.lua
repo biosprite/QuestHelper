@@ -1,17 +1,19 @@
+local ChartStep = require("quests-new/rune-mysteries/chart-step")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
-local IfaceWalk = require("src/render/ifacewalk")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local OrderStep = require("quests-new/rune-mysteries/order-step")
+local OrganStep = require("quests-new/rune-mysteries/organ-step")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
-local Shapes = require("src/render/shapes")
 local VarRequirement = require("src/requirements/var")
+local VortexStep = require("quests-new/rune-mysteries/vortex-step")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -24,7 +26,6 @@ local TRAIBORN = wp(3092, 3159, 2)
 local SEDRIDOR = wp(3096, 3147, 2)
 local ELLARON = wp(3110, 3159, 2)
 local EAST_BOOKCASE = wp(3112, 3155, 0)
-local ORGAN = wp(3101, 3138, 0)
 local SEASHORE_DOOR = wp(3132, 3168, 0)
 local SHRINE_ROOM = wp(1697, 6112, 0)
 local GUARDIAN = wp(1683, 6112, 0)
@@ -57,7 +58,6 @@ local SEDRIDORS = {
 }
 local ELLARONS = { id.NPC.ARIANE1_ELLARON_APPEARANCE, id.NPC.ARIANE1_ELLARON, id.NPC.ARIANE2_ELLARON_SCRIPTED_SEQUENCE }
 local LIBRARY_VORTEX = id.NPC.ARIANE1_LIBRARY_WRAITH
-local VORTICES = { "Blue vortex", "Red vortex", "Green vortex", "Grey vortex" }
 local RUNE_GUARDIAN = id.NPC.ARIANE1_RUNE_GUARDIAN
 
 local BEAMS = {
@@ -70,7 +70,6 @@ local BEAMS = {
   id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL1_NO_OPS,
 }
 local BOOKCASE = id.Loc.WIZTOWER2012_LIBRARY_BOOKCASE
-local GRAND_ORGANS = { id.Loc.WIZTOWER2012_GRAND_ORGAN, id.Loc.WIZTOWER2012_GRAND_ORGAN_OP, id.Loc.WIZTOWER2012_GRAND_ORGAN_NOOP }
 local SEASHORE_DOORS = {
   id.Loc.ARIANE_WIZTOWER2012_RIVERBANK_ENTRANCE_DOOR,
   id.Loc.ARIANE_WIZTOWER2012_RIVERBANK_ENTRANCE_DOOR_CLOSED,
@@ -103,48 +102,6 @@ local WIZARD_LINES = {
   "Thanks.",
 }
 
-local ORGAN_KEYBOARD = id.Interface.ARIANE1_ORGAN_KEYBOARD
-local ORGAN_ROOT = 22
-local CHART_FIRST, CHART_LAST = 133, 151
----@alias OrganNote { name: string, times: integer, key: integer }
----@type OrganNote[]
-local ORGAN_NOTES = {
-  { name = "B", times = 10, key = 51 },
-  { name = "A#", times = 7, key = 117 },
-  { name = "G#", times = 1, key = 116 },
-  { name = "G", times = 1, key = 49 },
-}
-
----@type table<string, { [1]: string, [2]: string }> the mark written beside an answer, and its colour
-local ORDER_MARKS = { Blue = { "B", "3399ff" }, Green = { "G", "33cc33" }, Red = { "R", "ff3333" }, Grey = { "GR", "bbbbbb" } }
----@type { [1]: string, [2]: string }[] the start of each answer and the order it counts for
-local ORDER_ANSWERS = {
-  { "Cheat only enough", "Green" },
-  { "Cheat as much as I can", "Red" },
-  { "Don't cheat, as I wouldn't learn", "Grey" },
-  { "Don't cheat, as it would be wrong", "Blue" },
-  { "Destroy the diary without reading", "Blue" },
-  { "Copy out the most important", "Green" },
-  { "Pretend to destroy the diary", "Red" },
-  { "Put the diary in the library", "Grey" },
-  { "Challenge the wizard to a magical duel", "Blue" },
-  { "Try to reason with the villagers", "Grey" },
-  { "Appeal to the wizard's better nature", "Green" },
-  { "Play practical jokes", "Red" },
-  { "Constantly challenge him", "Red" },
-  { "Show patience and compassion", "Blue" },
-  { "Concentrate on his weaknesses", "Green" },
-  { "Give him the resources", "Grey" },
-  { "Study the ritual and make up my own mind", "Grey" },
-  { "Stop the ritual", "Blue" },
-  { "Make sure the demonic influence", "Green" },
-  { "Go ahead with the ritual", "Red" },
-  { "Compassion.", "Blue" },
-  { "Balance.", "Green" },
-  { "Power.", "Red" },
-  { "Knowledge.", "Grey" },
-}
-
 local BEAM_TILES = { wp(3102, 3155, 0), wp(3103, 3155, 0), wp(3102, 3156, 0), wp(3103, 3156, 0) }
 
 ---@param helper Helper
@@ -154,174 +111,6 @@ local BEAM_TILES = { wp(3102, 3155, 0), wp(3103, 3155, 0), wp(3102, 3156, 0), wp
 ---@param ... Requirement
 ---@return NpcStep
 local function ariane(helper, text, ids, at, ...) return NpcStep:new(helper, text, ids, at, ...):setAllowMultipleHighlights(false) end
-
----@param step NpcStep
----@return NpcStep
-local function nameTheOrders(step)
-  local render = step.render
-  function step:nameTheOrders()
-    IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-      local text = comp.content
-      if type(text) ~= "string" or text:find("<col=", 1, true) then return end
-      for _, answer in ipairs(ORDER_ANSWERS) do
-        if text:find(answer[1], 1, true) then
-          local mark = ORDER_MARKS[answer[2]]
-          pcall(function() comp.content = text .. " <col=" .. mark[2] .. ">(" .. mark[1] .. ")</col>" end)
-          return
-        end
-      end
-    end)
-  end
-  function step:render(overlay)
-    self:nameTheOrders()
-    render(self, overlay)
-  end
-  return step
-end
---TODO: Remove in the future
----@param step LocStep
----@return LocStep
-local function boxTheVortices(step)
-  local renderContent = step._renderContent
-  ---@return { c: CoordFine, id: string, w: integer, l: integer }[]
-  function step:vortexTiles()
-    local tiles = {}
-    for _, name in ipairs(VORTICES) do
-      for _, npc in ipairs(NPCList.ByName(name) or {}) do
-        local bb = npc.aabb
-        if bb ~= nil then
-          local w, l = math.max(bb.width, Shapes.TILE_SIZE), math.max(bb.length, Shapes.TILE_SIZE)
-          local c = CoordFine.new(npc.coordGrid.level, npc.position)
-          c.position = c.position - Vector3.new(w / 2, 0, l / 2)
-          tiles[#tiles + 1] = { c = c, id = "vortex:" .. tostring(npc.uid), w = w, l = l }
-        end
-      end
-    end
-    return tiles
-  end
-  function step:_renderContent(overlay)
-    renderContent(self, overlay)
-    self:_renderDynamicTiles(overlay, self:vortexTiles(), true)
-  end
-  return step
-end
-
-local BOTTOM_ROW = 129
-
----@param step LocStep
----@return LocStep
-local function outlinesTheOrgan(step)
-  local shutDown = step.shutDown
-  function step:dropOutline()
-    if self.outline then pcall(function() self.outline:Destroy() end) end
-    self.outline, self.host = nil, nil
-  end
-  ---@return table? the organ interface while it is open
-  function step:openOrgan()
-    local ok, organ = pcall(function() return ui.Interfaces:GetInterface(ORGAN_KEYBOARD) end)
-    self.organ = ok and organ or nil
-    if self.organ == nil then self:dropOutline() end
-    return self.organ
-  end
-  ---@param comp integer? a component of the organ, nil to hide the outline
-  function step:outlineComponent(comp)
-    local host = self.organ:GetComponent(ORGAN_ROOT)
-    if host ~= self.host then self:dropOutline() end
-    self.host = host
-    local key = comp and host and self.organ:GetComponent(comp)
-    if key == nil then
-      if self.outline then self.outline.hidden = true end
-      return
-    end
-    self.outline = self.outline or ui.Rectangle.new(host)
-    if self.outline == nil then return end
-    self.outline.fill = false
-    self.outline.outlineThickness = 3
-    self.outline.colour = Vector4.new(0, 1, 1, 1)
-    self.outline:SetPos(key.x, key.y)
-    self.outline:SetSize(key.width, key.height, 0.0, 0.0)
-    self.outline:MoveToFront()
-    self.outline.hidden = false
-  end
-  function step:shutDown()
-    self:dropOutline()
-    self.organ = nil
-    shutDown(self)
-  end
-  return step
-end
-
----@param helper RuneMysteries
----@return LocStep
-local function distractAtTheOrgan(helper)
-  local s = outlinesTheOrgan(
-    LocStep:new(
-      helper,
-      "Go back to the organ on the ground floor of the tower and play any key on the bottom row, over and over, until the cutscenes have run.",
-      GRAND_ORGANS,
-      ORGAN
-    )
-  )
-  local render = s.render
-  function s:render(overlay)
-    if self:openOrgan() ~= nil then self:outlineComponent(BOTTOM_ROW) end
-    render(self, overlay)
-  end
-  return s
-end
-
----@param helper RuneMysteries
----@return LocStep
-local function playTheOrgan(helper)
-  local s = outlinesTheOrgan(
-    LocStep:new(
-      helper,
-      "Read both books, then play the organ at the south end of the ground floor. Press B ten times, A sharp seven times, G sharp once and G once, in any order, then take the key. The small black keys are the sharps.",
-      GRAND_ORGANS,
-      ORGAN,
-      helper.harmonyBook,
-      helper.waterBook
-    )
-  )
-  local render, getActiveText = s.render, s.getActiveText
-  ---@return table<string, integer>
-  function s:chart()
-    local counts = {}
-    for n = CHART_FIRST, CHART_LAST do
-      local comp = self.organ:GetComponent(n)
-      local note = comp and type(comp.content) == "string" and comp.content:match("^%s*(%S+)%s*$") or nil
-      if note then counts[note] = (counts[note] or 0) + 1 end
-    end
-    return counts
-  end
-  ---@return OrganNote?, integer
-  function s:nextNote()
-    local counts = self:chart()
-    for _, note in ipairs(ORGAN_NOTES) do
-      local played = counts[note.name] or 0
-      if played < note.times then return note, played end
-    end
-    return nil, 0
-  end
-  function s:followTheChart()
-    if self:openOrgan() == nil then
-      self.note, self.played = nil, 0
-    else
-      self.note, self.played = self:nextNote()
-      self:outlineComponent(self.note and self.note.key)
-    end
-  end
-  function s:render(overlay)
-    self:followTheChart()
-    render(self, overlay)
-  end
-  function s:getActiveText()
-    if self.organ == nil then return getActiveText(self) end
-    if self.note == nil then return "Take the key from the organ." end
-    return "Press " .. self.note.name .. ", " .. self.played .. " of " .. self.note.times .. " played."
-  end
-  return s
-end
 
 ---@class RuneMysteries: QuestHelper
 local RuneMysteries = QuestHelper:new("Rune Mysteries", "ARIANE1")
@@ -424,7 +213,12 @@ function RuneMysteries:setupSteps()
     BOOKCASE,
     EAST_BOOKCASE
   ):addCoords(EAST_BOOKCASE)
-  self.playTheOrgan = playTheOrgan(self)
+  self.playTheOrgan = ChartStep:new(
+    self,
+    "Read both books, then play the organ at the south end of the ground floor. Press B ten times, A sharp seven times, G sharp once and G once, in any order, then take the key. The small black keys are the sharps.",
+    self.harmonyBook,
+    self.waterBook
+  )
   self.talkToArianeWithTheKey =
     ariane(self, "Head to the north side of the island and talk to Ariane.", ARIANE_ON_THE_BRIDGE, BRIDGE, self.basementKey)
       :addDialogStep("I've got the key to the ruins.")
@@ -441,13 +235,12 @@ function RuneMysteries:setupSteps()
     :addDialogStep("Okay, what should we do now?")
 
   self.enterTheRuins = ConditionalStep:new(self, self.enterTheSeashoreDoor):addStep(self.inTheRuins, self.talkToArianeInTheShrine)
-  self.talkToTheGuardian = nameTheOrders(
-      NpcStep:new(
-        self,
-        "Talk to the rune guardian. Its questions pick your order, title and hat. Answers are marked B, G, R or GR for Blue, Green, Red or Grey, so choose the title you want.",
-        RUNE_GUARDIAN,
-        GUARDIAN
-      )
+  self.talkToTheGuardian = OrderStep
+    :new(
+      self,
+      "Talk to the rune guardian. Its questions pick your order, title and hat. Answers are marked B, G, R or GR for Blue, Green, Red or Grey, so choose the title you want.",
+      RUNE_GUARDIAN,
+      GUARDIAN
     )
     :addDialogStep("Okay, what should we do now?")
     :addDialogStep("I'm ready to be tested.")
@@ -472,13 +265,11 @@ function RuneMysteries:setupSteps()
     :addStep(self.inTheRuins, self.enterTheGuardiansDoor)
 
   self.talkToArianeBelow = ariane(self, "Talk to Ariane.", ARIANE_IN_THE_CHAMBER, CHAMBER):addDialogStep("I wish I could have seen it.")
-  self.lureAVortexIntoTheCircle = boxTheVortices(
-    LocStep:new(
-      self,
-      "Use magic to lure a vortex into Ariane's circle and keep it there until the circle disappears. Attacking one draws it to you.",
-      MAGIC_CIRCLE,
-      CIRCLE
-    )
+  self.lureAVortexIntoTheCircle = VortexStep:new(
+    self,
+    "Use magic to lure a vortex into Ariane's circle and keep it there until the circle disappears. Attacking one draws it to you.",
+    MAGIC_CIRCLE,
+    CIRCLE
   )
   ---@diagnostic disable-next-line: inject-field
   self.lureTheVortex.markerArrows = false
@@ -491,7 +282,11 @@ function RuneMysteries:setupSteps()
   self.trapAVortex = downInTheChamber(self.lureAVortexIntoTheCircle)
   self.hearArianeOut = downInTheChamber(self.talkToArianeAfterTheVortex)
 
-  self.distractSedridor = distractAtTheOrgan(self)
+  self.distractSedridor = OrganStep:new(
+    self,
+    "Go back to the organ on the ground floor of the tower and play any key on the bottom row, over and over, until the cutscenes have run.",
+    OrganStep.BOTTOM_ROW
+  )
   self.leaveTheChamber = LocStep:new(self, "Climb the staircase on the west side of the chamber.", STAIRS_UP, CHAMBER_STAIRS)
   self.backThroughTheDoors = LocStep:new(
     self,

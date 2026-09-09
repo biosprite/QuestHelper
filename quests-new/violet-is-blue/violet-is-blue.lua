@@ -1,34 +1,34 @@
+local BuildSnowman = require("quests-new/violet-is-blue/build-snowman")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
+local CountedLoc = require("quests-new/violet-is-blue/counted-loc")
+local CountedStep = require("quests-new/violet-is-blue/counted-step")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
+local FindProp = require("quests-new/violet-is-blue/find-prop")
+local GatherStep = require("quests-new/violet-is-blue/gather-step")
+local IceMaze = require("quests-new/violet-is-blue/ice-maze")
 local ItemRequirement = require("src/requirements/item")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
+local MatchFace = require("quests-new/violet-is-blue/match-face")
+local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
+local SnowmanUnderway = require("quests-new/violet-is-blue/snowman-underway")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
+local props = require("quests-new/violet-is-blue/props")
+local snowman = require("quests-new/violet-is-blue/snowman")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
 local VIOLET_START = { id.NPC.XMAS18_QUEST_VIOLET_START_MULTI, id.NPC.XMAS18_QUEST_VIOLET_START }
 local THE_YETIS = { id.NPC.XMAS18_QUEST_YETI_FATHER_HOME, id.NPC.XMAS18_QUEST_YETI_FATHER, id.NPC.XMAS18_QUEST_YETI_MOTHER_HOME }
 
-local BED = { name = "under the bed", locs = { id.Loc.VIB2_BED_MULTI, id.Loc.XMAS18_QUEST_BED } }
-local WARDROBE = { name = "in the wardrobe", locs = { id.Loc.VIB2_WARDROBE_MULTI, id.Loc.XMAS18_QUEST_WARDROBE } }
-local TOYBOX = { name = "in the toybox", locs = { id.Loc.VIB2_TOYBOX_MULTI, id.Loc.XMAS18_QUEST_TOYBOX } }
-
-local PROP_HUNT = {}
-for _, where in ipairs({ BED, WARDROBE, TOYBOX }) do
-  for _, loc in ipairs(where.locs) do
-    PROP_HUNT[#PROP_HUNT + 1] = loc
-  end
-end
 local FROZEN_BUCKET = { id.Loc.XMAS18_QUEST_FROZEN_BUCKET_MULTI, id.Loc.XMAS18_QUEST_FROZEN_BUCKET }
 local MAPLE_TREE = { id.Loc.XMAS18_QUEST_MAPLETREE_UNTAPPED, id.Loc.XMAS18_QUEST_MAPLETREE, id.Loc.XMAS18_QUEST_MAPLETREE_STICKY }
 local LEANING_TREE = { id.Loc.XMAS18_QUEST_STUMP, id.Loc.XMAS18_QUEST_STUMP_STICKY }
@@ -43,12 +43,6 @@ local VIOLET_ACROSS = {
   id.NPC.XMAS18_QUEST_VIOLET_FINALE,
 }
 
-local SNOWMAN_STAGES = {
-  { id.Loc.XMAS18_QUEST_SNOWMAN_BASE, "Build the body out of your snowballs." },
-  { id.Loc.XMAS18_QUEST_SNOWMAN, "Add the branches for its arms." },
-  { id.Loc.XMAS18_QUEST_SNOWMAN_ARMS, "Add the face with the coal and a carrot." },
-  { id.Loc.XMAS18_QUEST_SNOWMAN_ARMS_FACE, "Add the top hat." },
-}
 local SNOWMEN = {
   id.Loc.XMAS18_QUEST_MELTED_SNOWMAN,
   id.Loc.XMAS18_QUEST_SNOWMAN_COMPLETE,
@@ -56,21 +50,9 @@ local SNOWMEN = {
   id.Loc.XMAS18_QUEST_SNOWMAN_2,
   id.Loc.XMAS18_QUEST_SNOWMAN_3,
 }
-for _, stage in ipairs(SNOWMAN_STAGES) do
+for _, stage in ipairs(snowman.STAGES) do
   SNOWMEN[#SNOWMEN + 1] = stage[1]
 end
-
-local SNOWMAN_STATE_VARS = {
-  "XMAS18_QUEST_SNOWMAN_1_STATE",
-  "XMAS18_QUEST_SNOWMAN_2_STATE",
-  "XMAS18_QUEST_SNOWMAN_3_STATE",
-}
-local SNOWMAN_STAGE_TEXT = {
-  [0] = "Build the body out of your snowballs.",
-  [1] = "Add the branches for its arms.",
-  [2] = "Add the face with the coal and a carrot.",
-  [3] = "Add the top hat.",
-}
 
 local JARS = {
   id.Obj.XMAS18_QUEST_FIREFLY_JAR_EMPTY,
@@ -83,361 +65,12 @@ local VIOLET_OUTSIDE = {
   id.NPC.XMAS18_QUEST_VIOLET_HUB,
   id.NPC.XMAS18_QUEST_VIOLET,
 }
-local PROP_ITEMS = {
-  id.Obj.XMAS18_QUEST_PROP_HUNT_SOCKS,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_GIZMO,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_JAR,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_YOYO,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_LION,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_WITCHBOOK,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_MITTENS,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_UNICORN,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_CARVING,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_IRONFIGURE,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_SCARF,
-  id.Obj.XMAS18_QUEST_PROP_HUNT_CLIMBINGBOOTS,
-}
-
-local PROP_OPTIONS = {
-  "Socks",
-  "Weapon gizmo",
-  "Empty jar",
-  "Yo-yo",
-  "Toy Lion",
-  "'How to be a Witch' book",
-  "Mittens",
-  "Fluffy unicorn",
-  "Wooden carving",
-  "Iron figure",
-  "Scarf",
-  "Climbing boots",
-}
-
-local PROP_SOURCE = {
-  BED,
-  BED,
-  BED,
-  BED,
-  WARDROBE,
-  WARDROBE,
-  WARDROBE,
-  WARDROBE,
-  TOYBOX,
-  TOYBOX,
-  TOYBOX,
-  TOYBOX,
-}
-
----@class NpcNamed: Requirement
----@field npcName string
-local NpcNamed = setmetatable({}, { __index = Requirement })
-NpcNamed.__index = NpcNamed
-
----@param text string
----@param name string
----@return NpcNamed
-function NpcNamed:new(text, name)
-  local r = Requirement.new(self, text)
-  r.npcName = name
-  return r
-end
-
-function NpcNamed:check()
-  local found = NPCList.ByName(self.npcName)
-  return found ~= nil and #found > 0
-end
-
-function NpcNamed:indeterminate() return not Player.IsAvailable() end
-
----@class SnowmanUnderway: Requirement
-local SnowmanUnderway = setmetatable({}, { __index = Requirement })
-SnowmanUnderway.__index = SnowmanUnderway
-
-function SnowmanUnderway:check()
-  for _, name in ipairs(SNOWMAN_STATE_VARS) do
-    local v = var.VarPlayer[name]
-    if v ~= nil and type(v.value) == "number" and v.value >= 1 and v.value <= 3 then return true end
-  end
-  return false
-end
-
-function SnowmanUnderway:indeterminate() return false end
-
----@class FindProp: LocStep
-local FindProp = setmetatable({}, { __index = LocStep })
-FindProp.__index = FindProp
-
----@return integer? # 1-based index into the twelve
-function FindProp:wantedIndex()
-  local v = var.VarPlayer.XMAS18_QUEST_PROP_HUNT_ITEM
-  if v == nil or type(v.value) ~= "number" then return nil end
-  return v.value
-end
-
----@return integer? objId, table? source
-function FindProp:wanted()
-  local i = self:wantedIndex()
-  if i == nil then return nil, nil end
-  return PROP_ITEMS[i], PROP_SOURCE[i]
-end
-
----@return string? # what the client calls the item she is waiting on
-function FindProp:wantedName()
-  local obj = self:wanted()
-  if obj == nil then return nil end
-  local cfg = config.Obj.FromID(obj)
-  if cfg == nil or cfg.name == nil or cfg.name == "" then return nil end
-  return cfg.name
-end
-
-function FindProp:getActiveText()
-  local _, where = self:wanted()
-  if where == nil then return LocStep.getActiveText(self) end
-
-  local named = self:wantedName()
-  if named == nil then return "Violet is waiting on something " .. where.name .. "." end
-  return "Violet wants the " .. named .. ". It is " .. where.name .. "."
-end
-
-function FindProp:getActiveStep()
-  local i = self:wantedIndex()
-  local option = i ~= nil and PROP_OPTIONS[i] or nil
-  self:setDialogSteps(option ~= nil and { option } or {})
-  return self
-end
-
-function FindProp:resolve()
-  local found = LocStep.resolve(self)
-  local _, where = self:wanted()
-  if where == nil then return found end
-
-  local keep = {}
-  for _, loc in ipairs(where.locs) do
-    keep[loc] = true
-  end
-  local out = {}
-  for _, e in ipairs(found) do
-    if keep[e.configID] then out[#out + 1] = e end
-  end
-  return out
-end
-
 local FIREFLIES_WANTED = 10
 local TREES_TO_LIGHT = 4
 local GOLEMS_WANTED = 15
 local SNOWFALLS_WANTED = 3
 local MATERIALS = { snowballs = 25, coal = 7, branches = 2, carrots = 1, hats = 1 }
 local ALL_BRANCHES = 6
-
-local MAZE_PATH = {
-  wp(5216, 9576, 0),
-  wp(5221, 9576, 0),
-  wp(5221, 9577, 0),
-  wp(5217, 9577, 0),
-  wp(5214, 9574, 0),
-  wp(5211, 9574, 0),
-  wp(5211, 9576, 0),
-  wp(5212, 9577, 0),
-  wp(5210, 9579, 0),
-  wp(5210, 9582, 0),
-  wp(5218, 9582, 0),
-  wp(5218, 9579, 0),
-  wp(5221, 9579, 0),
-  wp(5219, 9581, 0),
-  wp(5219, 9584, 0),
-  wp(5220, 9584, 0),
-  wp(5220, 9587, 0),
-  wp(5224, 9587, 0),
-  wp(5222, 9585, 0),
-  wp(5220, 9585, 0),
-  wp(5224, 9585, 0),
-  wp(5224, 9587, 0),
-  wp(5222, 9585, 0),
-  wp(5222, 9580, 0),
-  wp(5216, 9580, 0),
-  wp(5216, 9584, 0),
-  wp(5216, 9591, 0),
-}
-
----@class IceMaze: DetailedStep
----@field private _i integer
-local IceMaze = setmetatable({}, { __index = DetailedStep })
-IceMaze.__index = IceMaze
-
----@return CoordGrid|integer|nil
-function IceMaze:target()
-  self._i = self._i or 1
-  local want = MAZE_PATH[self._i]
-  if want == nil or not Player.IsAvailable() then return want end
-
-  local me = Player.GetEntity().coordGrid
-  local there = Coords.resolve(want)
-  if me ~= nil and there ~= nil and me.x == there.x and me.z == there.z and me.level == there.level then
-    self._i = self._i + 1
-    want = MAZE_PATH[self._i]
-  end
-  return want
-end
-
-function IceMaze:getActiveStep()
-  local want = self:target()
-  self.tileMarkers = want ~= nil and { want } or {}
-  return self
-end
-
-function IceMaze:getActiveText()
-  local want = self:target()
-  if want == nil then return "Push Violet onto the last platform." end
-  return "Click the marked tile, pushing Violet ahead of you. (" .. self._i .. "/" .. #MAZE_PATH .. ")"
-end
-
----@param base string?
----@param varName string
----@param target integer
----@return string?
-local function withCount(base, varName, target)
-  local v = var.VarPlayer[varName]
-  if base == nil or v == nil or type(v.value) ~= "number" then return base end
-  return base .. " (" .. v.value .. "/" .. target .. ")"
-end
-
----@class CountedStep: NpcStep
-local CountedStep = setmetatable({}, { __index = NpcStep })
-CountedStep.__index = CountedStep
-
----@param varName string
----@param target integer
----@return self
-function CountedStep:counting(varName, target)
-  self.countVar = varName
-  self.countTarget = target
-  return self
-end
-
-function CountedStep:getActiveText() return withCount(NpcStep.getActiveText(self), self.countVar, self.countTarget) end
-
----@class CountedLoc: LocStep
----@field private _finalText string?
-local CountedLoc = setmetatable({}, { __index = LocStep })
-CountedLoc.__index = CountedLoc
-
----@param varName string
----@param target integer
----@return self
-function CountedLoc:counting(varName, target)
-  self.countVar = varName
-  self.countTarget = target
-  return self
-end
-
----@param text string
----@return self
-function CountedLoc:finishing(text)
-  self._finalText = text
-  return self
-end
-
-function CountedLoc:getActiveText()
-  local base = LocStep.getActiveText(self)
-  local v = var.VarPlayer[self.countVar]
-  local onTheLast = v ~= nil and type(v.value) == "number" and v.value == self.countTarget - 1
-  if onTheLast and self._finalText ~= nil then base = self._finalText end
-  return withCount(base, self.countVar, self.countTarget)
-end
-
----@class GatherStep: LocStep
----@field private _gathering ItemRequirement?
-local GatherStep = setmetatable({}, { __index = LocStep })
-GatherStep.__index = GatherStep
-
----@param req ItemRequirement
----@return self
-function GatherStep:gathering(req)
-  self._gathering = req
-  return self
-end
-
-function GatherStep:getActiveText()
-  local base = LocStep.getActiveText(self)
-  if base == nil or self._gathering == nil then return base end
-  local n = self._gathering:totalCount()
-  if type(n) ~= "number" then return base end
-  return base .. " (" .. n .. "/" .. self._gathering.qty .. ")"
-end
-
----@class BuildSnowman: LocStep
-local BuildSnowman = setmetatable({}, { __index = LocStep })
-BuildSnowman.__index = BuildSnowman
-
----@return string? stage, integer? which
-function BuildSnowman:nextStage()
-  for i, name in ipairs(SNOWMAN_STATE_VARS) do
-    local v = var.VarPlayer[name]
-    if v ~= nil and type(v.value) == "number" then
-      local text = SNOWMAN_STAGE_TEXT[v.value]
-      if text ~= nil then return text, i end
-    end
-  end
-  return nil, nil
-end
-
-function BuildSnowman:getActiveText()
-  local stage, which = self:nextStage()
-  if stage ~= nil then return "Snowman " .. which .. ": " .. stage end
-
-  local here = {}
-  for _, e in ipairs(LocStep.resolve(self)) do
-    here[e.configID] = true
-  end
-  for _, s in ipairs(SNOWMAN_STAGES) do
-    if here[s[1]] then return s[2] end
-  end
-  return LocStep.getActiveText(self)
-end
-
-local CHATHEAD = { interfaceId = 1184, staticId = 8 }
-
-local FACE_RANGES = {
-  { "sad", 9757, 9768 },
-  { "angry", 9781, 9792 },
-  { "angry", 35413, 35413 },
-  { "laughing", 9840, 9842 },
-  { "laughing", 35414, 35415 },
-  { "happy", 9843, 9854 },
-}
-
----@return integer? # the chathead's animation, nil when there is no chathead on screen
-local function chatheadAnim()
-  local c = ui.Interfaces:GetComponent(CHATHEAD.interfaceId, CHATHEAD.staticId)
-  if c == nil then return nil end
-  return type(c.animID) == "number" and c.animID or -1
-end
-
----@param anim integer
----@return string?
-local function faceFor(anim)
-  for _, r in ipairs(FACE_RANGES) do
-    if anim >= r[2] and anim <= r[3] then return r[1] end
-  end
-  return nil
-end
-
----@class MatchFace: LocStep
----@field private _face string?
-local MatchFace = setmetatable({}, { __index = LocStep })
-MatchFace.__index = MatchFace
-
-function MatchFace:getActiveStep()
-  local anim = chatheadAnim()
-  if anim ~= nil then self._face = faceFor(anim) or self._face end
-  self:setDialogSteps(self._face ~= nil and { self._face } or {})
-  return self
-end
-
-function MatchFace:getActiveText()
-  if self._face == nil then return LocStep.getActiveText(self) end
-  return "Take icy snow and give the head a " .. self._face .. " face. Five heads come out of one go."
-end
 
 local THROWING_PLAN = "I'll throw the heads"
 
@@ -464,7 +97,7 @@ function VioletIsBlue:setupRequirements()
 
   self.talkedToTheYetis = DialogRequirement:new({ YETIS_DONE }, true, true)
 
-  self.holdingAProp = ItemRequirement:new("One of Violet's things", PROP_ITEMS)
+  self.holdingAProp = ItemRequirement:new("One of Violet's things", props.ITEMS)
   self.huntDone = VarRequirement:new("XMAS18_QUEST_PROP_HUNT_STAGE", 5, ">=")
   self.itemOutstanding = VarRequirement:new("XMAS18_QUEST_PROP_HUNT_ITEM", 1, ">=")
   self.sheHasAsked = Logic.AND(self.itemOutstanding, Logic.NOT(self.huntDone))
@@ -475,7 +108,7 @@ function VioletIsBlue:setupRequirements()
   self.haveSpile = ItemRequirement:new("Spile", id.Obj.XMAS18_QUEST_SPILE):setHighlightInInventory(true)
   self.haveSyrup = ItemRequirement:new("Bucket of syrup", id.Obj.XMAS18_QUEST_MAPLE_SYRUP):setHighlightInInventory(true)
   self.spileIsFitted = LocRequirement:new("The spile is in the tree", { id.Loc.XMAS18_QUEST_MAPLETREE })
-  self.firefliesAreOut = NpcNamed:new("Fireflies are about", "Firefly")
+  self.firefliesAreOut = NpcRequirement:new("Fireflies are about", { id.NPC.XMAS18_QUEST_FIREFLY })
   self.haveFullJar = ItemRequirement:new("Jar of fireflies", id.Obj.XMAS18_QUEST_FIREFLY_JAR_FULL):setHighlightInInventory(true)
   self.haveAJar = ItemRequirement:new("A jar", JARS):setHighlightInInventory(true)
   self.haveFirefly = ItemRequirement:new("Firefly", id.Obj.XMAS18_QUEST_FIREFLY):setHighlightInInventory(true)
@@ -575,7 +208,7 @@ function VioletIsBlue:setupSteps()
   self.findViolettesItems = FindProp:new(
     self,
     "Violet will ask for five items. Search the toybox and the wardrobe, and look under the bed.",
-    PROP_HUNT,
+    props.LOCS,
     wp(5150, 9638, 0)
   )
   self.leaveTheHouse = LocStep:new(self, "Leave the building. (Chat 1)", id.Loc.XMAS18_QUEST_YETI_HOME_DOOR_EXIT, wp(5153, 9632, 0))

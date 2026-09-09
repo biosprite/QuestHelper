@@ -13,7 +13,7 @@ local Reward = require("src/rewards")
 local Section = require("src/section")
 local UI = require("src/ui/main")
 local ZoneRequirement = require("src/requirements/zone")
-local natureitems = require("quests/fairy-tale-i/natureitems")
+local natureitems = require("quests-new/afairytaleigrowingpains/natureitems")
 
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -85,6 +85,9 @@ local function questStage(name)
 end
 
 ---@class AFairyTaleIGrowingPains: QuestHelper
+---@field natureItemReqs ItemRequirement[] what the spirit is asking for, rebuilt as he asks
+---@field _grottoText string? the last text set on the grotto step, so it is only set when it changes
+---@field _fetchText string? the same for the fetch step
 local AFairyTaleIGrowingPains = QuestHelper:new("A Fairy Tale I: Growing Pains", "FAIRY_TALE_I")
 
 function AFairyTaleIGrowingPains:setupRequirements()

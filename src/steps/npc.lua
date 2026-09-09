@@ -19,7 +19,7 @@ NpcStep.__index = NpcStep
 ---@param helper Helper
 ---@param text string
 ---@param npcIds integer|integer[]|nil
----@param coord CoordGrid?
+---@param coord StepCoord?
 ---@param ... Requirement[]?
 ---@return T
 function NpcStep:new(helper, text, npcIds, coord, ...)

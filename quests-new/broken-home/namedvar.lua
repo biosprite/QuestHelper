@@ -5,6 +5,9 @@ local subCounter = 0
 ---@class NamedVar: Requirement
 ---@field varName string
 ---@field atLeast integer
+---@field value any the var's last transmitted value, 0 until one arrives
+---@field private _ref string the subscription this one owns
+---@field _onChange fun(was: any, now: any)?
 local NamedVar = setmetatable({}, { __index = Requirement })
 NamedVar.__index = NamedVar
 

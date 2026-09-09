@@ -1,6 +1,5 @@
 local ConditionalStep = require("src/steps/conditional")
 local DetailedStep = require("src/steps/detailed")
-local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MysteriousPuzzleStep = require("quests-new/dealing-with-scabaras/mysterious-puzzle-step")
@@ -144,7 +143,7 @@ function DWSPowerNeededReq:check() return self._needed end
 local DWSPuzzleStep = setmetatable({}, ConditionalStep)
 DWSPuzzleStep.__index = DWSPuzzleStep
 
----@param helper Helper
+---@param helper DealingWithScabaras
 ---@param notDungeonReq Requirement
 ---@param logsReq ItemRequirement
 ---@return DWSPuzzleStep

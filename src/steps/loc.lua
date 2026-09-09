@@ -19,7 +19,7 @@ LocStep.__index = LocStep
 ---@param self T
 ---@param helper Helper
 ---@param locIds integer | integer[]
----@param coord CoordGrid?
+---@param coord StepCoord?
 ---@param text string?
 ---@return T
 function LocStep:new(helper, text, locIds, coord, ...)
@@ -85,7 +85,7 @@ function LocStep:_onCoords(ec)
 end
 
 ---TODO: ultimately we always want to filter by distance but atm this doesn't work with regions
----@private
+---@protected
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
   local filter = {

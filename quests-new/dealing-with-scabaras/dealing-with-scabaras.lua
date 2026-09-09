@@ -21,7 +21,14 @@ local MathsStep = require("quests-new/dealing-with-scabaras/maths-step")
 
 local C = CoordGrid.new
 
+---The four challenge rooms are the quest's own, not the step's: the dev tooling lists and edits
+---them from here, and the dungeon step reads them back.
 ---@class DealingWithScabaras: QuestHelper
+---@field agilZone Zone
+---@field agilLeverZone Zone
+---@field strengthZone Zone
+---@field thievingZone Zone
+---@field combatZone Zone
 local DealingWithScabaras = QuestHelper:new("Dealing with Scabaras", "DEALING_WITH_SCABARAS")
 
 function DealingWithScabaras:setupRequirements()

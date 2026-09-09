@@ -13,8 +13,8 @@ local SEED_EVENT = "dws-mysterious-step"
 ---@class DWSMysteriousStep: ConditionalStep
 ---@field private _solvedFor integer?
 ---@field private _solution table<integer, integer[]>
----@field private _var VarPlayer
----@field private _conditional ConditionalStep
+---@field private _var VarEntry
+---@field private _conditional DWSMysteriousStep
 ---@field private _fixedBranches integer Branches kept when the solution is rebuilt
 local DWSMysteriousStep = setmetatable({}, ConditionalStep)
 DWSMysteriousStep.__index = DWSMysteriousStep

@@ -11,8 +11,8 @@ local function isZone(v) return type(v) == "table" and type(v.contains) == "func
 
 ---@generic T
 ---@param self T
----@param a string | integer[]
----@param b string | integer[]
+---@param a string | integer[] the display name, or the ids
+---@param b string | integer[] | Zone | nil the ids when a was the name, otherwise the zone to look in
 ---@param c any
 ---@return T
 function NpcRequirement:new(a, b, c)

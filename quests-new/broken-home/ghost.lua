@@ -6,6 +6,8 @@ local NONE = -1
 local subCounter = 0
 
 ---@class GhostBehindDoor: Requirement
+---@field value any the var's last transmitted value
+---@field private _ref string
 local GhostBehindDoor = setmetatable({}, { __index = Requirement })
 GhostBehindDoor.__index = GhostBehindDoor
 
