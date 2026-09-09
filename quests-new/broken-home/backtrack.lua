@@ -3,13 +3,18 @@ local DetailedStep = require("src/steps/detailed")
 
 local ROOF_MARGIN = 4
 
+---@alias BacktrackRoute { req: Requirement, when: Requirement?, step: DetailedStep?, coord: CoordGrid?, text: string? }
+
 ---@class BacktrackStep: DetailedStep
+---@field private _routes BacktrackRoute[]
+---@field private _fallback string
+---@field private _roofKey string? the roof this step last had lifted, so it can be put back
 local BacktrackStep = setmetatable({}, { __index = DetailedStep })
 BacktrackStep.__index = BacktrackStep
 
 ---@param helper Helper
 ---@param fallback string # said when you are somewhere unmapped
----@param routes { req: Requirement, when: Requirement?, step: Step?, coord: CoordGrid?, text: string? }[]
+---@param routes BacktrackRoute[]
 ---@return BacktrackStep
 function BacktrackStep:new(helper, fallback, routes)
   local s = DetailedStep.new(self, helper, fallback)
@@ -19,7 +24,7 @@ function BacktrackStep:new(helper, fallback, routes)
   return s
 end
 
----@return { req: Requirement, when: Requirement?, step: Step?, coord: CoordGrid?, text: string? }?
+---@return BacktrackRoute?
 function BacktrackStep:current()
   for _, r in ipairs(self._routes) do
     local ok = false
@@ -33,7 +38,7 @@ function BacktrackStep:current()
 end
 
 ---Coord from the room's own step, text from here -- borrowing its line reads as a chapter jump.
----@return CoordGrid?, string?
+---@return StepCoord?, string?
 function BacktrackStep:_at()
   local r = self:current()
   if r == nil then return nil, nil end
@@ -52,13 +57,13 @@ function BacktrackStep:getText() return { self:getActiveText() } end
 
 ---@protected
 function BacktrackStep:_dropRoof()
-  if self._roofKey == nil then return end
   local key = self._roofKey
+  if key == nil then return end
   self._roofKey = nil
   pcall(function() World.RemoveRoof.Remove(key) end)
 end
 
----@param coord CoordGrid?
+---@param coord StepCoord?
 ---@protected
 function BacktrackStep:_takeRoof(coord)
   if coord == nil then return end
@@ -73,7 +78,7 @@ function BacktrackStep:_takeRoof(coord)
   pcall(function() World.RemoveRoof.Add(self._roofKey, min, max) end)
 end
 
----@param coord CoordGrid?
+---@param coord StepCoord?
 ---@protected
 function BacktrackStep:_setCoord(coord)
   self.coord = coord

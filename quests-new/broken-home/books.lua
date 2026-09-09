@@ -37,15 +37,15 @@ end
 local subCounter = 0
 
 -- A LocStep, so the pile is outlined in the room as well as drawn on inside the interface. The
--- interface work below is the sorting; this is what tells you what to click to start it.
----@class BrokenHomeBooks: LocStep
-local BrokenHomeBooks = setmetatable({}, { __index = LocStep })
-BrokenHomeBooks.__index = BrokenHomeBooks
+-- interface work below is the sorting;
+---@class BookPileStep: LocStep
+local BookPileStep = setmetatable({}, { __index = LocStep })
+BookPileStep.__index = BookPileStep
 
 ---@param helper Helper
 ---@param locIds integer[]
 ---@param coord CoordGrid
-function BrokenHomeBooks:new(helper, locIds, coord)
+function BookPileStep:new(helper, locIds, coord)
   local s = LocStep.new(self, helper, "Sort the pile of books.", locIds, coord)
   s._live = false
   s._rects = {}
@@ -56,7 +56,7 @@ function BrokenHomeBooks:new(helper, locIds, coord)
   return s
 end
 
-function BrokenHomeBooks:_refresh()
+function BookPileStep:_refresh()
   local target, hasTarget = readSet("")
   local working = readSet("_TEMP")
 
@@ -94,10 +94,10 @@ function BrokenHomeBooks:_refresh()
   end
 end
 
-function BrokenHomeBooks:getText() return self._lines or { self.text } end
+function BookPileStep:getText() return self._lines or { self.text } end
 
 -- idempotent, called from startUp so the step is right as soon as it shows
-function BrokenHomeBooks:_ensureLive()
+function BookPileStep:_ensureLive()
   if self._live then return end
   self._live = true
   self:_refresh()
@@ -113,7 +113,7 @@ function BrokenHomeBooks:_ensureLive()
   end)
 end
 
-function BrokenHomeBooks:_clearRects()
+function BookPileStep:_clearRects()
   for _, r in pairs(self._rects) do
     pcall(function() r:Destroy() end)
   end
@@ -122,7 +122,7 @@ end
 
 -- Outline the next book. From render(), not startUp: the interface only exists while the puzzle
 -- is open and its content layer is a new object each time.
-function BrokenHomeBooks:render(overlay)
+function BookPileStep:render(overlay)
   LocStep.render(self, overlay)
   self:_ensureLive()
   local iface = safe(function() return ui.Interfaces:GetInterface(IFACE) end)
@@ -160,12 +160,12 @@ function BrokenHomeBooks:render(overlay)
   end
 end
 
-function BrokenHomeBooks:startUp()
+function BookPileStep:startUp()
   LocStep.startUp(self)
   self:_ensureLive()
 end
 
-function BrokenHomeBooks:shutDown()
+function BookPileStep:shutDown()
   LocStep.shutDown(self)
   self:_clearRects()
   self._host = nil
@@ -176,6 +176,6 @@ function BrokenHomeBooks:shutDown()
   self._live = false
 end
 
-return setmetatable({ build = BrokenHomeBooks.new }, {
-  __call = function(_, helper, locIds, coord) return BrokenHomeBooks:new(helper, locIds, coord) end,
+return setmetatable({ build = BookPileStep.new }, {
+  __call = function(_, helper, locIds, coord) return BookPileStep:new(helper, locIds, coord) end,
 })

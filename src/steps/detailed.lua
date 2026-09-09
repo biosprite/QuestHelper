@@ -34,7 +34,7 @@ DetailedStep.__index = DetailedStep
 ---@param self T
 ---@param helper Helper
 ---@param text string
----@param coord CoordGrid?
+---@param coord StepCoord?
 ---@param ... Requirement[]?
 ---@return T
 function DetailedStep:new(helper, text, coord, ...)

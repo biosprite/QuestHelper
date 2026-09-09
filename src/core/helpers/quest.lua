@@ -10,7 +10,7 @@ local UI = require("src/ui/main")
 ---@field masterQuestVar MasterQuestVarPlayer?
 ---
 ---@field private _currentVarValue integer? The master var value, changed upon Event.VarTransmit
----@field private _varQuestEndState integer
+---@field protected _varQuestEndState integer
 ---@field private _initialized boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys

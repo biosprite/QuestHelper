@@ -125,6 +125,10 @@ end
 
 function Coords.isRegionPoint(c) return type(c) == "table" and c.__regionPoint == true end
 
+---What a quest may hand a step as a place. Either is fine: a region-relative one is resolved
+---against whatever world is loaded when the step draws, a overworld tile is used where it stands.
+---@alias StepCoord CoordGrid | RegionRelativePoint
+
 -- Candidate lists are cached per RegionMap epoch; which candidate wins is re-picked on every
 -- call, since that depends on where the player is standing.
 local cache, cacheEpoch = {}, -1

@@ -1341,7 +1341,7 @@ return {
   {
     name = "Rag and Bone Man",
     implementation = "class",
-    path = "quests-new/rag-and-bone-man",
+    path = "quests-new/rag-and-bone-man/rag-and-bone-man",
     configName = "RAG_AND_BONE_MAN",
   },
   {
@@ -1491,13 +1491,13 @@ return {
   {
     name = "Rune Memories",
     implementation = "class",
-    path = "quests-new/rune-memories",
+    path = "quests-new/rune-memories/rune-memories",
     configName = "ARIANE2",
   },
   {
     name = "Rune Mysteries",
     implementation = "class",
-    path = "quests-new/rune-mysteries",
+    path = "quests-new/rune-mysteries/rune-mysteries",
     configName = "ARIANE1",
   },
   {
@@ -1594,8 +1594,8 @@ return {
   },
   {
     name = "Song from the Depths",
-    implementation = "table",
-    path = "quests/songfromthedepths",
+    implementation = "class",
+    path = "quests-new/song-from-the-depths",
     configName = "QBD1",
   },
   {
@@ -1762,7 +1762,7 @@ return {
   {
     name = "The Death of Chivalry",
     implementation = "class",
-    path = "quests-new/the-death-of-chivalry",
+    path = "quests-new/the-death-of-chivalry/the-death-of-chivalry",
     configName = "OWEN1",
   },
   {
@@ -1858,7 +1858,7 @@ return {
   {
     name = "The Knight's Sword",
     implementation = "table",
-    path = "quests-new/the-knights-sword",
+    path = "quests-new/the-knights-sword/the-knights-sword",
     configName = "KNIGHTS_SWORD",
   },
   {
@@ -2092,13 +2092,13 @@ return {
   {
     name = "Violet is Blue",
     implementation = "class",
-    path = "quests-new/violet-is-blue",
+    path = "quests-new/violet-is-blue/violet-is-blue",
     configName = "XMAS18",
   },
   {
     name = "Violet is Blue Too",
     implementation = "class",
-    path = "quests-new/violet-is-blue-too",
+    path = "quests-new/violet-is-blue-too/violet-is-blue-too",
     configName = "VIB2",
   },
   {

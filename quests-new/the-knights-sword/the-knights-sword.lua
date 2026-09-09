@@ -1,6 +1,7 @@
 local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
+local CupboardStep = require("quests-new/the-knights-sword/cupboard-step")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
@@ -10,6 +11,7 @@ local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local SkillRequirement = require("src/requirements/skill")
+local ThurgoStep = require("quests-new/the-knights-sword/thurgo-step")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -23,93 +25,6 @@ local ICE_GIANTS =
 
 local IRON_BARS = 2
 local VYVINS_DOOR = wp(2981, 3336, 2)
-local LOOKS_AWAY = { west = true, south = true }
-local lastSeen = {}
-
-local function vyvinWay(c)
-  if lastSeen.x ~= nil and (c.x ~= lastSeen.x or c.z ~= lastSeen.z) then
-    local dx, dz = c.x - lastSeen.x, c.z - lastSeen.z
-    if math.abs(dx) >= math.abs(dz) then
-      lastSeen.way = dx > 0 and "east" or "west"
-    else
-      lastSeen.way = dz > 0 and "north" or "south"
-    end
-  end
-  lastSeen.x, lastSeen.z = c.x, c.z
-  return lastSeen.way
-end
-
----@class ThurgoStep: NpcStep
----@field private _menu string
----@field private _cape Requirement
-local ThurgoStep = setmetatable({}, { __index = NpcStep })
-ThurgoStep.__index = ThurgoStep
-
----@param menu string # the options after "Something else.", which is 2 or, with the smithing cape ahead of it, 3
----@param cape Requirement
----@return self
-function ThurgoStep:chat(menu, cape)
-  self._menu = menu
-  self._cape = cape
-  return self
-end
-
-function ThurgoStep:getActiveText()
-  local base = NpcStep.getActiveText(self)
-  if base == nil or self._cape == nil then return base end
-  local first = self._cape:check() and 3 or 2
-  return base .. " (Chat " .. first .. self._menu .. ")"
-end
-
----@class CupboardStep: LocStep
----@field private _room Zone
----@field private _door CoordGrid
-local CupboardStep = setmetatable({}, { __index = LocStep })
-CupboardStep.__index = CupboardStep
-
----@param room Zone
----@param door CoordGrid
----@return self
-function CupboardStep:watchedBy(room, door)
-  self._room = room
-  self._door = door
-  return self
-end
-
----@return NPCEntity?
-function CupboardStep:vyvin()
-  local best, bestD
-  for _, npc in ipairs(NPCList.ByName("Sir Vyvin") or {}) do
-    local c = npc.coordGrid
-    if c.level == self._room.level then
-      local d = math.max(math.abs(c.x - self._door.x), math.abs(c.z - self._door.z))
-      if bestD == nil or d < bestD then
-        best, bestD = npc, d
-      end
-    end
-  end
-  return best
-end
-
----@return string
-function CupboardStep:vyvinReport()
-  local npc = self:vyvin()
-  if npc == nil then return "Sir Vyvin is nowhere near. Search it now." end
-  local c = npc.coordGrid
-  if not self._room:contains(c) then return "Sir Vyvin is out of his room. Search it now." end
-  if c.x == self._door.x and c.z == self._door.z then return "Sir Vyvin is behind the door. Search it now." end
-  local way = vyvinWay(c)
-  if way == nil then return "Wait, Sir Vyvin has not moved yet. Search once he walks west or south, or leaves the room." end
-  if LOOKS_AWAY[way] then return "Sir Vyvin is walking " .. way .. ". Search it now." end
-  return "Wait, Sir Vyvin is walking " .. way .. ". Search once he walks west or south, or leaves the room."
-end
-
-function CupboardStep:getActiveText()
-  local base = LocStep.getActiveText(self)
-  if base == nil then return nil end
-  return base .. " " .. self:vyvinReport()
-end
-
 ---@class TheKnightsSword: QuestHelper
 local TheKnightsSword = QuestHelper:new("The Knight's Sword", "KNIGHTS_SWORD")
 

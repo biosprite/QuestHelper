@@ -7,6 +7,7 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local Placement = require("quests-new/rune-memories/placement")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
@@ -220,9 +221,6 @@ local function join(...)
   return out
 end
 
----@class Placement: LocStep
----@field placed VarRequirement the spot's multi reading this rune
-
 ---@class RuneMemories: QuestHelper
 local RuneMemories = QuestHelper:new("Rune Memories", "ARIANE2")
 
@@ -281,15 +279,12 @@ function RuneMemories:runeOn(spot, rune)
   return placed
 end
 
----A step that puts a glowing rune on a spot, carrying the requirement that says it is there.
 ---@param text string
 ---@param spot string
 ---@param rune string
 ---@return Placement
 function RuneMemories:placement(text, spot, rune)
-  local step = LocStep:new(self, text, SPOTS[spot].ids, SPOTS[spot].at, self.glowing[rune]) --[[@as Placement]]
-  step.placed = self:runeOn(spot, rune)
-  return step
+  return Placement:new(self, text, SPOTS[spot].ids, SPOTS[spot].at, self:runeOn(spot, rune), self.glowing[rune])
 end
 
 ---@param default Step

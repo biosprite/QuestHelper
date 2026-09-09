@@ -1,19 +1,10 @@
 local ConditionalStep = require("src/steps/conditional")
-local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
-local DialogRequirement = require("src/requirements/dialog")
 local ItemRequirement = require("src/requirements/item")
-local Logic = require("src/requirements/logic")
-local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Req = require("src/requirements/requirement")
 local Reward = require("src/rewards")
-local Section = require("src/section")
-local SkillRequirement = require("src/requirements/skill")
-local Step = require("src/steps/step")
-local VarRequirement = require("src/requirements/var")
-local ZoneRequirement = require("src/requirements/zone")
 
 local C = CoordGrid.new
 
@@ -44,7 +35,7 @@ function DemonSlayer:setupSteps()
 
   do
     local goInCellar = DetailedStep:new(self, "Climb down the trapdoor in the room.", C(0, 50, 54, 50, 20))
-    local step2 = ConditionalStep:new(self, goInCellar)
+    local _step2 = ConditionalStep:new(self, goInCellar)
   end
 end
 

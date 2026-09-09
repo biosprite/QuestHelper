@@ -1,17 +1,21 @@
+local ChantStep = require("quests-new/the-death-of-chivalry/chant-step")
+local ChoiceStep = require("quests-new/the-death-of-chivalry/choice-step")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
-local IfaceWalk = require("src/render/ifacewalk")
+local GrimoireStep = require("quests-new/the-death-of-chivalry/grimoire-step")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
+local NearestCoffinStep = require("quests-new/the-death-of-chivalry/nearest-coffin-step")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
+local TilePuzzleStep = require("quests-new/the-death-of-chivalry/tile-puzzle-step")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
@@ -77,14 +81,6 @@ local CIRCLES = {
   id.Loc.OWEN1_BKF_2013_RITUAL_CIRCLE_WHITE_3,
   id.Loc.OWEN1_BKF_2013_RITUAL_CIRCLE_WHITE_4,
 }
-local CANDLE_STANDS = {
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_MELTED,
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_UNLIT,
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_LIT,
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_MELTED_OFFSET,
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_UNLIT_OFFSET,
-  id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_LIT_OFFSET,
-}
 local PORTALS =
   { id.Loc.OWEN1_BKF_2013_RITUAL_PORTAL_MULTI, id.Loc.OWEN1_BKF_2013_RITUAL_PORTAL_SPAWN, id.Loc.OWEN1_BKF_2013_RITUAL_PORTAL_ACTIVE }
 local CRYPT_PORTCULLISES = { id.Loc.OWEN1_TOMB_WARDROOM_ENTER_CLOSED, id.Loc.OWEN1_TOMB_WARDROOM_ENTER }
@@ -94,118 +90,13 @@ local COFFINS = {
   id.Loc.OWEN1_TOMB_COFFIN_VAR4,
   id.Loc.OWEN1_TOMB_COFFIN_CABBAGE_CLOSED,
   id.Loc.OWEN1_TOMB_COFFIN_ARMOUR_CLOSED,
+  id.Loc.OWEN1_TOMB_COFFIN_COMBAT_LAMP_CLOSED,
   id.Loc.OWEN1_TOMB_COFFIN_PRAYER_LAMP_CLOSED,
-  id.Loc.OWEN1_TOMB_COFFIN_VAR1_INACTIVE,
-  id.Loc.OWEN1_TOMB_COFFIN_VAR3_INACTIVE,
-  id.Loc.OWEN1_TOMB_COFFIN_VAR4_INACTIVE,
-  id.Loc.OWEN1_TOMB_COFFIN_CABBAGE_INACTIVE,
-  id.Loc.OWEN1_TOMB_COFFIN_ARMOUR_INACTIVE,
-  id.Loc.OWEN1_TOMB_COFFIN_PRAYER_LAMP_INACTIVE,
 }
 local WANDS = { id.Loc.OWEN1_WAND, id.Loc.OWEN1_WAND_BARRIER, id.Loc.OWEN1_PEDESTAL }
 
----@alias TilePair { loc: integer, at: CoordGrid[] }
----@type TilePair[]
-local TILE_PAIRS = {
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_CENTAUR, at = { wp(94, 842, 0), wp(96, 838, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_LION, at = { wp(95, 842, 0), wp(98, 840, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_OWL, at = { wp(94, 839, 0), wp(96, 842, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_RABBIT, at = { wp(97, 842, 0), wp(98, 838, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_UNICORN, at = { wp(95, 838, 0), wp(98, 842, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_ICYENE, at = { wp(94, 838, 0), wp(94, 841, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_STAR, at = { wp(97, 838, 0), wp(98, 839, 0) } },
-  { loc = id.Loc.OWEN1_TOMB_PUZZLE_KNIGHT, at = { wp(94, 840, 0), wp(98, 841, 0) } },
-}
-local TILE_NAMES = { "centaur", "lion", "owl", "rabbit", "unicorn", "icyene", "star", "knight" }
-
-local TILE_LOCS = {}
-for _, pair in ipairs(TILE_PAIRS) do
-  TILE_LOCS[pair.loc] = true
-end
-
----@param helper Helper
----@return DetailedStep
-local function matchTheTiles(helper)
-  local s = DetailedStep:new(helper, "Match the eight pairs of tiles round the wand to lower the barrier.", WAND)
-  local render = s.render
-  s.pair = 1
-  function s:faceUp()
-    local up = {}
-    for _, e in ipairs(LocList.Filter({ func = function(e) return TILE_LOCS[e.configID] == true and not e.isHidden end })) do
-      up[e.coordGrid.x .. "," .. e.coordGrid.z] = true
-    end
-    return up
-  end
-  ---@return integer?, CoordGrid?
-  function s:nextPair()
-    local up, bothDown = self:faceUp(), nil
-    for n, pair in ipairs(TILE_PAIRS) do
-      local down = {}
-      for _, tile in ipairs(pair.at) do
-        local at = Coords.resolve(tile) or tile
-        if not up[at.x .. "," .. at.z] then down[#down + 1] = tile end
-      end
-      if #down == 1 then return n, down[1] end
-      if #down == 2 then bothDown = bothDown or n end
-    end
-    if bothDown then return bothDown, TILE_PAIRS[bothDown].at[1] end
-    return nil
-  end
-  function s:render(overlay)
-    local n, tile = self:nextPair()
-    self.pair = n
-    self.tileMarkers = n and TILE_PAIRS[n].at or {}
-    self.coord = tile or WAND
-    render(self, overlay)
-  end
-  function s:getActiveText()
-    if self.pair == nil then return "Every pair is matched. Go to the wand." end
-    return "Click the two " .. TILE_NAMES[self.pair] .. " tiles round the wand. Eight wrong guesses reset the puzzle."
-  end
-  return s
-end
-
-local function offerTheChoice(step)
-  local render = step.render
-  function step:offerTheChoice()
-    IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-      local text = comp.content
-      if type(text) ~= "string" then return end
-      local verb, an, option = text:match("^(%a+) (%a+) (%a+)")
-      if an == nil or an:lower() ~= "an" or option:lower() ~= "option" then return end
-      local your = an == "AN" and "YOUR" or an == "An" and "Your" or "your"
-      pcall(function() comp.content = verb .. " <col=990000>" .. your .. "</col>" .. text:sub(#verb + #an + 2) end)
-    end)
-  end
-  function step:render(overlay)
-    self:offerTheChoice()
-    render(self, overlay)
-  end
-  return step
-end
-
----@param step LocStep
----@return LocStep
-local function nearestCoffin(step)
-  local resolve = step.resolve
-  function step:resolve()
-    local coffins = resolve(self)
-    if coffins[1] == nil then return coffins end
-    local me = Player.GetEntity().coordGrid
-    local nearest, best
-    for _, coffin in ipairs(coffins) do
-      local c = coffin.coordGrid
-      local d = math.max(math.abs(c.x - me.x), math.abs(c.z - me.z))
-      if best == nil or d < best then
-        nearest, best = coffin, d
-      end
-    end
-    return { nearest }
-  end
-  return step
-end
-
 ---@class TheDeathOfChivalry: QuestHelper
+---@field incantation string[]
 local TheDeathOfChivalry = QuestHelper:new("The Death of Chivalry", "OWEN1")
 
 function TheDeathOfChivalry:setupZones()
@@ -271,68 +162,17 @@ function TheDeathOfChivalry:setupRequirements()
   self.northEastChanted = Logic.AND(VarRequirement:new("OWEN1_RITUAL_WORDS2", 2), Logic.NOT(self.wordsWereWrong))
 end
 
-local ORDINALS = { "first", "second", "third" }
-local INCANTATION = { "Arom Nahrea Imperium", "Feritas Silenti Sepulchrum", "Igasac Perdimit Ebulam" }
-
-local function readTheGrimoirePage(helper)
-  local seen, phrases = {}, {}
-  IfaceWalk.walk(id.Interface.OWEN1_SPELLBOOK2, function(comp)
-    local text = comp.content
-    if type(text) ~= "string" or not text:find("^%u%l+ %u%l+ %u%l+$") or seen[text] then return end
-    seen[text] = true
-    phrases[#phrases + 1] = text
-  end)
-  if #phrases == 3 then helper.incantation = phrases end
-end
-
-local function chant(helper, text, stand, n)
-  local s = LocStep:new(helper, text, CANDLE_STANDS, stand):addCoords(stand)
-  local render = s.render
-  s.asked = ""
-  local askedForAnother = {}
-  for i, ordinal in ipairs(ORDINALS) do
-    local another = Requirement:new(ordinal .. " word")
-    function another:check() return s.asked ~= "" and not s.asked:find(ordinal, 1, true) end
-    askedForAnother[i] = another
-  end
-  function s:speak(phrase)
-    if phrase == self.spoken then return end
-    self.dialogSteps, self._dialogExclusions, self.spoken = {}, nil, phrase
-    local i = 0
-    for word in phrase:gmatch("%a+") do
-      i = i + 1
-      self:addDialogStepWithExclusion(word .. ".", askedForAnother[i])
-    end
-  end
-  function s:readThePage()
-    readTheGrimoirePage(helper)
-    self:speak(helper.incantation[n])
-  end
-  function s:render(overlay)
-    self:readThePage()
-    self.asked = ""
-    IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-      local title = comp.content
-      if type(title) == "string" and title:find("word of power") then self.asked = title:lower() end
-    end)
-    render(self, overlay)
-  end
-  s:speak(INCANTATION[n])
-  return s
-end
-
 function TheDeathOfChivalry:setupSteps()
   self.talkToSirOwen = NpcStep:new(self, "Talk to Sir Owen in the garden north of the Edgeville Monastery.", OWENS, SIR_OWEN)
     :addDialogStep("The who with the what now?")
     :addDialogStep("I guess I have one of those faces.")
     :addDialogStep("Saradomin must have had a good reason...")
-  self.talkToSaradomin = offerTheChoice(
-    NpcStep:new(self, "Talk to Saradomin. Kneel or stay standing, whichever you like, it changes nothing.", SARADOMINS, SARADOMIN)
-      :addDialogStep("(Kneel before Saradomin.)")
-      :addDialogStep("(Remain standing.)")
-      :addDialogStep("How can I help?")
-      :addDialogStep("Accept Quest")
-  )
+  self.talkToSaradomin = ChoiceStep.npc
+    :new(self, "Talk to Saradomin. Kneel or stay standing, whichever you like, it changes nothing.", SARADOMINS, SARADOMIN)
+    :addDialogStep("(Kneel before Saradomin.)")
+    :addDialogStep("(Remain standing.)")
+    :addDialogStep("How can I help?")
+    :addDialogStep("Accept Quest")
   self.startTheQuest = ConditionalStep:new(self, self.talkToSirOwen)
   self.startTheQuest:addStep(self.saradominHasAppeared, self.talkToSaradomin)
 
@@ -403,13 +243,7 @@ function TheDeathOfChivalry:setupSteps()
     LocStep:new(self, "Search the box of candles for three red candles.", id.Loc.OWEN1_BKF_2013_RITUAL_CANDLEBOX, CANDLE_BOX)
   self.searchTheShelf = LocStep:new(self, "Search the shelf for chalk.", id.Loc.OWEN1_BKF_2013_RITUAL_CHALKBOX, CHALK_SHELF)
   self.takeTheGrimoire = LocStep:new(self, "Take the Grimoire from the lectern.", LECTERNS, LECTERN):addDialogStep("Pick up the grimoire.")
-  self.readTheGrimoire = DetailedStep:new(self, "Read the Grimoire.", nil, self.grimoire):addDialogStep("Read the grimoire.")
-  local renderTheGrimoire = self.readTheGrimoire.render
-  function self.readTheGrimoire:readThePage() readTheGrimoirePage(self.helper) end
-  function self.readTheGrimoire:render(overlay)
-    self:readThePage()
-    renderTheGrimoire(self, overlay)
-  end
+  self.readTheGrimoire = GrimoireStep:new(self, "Read the Grimoire.", self.grimoire):addDialogStep("Read the grimoire.")
   self.repairTheCircle = LocStep:new(self, "Use the chalk to repair the ritual circle on the floor.", CIRCLES, CIRCLE, self.chalk)
     :addDialogStep("Use the chalk to repair the magic circle.")
     :addDialogStep("Confirm")
@@ -426,10 +260,10 @@ function TheDeathOfChivalry:setupSteps()
     { id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_UNLIT, id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_UNLIT_OFFSET },
     NORTH_WEST_CANDLE
   )
-  self.incantation = INCANTATION
-  self.chantNorthWest = chant(self, "Chant over the north-west candle.", NORTH_WEST_CANDLE, 1)
-  self.chantNorthEast = chant(self, "Chant over the north-east candle.", NORTH_EAST_CANDLE, 2)
-  self.chantSouthEast = chant(self, "Chant over the south-east candle.", SOUTH_EAST_CANDLE, 3)
+  self.incantation = ChantStep.INCANTATION
+  self.chantNorthWest = ChantStep:new(self, "Chant over the north-west candle.", NORTH_WEST_CANDLE, 1)
+  self.chantNorthEast = ChantStep:new(self, "Chant over the north-east candle.", NORTH_EAST_CANDLE, 2)
+  self.chantSouthEast = ChantStep:new(self, "Chant over the south-east candle.", SOUTH_EAST_CANDLE, 3)
   self.gather = ConditionalStep:new(self, self.searchTheWardrobe)
   self.gather:addStep(self.grimoireRead, self.repairTheCircle)
   self.gather:addStep(self.grimoireTaken, self.readTheGrimoire)
@@ -488,17 +322,16 @@ function TheDeathOfChivalry:setupSteps()
   self.enterTheCrypt = LocStep:new(self, "Go through the doorway to the east into the crypt.", id.Loc.OWEN1_TOMB_CRYPT_ENTER, CRYPT_DOORWAY)
   self.lootTheCampsite = ConditionalStep:new(self, self.searchTheCrate)
   self.lootTheCampsite:addStep(self.crateLooted, self.enterTheCrypt)
-  self.inspectTheBones = offerTheChoice(
-    LocStep:new(
+  self.inspectTheBones = ChoiceStep.loc
+    :new(
       self,
       "Inspect a heap of bones in the crypt. What you make of them is your own view.",
       { id.Loc.OWEN1_TOMB_BONE_PILE_ACTIVE, id.Loc.OWEN1_TOMB_BONE_PILE },
       BONE_PILE
     )
-      :addDialogStep("Saradomin clearly cares nothing for his followers.")
-      :addDialogStep("The war was necessary for Saradomin to achieve peace.")
-      :addDialogStep("This is why the gods must be stopped.")
-  )
+    :addDialogStep("Saradomin clearly cares nothing for his followers.")
+    :addDialogStep("The war was necessary for Saradomin to achieve peace.")
+    :addDialogStep("This is why the gods must be stopped.")
   self.openTheCryptPortcullis =
     LocStep:new(self, "Open the portcullis at the south end of the crypt.", CRYPT_PORTCULLISES, CRYPT_PORTCULLIS)
   self.exploreTheCrypt = ConditionalStep:new(self, self.inspectTheBones)
@@ -519,7 +352,7 @@ function TheDeathOfChivalry:setupSteps()
     :addDialogStep("I fight to protect the innocent.")
     :addDialogStep("I'm ready.")
   self.approachTheWand = LocStep:new(self, "Go south to the wand and try to take it.", WANDS, WAND)
-  self.matchTheTiles = matchTheTiles(self)
+  self.matchTheTiles = TilePuzzleStep:new(self, WAND)
   self.takeTheWand = LocStep:new(self, "Try to take the wand, then offer your own blood to the ward.", WANDS, WAND)
     :addDialogStep("I shall sacrifice my own blood.")
     :addDialogStep("Yes.")
@@ -551,13 +384,11 @@ function TheDeathOfChivalry:setupSteps()
     DAWNS_ARENA
   )
   self.skeletonsUp = NpcRequirement:new(SKELETONS, nil, "Skeletons up")
-  self.hideBehindACoffin = nearestCoffin(
-    LocStep:new(
-      self,
-      "Skeletons are up. Get behind the nearest coffin, where Dawn cannot reach you, and kill them from there.",
-      COFFINS,
-      DAWNS_ARENA
-    )
+  self.hideBehindACoffin = NearestCoffinStep:new(
+    self,
+    "Skeletons are up. Get behind the nearest coffin, where Dawn cannot reach you, and kill them from there.",
+    COFFINS,
+    DAWNS_ARENA
   )
   self.fightDawn = ConditionalStep:new(self, self.attackDawn):addStep(self.skeletonsUp, self.hideBehindACoffin)
   self.approachDawn = NpcStep:new(
@@ -569,20 +400,19 @@ function TheDeathOfChivalry:setupSteps()
   self.enterTheArena = ConditionalStep:new(self, self.openTheArenaPortcullis):addStep(self.inTheCrypt, self.approachDawn)
   self.searchDawn = NpcStep:new(self, "Search Dawn's body for the wand, her key and the Skull of Remembrance.", DAWNS_BODY, DAWNS_ARENA)
   self.goBackSouth = LocStep:new(self, "Go back south through the portcullis to Saradomin.", CRYPT_PORTCULLISES, CRYPT_PORTCULLIS)
-  self.talkToSaradominInTheTomb = offerTheChoice(
-    NpcStep:new(self, "Talk to Saradomin.", SARADOMINS, FERN)
-      :addDialogStep("I've made my decision.")
-      :addDialogStep("I will give you the wand.")
-      :addDialogStep("Were we too late?")
-      :addDialogStep("If I had raised him, this would not have happened.")
-      :addDialogStep("I should be immune to god magic!")
-      :addDialogStep("What has happened to Sir Owen?")
-      :addDialogStep("I stand by you, Saradomin.")
-      :addDialogStep("You're a monster, Saradomin.")
-      :addDialogStep("How can a god be invirtuous?")
-      :addDialogStep("Guthix wanted me to protect the world from gods like you.")
-      :addDialogStep("Why would you help us?")
-  )
+  self.talkToSaradominInTheTomb = ChoiceStep.npc
+    :new(self, "Talk to Saradomin.", SARADOMINS, FERN)
+    :addDialogStep("I've made my decision.")
+    :addDialogStep("I will give you the wand.")
+    :addDialogStep("Were we too late?")
+    :addDialogStep("If I had raised him, this would not have happened.")
+    :addDialogStep("I should be immune to god magic!")
+    :addDialogStep("What has happened to Sir Owen?")
+    :addDialogStep("I stand by you, Saradomin.")
+    :addDialogStep("You're a monster, Saradomin.")
+    :addDialogStep("How can a god be invirtuous?")
+    :addDialogStep("Guthix wanted me to protect the world from gods like you.")
+    :addDialogStep("Why would you help us?")
   self.returnToSaradomin = ConditionalStep:new(self, self.talkToSaradominInTheTomb):addStep(self.inTheCrypt, self.goBackSouth)
   self.questComplete = DetailedStep:new(self, "Quest complete! Stay in the tomb for the coffins that want 40, 60 and 80 Strength.")
 end

@@ -1,3 +1,4 @@
+local BoilStep = require("quests-new/rag-and-bone-man/boil-step")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -70,16 +71,10 @@ local LIGHT_SOURCES = {
   id.Obj.TRH46_FLAMING_HEAD,
   id.Obj.INVENT_LIGHTBULB_HAT,
   id.Obj.SKILLCAPE_FIREMAKING,
-  id.Obj.SKILLCAPE_FIREMAKING_TRIMMED,
-  id.Obj.SKILLCAPE_FIREMAKING_HOODED,
   id.Obj.SKILLCAPE_FIREMAKING_TRIMMED_HOODED,
   id.Obj.SKILLCAPE_120_FIREMAKING,
   id.Obj.SKILLCAPE_INVERTED_120_FIREMAKING,
-  id.Obj.SKILLCAPE_INVERTED_FIREMAKING_HOODED,
-  id.Obj.SKILLCAPE_INVERTED_FIREMAKING_TRIMMED_HOODED,
   id.Obj.SKILLCAPE_MAX,
-  id.Obj.SKILLCAPE_COMPLETIONIST,
-  id.Obj.SKILLCAPE_COMPLETIONIST_INSANE,
 }
 
 ---@alias Bone { name: string, given: string, bone: integer, soaked: integer, polished: integer, npcs: integer[], at: CoordGrid, text: string }
@@ -166,36 +161,6 @@ local BONES = {
     text = "Kill a bear at the mine south-west of the Legends' Guild for its ribs. Fairy ring BLR lands beside it.",
   },
 }
-
-local BOIL_SECONDS = 12
-local TICKS_PER_SECOND = 50
-local BOIL_CLOCK = "ragandboneman:boil"
-
----@param step LocStep
----@return LocStep
-local function countTheBoil(step)
-  local startUp, shutDown = step.startUp, step.shutDown
-  function step:startUp()
-    self.lit, self.now = nil, nil
-    Event.Logic.Unsubscribe(BOIL_CLOCK)
-    Event.Logic.Subscribe(BOIL_CLOCK, function(e)
-      self.lit = self.lit or e.logicTick
-      self.now = e.logicTick
-    end)
-    startUp(self)
-  end
-  function step:shutDown()
-    Event.Logic.Unsubscribe(BOIL_CLOCK)
-    shutDown(self)
-  end
-  function step:getActiveText()
-    local left = BOIL_SECONDS
-    if self.lit ~= nil then left = BOIL_SECONDS - (self.now - self.lit) // TICKS_PER_SECOND end
-    if left <= 0 then return "The vinegar should have boiled away by now. Hopping worlds forces it." end
-    return string.format("Wait for the vinegar to boil away, about %d seconds. Hopping worlds skips the wait.", left)
-  end
-  return step
-end
 
 ---@param field "bone" | "soaked" | "polished"
 ---@return integer[]
@@ -300,8 +265,7 @@ function RagAndBoneMan:setupSteps()
   self.placeTheLogs = LocStep:new(self, "Put logs under the pot boiler beside the Odd Old Man.", POT_BOILERS, POT_BOILER, self.someLogs)
   self.addThePot = LocStep:new(self, "Put a bone in vinegar on the pot boiler.", POT_BOILERS, POT_BOILER, self.soakedBones)
   self.lightTheLogs = LocStep:new(self, "Light the logs under the pot boiler.", POT_BOILERS, POT_BOILER)
-  self.waitForTheBoil =
-    countTheBoil(LocStep:new(self, "Wait for the vinegar to boil away. Hopping worlds skips the wait.", POT_BOILERS, POT_BOILER))
+  self.waitForTheBoil = BoilStep:new(self, "Wait for the vinegar to boil away. Hopping worlds skips the wait.", POT_BOILERS, POT_BOILER)
   self.takeTheBone = LocStep:new(self, "Take the polished bone off the pot boiler.", POT_BOILERS, POT_BOILER)
   self.boilTheBones = ConditionalStep:new(self, self.takeTheBone)
     :addStep(self.boilerEmpty, self.placeTheLogs)

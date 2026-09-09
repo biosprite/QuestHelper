@@ -297,6 +297,7 @@ function NewFoundations:getCombatRequirements() return { self.zombies } end
 function NewFoundations:getGeneralRequirements() return {} end
 
 function NewFoundations:getSections()
+  ---@type Step[]
   local fortifying = { self.talkToBillAboutTheWalls }
   for _, step in ipairs(self.wallSteps) do
     fortifying[#fortifying + 1] = step
