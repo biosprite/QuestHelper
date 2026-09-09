@@ -237,7 +237,7 @@ function StolenHearts:setupSteps()
   end
 
   local passphrase = PassphraseStep:new(self)
-  self.step90 = continue(passphrase)
+  self.step90 = continue(passphrase, "Say the passphrase.")
   self.passphraseStep = passphrase
 
   self.step95 = continue(
@@ -245,7 +245,7 @@ function StolenHearts:setupSteps()
     "Continue the cutscene and choose either dialogue option."
   )
 
-  self.step100 = Step:new(self, "Finish the quest by talking to Osman.")
+  self.step100 = NpcStep:new(self, "Finish the quest by talking to Osman.", id.NPC.OZAN1_OSMAN_MULTI)
 end
 
 function StolenHearts:loadSteps()
