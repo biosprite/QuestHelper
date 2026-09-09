@@ -37,7 +37,7 @@ function ZoneRequirement:playerCoord()
   return coord
 end
 
-function ZoneRequirement:evalue()
+function ZoneRequirement:_check()
   local coord = self:playerCoord()
 
   if not coord then return false end

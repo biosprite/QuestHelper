@@ -12,6 +12,7 @@ local Shapes = require("src/render/shapes")
 ---@field private _maxRange integer?
 ---@field private _aabb AABB?
 ---@field private _heightOffset integer?
+---@field private _hideArrow boolean?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -40,6 +41,11 @@ end
 ---@param v boolean?
 function LocStep:allowMultipleHighlights(v)
   self._allowMultipleHighlights = not (v == false)
+  return self
+end
+
+function LocStep:hideArrow(v)
+  self._hideArrow = v ~= false
   return self
 end
 
@@ -97,15 +103,15 @@ function LocStep:resolve()
     end,
   }
 
-  if not RegionMap.isRegion() then
-    if self.coord and self._maxRange then
-      filter.range = self._maxRange
-      filter.coordGrid = self.coord
-    else
-      filter.range = self._maxDistance
-      filter.coordGrid = Player.GetEntity().coordGrid
-    end
+  -- if not RegionMap.isRegion() then
+  if self.coord and self._maxRange then
+    filter.range = self._maxRange
+    filter.coordGrid = Coords.resolve(self.coord)
+  else
+    filter.range = self._maxDistance
+    filter.coordGrid = Player.GetEntity().coordGrid
   end
+  -- end
 
   return LocList.Filter(filter)
 end
@@ -128,37 +134,40 @@ end
 function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
 
-  local lvl, minX, minY, minZ, maxX, maxY, maxZ
-  for _, l in ipairs(locs) do
-    if l.isValid and l.aabb then
-      lvl = lvl or l.coordGrid.level
-      local aX, aY, aZ = l.aabb.minX, l.aabb.minY, l.aabb.minZ
-      local bX, bY, bZ = aX + l.aabb.width, aY + l.aabb.height, aZ + l.aabb.length
-      minX = minX and math.min(minX, aX) or aX
-      minY = minY and math.min(minY, aY) or aY
-      minZ = minZ and math.min(minZ, aZ) or aZ
-      maxX = maxX and math.max(maxX, bX) or bX
-      maxY = maxY and math.max(maxY, bY) or bY
-      maxZ = maxZ and math.max(maxZ, bZ) or bZ
+  if not self._hideArrow then
+    local lvl, minX, minY, minZ, maxX, maxY, maxZ
+    for _, l in ipairs(locs) do
+      if l.isValid and l.aabb then
+        lvl = lvl or l.coordGrid.level
+        local aX, aY, aZ = l.aabb.minX, l.aabb.minY, l.aabb.minZ
+        local bX, bY, bZ = aX + l.aabb.width, aY + l.aabb.height, aZ + l.aabb.length
+        minX = minX and math.min(minX, aX) or aX
+        minY = minY and math.min(minY, aY) or aY
+        minZ = minZ and math.min(minZ, aZ) or aZ
+        maxX = maxX and math.max(maxX, bX) or bX
+        maxY = maxY and math.max(maxY, bY) or bY
+        maxZ = maxZ and math.max(maxZ, bZ) or bZ
+      end
+    end
+
+    if minX then
+      self._entityMarked = true
+      local groundY = World.GetGroundHeight(lvl, (minX + maxX) / 2, (minZ + maxZ) / 2, HeightOffsetType.GROUND_DECOR) or minY
+      overlay:markTarget(
+        CoordFine.new(lvl, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
+        -- match how the box is placed: minY - 2, the instance's 78 lift, then half of height + 4
+        { iconHeight = (minY - groundY) - 2 + 78 + (maxY - minY + 4) / 2 }
+      )
     end
   end
 
-  if minX then
-    self._entityMarked = true
-    local groundY = World.GetGroundHeight(lvl, (minX + maxX) / 2, (minZ + maxZ) / 2, HeightOffsetType.GROUND_DECOR) or minY
-    overlay:markTarget(
-      CoordFine.new(lvl, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
-      -- match how the box is placed: minY - 2, the instance's 78 lift, then half of height + 4
-      { iconHeight = (minY - groundY) - 2 + 78 + (maxY - minY + 4) / 2 }
-    )
-  end
-
-  for _, l in ipairs(locs) do
+  for i, l in ipairs(locs) do
     if not l.isValid then goto continue end
+    if i > 1 and not self._allowMultipleHighlights then return end
 
     if not self._entityMarked then
       self._entityMarked = true
-      overlay:markTarget(CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z))
+      if not self._hideArrow then overlay:markTarget(CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)) end
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid

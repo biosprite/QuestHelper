@@ -369,8 +369,9 @@ function Manager:start()
     local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
 
     local wanted -- needed for goto
+
     -- reqs can change even though we don't have an active leaf
-    self:checkRequirementsRefresh(leaf)
+    self:checkRequirementsRefresh()
     if not leaf then goto endDraw end
 
     if leaf ~= self._lastLeaf then
@@ -418,34 +419,22 @@ function Manager:start()
     end
     self._drewLastFrame = true
 
-    -- cutscenes rebuild the game UI under us; a dead component raises mid-frame
     drawFrame(e)
-    -- local ok, err = pcall(drawFrame, e)
-    -- if not ok then
-    --   log("[questhelper] draw failed, rebuilding overlay:", err)
-    --   self.overlay:destroy()
-    --   self.invhl:destroy()
-    -- end
   end)
 end
 
 ---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
----@param leaf Step?
-function Manager:checkRequirementsRefresh(leaf)
-  if not leaf then return false end
+function Manager:checkRequirementsRefresh()
+  local reqs = {}
+  local helperReqs = self.activeHelper:getAllRequirements()
+  table.move(helperReqs, 1, #helperReqs, 1, reqs)
 
-  local reqs = leaf:getAllRequirements()
+  if self.started and self.activeHelper.topStep then self.activeHelper.topStep:collectActiveReqs(reqs) end
+
   local dirty = false
   for _, req in ipairs(reqs) do
     if req:isDirty() then dirty = true end
   end
-
-  -- we want to iterate all reqs and not short circuit cause this is also a trigger
-  -- for them to update their status
-  for _, req in ipairs(reqs) do
-    if req:isDirty() then dirty = true end
-  end
-
   if dirty then UI:onRequirementsChanged() end
 end
 

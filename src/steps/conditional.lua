@@ -29,7 +29,7 @@ end
 ---@param helper Helper
 ---@param req Requirement
 ---@param fix Step
----@return function
+---@return fun(s: Step, text: string): ConditionalStep
 function ConditionalStep:gated(helper, req, fix)
   return function(step, text) return ConditionalStep:new(helper, step, text):addStep(req, fix) end
 end
@@ -40,6 +40,7 @@ end
 ---@return ConditionalStep
 function ConditionalStep:addStep(req, step)
   self.branches[#self.branches + 1] = { req = req, step = step }
+  self._allReqs[#self._allReqs + 1] = req
   return self
 end
 
@@ -52,7 +53,7 @@ end
 ---@return Step
 function ConditionalStep:getActiveStep()
   for _, b in ipairs(self.branches) do
-    if b.req and b.step and b.req:check() then return b.step:getActiveStep() end
+    if b.req:check() then return b.step:getActiveStep() end
   end
   return self.defaultStep:getActiveStep()
 end
@@ -67,7 +68,6 @@ function ConditionalStep:getActiveText()
       break
     end
   end
-
   child = child or self.defaultStep
   if not child then return nil end
 
@@ -77,6 +77,19 @@ function ConditionalStep:getActiveText()
   local own = (type(self.text) == "table") and self.text[1] or nil
   if own and own ~= "" then return own end
   return nil
+end
+
+function ConditionalStep:collectActiveReqs(out)
+  local reqs = self._allReqs
+  table.move(reqs, 1, #reqs, #out + 1, out)
+
+  for _, b in ipairs(self.branches) do
+    if b.req:check() then
+      b.step:collectActiveReqs(out)
+      return
+    end
+  end
+  self.defaultStep:collectActiveReqs(out)
 end
 
 function ConditionalStep:startUp()
@@ -109,9 +122,9 @@ function ConditionalStep:shutDown()
   if cur and cur ~= self then cur:shutDown() end
 end
 
-function ConditionalStep:render(overlay)
+function ConditionalStep:_renderContent(overlay)
   local active = self._current or self:getActiveStep()
-  if active and active ~= self then active:render(overlay) end
+  if active and active ~= self then active:_renderContent(overlay) end
 end
 
 return ConditionalStep
