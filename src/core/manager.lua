@@ -425,6 +425,7 @@ end
 
 ---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
 function Manager:checkRequirementsRefresh()
+  ---@type Requirement[]
   local reqs = {}
   local helperReqs = self.activeHelper:getAllRequirements()
   table.move(helperReqs, 1, #helperReqs, 1, reqs)

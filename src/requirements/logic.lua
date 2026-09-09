@@ -39,6 +39,11 @@ function Composite:new(logic, parts, latch)
   return c
 end
 
+function Composite:setText(s)
+  self.label = s
+  return self
+end
+
 ---@param parts Requirement[]
 local function countPasses(parts)
   local passes, total = 0, 0
