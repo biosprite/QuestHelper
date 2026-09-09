@@ -46,7 +46,7 @@ function LocRequirement:addCoords(coords)
   return self
 end
 
-function LocRequirement:check()
+function LocRequirement:_check()
   local filter = {}
 
   if self.coords then

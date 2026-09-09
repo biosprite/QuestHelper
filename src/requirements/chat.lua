@@ -1,10 +1,10 @@
--- Chat / dialog text requirement
+-- Chat requirement. This is always latched due to the nature of the chat
 local Requirement = require("src/requirements/requirement")
 
 ---@class ChatMessageRequirement: Requirement
 ---@field substring string
 ---@field substrings string[]
----@field chatTypes string[]
+---@field chatTypes string[]?
 ---@field seen boolean
 ---@field private _ref string
 local ChatMessageRequirement = setmetatable({}, Requirement)
@@ -13,7 +13,7 @@ ChatMessageRequirement.__index = ChatMessageRequirement
 ---@generic T
 ---@param self T
 ---@param substring string | string[]
----@param chatTypes any[]
+---@param chatTypes any[]?
 ---@param text string
 ---@return T
 function ChatMessageRequirement:new(substring, chatTypes, text)
@@ -65,7 +65,7 @@ function ChatMessageRequirement:unregister(refName) Event.ChatMessage.Unsubscrib
 
 function ChatMessageRequirement:reset() self.seen = false end
 
-function ChatMessageRequirement:check() return self.seen end
+function ChatMessageRequirement:_check() return self.seen end
 
 function ChatMessageRequirement:dialog(substring, text) return ChatMessageRequirement:new(substring, nil, text) end
 

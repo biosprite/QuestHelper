@@ -18,6 +18,6 @@ function SectionRequirement:new(fp, text)
   return r
 end
 
-function SectionRequirement:check() return MazeRoute.sectionMatches(self.fp) end
+function SectionRequirement:_check() return MazeRoute.sectionMatches(self.fp) end
 
 return SectionRequirement

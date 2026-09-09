@@ -12,6 +12,6 @@ RegionRequirement.__index = RegionRequirement
 ---@return T
 function RegionRequirement:new(text) return Requirement.new(self, text or "") end
 
-function RegionRequirement:check() return RegionMap.isRegion() end
+function RegionRequirement:_check() return RegionMap.isRegion() end
 
 return RegionRequirement

@@ -1,21 +1,25 @@
-local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
-local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
-local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
-local QuestHelper = require("src/core/helpers/quest")
-local Reward = require("src/rewards")
-local Section = require("src/section")
 local Step = require("src/steps/step")
-local WidgetRequirement = require("src/requirements/widget")
 local WidgetStep = require("src/steps/widget")
-local Zone = Coords.Zone
+
+local Combat = require("src/requirements/combat")
+local FollowerRequirement = require("src/requirements/follower")
+local ItemRequirement = require("src/requirements/item")
+local Logic = require("src/requirements/logic")
+local Reward = require("src/rewards")
 local VarRequirement = require("src/requirements/var")
+local WidgetRequirement = require("src/requirements/widget")
 local ZoneRequirement = require("src/requirements/zone")
+
+local Coords = require("src/coords")
+local QuestHelper = require("src/core/helpers/quest")
+local Section = require("src/section")
 local Zones = require("src/data/zones")
 
+local Zone = Coords.Zone
 local C = CoordGrid.new
 
 ---@class DiamondInTheRough : QuestHelper
@@ -42,7 +46,10 @@ function DiamondInTheRough:setupSteps()
   local leela = { id.NPC.OZAN2_LEELA, id.NPC.OZAN2_LEELA_SCABARAS_SUNDIAL_MULTI }
   local osmanCoord = C(0, 51, 49, 26, 21)
 
-  local ozanNotFollowing = VarRequirement:new("FOLLOWER_OBJ", id.Obj.OZAN1_OZAN_FOLLOWER_OBJ, "~=", "VarPlayer")
+  local noFollower = FollowerRequirement:none()
+  local ozanFollowing = FollowerRequirement:new("Ozan following", id.Obj.OZAN1_OZAN_FOLLOWER_OBJ)
+  local ozanNotFollowing = Logic.NOT(ozanFollowing)
+
   local ozanRefollowPalace =
     NpcStep:new(self, "Talk to Ozan outside the palace to get him to follow you again.", ozan, C(0, 51, 49, 26, 44))
   local ozanRefollowHet = NpcStep:new(self, "Talk to Ozan by the Het sundial to get him to follow you again.", ozan, C(0, 51, 48, 31, 38))
@@ -64,7 +71,7 @@ function DiamondInTheRough:setupSteps()
   end
 
   self.step0 = NpcStep:new(self, "Talk to Osman in the Al Kharid palace.", osman, osmanCoord)
-  self.step5 = NpcStep:new(self, "Talk to Ozan just outside the palace.", ozan, C(0, 51, 49, 26, 44))
+  self.step5 = NpcStep:new(self, "Talk to Ozan just outside the palace.", ozan, C(0, 51, 49, 26, 44), noFollower)
   self.step10 = NpcStep:new(self, "Watch the cutscene. If you left it, talk to Ozan to re-enter it.", ozan, C(0, 51, 49, 26, 44))
   self.step12 = LocStep:new(self, "Inspect the Het scales to receive the heavy weight.", id.Loc.OZAN1_HET_STATUE, C(1, 51, 49, 28, 16))
 

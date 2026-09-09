@@ -26,7 +26,7 @@ function WidgetTextRequirement:new(componentType, ids, substrings, onlyVisible, 
   return w
 end
 
-function WidgetTextRequirement:check()
+function WidgetTextRequirement:_check()
   if self.latch and self.seen then return true end
 
   local comps = self:getComponents()

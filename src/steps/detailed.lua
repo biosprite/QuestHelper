@@ -38,9 +38,8 @@ DetailedStep.__index = DetailedStep
 ---@param ... Requirement[]?
 ---@return T
 function DetailedStep:new(helper, text, coord, ...)
-  local s = Step.new(self, helper, text)
+  local s = Step.new(self, helper, text, ...)
   s.iconMarkers = {}
-  s.requirements = { ... }
   s.coord = coord
   s.tileMarkers = {}
   s.markedTiles = {}

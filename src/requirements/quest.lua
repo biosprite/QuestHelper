@@ -53,7 +53,7 @@ function QuestRequirement:state()
   return "not_started"
 end
 
-function QuestRequirement:check() return self:state() == "completed" end
+function QuestRequirement:_check() return self:state() == "completed" end
 
 function QuestRequirement:indeterminate() return self:state() == "unknown" end
 

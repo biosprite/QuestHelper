@@ -75,7 +75,7 @@ end
 local HasWhatHeAsksFor = setmetatable({}, { __index = Requirement })
 HasWhatHeAsksFor.__index = HasWhatHeAsksFor
 
-function HasWhatHeAsksFor:check()
+function HasWhatHeAsksFor:_check()
   if #natureitems.wanted() == 0 then return false end
   if not self.owner.secateurs:check() then return false end
 

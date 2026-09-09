@@ -40,7 +40,7 @@ local MANTLE = {
 }
 
 local NothingWorn = Requirement:new("Nothing worn")
-function NothingWorn:check()
+function NothingWorn:_check()
   local worn = Inventory.Find(config.Inv.WORN)
   return worn ~= nil and worn.isValid and worn.usedSlotCount == 0
 end

@@ -13,6 +13,7 @@
 ---@field private _dialogExclusions table<string, Requirement[]>
 ---@field private _hideConds Requirement[]
 ---@field protected _maxRenderDistance integer?
+---@field allReqs Requirement[]
 local Step = {}
 Step.__index = Step
 
@@ -20,8 +21,9 @@ Step.__index = Step
 ---@param self T
 ---@param helper Helper
 ---@param text string?
+---@param ... Requirement[]?
 ---@return T
-function Step:new(helper, text)
+function Step:new(helper, text, ...)
   local s = setmetatable({}, { __index = self })
 
   s.helper = helper
@@ -30,13 +32,42 @@ function Step:new(helper, text)
   else
     s.text = text or {}
   end
-  s.requirements = {}
+  s.requirements = { ... }
   s.recommended = {}
   s.dialogSteps = {}
   s.substeps = {}
   s._highlightZones = {}
   s._dialogExclusions = {}
+
+  s:_consolidateAllReqs()
   return s
+end
+
+---@private
+function Step:_consolidateAllReqs()
+  local result = {}
+  local len = 0
+
+  local dialogs = {}
+  for _, v in pairs(self._dialogExclusions) do
+    dialogs[#dialogs + 1] = v
+  end
+
+  local arrays = {
+    self.recommended,
+    self.requirements,
+    dialogs,
+  }
+  if self._hideConds then arrays[#arrays + 1] = self._hideConds end
+
+  for _, t in ipairs(arrays) do
+    table.move(t, 1, #t, len + 1, result)
+    len = len + #t
+  end
+
+  if self.visibleWhen then result[#result + 1] = self.visibleWhen end
+
+  self._allReqs = result
 end
 
 function Step:refresh() end
@@ -281,41 +312,16 @@ function Step:isVisible() return not self.visibleWhen or (self.visibleWhen:check
 function Step:clearRender() end
 
 ---@return Requirement[]
----@protected
-function Step:_getAllRequirements()
-  local result = {}
-  local len = 0
-
-  local dialogs = {}
-  for _, v in pairs(self._dialogExclusions) do
-    dialogs[#dialogs + 1] = v
-  end
-
-  local arrays = {
-    self.recommended,
-    self.requirements,
-    dialogs,
-  }
-  if self._hideConds then arrays[#arrays + 1] = self._hideConds end
-
-  for _, t in ipairs(arrays) do
-    table.move(t, 1, #t, len + 1, result)
-    len = len + #t
-  end
-
-  if self.visibleWhen then result[#result + 1] = self.visibleWhen end
-
-  return result
-end
+function Step:getAllRequirements() return self._allReqs end
 
 function Step:startUp()
-  for _, r in ipairs(self:_getAllRequirements()) do
+  for _, r in ipairs(self:getAllRequirements()) do
     r:register()
   end
 end
 
 function Step:shutDown()
-  for _, r in ipairs(self:_getAllRequirements()) do
+  for _, r in ipairs(self:getAllRequirements()) do
     r:unregister()
   end
 end

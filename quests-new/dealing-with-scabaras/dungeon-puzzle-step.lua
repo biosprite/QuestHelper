@@ -33,7 +33,7 @@ function DWSSetupReq:new() return Requirement.new(self, "Dungeon power set up") 
 
 ---Every room holds a different power level once the golem has run through all four.
 ---@return boolean
-function DWSSetupReq:check()
+function DWSSetupReq:_check()
   local seen, distinct = {}, 0
   for _, level in ipairs(powerLevels()) do
     if not seen[level] then
@@ -52,7 +52,7 @@ DWSPoweredRoomReq.__index = DWSPoweredRoomReq
 function DWSPoweredRoomReq:new() return Requirement.new(self, "A room has been given power") end
 
 ---@return boolean
-function DWSPoweredRoomReq:check()
+function DWSPoweredRoomReq:_check()
   for _, level in ipairs(powerLevels()) do
     if level ~= 0 then return true end
   end
@@ -137,7 +137,7 @@ function DWSPowerNeededReq:unregister()
 end
 
 ---@return boolean
-function DWSPowerNeededReq:check() return self._needed end
+function DWSPowerNeededReq:_check() return self._needed end
 
 ---@class DWSPuzzleStep: ConditionalStep
 local DWSPuzzleStep = setmetatable({}, ConditionalStep)

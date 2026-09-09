@@ -287,32 +287,16 @@ end
 
 function ItemRequirement:indeterminate() return self._indeterminate end
 
-function ItemRequirement:check()
-  self._checkedThisFrame = true
-
+function ItemRequirement:_check()
   local count = self:totalCount()
   if not count then
     self._indeterminate = true
-    if self._lastCount then self._dirty = true end
-
-    self._lastCount = nil
     return false
   end
   self._indeterminate = false
-
-  if count ~= self._lastCount then self._dirty = true end
   self._lastCount = count
 
   return count >= self.qty
-end
-
-function ItemRequirement:isDirty()
-  if not self._checkedThisFrame then self:check() end
-  self._checkedThisFrame = false
-
-  local d = self._dirty or false
-  self._dirty = false
-  return d
 end
 
 ---TODO: atm unused since bank counts only work when bank is open

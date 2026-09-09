@@ -30,7 +30,7 @@ function GhostBehindDoor:new(text)
 end
 
 -- Greater than zero, not "not -1": unread leaves this at its start value and zero must read false.
-function GhostBehindDoor:check() return type(self.value) == "number" and self.value > 0 end
+function GhostBehindDoor:_check() return type(self.value) == "number" and self.value > 0 end
 
 function GhostBehindDoor:unregister()
   if self._ref == nil then return end
