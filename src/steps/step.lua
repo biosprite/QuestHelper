@@ -311,6 +311,9 @@ function Step:isVisible() return not self.visibleWhen or (self.visibleWhen:check
 ---Drop anything this step drew in the world, without drawing again.
 function Step:clearRender() end
 
+---@param out Requirement[]
+function Step:collectActiveReqs(out) table.move(self._allReqs, 1, #self._allReqs, #out + 1, out) end
+
 ---@return Requirement[]
 function Step:getAllRequirements() return self._allReqs end
 

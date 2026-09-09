@@ -71,8 +71,9 @@ function QuestHelper:new(name, configName)
       return
     end
     if v.baseVar and e.var.configName == v.baseVar.configName then
-      local affected = (e.newValue & v.varBitMask) >> q._masterVarShift ~= 0
-      if not affected then return end
+      local oldMasked = (e.oldValue & v.varBitMask) >> q._masterVarShift
+      local newMasked = (e.newValue & v.varBitMask) >> q._masterVarShift
+      if oldMasked == newMasked then return end
       q._currentVarValue = v.value
       q:syncToVar()
     end

@@ -5,6 +5,7 @@ local Types = require("src/types")
 ---@field name string
 ---@field topStep Step? The active root step. This step can have children (leafs), e.g. with conditional steps
 ---@field steps Step[]
+---@field private _allReqs Requirement[]
 local Helper = {}
 Helper.__index = Helper
 
@@ -17,6 +18,20 @@ function Helper:new(name)
   h.steps = {}
   h.name = name
 
+  local result = {}
+  local len = 0
+  for _, t in ipairs({
+    h:getGeneralRequirements(),
+    h:getSkillRequirements(),
+    h:getRequiredItems(),
+    h:getRecommendedItems(),
+    h:getRewards(),
+  }) do
+    table.move(t, 1, #t, len + 1, result)
+    len = len + #t
+  end
+
+  self._allReqs = result
   return h
 end
 
@@ -58,22 +73,7 @@ function Helper:getCombatRequirements() return {} end
 function Helper:getRewards() return {} end
 
 ---@return Requirement[]
-function Helper:getAllRequirements()
-  local result = {}
-  local len = 0
-  for _, t in ipairs({
-    self:getGeneralRequirements(),
-    self:getSkillRequirements(),
-    self:getRequiredItems(),
-    self:getRecommendedItems(),
-    self:getRewards(),
-  }) do
-    table.move(t, 1, #t, len + 1, result)
-    len = len + #t
-  end
-
-  return result
-end
+function Helper:getAllRequirements() return self._allReqs end
 
 ---@return boolean
 function Helper:isComplete() return false end

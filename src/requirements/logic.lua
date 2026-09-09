@@ -16,7 +16,7 @@ local Requirement = require("src/requirements/requirement")
 local Composite = {} -- metatable is set at the bottom
 Composite.__index = Composite
 
----@generic T
+---@generic T: Composite
 ---@param self T
 ---@param logic LogicType
 ---@param parts Requirement[]
@@ -39,8 +39,7 @@ function Composite:new(logic, parts, latch)
   return c
 end
 
-local function isPart(r) return type(r) == "table" and type(r._check) == "function" end
-
+---@param parts Requirement[]
 local function countPasses(parts)
   local passes, total = 0, 0
   for _, r in ipairs(parts) do
@@ -72,6 +71,7 @@ function Composite:_check()
   return result
 end
 
+---Do not short circuit, we want all reqs to reset their dirty state
 function Composite:isDirty()
   local dirty = false
   for _, r in ipairs(self.parts) do
@@ -80,6 +80,7 @@ function Composite:isDirty()
   return dirty
 end
 
+---Override the basic check; we shouldn't store cache in here as the branches do this.
 function Composite:check() return self:_check() end
 
 function Composite:register()
@@ -107,12 +108,10 @@ function Composite:indeterminate()
   local unknown = false
 
   for _, r in ipairs(self.parts) do
-    if isPart(r) then
-      if type(r.indeterminate) == "function" and r:indeterminate() then
-        unknown = true
-      elseif r:check() == settles then
-        return false
-      end
+    if r:indeterminate() then
+      unknown = true
+    elseif r:check() == settles then
+      return false
     end
   end
 

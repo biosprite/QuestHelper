@@ -11,6 +11,7 @@ local Shapes = require("src/render/shapes")
 ---@field allowMultipleHighlights boolean
 ---@field private _snapToGrid boolean
 ---@field private _removeRoofIDs table<integer, boolean> Which NPCs have been tackled this frame for their roof removals
+---@field private _warned boolean?
 local NpcStep = setmetatable({}, { __index = DetailedStep })
 NpcStep.__index = NpcStep
 
@@ -197,7 +198,10 @@ end
 ---@protected
 function NpcStep:_renderNpcs(overlay)
   local mode, found = self:_resolveHighlight()
-  if mode == "name" then log("[NpcStep] npc found by name: " .. tostring(found[1].npc.parentConfigID)) end
+  if not self._warned and mode == "name" then
+    self._warned = true
+    log("[NpcStep] npc found by name: " .. tostring(found[1].npc.parentConfigID))
+  end
 
   local tilesToMark = {}
 
