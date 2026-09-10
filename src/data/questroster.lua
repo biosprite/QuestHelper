@@ -812,8 +812,8 @@ return {
   },
   {
     name = "Gunnar's Ground",
-    implementation = "table",
-    path = "quests/gunnarsground",
+    implementation = "class",
+    path = "quests-new/gunnars-ground",
     configName = "GUNNARS_GROUND",
   },
   {
