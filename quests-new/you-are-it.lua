@@ -39,12 +39,18 @@ local MANTLE = {
   id.Loc.QUEST_TRAIL_SHELF_WITH_BROKE_STATUE,
 }
 
-local NothingWorn = Requirement:new("Nothing worn")
-function NothingWorn:_check()
+---@class NothingWornReq: Requirement
+local NothingWornReq = setmetatable({}, Requirement)
+NothingWornReq.__index = NothingWornReq
+
+function NothingWornReq:_check()
   local worn = Inventory.Find(config.Inv.WORN)
   return worn ~= nil and worn.isValid and worn.usedSlotCount == 0
 end
-function NothingWorn:indeterminate() return false end
+
+function NothingWornReq:indeterminate() return false end
+
+local NothingWorn = NothingWornReq:new("Nothing worn")
 
 ---@class YouAreIt: QuestHelper
 local YouAreIt = QuestHelper:new("You Are It", "TRAIL")

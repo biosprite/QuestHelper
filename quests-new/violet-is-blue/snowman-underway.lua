@@ -7,7 +7,7 @@ local snowman = require("quests-new/violet-is-blue/snowman")
 local SnowmanUnderway = setmetatable({}, { __index = Requirement })
 SnowmanUnderway.__index = SnowmanUnderway
 
-function SnowmanUnderway:check()
+function SnowmanUnderway:_check()
   for _, name in ipairs(snowman.STATE_VARS) do
     local v = var.VarPlayer[name]
     if v ~= nil and type(v.value) == "number" and v.value >= 1 and v.value <= 3 then return true end
