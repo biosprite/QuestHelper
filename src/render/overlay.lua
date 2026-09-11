@@ -53,6 +53,9 @@ local CROSS_PX = 14
 local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
 local ROUTE_PROBE_FINE = 512
+local ROUTE_PX = 3
+local ROUTE_ROUND_PX = 14
+local ROUTE_ARC_STEPS = 5
 
 ---@generic T
 ---@param self T
@@ -380,6 +383,46 @@ local function rgb(c)
   return c[1], c[2], c[3]
 end
 
+---Replace each corner with a short arc, so a right-angled route reads as a drawn line rather than
+---a chart. The cut is capped against both neighbours, so a corner between two short legs rounds by
+---less rather than swallowing them.
+---@param pts { x: number, y: number }[] screen points
+---@return { x: number, y: number }[]
+local function roundCorners(pts)
+  if #pts < 3 then return pts end
+
+  local out = { pts[1] }
+  for i = 2, #pts - 1 do
+    local a, b, c = pts[i - 1], pts[i], pts[i + 1]
+    local back = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2)
+    local fwd = math.sqrt((c.x - b.x) ^ 2 + (c.y - b.y) ^ 2)
+    local r = math.min(ROUTE_ROUND_PX, back * 0.4, fwd * 0.4)
+    -- a point the line runs straight through has no corner to round, and arcing it anyway spends
+    -- five segments drawing a straight line
+    local turn = math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x))
+
+    if r < 1 or back == 0 or fwd == 0 or turn < 1 then
+      out[#out + 1] = b
+    else
+      -- quadratic through the corner: leave the incoming leg at p0, arrive on the outgoing at p2,
+      -- with the corner itself as the control point
+      local p0 = { x = b.x + (a.x - b.x) / back * r, y = b.y + (a.y - b.y) / back * r }
+      local p2 = { x = b.x + (c.x - b.x) / fwd * r, y = b.y + (c.y - b.y) / fwd * r }
+      for s = 0, ROUTE_ARC_STEPS do
+        local t = s / ROUTE_ARC_STEPS
+        local u = 1 - t
+        out[#out + 1] = {
+          x = u * u * p0.x + 2 * u * t * b.x + t * t * p2.x,
+          y = u * u * p0.y + 2 * u * t * b.y + t * t * p2.y,
+        }
+      end
+    end
+  end
+  out[#out + 1] = pts[#pts]
+
+  return out
+end
+
 ---Polyline through world coords; unprojectable vertices break the line.
 ---@param coords CoordGrid[]?
 ---@param colour number[]? {r,g,b}
@@ -387,8 +430,44 @@ function Overlay:drawRoute(coords, colour)
   if coords == nil or #coords < 2 then return end
   if not self:ensureLayer() then return end
   local cr, cg, cb = rgb(colour)
-  local col = Vector4.new(cr, cg, cb, 0.85)
-  local prev = nil
+  local col = Vector4.new(cr, cg, cb, 0.9)
+  local edge = Vector4.new(0, 0, 0, 0.55)
+
+  -- Corners are rounded per unbroken run: a point that will not project breaks the line, and
+  -- smoothing across the gap would bend the two halves towards each other.
+  -- Lines are butt-capped, so two of them meeting at an angle leave a notch on the outside of the
+  -- joint. Running each segment half a width past both of its inner ends fills them in.
+  local function polyline(pts, px, tint)
+    local half = px * 0.5
+    for i = 1, #pts - 1 do
+      local p, q = pts[i], pts[i + 1]
+      local dx, dy = q.x - p.x, q.y - p.y
+      local len = math.sqrt(dx * dx + dy * dy)
+      if len > 0 then
+        local ex, ey = dx / len * half, dy / len * half
+        local sx, sy = p.x, p.y
+        local tx, ty = q.x, q.y
+        if i > 1 then
+          sx, sy = sx - ex, sy - ey
+        end
+        if i < #pts - 1 then
+          tx, ty = tx + ex, ty + ey
+        end
+        self.canvas:AddLine(sx, sy, tx, ty, px, tint)
+      end
+    end
+  end
+
+  local run = {}
+  local function flush()
+    if #run > 1 then
+      local pts = roundCorners(run)
+      polyline(pts, ROUTE_PX + 2, edge)
+      polyline(pts, ROUTE_PX, col)
+    end
+    run = {}
+  end
+
   for i = 1, #coords do
     local c = coords[i]
     local pt = nil
@@ -398,9 +477,13 @@ function Overlay:drawRoute(coords, colour)
       local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
       if up == nil or up.y >= pt.y then pt = nil end
     end
-    if prev ~= nil and pt ~= nil then self.canvas:AddLine(prev.x, prev.y, pt.x, pt.y, 3, col) end
-    prev = pt
+    if pt == nil then
+      flush()
+    else
+      run[#run + 1] = { x = pt.x, y = pt.y }
+    end
   end
+  flush()
 end
 
 ---A cross on the canvas at a world tile. Canvas draws in screen space, so it stays visible
@@ -436,15 +519,7 @@ function Overlay:drawDisc(cx, cy, r, colour)
   local step = (2 * math.pi) / segments
   for i = 0, segments - 1 do
     local a0, a1 = i * step, (i + 1) * step
-    self.canvas:AddTriangle(
-      cx,
-      cy,
-      cx + math.cos(a0) * r,
-      cy + math.sin(a0) * r,
-      cx + math.cos(a1) * r,
-      cy + math.sin(a1) * r,
-      colour
-    )
+    self.canvas:AddTriangle(cx, cy, cx + math.cos(a0) * r, cy + math.sin(a0) * r, cx + math.cos(a1) * r, cy + math.sin(a1) * r, colour)
   end
 end
 
