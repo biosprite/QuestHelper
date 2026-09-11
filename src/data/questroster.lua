@@ -1595,7 +1595,7 @@ return {
   {
     name = "Song from the Depths",
     implementation = "class",
-    path = "quests-new/song-from-the-depths",
+    path = "quests-new/song-from-the-depths/song-from-the-depths",
     configName = "QBD1",
   },
   {
