@@ -13,6 +13,24 @@ local CANDLE_STANDS = {
 }
 local ORDINALS = { "first", "second", "third" }
 
+---@class WordAsked: Requirement
+---@field private _fn fun(): boolean
+local WordAsked = setmetatable({}, Requirement)
+WordAsked.__index = WordAsked
+
+---@generic T
+---@param self T
+---@param text string
+---@param fn fun(): boolean
+---@return T
+function WordAsked:new(text, fn)
+  local r = Requirement.new(self, text)
+  r._fn = fn
+  return r
+end
+
+function WordAsked:_check() return self._fn() end
+
 ---One candle of the ritual. The incantation is per player, so the step lights the default wording
 ---until the grimoire has been read. Which word to light comes off the option box's own title.
 ---@class ChantStep: LocStep
@@ -39,9 +57,7 @@ function ChantStep:new(helper, text, stand, n)
   s._candle = n
   s._askedForAnother = {}
   for i, ordinal in ipairs(ORDINALS) do
-    local another = Requirement:new(ordinal .. " word")
-    function another:check() return s._asked ~= "" and not s._asked:find(ordinal, 1, true) end
-    s._askedForAnother[i] = another
+    s._askedForAnother[i] = WordAsked:new(ordinal .. " word", function() return s._asked ~= "" and not s._asked:find(ordinal, 1, true) end)
   end
   s:speak(ChantStep.INCANTATION[n])
   return s
