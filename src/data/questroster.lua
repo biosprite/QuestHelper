@@ -1196,8 +1196,8 @@ return {
   },
   {
     name = "Observatory Quest",
-    implementation = "table",
-    path = "quests/observatoryquest",
+    implementation = "class",
+    path = "quests-new/observatory-quest",
     configName = "OBSERVATORY",
   },
   {
