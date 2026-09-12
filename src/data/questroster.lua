@@ -1136,8 +1136,8 @@ return {
   },
   {
     name = "Murder Mystery",
-    implementation = "table",
-    path = "quests/murdermystery",
+    implementation = "class",
+    path = "quests-new/murder-mystery",
     configName = "MURDER_MYSTERY",
   },
   {
