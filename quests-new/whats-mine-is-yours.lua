@@ -2,13 +2,13 @@ local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
+local DistanceRequirement = require("src/requirements/distance")
 local FreeInvSlotReq = require("src/requirements/freeinvslot")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local SkillRequirement = require("src/requirements/skill")
@@ -53,43 +53,7 @@ local FAMILY_TALK = {
   "Doric, tell Boric what you hoped sending him away would teach him.",
 }
 
----Met while the first of two ways down is the nearer one, so the step points at whichever you are
----actually closer to rather than at a fixed one.
----
----A subclass, not a `_check` assigned onto an instance: the field is protected and that shape is
----the mixin Jos turned down for steps.
----@class NearerOf: Requirement
----@field private _near CoordGrid
----@field private _far CoordGrid
-local NearerOf = setmetatable({}, Requirement)
-NearerOf.__index = NearerOf
-
----@generic T
----@param self T
----@param text string
----@param near CoordGrid the one being met means you are closer to
----@param far CoordGrid the one it is measured against
----@return T
-function NearerOf:new(text, near, far)
-  local r = Requirement.new(self, text)
-  r._near, r._far = near, far
-  return r
-end
-
----Squared distances, since only which is smaller matters and the root would not change that.
-function NearerOf:_check()
-  if not Player.IsAvailable() then return false end
-  local me = Player.GetEntity()
-  local at = me and me.coordGrid
-  if at == nil then return false end
-  local near = (at.x - self._near.x) ^ 2 + (at.z - self._near.z) ^ 2
-  local far = (at.x - self._far.x) ^ 2 + (at.z - self._far.z) ^ 2
-  return near <= far
-end
-
-function NearerOf:indeterminate() return not Player.IsAvailable() end
-
-local NearerTheLadder = NearerOf:new("Nearer the Ice Mountain ladder", LADDER, STAIRS)
+local NearerTheLadder = DistanceRequirement:nearer("Nearer the Ice Mountain ladder", LADDER, STAIRS)
 
 ---@class WhatsMineIsYours: QuestHelper
 local WhatsMineIsYours = QuestHelper:new("What's Mine is Yours", "WHATS_MINE_IS_YOURS")
