@@ -13,7 +13,7 @@ WidgetTextRequirement.__index = WidgetTextRequirement
 
 ---@generic T
 ---@param self T
----@param componentType "static" | "dynamic"
+---@param componentType "static" | "dynamic" | "interface"
 ---@param ids integer[]|DynamicEntry[]
 ---@param substrings string[]
 ---@param onlyVisible boolean?

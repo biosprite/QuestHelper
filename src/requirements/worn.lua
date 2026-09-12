@@ -10,6 +10,7 @@ local WornSlot = {
 ---@class WornRequirement: Requirement
 ---@field objIds integer[]
 ---@field slots integer[]
+---@field anySlot boolean Named no slots, so every slot counts
 ---@field reverse boolean?
 ---@field private _worn Inv
 local WornRequirement = setmetatable({}, Requirement)
@@ -19,7 +20,7 @@ WornRequirement.__index = WornRequirement
 ---@param self T
 ---@param text string
 ---@param objIds integer | integer[] | nil Which objIds to match (ORed). Nil for any object
----@param slots WornSlot | WornSlot[] Which slots to match the objIds in (ORed).
+---@param slots WornSlot | WornSlot[] | nil Which slots to match the objIds in (ORed). Nil for any slot
 ---@return T
 function WornRequirement:new(text, objIds, slots)
   objIds = type(objIds) == "table" and objIds or { objIds }
@@ -28,6 +29,9 @@ function WornRequirement:new(text, objIds, slots)
   local f = Requirement.new(self, text or "")
   f.objIds = objIds
   f.slots = {}
+  -- Asked for before the loop drops any name it cannot map, so a slot that is not configured yet
+  -- stays one slot rather than silently widening to all of them.
+  f.anySlot = #slots == 0
   for _, sn in ipairs(slots) do
     local s = WornSlot[sn]
     if not s then
@@ -41,11 +45,11 @@ function WornRequirement:new(text, objIds, slots)
   return f
 end
 
----Shorthand of making a follower requirement that is true for any
----object (also none) that is currently our follower, except the given one.
+---The reverse: met when the given objects are NOT worn in the given slots. Both nil is the useful
+---degenerate case, "nothing worn at all".
 ---@param text string
 ---@param objIds integer | integer[] | nil Which objIds to match (ORed). Nil for any object
----@param slots WornSlot | WornSlot[]  Which slots to match the objIds in (ORed). Nil for any slot
+---@param slots WornSlot | WornSlot[] | nil Which slots to match the objIds in (ORed). Nil for any slot
 ---@return WornRequirement
 function WornRequirement:except(text, objIds, slots)
   local w = WornRequirement:new(text, objIds, slots)
@@ -62,11 +66,21 @@ function WornRequirement:_check()
     if not self._worn or not self._worn.isValid then return false end
   end
 
+  -- Every slot when none was named, which is what `except` needs to say nothing is worn at all.
+  -- Naming none used to check none, so its reverse answered true however dressed you were.
+  local slots = {}
+  if self.anySlot then
+    slots = self._worn:GetSlots() or {}
+  else
+    for _, i in ipairs(self.slots) do
+      slots[#slots + 1] = self._worn:GetSlot(i)
+    end
+  end
+
   local result = false
 
-  for _, i in ipairs(self.slots) do
-    local slot = self._worn:GetSlot(i)
-    if not slot or not slot.obj or slot.obj.id == -1 then goto continue end
+  for _, slot in ipairs(slots) do
+    if not slot.obj or slot.obj.id == -1 then goto continue end
 
     -- no objIds = any match
     if #self.objIds == 0 then
