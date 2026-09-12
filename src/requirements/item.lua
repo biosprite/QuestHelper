@@ -131,18 +131,31 @@ function ItemRequirement:setHighlightInInventory(v)
   return self
 end
 
+---@param a integer[]?
+---@param b integer[]?
+local function sameIds(a, b)
+  a, b = a or {}, b or {}
+  if #a ~= #b then return false end
+  for i = 1, #a do
+    if a[i] ~= b[i] then return false end
+  end
+  return true
+end
+
 ---@param ids integer[]
 function ItemRequirement:setObjectIds(ids)
+  if not sameIds(self.ids, ids) then self._dirty = true end
   self.ids = ids
-  self._dirty = true
 end
 
 ---Renaming changes what the row says, so the panel has to rebuild even when the count has not moved.
+---A quest that recomputes its rows on a tick calls these with the same values most ticks, so only a
+---real change counts: flagging every call is a redraw every frame.
 ---@param name string
 ---@return ItemRequirement
 function ItemRequirement:setName(name)
+  if name ~= nil and name ~= self.text then self._dirty = true end
   Requirement.setName(self, name)
-  self._dirty = true
   return self
 end
 
@@ -207,8 +220,8 @@ function ItemRequirement:appendToTooltip(t)
 end
 
 function ItemRequirement:setQuantity(n)
+  if n ~= self.qty then self._dirty = true end
   self.qty = n
-  self._dirty = true
   return self
 end
 
@@ -296,6 +309,20 @@ function ItemRequirement:_check()
   self._lastCount = count
 
   return count >= self.qty
+end
+
+---A row can change without the answer changing: the count moves inside the same [n/qty], or one of
+---the setters rewrites the name, amount or ids. The base only compares the answer, so it sees
+---neither, and _dirty had no reader at all.
+function ItemRequirement:isDirty()
+  local before = self._lastCount
+  local dirty = Requirement.isDirty(self)
+
+  if self._dirty or self._lastCount ~= before then dirty = true end
+  self._dirty = false
+  self._dirtyResult = dirty
+
+  return dirty
 end
 
 ---TODO: atm unused since bank counts only work when bank is open

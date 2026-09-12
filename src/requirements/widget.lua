@@ -1,3 +1,4 @@
+local IfaceWalk = require("src/render/ifacewalk")
 local Requirement = require("src/requirements/requirement")
 
 ---Checking for a dynamic component needs at least the interfaceId, the dynamicID and the containing staticId.
@@ -8,9 +9,10 @@ local Requirement = require("src/requirements/requirement")
 ---@field dynamicId integer
 
 ---@class WidgetRequirement: Requirement
----@field componentType "static" | "dynamic"
+---@field componentType "static" | "dynamic" | "interface"
 ---@field combinedIds integer[]? In the static case
 ---@field dynamicPairs DynamicEntry[] In the dynamic case
+---@field interfaceIds integer[]? In the interface case: every component of these, at any depth
 ---@field onlyVisible boolean True if the req is only met when the component is visible (opposite of 'drawn but hidden')
 ---@field latch boolean Whether the requirement stays met after it's seen once
 ---@field private _seen boolean
@@ -19,7 +21,7 @@ WidgetRequirement.__index = WidgetRequirement
 
 ---@generic T
 ---@param self T
----@param componentType "static" | "dynamic"
+---@param componentType "static" | "dynamic" | "interface"
 ---@param ids integer | integer[] | table<integer, integer[]>
 ---@param onlyVisible boolean?
 ---@param latch boolean?
@@ -33,6 +35,8 @@ function WidgetRequirement:new(componentType, ids, onlyVisible, latch)
     w.combinedIds = ids
   elseif w.componentType == "dynamic" then
     w.dynamicPairs = ids
+  elseif w.componentType == "interface" then
+    w.interfaceIds = ids
   else
     log("[widget-requirement] invalid type passed: " .. componentType)
   end
@@ -48,6 +52,17 @@ end
 ---@return ui.Component[]
 function WidgetRequirement:getComponents()
   local comps = {}
+
+  -- Every component of an interface, for text that is somewhere in a box without a known component
+  -- to name. An option box titles itself on a different component each time it is built.
+  if self.componentType == "interface" then
+    for _, iid in ipairs(self.interfaceIds) do
+      IfaceWalk.walk(iid, function(comp) comps[#comps + 1] = comp end)
+    end
+
+    return comps
+  end
+
   if self.componentType == "static" then
     for _, id in ipairs(self.combinedIds) do
       local c = ui.Interfaces:GetComponent(id)

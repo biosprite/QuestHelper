@@ -11,7 +11,7 @@
 ---@field private _talkerName string?
 ---@field private _showConds any[]?
 ---@field private _hideConds Requirement[]? Met conditions hide this from the panels
----@field private _dirtyResult boolean
+---@field protected _dirtyResult boolean A subclass that widens what counts as a change writes it back
 ---@field private _lastResult boolean
 ---@field private _newResult boolean?
 local Requirement = {}
