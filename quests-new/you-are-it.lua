@@ -8,10 +8,10 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local VarRequirement = require("src/requirements/var")
+local WornRequirement = require("src/requirements/worn")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -39,18 +39,7 @@ local MANTLE = {
   id.Loc.QUEST_TRAIL_SHELF_WITH_BROKE_STATUE,
 }
 
----@class NothingWornReq: Requirement
-local NothingWornReq = setmetatable({}, Requirement)
-NothingWornReq.__index = NothingWornReq
-
-function NothingWornReq:_check()
-  local worn = Inventory.Find(config.Inv.WORN)
-  return worn ~= nil and worn.isValid and worn.usedSlotCount == 0
-end
-
-function NothingWornReq:indeterminate() return false end
-
-local NothingWorn = NothingWornReq:new("Nothing worn")
+local NothingWorn = WornRequirement:except("Nothing worn", nil, nil)
 
 ---@class YouAreIt: QuestHelper
 local YouAreIt = QuestHelper:new("You Are It", "TRAIL")
