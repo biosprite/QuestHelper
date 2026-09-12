@@ -11,6 +11,8 @@ DialogRequirement.DIALOG_IDS = {
   id.Component.CHAT_V2_RIGHT__CHAT_TEXT,
 }
 
+DialogRequirement.MESSAGE_IDS = { id.Interface.MESBOX_V2 }
+
 ---@generic T
 ---@param self T
 ---@param substrings string | string[]
@@ -23,6 +25,20 @@ function DialogRequirement:new(substrings, onlyVisible, latch)
   local w = WidgetTextRequirement.new(self, "static", DialogRequirement.DIALOG_IDS, substrings, onlyVisible, latch)
 
   return w
+end
+
+---Text in the game's message box rather than in someone's mouth. Walks the interface instead of
+---naming a component: the box is rebuilt per message and the text does not keep the same one.
+---@generic T
+---@param self T
+---@param substrings string | string[]
+---@param onlyVisible boolean?
+---@param latch boolean?
+---@return T
+function DialogRequirement:message(substrings, onlyVisible, latch)
+  substrings = type(substrings) == "table" and substrings or { substrings }
+
+  return WidgetTextRequirement.new(self, "interface", DialogRequirement.MESSAGE_IDS, substrings, onlyVisible, latch)
 end
 
 ---Use this to just check if a dialog is active, regardless which text is shown
