@@ -29,7 +29,7 @@ end
 ---@param helper Helper
 ---@param req Requirement
 ---@param fix Step
----@return fun(s: Step, text: string): ConditionalStep
+---@return fun(s: Step, text: string?): ConditionalStep
 function ConditionalStep:gated(helper, req, fix)
   return function(step, text) return ConditionalStep:new(helper, step, text):addStep(req, fix) end
 end

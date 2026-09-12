@@ -48,9 +48,11 @@ function Step:_consolidateAllReqs()
   local result = {}
   local len = 0
 
+  -- Flattened: each entry here is the list of exclusions for one option, and moving the lists
+  -- themselves in leaves _allReqs holding tables where its readers expect requirements.
   local dialogs = {}
-  for _, v in pairs(self._dialogExclusions) do
-    dialogs[#dialogs + 1] = v
+  for _, reqs in pairs(self._dialogExclusions) do
+    table.move(reqs, 1, #reqs, #dialogs + 1, dialogs)
   end
 
   local arrays = {
@@ -230,6 +232,9 @@ function Step:addDialogStepWithExclusion(dialog, exclusion) return self:addDialo
 function Step:addDialogStepWithExclusions(dialog, ...)
   self._dialogExclusions = self._dialogExclusions or {}
   self._dialogExclusions[dialog] = { ... }
+  -- Every exclusion arrives after the constructor ran this, so without it an exclusion is never
+  -- registered: a VarRequirement here would answer off the value it read at login and never move.
+  self:_consolidateAllReqs()
   return self:addDialogStep(dialog)
 end
 

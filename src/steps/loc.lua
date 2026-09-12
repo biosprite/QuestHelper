@@ -128,45 +128,37 @@ local function locKey(l)
   return string.format("%d:%.0f:%.0f:%.0f:%d", l.configID, l.position.x, l.position.y, l.position.z, l.coordGrid.level)
 end
 
+-- Possible fix for individual Loc Arrow placements
+---@param l LocEntity
+---@return CoordFine
+---@return number? iconHeight
+---@protected
+function LocStep:_arrowOver(l)
+  local lvl = l.coordGrid.level
+  local box = l.aabb
+  if not box then return CoordFine.new(lvl, l.position.x, l.position.y, l.position.z) end
+
+  local cx, cz = box.minX + box.width / 2, box.minZ + box.length / 2
+  local groundY = World.GetGroundHeight(lvl, cx, cz, HeightOffsetType.GROUND_DECOR) or box.minY
+
+  local iconHeight = (box.minY - groundY) - 2 + 78 + (box.height + 4) / 2
+
+  return CoordFine.new(lvl, cx, box.minY + box.height / 2, cz), iconHeight
+end
+
 ---@param overlay Overlay
 ---@protected
 function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
 
-  if not self._hideArrow then
-    local lvl, minX, minY, minZ, maxX, maxY, maxZ
-    for _, l in ipairs(locs) do
-      if l.isValid and l.aabb then
-        lvl = lvl or l.coordGrid.level
-        local aX, aY, aZ = l.aabb.minX, l.aabb.minY, l.aabb.minZ
-        local bX, bY, bZ = aX + l.aabb.width, aY + l.aabb.height, aZ + l.aabb.length
-        minX = minX and math.min(minX, aX) or aX
-        minY = minY and math.min(minY, aY) or aY
-        minZ = minZ and math.min(minZ, aZ) or aZ
-        maxX = maxX and math.max(maxX, bX) or bX
-        maxY = maxY and math.max(maxY, bY) or bY
-        maxZ = maxZ and math.max(maxZ, bZ) or bZ
-      end
-    end
-
-    if minX then
-      self._entityMarked = true
-      local groundY = World.GetGroundHeight(lvl, (minX + maxX) / 2, (minZ + maxZ) / 2, HeightOffsetType.GROUND_DECOR) or minY
-      overlay:markTarget(
-        CoordFine.new(lvl, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2),
-        -- match how the box is placed: minY - 2, the instance's 78 lift, then half of height + 4
-        { iconHeight = (minY - groundY) - 2 + 78 + (maxY - minY + 4) / 2 }
-      )
-    end
-  end
-
   for i, l in ipairs(locs) do
     if not l.isValid then goto continue end
     if i > 1 and not self._allowMultipleHighlights then return end
 
-    if not self._entityMarked then
-      self._entityMarked = true
-      if not self._hideArrow then overlay:markTarget(CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)) end
+    self._entityMarked = true
+    if not self._hideArrow then
+      local at, iconHeight = self:_arrowOver(l)
+      overlay:markTarget(at, { iconHeight = iconHeight })
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
