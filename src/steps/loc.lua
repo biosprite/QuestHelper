@@ -102,6 +102,9 @@ function LocStep:resolve()
     end,
   }
 
+  -- coord's floor, otherwise the player's.
+  filter.sameLevel = true
+
   -- if not RegionMap.isRegion() then
   if self.coord and self._maxRange then
     filter.range = self._maxRange

@@ -98,7 +98,7 @@ function NpcStep:findEntities()
     local found = NPCList.ByConfigID(cfgId) or {}
     for _, npc in ipairs(found) do
       local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-      if d <= range then out[#out + 1] = { npc = npc, d = d } end
+      if d <= range and (not origin or npc.coordGrid.level == origin.level) then out[#out + 1] = { npc = npc, d = d } end
     end
   end
   table.sort(out, function(a, b) return a.d < b.d end)
@@ -140,7 +140,7 @@ function NpcStep:findByName()
 
   for _, npc in ipairs(found) do
     local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-    if d <= range then out[#out + 1] = { npc = npc, d = d } end
+    if d <= range and (not origin or npc.coordGrid.level == origin.level) then out[#out + 1] = { npc = npc, d = d } end
   end
 
   table.sort(out, function(a, b) return a.d < b.d end)
@@ -222,11 +222,10 @@ function NpcStep:_renderNpcs(overlay)
 
     tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l }
 
-    if not self._entityMarked then
-      self._entityMarked = true
-      local center = CoordFine.new(e.npc.coordGrid.level, e.npc.position)
-      overlay:markTarget(center)
-    end
+    -- An arrow each. One for the set left every highlight after the first unpointed at, and which
+    -- one kept it was whichever the sort happened to put first.
+    self._entityMarked = true
+    overlay:markTarget(CoordFine.new(e.npc.coordGrid.level, e.npc.position))
 
     ::continue::
     --TODO: configurable with remove roof
