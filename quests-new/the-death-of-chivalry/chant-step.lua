@@ -1,7 +1,7 @@
 local GrimoireStep = require("quests-new/the-death-of-chivalry/grimoire-step")
-local IfaceWalk = require("src/render/ifacewalk")
 local LocStep = require("src/steps/loc")
-local Requirement = require("src/requirements/requirement")
+local Logic = require("src/requirements/logic")
+local WidgetTextRequirement = require("src/requirements/widgettext")
 
 local CANDLE_STANDS = {
   id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_MELTED,
@@ -13,28 +13,22 @@ local CANDLE_STANDS = {
 }
 local ORDINALS = { "first", "second", "third" }
 
----@class WordAsked: Requirement
----@field private _fn fun(): boolean
-local WordAsked = setmetatable({}, Requirement)
-WordAsked.__index = WordAsked
+local CHOICE = { id.Interface.CHOICE_V2 }
 
----@generic T
----@param self T
----@param text string
----@param fn fun(): boolean
----@return T
-function WordAsked:new(text, fn)
-  local r = Requirement.new(self, text)
-  r._fn = fn
-  return r
+---A box is up asking for one of the words. The words are on offer in the same box, so an ordinal
+---on its own would match one of them instead of the title.
+local ASKED = WidgetTextRequirement:new("interface", CHOICE, { "word of power" }, false, false)
+
+---@param ordinal string
+---@return Requirement
+local function askedForAnother(ordinal)
+  local mine = WidgetTextRequirement:new("interface", CHOICE, { ordinal .. " word" }, false, false)
+  return Logic.AND(ASKED, Logic.NOT(mine))
 end
-
-function WordAsked:_check() return self._fn() end
 
 ---One candle of the ritual. The incantation is per player, so the step lights the default wording
 ---until the grimoire has been read. Which word to light comes off the option box's own title.
 ---@class ChantStep: LocStep
----@field private _asked string the option box title, lowercased, or "" while none is open
 ---@field private _spoken string? the phrase the dialogue lines were last built from
 ---@field private _askedForAnother Requirement[] one per ordinal, met once that word has been asked for
 ---@field private _candle integer which of the three candles this is
@@ -53,11 +47,10 @@ ChantStep.INCANTATION = {}
 function ChantStep:new(helper, text, stand, n)
   local s = LocStep.new(self, helper, text, CANDLE_STANDS, stand)
   s:addCoords(stand)
-  s._asked = ""
   s._candle = n
   s._askedForAnother = {}
   for i, ordinal in ipairs(ORDINALS) do
-    s._askedForAnother[i] = WordAsked:new(ordinal .. " word", function() return s._asked ~= "" and not s._asked:find(ordinal, 1, true) end)
+    s._askedForAnother[i] = askedForAnother(ordinal)
   end
   s:speak(ChantStep.INCANTATION[n])
   return s
@@ -83,11 +76,6 @@ end
 
 function ChantStep:render(overlay)
   self:readThePage()
-  self._asked = ""
-  IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-    local title = comp.content
-    if type(title) == "string" and title:find("word of power") then self._asked = title:lower() end
-  end)
   LocStep.render(self, overlay)
 end
 
