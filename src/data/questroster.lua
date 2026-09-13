@@ -1550,15 +1550,9 @@ return {
     configName = "SHEEP_SHEARER",
   },
   {
-    name = "Shield Of Arrav Black Arm Gang",
-    implementation = "table",
-    path = "quests/shieldofarravblackarmgang",
-    configName = "SHIELD_OF_ARRAV",
-  },
-  {
-    name = "Shield Of Arrav Phoenix Gang",
-    implementation = "table",
-    path = "quests/shieldofarravphoenixgang",
+    name = "Shield of Arrav",
+    implementation = "class",
+    path = "quests-new/shield-of-arrav",
     configName = "SHIELD_OF_ARRAV",
   },
   {
