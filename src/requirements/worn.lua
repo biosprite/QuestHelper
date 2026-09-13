@@ -12,7 +12,7 @@ local WornSlot = {
 ---@field slots integer[]
 ---@field anySlot boolean Named no slots, so every slot counts
 ---@field reverse boolean?
----@field private _worn Inv
+---@field private _worn InvHandle?
 local WornRequirement = setmetatable({}, Requirement)
 WornRequirement.__index = WornRequirement
 
@@ -61,10 +61,8 @@ end
 function WornRequirement:indeterminate() return not self._worn or not self._worn.isValid end
 
 function WornRequirement:_check()
-  if not self._worn or not self._worn.isValid then
-    self._worn = Inventory.Find(id.Inv.WORN)
-    if not self._worn or not self._worn.isValid then return false end
-  end
+  self._worn = Inventory.Find(id.Inv.WORN)
+  if not self._worn or not self._worn.isValid then return false end
 
   -- Every slot when none was named, which is what `except` needs to say nothing is worn at all.
   -- Naming none used to check none, so its reverse answered true however dressed you were.
