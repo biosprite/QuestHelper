@@ -439,17 +439,18 @@ function Manager:checkRequirementsRefresh()
   if dirty then UI:onRequirementsChanged() end
 end
 
+-- So stopping logic actually matters here on teardown.,
 function Manager:stop()
-  self:stopActive()
-  self.questMenu:stop()
-  UI:destroy()
-  self.overlay:destroy()
-  self.invhl:destroy()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   -- both sit on Logic; move the draw one back with the TODO above
   Event.Logic.Unsubscribe("questhelper:fasttick")
   Event.Logic.Unsubscribe("questhelper:draw")
+  self:stopActive()
+  self.questMenu:stop()
+  UI:destroy()
+  self.overlay:destroy()
+  self.invhl:destroy()
 end
 
 return Manager
