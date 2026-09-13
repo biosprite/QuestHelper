@@ -1214,8 +1214,8 @@ return {
   },
   {
     name = "Once Upon a Slime",
-    implementation = "table",
-    path = "quests/onceuponaslime",
+    implementation = "class",
+    path = "quests-new/once-upon-a-slime",
     configName = "ONCE_UPON_A_SLIME",
   },
   {
