@@ -1304,8 +1304,8 @@ return {
   },
   {
     name = "Plague City",
-    implementation = "table",
-    path = "quests/plaguecity",
+    implementation = "class",
+    path = "quests-new/plague-city",
     configName = "PLAGUE_CITY",
   },
   {
