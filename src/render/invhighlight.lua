@@ -93,21 +93,23 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
 
   self.time = self.time + (dt or 0.016)
   local p = 0.5 + 0.5 * math.sin(self.time * 5)
-  local alpha = 0.08 + 0.06 * p
+  -- What three stacked layers came to, when every slot got one per visit.
+  local alpha = 0.22 + 0.14 * p
 
-  local want, shown, slot, filled = {}, 0, 0, 0
+  local want, shown, filled = {}, 0, 0
   local loaded = IfaceWalk.walk(interfaceId, function(comp, parent)
     if not comp then return end
     local oid = comp.associatedObjectID
     if type(oid) ~= "number" or oid < 0 then return end
-    slot = slot + 1
     filled = filled + 1
     if wanted[oid] then
+      -- The walk reaches a backpack slot from each static above it, three times. Keyed by its own
+      -- ids, every visit lands on one layer, and an item landing in front does not move it to a new one.
+      local key = comp.staticID .. ":" .. comp.categoryID .. ":" .. comp.dynamicID
       local x = comp.x
       local y = comp.y
       local w = comp.width
       local h = comp.height
-      local key = "slot:" .. slot .. ":" .. oid
       local rec = self:ensureHl(parent, comp, key, x, y, w, h)
       if rec then
         rec.rect.colour = Vector4.new(0.0, 1.0, 1.0, alpha)
