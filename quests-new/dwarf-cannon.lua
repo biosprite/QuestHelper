@@ -45,6 +45,7 @@ function DwarfCannon:setupSteps()
   local lawgof = id.NPC.LAWGOF2
   local ladder1 = id.Loc.LADDER
   local ladder2 = id.Loc.MCANNONLADDER
+  local ladderDown = id.Loc.LADDERTOP
 
   do
     local default = DetailedStep:new(self, "Head to the coal truck mining site west of Seers' Village"):addTileMarkers(self.coalMineCenter)
@@ -102,11 +103,18 @@ function DwarfCannon:setupSteps()
   end
 
   do
-    local default = LocStep:new(self, "Get the dwarven remains", id.Loc.MCANNONREMAINS_LOCATION):addRequirements(FreeInvSlotReq:new(1))
+    local remains = { id.Loc.MCANNONREMAINS_MULTILOC, id.Loc.MCANNONREMAINS_LOCATION }
+    local default = LocStep:new(self, "Get the dwarven remains", remains):addRequirements(FreeInvSlotReq:new(1))
     local cond = ConditionalStep:new(self, default, "Get the dwarven remains and report back to Captain Lawguf")
 
-    cond:addStep(Logic.AND(self.dwarvenRemains, self.level2RemainsReq), LocStep:new(self, "Go back down the ladder.", ladder2))
-    cond:addStep(Logic.AND(self.dwarvenRemains, self.level1RemainsReq), LocStep:new(self, "Go back down the ladder.", ladder1))
+    cond:addStep(
+      Logic.AND(self.dwarvenRemains, self.level2RemainsReq),
+      LocStep:new(self, "Climb down the ladder to the floor below.", ladderDown)
+    )
+    cond:addStep(
+      Logic.AND(self.dwarvenRemains, self.level1RemainsReq),
+      LocStep:new(self, "Climb down the ladder to the ground floor.", ladderDown)
+    )
     cond:addStep(self.dwarvenRemains, NpcStep:new(self, "Report back to Captain Lawgof", lawgof, self.coalMineCenter))
 
     -- in case player leaves w/o remains
