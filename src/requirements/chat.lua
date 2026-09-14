@@ -30,8 +30,9 @@ function ChatMessageRequirement:new(substring, chatTypes, text)
   c.substring = c.substrings[1] or ""
   c.chatTypes = chatTypes
   c.seen = false
+  c._ref = "chatmstreq-" .. tostring(c)
 
-  c:register("chatmstreq-" .. substring)
+  c:register()
 
   return c
 end
@@ -56,12 +57,17 @@ function ChatMessageRequirement:onChatMessage(event)
   end
 end
 
-function ChatMessageRequirement:register(refName)
-  self._ref = refName
-  Event.ChatMessage.Subscribe(refName, function(e) self:onChatMessage(e) end)
+function ChatMessageRequirement:register()
+  if self._subscribed then return end
+  self._subscribed = true
+  Event.ChatMessage.Subscribe(self._ref, function(e) self:onChatMessage(e) end)
 end
 
-function ChatMessageRequirement:unregister(refName) Event.ChatMessage.Unsubscribe(refName or self._ref) end
+function ChatMessageRequirement:unregister()
+  if not self._subscribed then return end
+  self._subscribed = false
+  Event.ChatMessage.Unsubscribe(self._ref)
+end
 
 function ChatMessageRequirement:reset() self.seen = false end
 
