@@ -1297,9 +1297,9 @@ return {
     configName = "PIRATEFINALE",
   },
   {
-    name = "Pirates Treasure",
-    implementation = "table",
-    path = "quests/piratestreasure",
+    name = "Pirate's Treasure",
+    implementation = "class",
+    path = "quests-new/pirates-treasure",
     configName = "PIRATES_TREASURE",
   },
   {
