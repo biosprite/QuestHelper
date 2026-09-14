@@ -70,6 +70,16 @@ function WidgetStep:markComponent(component, parent, colour)
   self._components[sig] = c
 end
 
+---@param key string
+---@param msg string
+---@private
+function WidgetStep:missedOnce(key, msg)
+  self._missed = self._missed or {}
+  if self._missed[key] then return end
+  self._missed[key] = true
+  log(msg)
+end
+
 ---@private
 function WidgetStep:clear()
   for _, c in pairs(self._components) do
@@ -87,7 +97,7 @@ function WidgetStep:_renderContent()
     for _, c in ipairs(self.staticIds) do
       local comp = ui.Interfaces:GetComponent(c)
       if not comp then
-        log(formatStr("[WidgetStep] component id {} not found", c))
+        self:missedOnce(tostring(c), formatStr("[WidgetStep] component id {} not found", c))
         goto continue
       end
 
@@ -104,7 +114,8 @@ function WidgetStep:_renderContent()
     for _, entry in ipairs(self.dynamicPairs) do
       local comp = ui.Interfaces:GetComponent(entry.interfaceId, entry.staticId, entry.categoryId, entry.dynamicId)
       if not comp then
-        log(
+        self:missedOnce(
+          formatStr("{}|{}|{}|{}", entry.interfaceId, entry.staticId, entry.categoryId, entry.dynamicId),
           formatStr(
             "[WidgetStep] dynamic component {} {} {} {} not found",
             entry.interfaceId,
@@ -116,7 +127,9 @@ function WidgetStep:_renderContent()
         goto continue
       end
 
-      --TODO: not working yet, will have to wait on finding the parent component api feature
+      -- ui.Rectangle.new wants a ComponentCollection and a leaf is not one, so a box here needs the
+      -- slot's parent collection, which GetComponent does not hand back. ShopStep takes it off the
+      -- walk instead.
       ::continue::
     end
   end
