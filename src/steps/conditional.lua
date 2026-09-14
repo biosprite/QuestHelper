@@ -100,14 +100,26 @@ function ConditionalStep:startUp()
   self:refresh()
 end
 
+---The branch step itself, not the leaf under it. A ConditionalStep nested in a branch has to be
+---started up to register its own branch requirements, or a var it reads never moves.
+---@return Step
+function ConditionalStep:_activeBranch()
+  for _, b in ipairs(self.branches) do
+    if b.req:check() then return b.step end
+  end
+  return self.defaultStep
+end
+
 function ConditionalStep:refresh()
-  local active = self:getActiveStep()
+  local active = self:_activeBranch()
   if active ~= self._current then
     if self._current then self._current:shutDown() end
     self._current = active
     if active then active:startUp() end
+  elseif active then
+    active:refresh()
   end
-  return active
+  return self:getActiveStep()
 end
 
 function ConditionalStep:shutDown()
