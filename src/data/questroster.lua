@@ -2031,8 +2031,8 @@ return {
   },
   {
     name = "Troll Stronghold",
-    implementation = "table",
-    path = "quests/trollstronghold",
+    implementation = "class",
+    path = "quests-new/troll-stronghold",
     configName = "TROLL_STRONGHOLD",
   },
   {
