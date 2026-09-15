@@ -758,8 +758,8 @@ return {
   },
   {
     name = "Gertrudes Cat",
-    implementation = "table",
-    path = "quests/gertrudescat",
+    implementation = "class",
+    path = "quests-new/gertrudes-cat",
     configName = "GERTRUDES_CAT",
   },
   {
