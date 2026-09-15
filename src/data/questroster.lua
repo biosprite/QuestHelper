@@ -716,8 +716,8 @@ return {
   },
   {
     name = "Fishing Contest",
-    implementation = "table",
-    path = "quests/fishingcontest",
+    implementation = "class",
+    path = "quests-new/fishing-contest",
     configName = "FISHING_CONTEST",
   },
   {
