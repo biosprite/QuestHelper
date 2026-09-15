@@ -884,8 +884,8 @@ return {
   },
   {
     name = "Holy Grail",
-    implementation = "table",
-    path = "quests/holygrail",
+    implementation = "class",
+    path = "quests-new/holy-grail",
     configName = "HOLY_GRAIL",
   },
   {
