@@ -139,7 +139,7 @@ end
 ---Ensure the layer is built, returning false if not
 ---@return boolean
 function Overlay:ensureLayer()
-  if self.layer or self.disabled then return self.layer ~= nil end
+  if self.disabled then return false end
 
   -- GAME_AREA since we want the overlay to be actually in game
   local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
@@ -148,6 +148,7 @@ function Overlay:ensureLayer()
     return false
   end
   self.gameAreaW, self.gameAreaH = parent.width, parent.height
+  if self.layer then return true end
   self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
 
   self.layer:SetPos(0, 0)
