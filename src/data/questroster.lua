@@ -1545,8 +1545,8 @@ return {
   },
   {
     name = "Sheep Shearer",
-    implementation = "table",
-    path = "quests/sheepshearer",
+    implementation = "class",
+    path = "quests-new/sheep-shearer",
     configName = "SHEEP_SHEARER",
   },
   {
