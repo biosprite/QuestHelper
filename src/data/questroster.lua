@@ -2019,8 +2019,8 @@ return {
   },
   {
     name = "Tribal Totem",
-    implementation = "table",
-    path = "quests/tribaltotem",
+    implementation = "class",
+    path = "quests-new/tribal-totem",
     configName = "TRIBAL_TOTEM",
   },
   {
