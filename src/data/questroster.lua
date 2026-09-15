@@ -1677,8 +1677,8 @@ return {
   },
   {
     name = "Tears Of Guthix",
-    implementation = "table",
-    path = "quests/tearsofguthix",
+    implementation = "class",
+    path = "quests-new/tears-of-guthix",
     configName = "TEARS_OF_GUTHIX",
   },
   {
