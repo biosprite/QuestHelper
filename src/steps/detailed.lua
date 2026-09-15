@@ -19,8 +19,8 @@ local NO_OPTS = {}
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field protected _highlightZones Zone[] Zones to highlight
----@field protected _tileBorderInstances InstanceSet? Shape Instances of tile borders for dynamic elements such as moving NPCs
----@field protected _tileFillInstances InstanceSet? Shape Instances for tile fills for dynamic elements such as moving NPCs
+---@field protected _tileBorderInstances InstanceSet? Tile borders for markers and live entities
+---@field protected _tileFillInstances InstanceSet? Tile fills for markers and live entities
 ---@field protected _boxInstances InstanceSet? Shape Instances for 3d objects such as Locs that are coloured using 'boxes'. This cannot
 ---be an EntitySet cause (atm) it always auto-aligns with ground height, not what we want
 ---@field protected _zoneEntities EntitySet? Shape Entity for static elements such as zones
@@ -344,11 +344,11 @@ function DetailedStep:_renderMarkedTiles(overlay)
   self._blockedTiles = nil
   if overlay.showTiles == false then return end
 
-  local border = Shapes.buildTileEntityBorder(1, 1)
-  local fillShape = Shapes.buildTileEntityShape(1, 1)
   local alpha = math.floor(overlay.boxAlpha * 255)
   local blocked, n = nil, 0
 
+  ---@param coord StepCoord
+  ---@param opts TileMarkOpts
   local function draw(coord, opts)
     n = n + 1
     if opts.blocksRoute then
@@ -360,11 +360,17 @@ function DetailedStep:_renderMarkedTiles(overlay)
     if not res then return end
 
     local rgb = opts.colour or TILE_COLOUR
-    local fine = res:ToCoordFine(true)
+    local fine = res:ToCoordFine(false)
+    local height = World.GetGroundHeight(res.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
+    if not height then return end
+    fine.position = Vector3.new(fine.x, height, fine.z)
     local key = formatStr("mark{}:{}", n, tileKey(res))
+    local sig = formatStr("{}:{}", key, height)
+    local border = Shapes.buildTileInstanceBorder(fine)
+    local fillShape = Shapes.buildTileInstanceShape(fine)
 
-    self._zoneEntities:update(key .. ":b", border, fine, (rgb << 8) | alpha, opts.lineWidth and { lineWidth = opts.lineWidth } or nil)
-    self._zoneEntities:update(key .. ":f", fillShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
+    self._tileBorderInstances:update(key, sig, border, fine, (rgb << 8) | alpha, { lineWidth = opts.lineWidth or 2 })
+    self._tileFillInstances:update(key, sig, fillShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
 
     if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
     if opts.sprite then overlay:drawIconMarker(res, opts.sprite) end
