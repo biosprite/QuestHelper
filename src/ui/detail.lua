@@ -60,6 +60,14 @@ local function visibleOnly(list)
   return out
 end
 
+---@param req Requirement
+---@return string
+local function requirementText(req)
+  local text = req:getDisplayText()
+  local quantity = req.getQuantityText and req:getQuantityText()
+  return quantity and formatStr("{} {}", text, quantity) or text
+end
+
 ---@param reqs Requirement[]
 ---@param recommended Requirement[]
 ---@private
@@ -94,7 +102,7 @@ function DetailUI:buildReqs(reqs, recommended)
       24,
       self.y,
       self.scroll.width - MARGIN_X * 2 - 12,
-      req:getDisplayText(),
+      requirementText(req),
       col,
       Style.LINE_H
     )
@@ -145,7 +153,7 @@ function DetailUI:buildReqs(reqs, recommended)
       24,
       self.y,
       self.scroll.width - MARGIN_X * 2 - 12,
-      req:getDisplayText(),
+      requirementText(req),
       col,
       Style.LINE_H
     )
