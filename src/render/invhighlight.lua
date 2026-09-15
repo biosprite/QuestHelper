@@ -47,14 +47,59 @@ function InvHighlight:warnOnce(msg)
   end
 end
 
+---@param rec table
+---@return boolean
+local function isLive(rec)
+  local host
+  if rec.hostCategoryId < 0 then
+    host = ui.Interfaces:GetComponent(rec.interfaceId, rec.hostStaticId)
+  else
+    host = ui.Interfaces:GetComponent(rec.interfaceId, rec.hostStaticId, rec.hostCategoryId, rec.hostDynamicId)
+  end
+  if host ~= rec.host then return false end
+  local found = false
+  ---@param child ui.Component
+  ---@return boolean
+  local function visit(child)
+    if child == rec.layer then found = true end
+    return found
+  end
+  host:IterateDynamicComponents(visit)
+  return found
+end
+
+---@return nil
+function InvHighlight:prune()
+  for key, rec in pairs(self.byKey) do
+    if not isLive(rec) then
+      self.byKey[key] = nil
+      self._created = self._created - 1
+    end
+  end
+end
+
+---@param parent ui.ComponentCollection?
+---@param comp ui.Component
+---@param key string
+---@param x integer?
+---@param y integer?
+---@param w integer?
+---@param h integer?
+---@return table?
 function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
+  local host = parent or comp
   local rec = self.byKey[key]
+  if rec and rec.host ~= host then
+    if isLive(rec) then rec.layer:Destroy() end
+    self.byKey[key] = nil
+    self._created = self._created - 1
+    rec = nil
+  end
   if not rec then
     if self._created >= CREATE_CAP then
       self:warnOnce("highlight-creation cap hit")
       return nil
     end
-    local host = parent or comp
     local layer = ui.Layer.new(host)
     if not layer then
       self:warnOnce("slot host cannot host a layer")
@@ -69,7 +114,15 @@ function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
     rect.fill = true
     rect:SetPos(0, 0)
     rect:SetSize(0, 0, 1.0, 1.0)
-    rec = { layer = layer, rect = rect }
+    rec = {
+      layer = layer,
+      rect = rect,
+      host = host,
+      interfaceId = host.interfaceID,
+      hostStaticId = host.staticID,
+      hostCategoryId = host.categoryID,
+      hostDynamicId = host.dynamicID,
+    }
     self.byKey[key] = rec
     self._created = self._created + 1
   end
@@ -85,6 +138,7 @@ end
 ---@param dt any
 ---@return integer # The amount of components that were drawn
 function InvHighlight:highlight(interfaceId, wanted, dt)
+  self:prune()
   if self.disabled then return 0 end
   if not interfaceId or not wanted or not next(wanted) then
     self:hideAll()
@@ -105,7 +159,7 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
     if wanted[oid] then
       -- The walk reaches a backpack slot from each static above it, three times. Keyed by its own
       -- ids, every visit lands on one layer, and an item landing in front does not move it to a new one.
-      local key = comp.staticID .. ":" .. comp.categoryID .. ":" .. comp.dynamicID
+      local key = interfaceId .. ":" .. comp.staticID .. ":" .. comp.categoryID .. ":" .. comp.dynamicID
       local x = comp.x
       local y = comp.y
       local w = comp.width
@@ -138,16 +192,24 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
 end
 
 ---Drop cached slot layers; they die when the client rebuilds the interface.
-function InvHighlight:reset() self.byKey = {} end
-
-function InvHighlight:destroy()
-  for _, rec in pairs(self.byKey) do
-    pcall(function() rec.layer:Destroy() end)
-  end
+---@return nil
+function InvHighlight:reset()
   self.byKey = {}
+  self._created = 0
 end
 
+---@return nil
+function InvHighlight:destroy()
+  self:prune()
+  for _, rec in pairs(self.byKey) do
+    rec.layer:Destroy()
+  end
+  self:reset()
+end
+
+---@return nil
 function InvHighlight:hideAll()
+  self:prune()
   for _, rec in pairs(self.byKey) do
     rec.layer.hidden = true
   end
