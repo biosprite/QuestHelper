@@ -1,10 +1,10 @@
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
 local QuestHelper = require("src/core/helpers/quest")
 local Requirement = require("src/requirements/requirement")
 local Reward = require("src/rewards")
@@ -43,8 +43,8 @@ function MonksFriend:setupSteps()
     wp(2607, 3211, 0),
     self.childSBlanket
   )
-  self.grabBlanket = DetailedStep:new(self, "Pick up the Child's blanket in the room to the south.", wp(2570, 9604, 0), self.childSBlanket)
-    :addTileMarkers(wp(2570, 9604, 0))
+  self.grabBlanket =
+    ObjStep:new(self, "Pick up the Child's blanket in the room to the south.", id.Obj.CHILDS_BLANKET, wp(2570, 9604, 0), self.childSBlanket)
   self.goDownLadder =
     LocStep:new(self, "Go down the ladder in a circle of stones west of the monastery.", id.Loc.MONKQUEST_LADDER_MULTI, wp(2561, 3222, 0))
       :addCoords({ wp(2561, 3222, 0) })

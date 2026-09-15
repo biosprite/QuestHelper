@@ -140,7 +140,8 @@ function DiamondInTheRough:setupSteps()
       self,
       "Pick up the sundial gnomon dropped by the bandits. If you lost it, talk to Ozan and he'll repair the sundial instead.",
       gnomonCoord
-    ):addRequirements(self.gnomonReq)
+    )
+      :addRequirements(self.gnomonReq)
     local cond = ConditionalStep:new(self, default, "Pick up the sundial gnomon and repair the sundial.")
     cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)))
     self.step55 = cond

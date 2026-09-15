@@ -42,11 +42,15 @@ function ObjStep:setMaxDistance(d)
   return self
 end
 
+---@param v boolean?
+---@return ObjStep
 function ObjStep:setForceArrow(v)
   self._forceArrow = v ~= false
   return self
 end
 
+---@param v boolean?
+---@return ObjStep
 function ObjStep:setAllowMultiple(v)
   self._allowMultiple = v ~= false
   return self
@@ -62,9 +66,11 @@ function ObjStep:_findObjs()
   end
 
   filter.func = function(entity)
+    if not entity.isValid then return false end
+    if filter.coordGrid and entity.coordGrid.level ~= filter.coordGrid.level then return false end
     for i = 1, entity.stackSize do
       local entry = entity:GetEntry(i)
-      if self._mappedIds[entry.configID] then return true end
+      if entry and self._mappedIds[entry.configID] then return true end
     end
     return false
   end
@@ -72,20 +78,40 @@ function ObjStep:_findObjs()
 end
 
 ---@param o ObjStackEntity
+---@return string
 local function objKey(o) return formatStr("{}:{}:{}", o.coordGrid.level, o.coordGrid.x, o.coordGrid.z) end
 
+---@param overlay Overlay
+---@return nil
 function ObjStep:_renderContent(overlay)
-  local objs = self:_findObjs()
+  local objs = overlay.showGroundItems ~= false and self:_findObjs() or {}
+  self._groundItem = objs[1]
   local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
+  local tiles = {}
 
   for _, o in ipairs(objs) do
-    local p = CoordFine.new(o.coordGrid.level, o.aabb.minX - 2, o.aabb.minY - 2, o.aabb.minZ - 2)
-    local w, h, d = o.aabb.width + 4, o.aabb.height + 4, o.aabb.length + 4
+    if o.aabb then
+      local p = CoordFine.new(o.coordGrid.level, o.aabb.minX - 2, o.aabb.minY - 2, o.aabb.minZ - 2)
+      local w, h, d = o.aabb.width + 4, o.aabb.height + 4, o.aabb.length + 4
+      self._boxInstances:update(objKey(o), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
+    end
 
-    self._boxInstances:update(objKey(o), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
-    if not self._forceArrow then self._entityMarked = true end
+    if overlay.showTiles ~= false then
+      local corner = o.coordGrid:ToCoordFine(false)
+      local height = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
+      if height then
+        corner.position = Vector3.new(corner.x, height, corner.z)
+        tiles[#tiles + 1] = { c = corner, id = "obj:" .. objKey(o), w = Shapes.TILE_SIZE, l = Shapes.TILE_SIZE }
+      end
+    end
+    if not self._forceArrow then
+      overlay:markTarget(o.coordGrid:ToCoordFine(true))
+      self._entityMarked = true
+    end
+    if not self._allowMultiple then break end
   end
 
+  self:_renderDynamicTiles(overlay, tiles, true)
   DetailedStep._renderContent(self, overlay)
 end
 

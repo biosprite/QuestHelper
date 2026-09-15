@@ -269,9 +269,11 @@ function ItemRequirement:quantity(n)
   return copy
 end
 
-function ItemRequirement:totalCount()
+---@param includeInventory boolean? Count carried items even for an equipped requirement
+---@return integer?
+function ItemRequirement:totalCount(includeInventory)
   local total, anyKnown = 0, false
-  local countInv = not self.equippedOnly
+  local countInv = includeInventory or not self.equippedOnly
   local countWorn = self.checkWorn or self.equippedOnly
   for _, id in ipairs(self.ids) do
     local c = countInv and inventoryProvider.byId(id) or nil
