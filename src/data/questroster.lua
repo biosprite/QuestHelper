@@ -1539,8 +1539,8 @@ return {
   },
   {
     name = "Sheep Herder",
-    implementation = "table",
-    path = "quests/sheepherder",
+    implementation = "class",
+    path = "quests-new/sheep-herder",
     configName = "SHEEP_HERDER",
   },
   {
