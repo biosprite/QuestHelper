@@ -1520,8 +1520,8 @@ return {
   },
   {
     name = "Sea Slug",
-    implementation = "table",
-    path = "quests/seaslug",
+    implementation = "class",
+    path = "quests-new/sea-slug",
     configName = "SEA_SLUG",
   },
   { name = "Secrets of Amberfell", implementation = "table", path = "quests/secretsofamberfell" },
