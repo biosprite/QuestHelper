@@ -281,6 +281,7 @@ function Manager:startActive()
 end
 
 function Manager:stopActive()
+  self.invhl:hideAll()
   if self.activeHelper and self.started then
     self.activeHelper:stop()
     self.activeHelper = nil
@@ -372,7 +373,10 @@ function Manager:start()
 
     -- reqs can change even though we don't have an active leaf
     self:checkRequirementsRefresh()
-    if not leaf then goto endDraw end
+    if not leaf then
+      self.invhl:hideAll()
+      goto endDraw
+    end
 
     if leaf ~= self._lastLeaf then
       self._lastLeaf = leaf
