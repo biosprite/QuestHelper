@@ -1076,8 +1076,8 @@ return {
   },
   {
     name = "Making History",
-    implementation = "table",
-    path = "quests/makinghistory",
+    implementation = "class",
+    path = "quests-new/making-history",
     configName = "MAKING_HISTORY",
   },
   {
