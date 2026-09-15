@@ -1106,8 +1106,8 @@ return {
   },
   {
     name = "Monk's Friend",
-    implementation = "table",
-    path = "quests/monksfriend",
+    implementation = "class",
+    path = "quests-new/monks-friend",
     configName = "MONKS_FRIEND",
   },
   {
