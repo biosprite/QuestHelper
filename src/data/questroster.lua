@@ -446,8 +446,8 @@ return {
   },
   {
     name = "Devious Minds",
-    implementation = "table",
-    path = "quests/deviousminds",
+    implementation = "class",
+    path = "quests-new/devious-minds",
     configName = "DEVIOUS_MINDS",
   },
   {
