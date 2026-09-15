@@ -128,8 +128,8 @@ return {
   },
   {
     name = "Bar Crawl",
-    implementation = "table",
-    path = "quests/alfredgrimhandsbarcrawl",
+    implementation = "class",
+    path = "quests-new/bar-crawl",
     configName = "BARCRAWL",
   },
   {
