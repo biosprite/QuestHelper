@@ -49,9 +49,9 @@ return {
     configName = "ASH1",
   },
   {
-    name = "A Souls Bane",
-    implementation = "table",
-    path = "quests/asoulsbane",
+    name = "A Soul's Bane",
+    implementation = "class",
+    path = "quests-new/a-souls-bane",
     configName = "SOULS_BANE",
   },
   {
