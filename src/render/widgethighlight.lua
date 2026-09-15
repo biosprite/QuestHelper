@@ -30,13 +30,20 @@ local function norm(s)
   return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
 end
 
+---@param content string
+---@param texts string[]
+---@return boolean
 function WidgetHighlight.matchesAny(content, texts)
   local c = norm(content)
   if c == "" then return false end
 
   for _, t in ipairs(texts) do
     local n = norm(t)
-    if n ~= "" and c:find(n, 1, true) then return true end
+    if n:match("^%d+%.?$") then
+      if c:match("^(%d+)%f[%W]") == n:match("^%d+") then return true end
+    elseif n ~= "" and c:find(n, 1, true) then
+      return true
+    end
   end
   return false
 end
