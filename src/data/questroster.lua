@@ -968,8 +968,8 @@ return {
   },
   {
     name = "Jungle Potion",
-    implementation = "table",
-    path = "quests/junglepotion",
+    implementation = "class",
+    path = "quests-new/jungle-potion",
     configName = "JUNGLE_POTION",
   },
   {
