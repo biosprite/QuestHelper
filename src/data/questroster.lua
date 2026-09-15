@@ -392,9 +392,9 @@ return {
   },
   {
     name = "Death Plateau",
-    implementation = "table",
-    path = "quests/deathplateau",
-    configName = "TROLL_STRONGHOLD",
+    implementation = "class",
+    path = "quests-new/death-plateau",
+    configName = "DEATH_PLATEAU",
   },
   {
     name = "Death To The Dorgeshuun",
