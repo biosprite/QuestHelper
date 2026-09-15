@@ -704,8 +704,8 @@ return {
   },
   {
     name = "Fight Arena",
-    implementation = "table",
-    path = "quests/fightarena",
+    implementation = "class",
+    path = "quests-new/fight-arena",
     configName = "FIGHT_ARENA",
   },
   {
