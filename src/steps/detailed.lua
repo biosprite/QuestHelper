@@ -27,6 +27,7 @@ local NO_OPTS = {}
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
+---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -155,22 +156,25 @@ function DetailedStep:setGroundItemRange(v)
   return self
 end
 
----Check if the item we need is on the ground near the specified coord
+---@param ... integer
+---@return DetailedStep
+function DetailedStep:addGroundItems(...)
+  self.groundItemIds = self.groundItemIds or {}
+  for _, itemId in ipairs({ ... }) do
+    self.groundItemIds[#self.groundItemIds + 1] = itemId
+  end
+  return self
+end
+
+---Find explicit targets and missing required items near the player.
 ---@param coord CoordGrid? the step's resolved coord, in the current world's space
 ---@return ObjStackEntity?
 function DetailedStep:groundItemTile(coord)
-  if not coord then return nil end
-  --TODO: Test with other quest item drops.
-  -- Which ids first, so a step carrying no item requirement never pays for the sweep. A requirement
-  -- already met is skipped with it: an item you are holding does not want finding on the floor, and
-  -- most steps name items you have, so this is what keeps the sweep off almost all of them.
-  local wanted = {}
-  for _, r in ipairs(self.requirements) do
-    if getmetatable(r) == ItemRequirement and not r:check() then
-      for _, id in
-        ipairs(r--[[@as ItemRequirement]].ids)
-      do
-        wanted[#wanted + 1] = id
+  local wanted = { table.unpack(self.groundItemIds or {}) }
+  for _, req in ipairs(self.requirements) do
+    if getmetatable(req) == ItemRequirement and req:shouldDisplay() and (req:totalCount(true) or 0) < req.qty then
+      for _, itemId in ipairs(req.ids) do
+        wanted[#wanted + 1] = itemId
       end
     end
   end
@@ -180,6 +184,7 @@ function DetailedStep:groundItemTile(coord)
   -- where to go; a drop lands where the fight ended, which can be further off it than the radius.
   local origin = coord
   if Player.IsAvailable() then origin = Player.GetEntity().coordGrid end
+  if not origin then return nil end
 
   -- A stack has no configID of its own; the items inside answer HasObjID.
   local range = self._groundItemRange or GROUND_ITEM_RADIUS
@@ -390,13 +395,13 @@ function DetailedStep:_renderMarkedTiles(overlay)
 end
 
 ---@param overlay Overlay
----@param coord CoordGrid
+---@param coord CoordGrid?
 ---@return boolean # Whether the item was drawn
 ---@protected
 function DetailedStep:_renderGroundItem(overlay, coord)
-  if overlay.showGroundItems == false then return false end
+  if overlay.showGroundItems == false or self._groundItem then return false end
 
-  local item = coord and self:groundItemTile(coord)
+  local item = self:groundItemTile(coord)
   self._groundItem = item
 
   if not (item and item.isValid) then return false end
@@ -440,13 +445,9 @@ function DetailedStep:_renderContent(overlay)
   self:_renderMarkedTiles(overlay)
   self:_renderExtras(overlay)
 
-  if self._entityMarked then return end
-
   local coord = self:resolvedCoord()
-  if not coord then return end
-
   local ok = self:_renderGroundItem(overlay, coord)
-  if ok then return end
+  if self._entityMarked or ok or not coord then return end
 
   overlay:markTarget(coord:ToCoordFine(true))
 end
@@ -458,8 +459,6 @@ function DetailedStep:render(overlay)
   self._entityMarked = false
   self._groundItem = nil
   Step.render(self, overlay)
-
-  self:_renderContent(overlay)
 
   self:_endFrames()
 end

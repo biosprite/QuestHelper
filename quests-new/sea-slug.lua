@@ -5,6 +5,7 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
 local QuestHelper = require("src/core/helpers/quest")
 local Requirement = require("src/requirements/requirement")
 local Reward = require("src/rewards")
@@ -78,16 +79,14 @@ function SeaSlug:setupSteps()
     self.brokenGlass:copy():setHighlightInInventory(true),
     self.dampSticks:copy():setHighlightInInventory(true)
   )
-  self.pickupDampSticks = DetailedStep:new(
+  self.pickupDampSticks = ObjStep:new(
     self,
     "Pick up the damp sticks in the north east corner of the platform.",
+    id.Obj.DAMP_STICKS,
     wp(2784, 3289, 0),
-    self.dampSticks:copy():setHighlightInInventory(true)
-  ):addTileMarkers(wp(2784, 3289, 0))
-  self.pickupGlass =
-    DetailedStep
-      :new(self, "Pick up the broken glass in the room.", wp(2766, 3277, 0), self.brokenGlass:copy():setHighlightInInventory(true))
-      :addTileMarkers(wp(2766, 3277, 0))
+    self.dampSticks
+  )
+  self.pickupGlass = ObjStep:new(self, "Pick up the broken glass in the room.", id.Obj.BROKEN_GLASS, wp(2766, 3277, 0), self.brokenGlass)
   self.talkToBaileyForTorch = NpcStep:new(self, "Talk to Bailey for an unlit torch.", id.NPC.BAILEY, wp(2764, 3275, 0))
   self.travelWithHolgartFreeingKennith =
     NpcStep:new(self, "Travel with Holgart to the fishing platform.", id.NPC.HOLGARTLAND, wp(2721, 3307, 0))

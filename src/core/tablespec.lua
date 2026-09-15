@@ -9,6 +9,7 @@ local L = require("src/requirements/logic")
 local LocStep = require("src/steps/loc")
 local NpcReq = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestReq = require("src/requirements/quest")
 local Rewards = require("src/rewards")
@@ -237,6 +238,8 @@ function QuestSpec:_cond(c)
   return nil
 end
 
+---@param node table
+---@return Step
 function QuestSpec:_leaf(node)
   if node.id ~= nil and self.byId[node.id] ~= nil then return self.byId[node.id] end
   local text = node.text or ""
@@ -259,11 +262,18 @@ function QuestSpec:_leaf(node)
       end
     end
   end
+  local groundIds = {}
+  for _, item in ipairs(node.groundItems or {}) do
+    local itemId = resolveId(item, "item")
+    if itemId then groundIds[#groundIds + 1] = itemId end
+  end
   local step
   if #npcIds > 0 then
     step = NpcStep:new(self, text, npcIds, coord)
   elseif objId ~= nil then
     step = LocStep:new(self, text, objId, coord)
+  elseif #groundIds > 0 then
+    step = ObjStep:new(self, text, groundIds, coord)
   elseif coord then
     step = DetailedStep:new(self, text, coord)
   else

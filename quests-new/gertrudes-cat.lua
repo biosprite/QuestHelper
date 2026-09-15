@@ -5,6 +5,7 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
 local Section = require("src/section")
@@ -40,12 +41,8 @@ end
 function GertrudesCat:setupSteps()
   self.startQuest =
     NpcStep:new(self, "Talk to Gertrude northwest of the Varrock lodestone and accept the quest.", id.NPC.GERTRUDE, wp(3151, 3410, 0))
-  self.pickupDoogle = DetailedStep:new(
-    self,
-    "Pick up doogle leaves behind Gertrude's house.",
-    wp(3156, 3401, 0),
-    self.doogleLeaves:copy():setHighlightInInventory(true)
-  ):addTileMarkers(wp(3156, 3401, 0))
+  self.pickupDoogle =
+    ObjStep:new(self, "Pick up doogle leaves behind Gertrude's house.", id.Obj.DOOGLELEAVES, wp(3156, 3401, 0), self.doogleLeaves)
   self.makeDoogleSardine = DetailedStep:new(
     self,
     "Use doogle leaves on a raw sardine to make a doogle sardine.",
