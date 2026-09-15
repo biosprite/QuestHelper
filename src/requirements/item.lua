@@ -1,5 +1,7 @@
 -- Item possession requirement.
+local MoneyPouch = require("src/game/moneypouch")
 local Requirement = require("src/requirements/requirement")
+local VarRequirement = require("src/requirements/var")
 
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
@@ -12,6 +14,8 @@ local Requirement = require("src/requirements/requirement")
 ---@field checkBank boolean?
 ---@field checkWorn boolean?
 ---@field checkMetalBank boolean?
+---@field checkMoneyPouch boolean?
+---@field toolBeltRequirement VarRequirement?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
 ---@field displayItemId boolean?
@@ -97,6 +101,32 @@ end
 function ItemRequirement:includeWorn(v)
   self.checkWorn = (v ~= false)
   return self
+end
+
+---@param v boolean?
+---@return ItemRequirement
+function ItemRequirement:includeMoneyPouch(v)
+  self.checkMoneyPouch = (v ~= false)
+  return self
+end
+
+---@param configName string
+---@return ItemRequirement
+function ItemRequirement:includeToolBelt(configName)
+  self.toolBeltRequirement = VarRequirement:new(configName, 1)
+  return self
+end
+
+---@return nil
+function ItemRequirement:register()
+  Requirement.register(self)
+  if self.toolBeltRequirement then self.toolBeltRequirement:register() end
+end
+
+---@return nil
+function ItemRequirement:unregister()
+  Requirement.unregister(self)
+  if self.toolBeltRequirement then self.toolBeltRequirement:unregister() end
 end
 
 -- Count the item where it lies as well as where it is carried, the same "also look here" idea
@@ -266,6 +296,14 @@ function ItemRequirement:totalCount()
       end
     end
 
+    if self.checkMoneyPouch and countInv then
+      c = MoneyPouch.count(id)
+      if c ~= nil then
+        anyKnown = true
+        total = total + c
+      end
+    end
+
     if countInv then
       for _, coord in ipairs(self.tiles or {}) do
         local g = groundProvider(id, coord)
@@ -293,6 +331,11 @@ function ItemRequirement:totalCount()
     end
   end
 
+  if countInv and self.toolBeltRequirement and self.toolBeltRequirement:check() then
+    anyKnown = true
+    total = math.max(total, 1)
+  end
+
   if not anyKnown then return nil end
   return total
 end
@@ -316,6 +359,7 @@ end
 ---neither, and _dirty had no reader at all.
 function ItemRequirement:isDirty()
   local before = self._lastCount
+  if self.toolBeltRequirement then self.toolBeltRequirement:isDirty() end
   local dirty = Requirement.isDirty(self)
 
   if self._dirty or self._lastCount ~= before then dirty = true end
