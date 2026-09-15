@@ -1046,8 +1046,8 @@ return {
   },
   {
     name = "Lost City",
-    implementation = "table",
-    path = "quests/lostcity",
+    implementation = "class",
+    path = "quests-new/lost-city",
     configName = "LOST_CITY",
   },
   {
