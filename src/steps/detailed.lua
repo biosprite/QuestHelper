@@ -27,6 +27,7 @@ local NO_OPTS = {}
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
+---@field protected _hideArrow boolean?
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
@@ -54,6 +55,13 @@ function DetailedStep:new(helper, text, coord, ...)
   s._zoneEntities = EntitySet.new("zones_" .. tostring(s))
 
   return s
+end
+
+---@param v boolean?
+---@return self
+function DetailedStep:hideArrow(v)
+  self._hideArrow = v ~= false
+  return self
 end
 
 ---Set zones to  highlight
@@ -449,7 +457,7 @@ function DetailedStep:_renderContent(overlay)
   local ok = self:_renderGroundItem(overlay, coord)
   if self._entityMarked or ok or not coord then return end
 
-  overlay:markTarget(coord:ToCoordFine(true))
+  if not self._hideArrow then overlay:markTarget(coord:ToCoordFine(true)) end
 end
 
 ---The single primary arrow: a live entity marked by a subclass wins, then a

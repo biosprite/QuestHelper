@@ -11,7 +11,6 @@ local Shapes = require("src/render/shapes")
 ---@field private _maxRange integer?
 ---@field private _aabb AABB?
 ---@field private _heightOffset integer?
----@field private _hideArrow boolean?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -40,11 +39,6 @@ end
 ---@param v boolean?
 function LocStep:allowMultipleHighlights(v)
   self._allowMultipleHighlights = not (v == false)
-  return self
-end
-
-function LocStep:hideArrow(v)
-  self._hideArrow = v ~= false
   return self
 end
 
