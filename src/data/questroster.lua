@@ -1514,8 +1514,8 @@ return {
   },
   {
     name = "Scorpion Catcher",
-    implementation = "table",
-    path = "quests/scorpioncatcher",
+    implementation = "class",
+    path = "quests-new/scorpion-catcher",
     configName = "SCORPION_CATCHER",
   },
   {
