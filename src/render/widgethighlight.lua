@@ -112,8 +112,21 @@ local function keyOf(t)
   return table.concat({ tostring(t.x), tostring(t.y), tostring(t.w), tostring(t.h) }, ",")
 end
 
+local ACCEPT_BUTTON = 409
+
+---@param texts string[]
+---@return ui.Component?
+function WidgetHighlight.acceptButton(texts)
+  for _, t in ipairs(texts) do
+    if norm(t):gsub("[%[%]]", "") == "accept quest" then return ui.Interfaces:GetComponent(id.Interface.QUEST_JOURNAL, ACCEPT_BUTTON) end
+  end
+  return nil
+end
+
 function WidgetHighlight:targets(texts)
   local out = {}
+  local button = WidgetHighlight.acceptButton(texts)
+  if button ~= nil then out[1] = { comp = button, id = "accept" } end
   if #self.optionIds > 0 then
     for _, combinedId in ipairs(self.optionIds) do
       local c = ui.Interfaces:GetComponent(combinedId) --[[@as ui.Text? ]]
