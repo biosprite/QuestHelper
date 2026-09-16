@@ -51,7 +51,7 @@ return {
   {
     name = "A Soul's Bane",
     implementation = "class",
-    path = "quests-new/a-souls-bane",
+    path = "quests-new/a-souls-bane/a-souls-bane",
     configName = "SOULS_BANE",
   },
   {
@@ -1100,8 +1100,8 @@ return {
   },
   {
     name = "Missing, Presumed Death",
-    implementation = "table",
-    path = "quests/missingpresumeddeath",
+    implementation = "class",
+    path = "quests-new/missing-presumed-death",
     configName = "SLISKE1",
   },
   {
