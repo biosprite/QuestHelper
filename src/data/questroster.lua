@@ -182,8 +182,8 @@ return {
   },
   {
     name = "Biohazard",
-    implementation = "table",
-    path = "quests/biohazard",
+    implementation = "class",
+    path = "quests-new/biohazard",
     configName = "BIOHAZARD",
   },
   {
