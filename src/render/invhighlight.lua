@@ -219,23 +219,17 @@ end
 ---@return table
 function InvHighlight.wantedFor(step)
   local wanted = {}
-  local function scan(s)
-    for _, r in ipairs(s.requirements or {}) do
-      if r.highlightInv and (not r.shouldDisplay or r:shouldDisplay()) then
+  for _, r in ipairs(step.requirements or {}) do
+    if not r.shouldDisplay or r:shouldDisplay() then
+      local needsEquip = r.equippedOnly and not r:check() and (r:inventoryCount() or 0) > 0
+      if r.highlightInv or needsEquip then
         for _, oid in ipairs(r.ids) do
           wanted[oid] = true
         end
       end
     end
-    -- A `{ kind = "item" }` highlight becomes the step's icon (Step:addIcon). That is
-    -- the "use this item now" cue, so highlight it in the backpack too.
-    if s.iconItemId then wanted[s.iconItemId] = true end
   end
-  scan(step)
-
-  for _, sub in ipairs((step and step.substeps) or {}) do
-    scan(sub)
-  end
+  if step.iconItemId then wanted[step.iconItemId] = true end
   return wanted
 end
 

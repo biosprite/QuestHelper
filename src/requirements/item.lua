@@ -280,6 +280,18 @@ function ItemRequirement:bankCount()
   return total
 end
 
+---@return integer? Count in the backpack, or nil when unavailable
+function ItemRequirement:inventoryCount()
+  if self.categoryId then return inventoryProvider.byCategory(self.categoryId) end
+  local total = 0
+  for _, objId in ipairs(self.ids) do
+    local count = inventoryProvider.byId(objId)
+    if count == nil then return nil end
+    total = total + count
+  end
+  return total
+end
+
 ---@param includeInventory boolean? Count carried items even for an equipped requirement
 ---@return integer?
 function ItemRequirement:totalCount(includeInventory)
