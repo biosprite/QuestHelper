@@ -19,7 +19,7 @@ local EDMOND = wp(2568, 3334, 0)
 local ALRENA = wp(2573, 3333, 0)
 local DWELLBERRIES = { wp(2645, 3498, 0), wp(2633, 3496, 0), wp(2638, 3479, 0), wp(2664, 3476, 0), wp(2667, 3494, 0) }
 local PICTURE = wp(2576, 3334, 0)
-local MUD_PATCH = wp(2566, 3332, 0)
+local MUD_PATCH = wp(2566, 3331, 0)
 local SINK = wp(2573, 3334, 0)
 local EDMOND_BELOW = wp(2517, 9753, 0)
 local GRILL = wp(2514, 9739, 0)
@@ -53,23 +53,22 @@ local MUD_PATCHES = { id.Loc.PLAGUEMUDPATCH2, id.Loc.PLAGUE_MUD, id.Loc.PLAGUE_H
 local GRILLS = { id.Loc.PLAGUE_GRILL, id.Loc.PLAGUE_GRILL_VIS }
 local MANHOLES = { id.Loc.PLAGUEMANHOLECLOSED, id.Loc.PLAGUEMANHOLEOPEN }
 
-local SEWER = Zone:new(wp(2506, 9737, 0), wp(2532, 9781, 0))
-local PLAGUE_HOUSE = Zone:new(wp(2532, 3268, 0), wp(2541, 3272, 0))
-local BASEMENT = Zone:new(wp(2532, 9668, 0), wp(2544, 9676, 0))
-local REHNISONS_UPSTAIRS = Zone:new(wp(2526, 3328, 1), wp(2534, 3334, 1))
-local TOWN_HALL_UPSTAIRS = Zone:new(wp(2520, 3308, 1), wp(2542, 3322, 1))
-local WEST_ARDOUGNE = {
-  Zone:new(wp(2460, 3279, 0), wp(2556, 3334, 0)),
-  Zone:new(wp(2434, 3305, 0), wp(2464, 3323, 0)),
-  Zone:new(wp(2510, 3265, 0), wp(2556, 3280, 0)),
-  BASEMENT,
-  REHNISONS_UPSTAIRS,
-  TOWN_HALL_UPSTAIRS,
-}
-
 ---@class PlagueCity: QuestHelper
 local PlagueCity = QuestHelper:new("Plague City", "PLAGUE_CITY")
 
+---@return nil
+function PlagueCity:setupZones()
+  self.sewer = Zone:new(wp(2506, 9737, 0), wp(2532, 9781, 0))
+  self.plagueHouse = Zone:new(wp(2532, 3268, 0), wp(2541, 3272, 0))
+  self.basement = Zone:new(wp(2532, 9668, 0), wp(2544, 9676, 0))
+  self.rehnisonsUpstairs = Zone:new(wp(2526, 3328, 1), wp(2534, 3334, 1))
+  self.townHallUpstairs = Zone:new(wp(2520, 3308, 1), wp(2542, 3322, 1))
+  self.westArdougneNorth = Zone:new(wp(2460, 3279, 0), wp(2556, 3334, 0))
+  self.westArdougneWest = Zone:new(wp(2434, 3305, 0), wp(2464, 3323, 0))
+  self.westArdougneSouth = Zone:new(wp(2510, 3265, 0), wp(2556, 3280, 0))
+end
+
+---@return nil
 function PlagueCity:setupRequirements()
   self.dwellberries = ItemRequirement:new("Dwellberries", id.Obj.DWELLBERRIES):setHighlightInInventory(true)
   self.rope = ItemRequirement:new("Rope", id.Obj.ROPE):setHighlightInInventory(true)
@@ -90,12 +89,19 @@ function PlagueCity:setupRequirements()
 
   self.checkedGrill = VarRequirement:new("PLAGUECITY_CHECKED_GRILL", 1, "==", "VarPlayer", "Tried the grill")
 
-  self.inSewer = ZoneRequirement:new(SEWER, false, "In the sewer")
-  self.inWestArdougne = ZoneRequirement:new(WEST_ARDOUGNE, false, "In West Ardougne")
-  self.inPlagueHouse = ZoneRequirement:new(PLAGUE_HOUSE, false, "In the plague house")
-  self.inBasement = ZoneRequirement:new(BASEMENT, false, "Below the plague house")
-  self.upstairsAtRehnisons = ZoneRequirement:new(REHNISONS_UPSTAIRS, false, "Upstairs at the Rehnisons'")
-  self.upstairsInTownHall = ZoneRequirement:new(TOWN_HALL_UPSTAIRS, false, "Upstairs in the town hall")
+  self.inSewer = ZoneRequirement:new(self.sewer, false, "In the sewer")
+  self.inWestArdougne = ZoneRequirement:new({
+    self.westArdougneNorth,
+    self.westArdougneWest,
+    self.westArdougneSouth,
+    self.basement,
+    self.rehnisonsUpstairs,
+    self.townHallUpstairs,
+  }, false, "In West Ardougne")
+  self.inPlagueHouse = ZoneRequirement:new(self.plagueHouse, false, "In the plague house")
+  self.inBasement = ZoneRequirement:new(self.basement, false, "Below the plague house")
+  self.upstairsAtRehnisons = ZoneRequirement:new(self.rehnisonsUpstairs, false, "Upstairs at the Rehnisons'")
+  self.upstairsInTownHall = ZoneRequirement:new(self.townHallUpstairs, false, "Upstairs in the town hall")
 end
 
 function PlagueCity:setupSteps()
@@ -130,20 +136,23 @@ function PlagueCity:setupSteps()
       MUD_PATCHES,
       MUD_PATCH,
       water
-    )
+    ):addIcon(id.Obj.BUCKET_WATER)
   end
   self.digTheHole = LocStep:new(self, "Dig the mud patch.", MUD_PATCHES, MUD_PATCH)
   self.goDownTheHole = LocStep:new(self, "Go down the hole in Edmond's garden.", MUD_PATCHES, MUD_PATCH)
   self.climbBackUp =
     LocStep:new(self, "Climb the mud pile back up to Edmond's garden: you still need the picture of Elena.", id.Loc.PLAGUEMUDPILE, MUD_PILE)
   self.tryTheGrill = LocStep:new(self, "Try to open the grill on the pipe at the south end of the sewer.", GRILLS, GRILL)
-  self.ropeTheGrill = LocStep:new(self, "Use a rope on the grill.", GRILLS, GRILL, self.rope)
+  self.ropeTheGrill = LocStep:new(self, "Use a rope on the grill.", GRILLS, GRILL, self.rope):addIcon(id.Obj.ROPE)
   self.pullTheGrill = NpcStep:new(self, "Talk to Edmond so he can help you pull the grill off.", EDMONDS, EDMOND_BELOW)
   self.climbThePipe =
     LocStep:new(self, "Wear the gas mask and climb up the pipe into West Ardougne.", id.Loc.PLAGUESEWERPIPE_OPEN, PIPE, self.wearingMask)
 
   self.talkToJethick = NpcStep:new(self, "Show Jethick the picture of Elena. He walks around the square.", JETHICKS, JETHICK, self.picture)
     :addDialogStep("Hi, I'm looking for a woman from East Ardougne", "Yes, I'll return it for you")
+  self.getBookFromJethick = NpcStep:new(self, "Talk to Jethick in the square to get his book.", JETHICKS, JETHICK)
+    :addDialogStep("Hi, I'm looking for a woman from East Ardougne", "Yes, I'll return it for you")
+  self.talkToJethick:addSubSteps(self.getBookFromJethick)
   self.giveTedTheBook = LocStep:new(
     self,
     "Knock at the Rehnisons' house, north of the town hall, to return Jethick's book.",
@@ -173,8 +182,11 @@ function PlagueCity:setupSteps()
     :addDialogStep("They won't listen to me")
   self.askForWarrant = NpcStep:new(self, "Talk to Bravek again for the warrant.", id.NPC.BRAVEK, BRAVEK)
     :addDialogStep("They won't listen to me")
+  self.leaveTownHall =
+    LocStep:new(self, "Go downstairs in the town hall, then take the warrant to the plague house.", id.Loc.AREA_ARDOUGNE_BASIC_STAIRS_TOP)
   self.enterThePlagueHouse =
     LocStep:new(self, "Take the warrant to the door with the black cross.", id.Loc.PLAGUEELENADOORSHUT, PLAGUE_HOUSE_DOOR, self.warrant)
+  self.enterThePlagueHouse:addSubSteps(self.leaveTownHall)
   self.searchTheBarrel = LocStep:new(self, "Search the barrel in the plague house for a small key.", id.Loc.PLAGUEKEYBARREL, KEY_BARREL)
   self.goDownstairs = LocStep:new(self, "Go down the spooky stairs.", id.Loc.PLAGUEHOUSESTAIRSDOWN, STAIRS_DOWN, self.smallKey)
   self.backUpForTheKey =
@@ -231,7 +243,7 @@ function PlagueCity:loadSteps()
       :addStep(self.inSewer, self.climbBackUp)
       :addStep(self.picture, self.goDownTheHole),
 
-    [20] = self:inTheCity(self.giveTedTheBook),
+    [20] = self:inTheCity(ConditionalStep:new(self, self.getBookFromJethick):addStep(self.book, self.giveTedTheBook)),
     [21] = self:inTheCity(self.talkToTheRehnisons),
     [22] = self:inTheCity(ConditionalStep:new(self, self.climbToMilli):addStep(self.upstairsAtRehnisons, self.talkToMilli)),
     [23] = self:inTheCity(self.tryThePlagueHouse),
@@ -246,6 +258,7 @@ function PlagueCity:loadSteps()
         :addStep(self.inBasement, self.backUpForTheKey)
         :addStep(AND(self.inPlagueHouse, self.smallKey), self.goDownstairs)
         :addStep(self.inPlagueHouse, self.searchTheBarrel)
+        :addStep(AND(self.upstairsInTownHall, self.warrant), self.leaveTownHall)
         :addStep(self.warrant, self.enterThePlagueHouse)
     ),
     -- Edmond goes down for the grill and is still there at the end, so the way back is the manhole
