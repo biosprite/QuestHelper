@@ -1,7 +1,6 @@
 -- ShopStep: box the slot holding an item in an open shop.
 
 local DetailedStep = require("src/steps/detailed")
-local IfaceWalk = require("src/render/ifacewalk")
 
 ---@class ShopStep: DetailedStep
 ---@field objIds integer[]
@@ -13,10 +12,12 @@ local IfaceWalk = require("src/render/ifacewalk")
 ---@field private _sinceWalk integer?
 ---@field private _warned table<string, boolean>
 ---@field private _unfindable boolean?
+---@field stockComponent integer
 local ShopStep = setmetatable({}, DetailedStep)
 ShopStep.__index = ShopStep
 
-local SHOP_MAIN = 1265
+local SHOP_MAIN = id.Interface.SHOP_MAIN
+local STOCK_COMPONENT = 24
 local BOX_CATEGORY = 223
 local PULSE_RATE = 5
 local ALPHA_LOW = 0.22
@@ -38,6 +39,7 @@ function ShopStep:new(helper, text, objIds, coord, ...)
 
   s.objIds = objIds
   s.shopId = SHOP_MAIN
+  s.stockComponent = STOCK_COMPONENT
   s._wanted = {}
   s._statics = {}
   s._count = 0
@@ -52,9 +54,12 @@ end
 
 ---For a shop that is not the usual one.
 ---@param ifaceId integer
+---@param stockComponent integer?
 ---@return ShopStep self
-function ShopStep:setShop(ifaceId)
+function ShopStep:setShop(ifaceId, stockComponent)
+  self:shutDown()
   self.shopId = ifaceId
+  self.stockComponent = stockComponent or STOCK_COMPONENT
   return self
 end
 
@@ -114,32 +119,38 @@ function ShopStep:_place(index, comp, parent)
       return
     end
     box.fill = true
+    box:MoveToFront()
   end
 
-  box:SetPos(comp.x, comp.y)
-  box:SetSize(comp.width, comp.height)
-  box:MoveToFront()
+  if box.x ~= comp.x or box.y ~= comp.y then box:SetPos(comp.x, comp.y) end
+  if box.width ~= comp.width or box.height ~= comp.height then box:SetSize(comp.width, comp.height) end
 end
 
----@private
+---@return nil
 function ShopStep:_resync()
   if self._unfindable then return end
-
-  -- Slots are dynamic children. The corner preview is a static carrying the same object.
-  local found = {}
-  local open = IfaceWalk.walk(self.shopId, function(comp, parent)
-    if parent ~= nil and comp.dynamicID >= 0 and self._wanted[comp.associatedObjectID] then
-      found[#found + 1] = { comp = comp, parent = parent }
+  local parent = ui.Interfaces:GetComponent(self.shopId, self.stockComponent)
+  if parent == nil then
+    for i = 1, self._count do
+      self:_destroy(i)
     end
-  end)
-
-  if not open then
     self._statics, self._count = {}, 0
     return
   end
 
-  for i, f in ipairs(found) do
-    self:_place(i, f.comp, f.parent)
+  local found, seen = {}, {}
+  -- Native stock slots report visible=false even while the shop is displayed.
+  parent:IterateDynamicComponents(function(comp)
+    if comp.categoryID == BOX_CATEGORY or not self._wanted[comp.associatedObjectID] then return false end
+    local key = comp.categoryID .. ":" .. comp.dynamicID
+    if not seen[key] then
+      seen[key] = true
+      found[#found + 1] = comp
+    end
+    return false
+  end)
+  for i, comp in ipairs(found) do
+    self:_place(i, comp, parent)
   end
   for i = #found + 1, self._count do
     self:_destroy(i)
@@ -172,12 +183,13 @@ function ShopStep:_renderContent(overlay)
   DetailedStep._renderContent(self, overlay)
 end
 
+---@return nil
 function ShopStep:shutDown()
+  DetailedStep.shutDown(self)
   for i = 1, self._count do
     self:_destroy(i)
   end
-  self._statics, self._count = {}, 0
-  DetailedStep.shutDown(self)
+  self._statics, self._count, self._sinceWalk = {}, 0, nil
 end
 
 return ShopStep
