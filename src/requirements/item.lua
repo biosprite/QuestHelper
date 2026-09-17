@@ -269,6 +269,17 @@ function ItemRequirement:quantity(n)
   return copy
 end
 
+---@return integer? Count in the last observed bank, or nil when unknown
+function ItemRequirement:bankCount()
+  local total = 0
+  for _, objId in ipairs(self.ids) do
+    local count = bankProvider.byId(objId)
+    if count == nil then return nil end
+    total = total + count
+  end
+  return total
+end
+
 ---@param includeInventory boolean? Count carried items even for an equipped requirement
 ---@return integer?
 function ItemRequirement:totalCount(includeInventory)
