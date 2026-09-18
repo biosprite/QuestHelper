@@ -2049,8 +2049,8 @@ return {
   },
   {
     name = "Underground Pass",
-    implementation = "table",
-    path = "quests/undergroundpass",
+    implementation = "class",
+    path = "quests-new/underground-pass",
     configName = "UNDERGROUND_PASS",
   },
   {

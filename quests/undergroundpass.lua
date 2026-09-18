@@ -28,7 +28,7 @@ return {
       requirements = {
         { id = 954, name = "Rope, multiple in case you fail an agility check" },
         { name = "Bow (not crossbow)" },
-        { name = "Arrows (metal, unpoisoned)" },
+        { name = "Arrows (metal)" },
         { id = 952, name = "Spade" },
         { id = 960, name = "Plank" },
         { id = 1925, name = "Bucket" },
@@ -705,7 +705,7 @@ return {
       requires = {
         { id = 954, name = "Rope" },
         { name = "Bow (not crossbow)" },
-        { name = "Arrows (metal, unpoisoned)" },
+        { name = "Arrows (metal)" },
         { id = 952, name = "Spade" },
         { id = 960, name = "Plank" },
         { id = 1925, name = "Bucket" },
@@ -1185,7 +1185,7 @@ return {
       id = "useClothOnArrow",
       requires = {
         { name = "Oily Cloth" },
-        { name = "Arrows (metal, unpoisoned)" },
+        { name = "Arrows (metal)" },
       },
       text = "Use the oily cloth on an arrow.",
     },
