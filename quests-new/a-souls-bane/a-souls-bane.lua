@@ -32,10 +32,10 @@ end
 ---@return nil
 function ASoulsBane:setupRequirements()
   self.inCutscene = VarRequirement:new("CUTSCENE_VAR", 423, "==")
-  self.angerSwordEquipped = ItemRequirement:new("Anger sword (equipped)", id.Obj.SOULBANE_ANGER_SWORDQ, 1):equipped()
-  self.angerSpearEquipped = ItemRequirement:new("Anger spear (equipped)", id.Obj.SOULBANE_ANGER_SPEARQ, 1):equipped()
-  self.angerMaulEquipped = ItemRequirement:new("Anger maul (equipped)", id.Obj.SOULBANE_ANGER_MACEQ, 1):equipped()
-  self.angerBattleaxeEquipped = ItemRequirement:new("Anger battleaxe (equipped)", id.Obj.SOULBANE_ANGER_AXEQ, 1):equipped()
+  self.angerSwordEquipped = ItemRequirement:new("Anger sword", id.Obj.SOULBANE_ANGER_SWORDQ, 1):equipped()
+  self.angerSpearEquipped = ItemRequirement:new("Anger spear", id.Obj.SOULBANE_ANGER_SPEARQ, 1):equipped()
+  self.angerMaulEquipped = ItemRequirement:new("Anger maul", id.Obj.SOULBANE_ANGER_MACEQ, 1):equipped()
+  self.angerBattleaxeEquipped = ItemRequirement:new("Anger battleaxe", id.Obj.SOULBANE_ANGER_AXEQ, 1):equipped()
   self.unicorns = NpcRequirement:new("Angry unicorns", { id.NPC.SOULBANE_ANGER_UNICORN })
   self.bears = NpcRequirement:new("Angry bears", { id.NPC.SOULBANE_ANGER_BEAR })
   self.rats = NpcRequirement:new("Angry giant rats", { id.NPC.SOULBANE_ANGER_RAT })
@@ -54,7 +54,7 @@ function ASoulsBane:setupRequirements()
     1
   )
   self.angerWeaponEquipped = ItemRequirement:new(
-    "Anger weapon (equipped)",
+    "Anger weapon",
     { id.Obj.SOULBANE_ANGER_SWORDQ, id.Obj.SOULBANE_ANGER_SPEARQ, id.Obj.SOULBANE_ANGER_MACEQ, id.Obj.SOULBANE_ANGER_AXEQ },
     1
   )

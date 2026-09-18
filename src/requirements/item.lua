@@ -193,6 +193,13 @@ function ItemRequirement:equipped()
   self.equippedOnly = true
   return self
 end
+
+---@return string
+function ItemRequirement:getDisplayText()
+  local text = Requirement.getDisplayText(self)
+  return self.equippedOnly and text .. " (equipped)" or text
+end
+
 function ItemRequirement:named(name)
   if name then self.name = name end
   return self

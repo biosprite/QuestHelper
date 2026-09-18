@@ -12,6 +12,7 @@ local WornSlot = {
 ---@field slots integer[]
 ---@field anySlot boolean Named no slots, so every slot counts
 ---@field reverse boolean?
+---@field allowedObjIds table<integer, boolean>?
 ---@field private _worn InvHandle?
 local WornRequirement = setmetatable({}, Requirement)
 WornRequirement.__index = WornRequirement
@@ -58,8 +59,22 @@ function WornRequirement:except(text, objIds, slots)
   return w
 end
 
+---@param text string
+---@param objIds integer[]
+---@return WornRequirement
+function WornRequirement:only(text, objIds)
+  local w = WornRequirement:except(text)
+  w.allowedObjIds = {}
+  for _, objId in ipairs(objIds) do
+    w.allowedObjIds[objId] = true
+  end
+  return w
+end
+
+---@return boolean
 function WornRequirement:indeterminate() return not self._worn or not self._worn.isValid end
 
+---@return boolean
 function WornRequirement:_check()
   self._worn = Inventory.Find(id.Inv.WORN)
   if not self._worn or not self._worn.isValid then return false end
@@ -79,6 +94,7 @@ function WornRequirement:_check()
 
   for _, slot in ipairs(slots) do
     if not slot.obj or slot.obj.id == -1 then goto continue end
+    if self.allowedObjIds and self.allowedObjIds[slot.obj.id] then goto continue end
 
     -- no objIds = any match
     if #self.objIds == 0 then
