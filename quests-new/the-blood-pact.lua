@@ -86,7 +86,7 @@ function TheBloodPact:setupSteps()
       "Open the door to the west and defeat Caitlin. She uses magic, so attack her with the chargebow from range.",
       id.NPC.LUMBCAT_MAGE,
       caitlinCoord
-    ):addRequirements(ItemRequirement:new("Kayle's chargebow (equipped)", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory())
+    ):addRequirements(ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory())
   )
   self.condCaitlin =
     ConditionalStep
@@ -130,7 +130,7 @@ function TheBloodPact:setupSteps()
   self.condFightReese = ConditionalStep:new(self, self.routeLower, reeseText):addStep(
     ZoneRequirement:new(self.cryptLower),
     NpcStep:new(self, reeseText, id.NPC.LUMBCAT_WARRIOR, reeseCoord)
-      :addRequirements(ItemRequirement:new("Caitlin's staff (equipped)", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory())
+      :addRequirements(ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory())
   )
 
   self.condTalkReese = ConditionalStep:new(self, self.routeLower, "Talk to the defeated Reese."):addStep(

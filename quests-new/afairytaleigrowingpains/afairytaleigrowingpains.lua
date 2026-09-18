@@ -100,7 +100,7 @@ function AFairyTaleIGrowingPains:setupRequirements()
     ItemRequirement:new("Magic secateurs", id.Obj.FAIRY_ENCHANTED_SECATEURS):setHighlightInInventory(true):includeWorn(true)
   self.spade = ItemRequirement:new("Spade", id.Obj.SPADE):setHighlightInInventory(true)
   self.ghostspeak = ItemRequirement:new("Ghostspeak amulet", id.Obj.AMULET_OF_GHOSTSPEAK):includeWorn(true)
-  self.ghostspeakWorn = ItemRequirement:new("Ghostspeak amulet (worn)", id.Obj.AMULET_OF_GHOSTSPEAK):equipped()
+  self.ghostspeakWorn = ItemRequirement:new("Ghostspeak amulet", id.Obj.AMULET_OF_GHOSTSPEAK):equipped()
   self.ghostspeakCarried = ItemRequirement:new("Ghostspeak amulet", id.Obj.AMULET_OF_GHOSTSPEAK):setHighlightInInventory(true)
   self.draynorSkull = ItemRequirement:new("Draynor skull", id.Obj.FAIRY_SKULL):setHighlightInInventory(true)
 

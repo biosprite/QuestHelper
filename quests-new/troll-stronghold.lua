@@ -57,7 +57,7 @@ function TrollStronghold:setupRequirements()
   self.prisonKey = ItemRequirement:new("Prison key", id.Obj.TROLL_KEY_PRISON, 1)
   self.climbingBoots = ItemRequirement:new("Climbing boots", { id.Obj.DEATH_CLIMBINGBOOTS_QUEST, id.Obj.DEATH_CLIMBINGBOOTS }):includeWorn()
     :setTooltip("Climbing boots or rock climbing boots both work. Freda sells standard climbing boots for 12 coins.")
-  self.climbingBootsEquipped = self.climbingBoots:copy():equipped():named("Climbing boots (equipped)")
+  self.climbingBootsEquipped = self.climbingBoots:copy():equipped()
   self.coins12 = ItemRequirement:new("Coins", id.Obj.COINS, 12):includeMoneyPouch()
   self.climbingBootsOr12Coins = Logic.OR(
     "Climbing boots or 12 coins",
