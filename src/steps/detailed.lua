@@ -148,12 +148,8 @@ function DetailedStep:minimapTarget() return self:resolvedCoord() end
 
 local GROUND_ITEM_RADIUS = 30
 
-local BEAM_WIDTH = 12
-local BEAM_HEIGHT = Shapes.TILE_SIZE
-local BEAM_SEGMENTS = 24
--- Fractions of the overlay's own box alpha, so both still answer to the user's setting.
-local FILL_ALPHA = 0x40 -- 25%
-local BEAM_ALPHA = 0xC0 -- 75%
+local GROUND_ITEM_OPTS = { heightOffset = 0 }
+local FILL_ALPHA = 0x40
 
 ---How far a dropped item is looked for, in tiles. The default suits a kill that drops where you are
 ---standing; widen it when the drop lands somewhere you have to walk to.
@@ -414,33 +410,23 @@ function DetailedStep:_renderGroundItem(overlay, coord)
 
   if not (item and item.isValid) then return false end
   local bb = item.aabb
-  if not bb then return false end
+  if not bb or not (bb.minX <= bb.maxX and bb.minY <= bb.maxY and bb.minZ <= bb.maxZ) then return false end
 
   local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
   local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
-  local foot, lid = bb.minY - item.position.y, bb.maxY - item.position.y
-
-  local at = item.coordGrid:ToCoordFine(true)
-  local floor = at.position.y
-
-  at.position = Vector3.new(cx, floor + foot, cz)
+  local at = CoordFine.new(item.coordGrid.level, cx, bb.minY, cz)
   self._boxInstances:update(
     key .. ":fill",
     formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
     Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
     at,
-    0x00FFFF00 | math.floor(overlay.boxAlpha * FILL_ALPHA)
+    0x00FFFF00 | math.floor(overlay.boxAlpha * FILL_ALPHA),
+    GROUND_ITEM_OPTS
   )
 
-  local up = item.coordGrid:ToCoordFine(true)
-  up.position = Vector3.new(cx, floor + lid, cz)
-  self._boxInstances:update(
-    key .. ":beam",
-    "constant",
-    Shapes.buildBeam(BEAM_WIDTH, BEAM_HEIGHT, BEAM_SEGMENTS),
-    up,
-    0xFFD70000 | math.floor(overlay.boxAlpha * BEAM_ALPHA)
-  )
+  if not self._entityMarked and not self._hideArrow then
+    overlay:markTarget(CoordFine.new(item.coordGrid.level, cx, bb.maxY, cz))
+  end
 
   return true
 end

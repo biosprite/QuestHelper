@@ -17,7 +17,7 @@ local Coords = require("src/coords")
 ---@field itemIconIndex integer
 ---@field disabled boolean
 ---@field showTiles boolean Whether tile markers are drawn
----@field showGroundItems boolean Whether a dropped item is boxed and beamed
+---@field showGroundItems boolean Whether dropped items are highlighted
 ---
 ---@field CYAN number[]
 ---@field WARN number[]
