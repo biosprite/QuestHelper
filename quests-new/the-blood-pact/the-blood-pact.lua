@@ -215,16 +215,16 @@ end
 
 function TheBloodPact:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.ATTACK, 100),
-    Reward.experience(SkillType.STRENGTH, 100),
-    Reward.experience(SkillType.DEFENCE, 100),
-    Reward.experience(SkillType.RANGED, 100),
-    Reward.experience(SkillType.MAGIC, 100),
-    Reward.item("Kayle's chargebow", 1, id.Obj.LUMBCAT_BOW),
-    Reward.item("Caitlin's staff", 1, id.Obj.LUMBCAT_STAFF),
-    Reward.item("Reese's sword", 1),
-    Reward.unlock("Access to the Lumbridge Catacombs"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.ATTACK, 100),
+    Reward:experience(SkillType.STRENGTH, 100),
+    Reward:experience(SkillType.DEFENCE, 100),
+    Reward:experience(SkillType.RANGED, 100),
+    Reward:experience(SkillType.MAGIC, 100),
+    Reward:item("Kayle's chargebow", 1, id.Obj.LUMBCAT_BOW),
+    Reward:item("Caitlin's staff", 1, id.Obj.LUMBCAT_STAFF),
+    Reward:item("Reese's sword", 1),
+    Reward:new("Access to the Lumbridge Catacombs"),
   }
 end
 

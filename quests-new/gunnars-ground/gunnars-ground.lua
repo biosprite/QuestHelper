@@ -185,10 +185,10 @@ function GunnarsGround:getCombatRequirements() return {} end
 
 function GunnarsGround:getRewards()
   return {
-    Reward.questPoints(5),
-    Reward.experience(SkillType.CRAFTING, 300),
-    Reward.unlock("200 xp lamp"),
-    Reward.item("Swanky boots"),
+    Reward:questPoints(5),
+    Reward:experience(SkillType.CRAFTING, 300),
+    Reward:new("200 xp lamp"),
+    Reward:item("Swanky boots"),
   }
 end
 

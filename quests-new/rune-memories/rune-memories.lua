@@ -615,11 +615,11 @@ function RuneMemories:getRequiredItems() return { self.freeSlots } end
 
 function RuneMemories:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.experience(SkillType.MAGIC, 300),
-    Rewards.experience(SkillType.RUNECRAFTING, 300),
-    Rewards.item("First tower robes", 1, id.Obj.ARIANE2_REWARD_TORSO_BLUE),
-    Rewards.unlock("Archmage Sedridor's rune essence chest"),
+    Rewards:questPoints(1),
+    Rewards:experience(SkillType.MAGIC, 300),
+    Rewards:experience(SkillType.RUNECRAFTING, 300),
+    Rewards:item("First tower robes", 1, id.Obj.ARIANE2_REWARD_TORSO_BLUE),
+    Rewards:new("Archmage Sedridor's rune essence chest"),
   }
 end
 

@@ -106,7 +106,7 @@ end
 
 ---@return Reward[]
 function MonksFriend:getRewards()
-  return { Reward.questPoints(1), Reward.experience(SkillType.WOODCUTTING, 2000), Reward.item("Law Runes", 8, id.Obj.LAWRUNE) }
+  return { Reward:questPoints(1), Reward:experience(SkillType.WOODCUTTING, 2000), Reward:item("Law Runes", 8, id.Obj.LAWRUNE) }
 end
 
 return MonksFriend

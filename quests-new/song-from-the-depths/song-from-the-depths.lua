@@ -405,12 +405,12 @@ end
 
 function SongFromTheDepths:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Constitution XP lamp", 1, id.Obj.QBD1_REWARD_CONSTITUTION_LAMP),
-    Rewards.item("Coral crossbow", 1, id.Obj.QBD1_CORAL_CROSSBOW),
-    Rewards.item("Coral bolts", 50, id.Obj.QBD1_CORAL_CROSSBOW_BOLTS),
-    Rewards.item("Remora's necklace", 1, id.Obj.QBD1_SIRENS_NECKLACE),
-    Rewards.unlock("The song 'Wending Through the Willows'"),
+    Rewards:questPoints(1),
+    Rewards:item("Constitution XP lamp", 1, id.Obj.QBD1_REWARD_CONSTITUTION_LAMP),
+    Rewards:item("Coral crossbow", 1, id.Obj.QBD1_CORAL_CROSSBOW),
+    Rewards:item("Coral bolts", 50, id.Obj.QBD1_CORAL_CROSSBOW_BOLTS),
+    Rewards:item("Remora's necklace", 1, id.Obj.QBD1_SIRENS_NECKLACE),
+    Rewards:new("The song 'Wending Through the Willows'"),
   }
 end
 

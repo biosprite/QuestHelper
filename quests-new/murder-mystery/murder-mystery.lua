@@ -389,9 +389,9 @@ end
 
 function MurderMystery:getRewards()
   return {
-    Rewards.questPoints(3),
-    Rewards.experience(SkillType.CRAFTING, 1406),
-    Rewards.item("Coins", 2000, id.Obj.COINS),
+    Rewards:questPoints(3),
+    Rewards:experience(SkillType.CRAFTING, 1406),
+    Rewards:item("Coins", 2000, id.Obj.COINS),
   }
 end
 

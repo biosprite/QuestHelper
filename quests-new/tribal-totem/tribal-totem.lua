@@ -139,7 +139,7 @@ end
 
 ---@return Reward[]
 function TribalTotem:getRewards()
-  return { Reward.questPoints(1), Reward.experience(SkillType.THIEVING, 1775), Reward.item("Swordfish", 5, id.Obj.SWORDFISH) }
+  return { Reward:questPoints(1), Reward:experience(SkillType.THIEVING, 1775), Reward:item("Swordfish", 5, id.Obj.SWORDFISH) }
 end
 
 return TribalTotem

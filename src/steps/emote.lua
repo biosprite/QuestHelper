@@ -68,15 +68,15 @@ end
 function EmoteStep:markEmotes(alpha)
   local wanted = {}
   local tab = ui.Interfaces:GetInterface(EMOTES)
-  if tab ~= nil then
-    for _, sid in ipairs(LISTS) do
-      local list = tab:GetComponent(sid) --[[@as ui.ComponentCollection?]]
-      if list ~= nil then
-        list:IterateDynamicComponents(function(comp)
-          if comp ~= nil and comp.visible and namesEmote(comp, self.emote) then wanted[self:_mark(list, comp, alpha)] = true end
-          return false
-        end)
-      end
+
+  if not tab then return false end
+  for _, sid in ipairs(LISTS) do
+    local list = tab:GetComponent(sid) --[[@as ui.ComponentCollection?]]
+    if list ~= nil then
+      list:IterateDynamicComponents(function(comp)
+        if comp ~= nil and comp.visible and namesEmote(comp, self.emote) then wanted[self:_mark(list, comp, alpha)] = true end
+        return false
+      end)
     end
   end
   for key, mark in pairs(self._marks) do

@@ -13,7 +13,7 @@ local SEED_EVENT = "dws-mysterious-step"
 ---@class DWSMysteriousStep: ConditionalStep
 ---@field private _solvedFor integer?
 ---@field private _solution table<integer, integer[]>
----@field private _var VarEntry
+---@field private _var VarPlayer
 ---@field private _solutionSteps WidgetStep[]
 local DWSMysteriousStep = setmetatable({}, ConditionalStep)
 DWSMysteriousStep.__index = DWSMysteriousStep
@@ -94,7 +94,7 @@ end
 
 ---@return nil
 function DWSMysteriousStep:_solve()
-  local val = self._var.value
+  local val = self._var.value --[[@as integer?]]
   if val == 0 then return end
 
   if self._solvedFor == val then return end

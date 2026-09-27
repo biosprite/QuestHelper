@@ -36,7 +36,8 @@ function MakingHistory:setupRequirements()
   self.chest = ItemRequirement:new("Chest", id.Obj.MAKINGHISTORY_CHEST, 1)
   self.makinghistoryChest = ItemRequirement:new("Makinghistory Chest", id.Obj.MAKINGHISTORY_CHEST, 1)
   self.letter = ItemRequirement:new("Letter", id.Obj.MAKINGHISTORY_LETTER2, 1)
-  self.spade = ItemRequirement:new("Spade", id.Obj.SPADE, 1):setTooltip("Bring a spade in your backpack; the toolbelt spade cannot be used here.")
+  self.spade = ItemRequirement:new("Spade", id.Obj.SPADE, 1)
+    :setTooltip("Bring a spade in your backpack; the toolbelt spade cannot be used here.")
   self.breakfastChoice = WidgetTextRequirement:new("interface", { id.Interface.CHOICE_V2 }, { "Breakfast." }, true, false)
   self.teleportsToArdougne3Trips = Requirement:new("Teleports to Ardougne (3 trips)")
   self.ectophialOrTravelToPortPhasmatys = ItemRequirement:new("Ectophial or travel to Port Phasmatys", id.Obj.ECTOPHIAL, 1)
@@ -108,21 +109,23 @@ function MakingHistory:setupSteps()
       Logic.OR(VarRequirement:new("MAKINGHISTORY_GHOST_PROG", 1, "=="), VarRequirement:new("MAKINGHISTORY_GHOST_PROG", 2, "==")),
       self.talkToMelina
     )
-  self.talkToDron = NpcStep:new(self, "Talk to Dron in north Rellekka.", id.NPC.MAKINGHISTORY_DRON, wp(2661, 3698, 0)):addDialogStep(
-    "I'm after important answers.",
-    "Why, you're the famous warrior Dron!",
-    "An iron mace.",
-    "Breakfast.",
-    "Bunnies.",
-    "Red.",
-    "36",
-    "8",
-    "Fifth and Fourth",
-    "Northeast side of town",
-    "Blanin.",
-    "Fluffy.",
-    "12, but what does that have to do with anything?"
-  ):addDialogStepWithExclusion("Lunch.", self.breakfastChoice)
+  self.talkToDron = NpcStep:new(self, "Talk to Dron in north Rellekka.", id.NPC.MAKINGHISTORY_DRON, wp(2661, 3698, 0))
+    :addDialogStep(
+      "I'm after important answers.",
+      "Why, you're the famous warrior Dron!",
+      "An iron mace.",
+      "Breakfast.",
+      "Bunnies.",
+      "Red.",
+      "36",
+      "8",
+      "Fifth and Fourth",
+      "Northeast side of town",
+      "Blanin.",
+      "Fluffy.",
+      "12, but what does that have to do with anything?"
+    )
+    :addDialogStepWithExclusion("Lunch.", self.breakfastChoice)
   self.talkToBlanin = NpcStep:new(self, "Talk to Blanin in south east Rellekka.", id.NPC.MAKINGHISTORY_BLANIN, wp(2673, 3670, 0))
   self.dronSteps = ConditionalStep:new(self, self.talkToBlanin):addStep(
     Logic.OR(VarRequirement:new("MAKINGHISTORY_WARR_PROG", 1, "=="), VarRequirement:new("MAKINGHISTORY_WARR_PROG", 2, "==")),
@@ -135,28 +138,18 @@ function MakingHistory:setupSteps()
     self.enchantedKey:copy():setHighlightInInventory(true),
     self.chest:copy():setHighlightInInventory(true)
   )
-  self.dig = DetailedStep:new(
-    self,
-    "Dig at the marked spot north of Castle Wars.",
-    wp(2442, 3140, 0),
-    self.spade:copy():setHighlightInInventory(true)
-  ):addTileMarkers(wp(2442, 3140, 0))
-  self.talkToSilverMerchant = NpcStep:new(
-    self,
-    "Talk to the Silver Merchant in the East Ardougne Market.",
-    id.NPC.SILVER_MERCHANT,
-    wp(2659, 3316, 0)
-  ):addDialogStep("Ask about the outpost.")
+  self.dig = DetailedStep
+    :new(self, "Dig at the marked spot north of Castle Wars.", wp(2442, 3140, 0), self.spade:copy():setHighlightInInventory(true))
+    :addTileMarkers(wp(2442, 3140, 0))
+  self.talkToSilverMerchant =
+    NpcStep:new(self, "Talk to the Silver Merchant in the East Ardougne Market.", id.NPC.SILVER_MERCHANT, wp(2659, 3316, 0))
+      :addDialogStep("Ask about the outpost.")
   self.keySteps = ConditionalStep:new(self, self.talkToSilverMerchant)
     :addStep(self.makinghistoryChest, self.openChest)
     :addStep(VarRequirement:new("MAKINGHISTORY_TRADER_PROG", 1, ">="), self.dig)
   self.getItems = ConditionalStep:new(self, self.keySteps)
     :addStep(
-      Logic.AND(
-        self.journalHandedIn,
-        self.scrollHandedIn,
-        VarRequirement:new("MAKINGHISTORY_WARR_PROG", 3, ">=")
-      ),
+      Logic.AND(self.journalHandedIn, self.scrollHandedIn, VarRequirement:new("MAKINGHISTORY_WARR_PROG", 3, ">=")),
       self.continueTalkingToJorral
     )
     :addStep(
@@ -168,10 +161,7 @@ function MakingHistory:setupSteps()
       self.returnToJorral
     )
     :addStep(
-      Logic.AND(
-        Logic.OR(self.journalHandedIn, self.makinghistoryJournal),
-        VarRequirement:new("MAKINGHISTORY_WARR_PROG", 3, ">=")
-      ),
+      Logic.AND(Logic.OR(self.journalHandedIn, self.makinghistoryJournal), VarRequirement:new("MAKINGHISTORY_WARR_PROG", 3, ">=")),
       self.ghostSteps
     )
     :addStep(Logic.OR(self.journalHandedIn, self.makinghistoryJournal), self.dronSteps)
@@ -233,11 +223,11 @@ end
 ---@return Reward[]
 function MakingHistory:getRewards()
   return {
-    Reward.questPoints(3),
-    Reward.experience(SkillType.CRAFTING, 1000),
-    Reward.experience(SkillType.PRAYER, 1000),
-    Reward.item("Coins", 750, id.Obj.COINS),
-    Reward.item("An Enchanted Key", 1, id.Obj.MAKINGHISTORY_KEY),
+    Reward:questPoints(3),
+    Reward:experience(SkillType.CRAFTING, 1000),
+    Reward:experience(SkillType.PRAYER, 1000),
+    Reward:item("Coins", 750, id.Obj.COINS),
+    Reward:item("An Enchanted Key", 1, id.Obj.MAKINGHISTORY_KEY),
   }
 end
 

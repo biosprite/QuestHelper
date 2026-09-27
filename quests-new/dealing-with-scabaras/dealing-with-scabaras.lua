@@ -399,12 +399,12 @@ end
 
 function DealingWithScabaras:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.STRENGTH, 7000),
-    Reward.experience(SkillType.AGILITY, 7000),
-    Reward.experience(SkillType.PRAYER, 7000),
-    Reward.experience(SkillType.THIEVING, 7000),
-    Reward.unlock("The ability to craft an enchanted water tiara"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.STRENGTH, 7000),
+    Reward:experience(SkillType.AGILITY, 7000),
+    Reward:experience(SkillType.PRAYER, 7000),
+    Reward:experience(SkillType.THIEVING, 7000),
+    Reward:new("The ability to craft an enchanted water tiara"),
   }
 end
 

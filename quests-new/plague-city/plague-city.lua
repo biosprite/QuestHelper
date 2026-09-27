@@ -279,12 +279,12 @@ end
 
 function PlagueCity:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.experience(SkillType.MINING, 2425),
-    Rewards.item("Gas mask", 1, id.Obj.GASMASK),
-    Rewards.item("A magic scroll", 1, id.Obj.ARDOUGNESCROLL),
-    Rewards.unlock("Ardougne Teleport, once the scroll is read"),
-    Rewards.unlock("Access to West Ardougne"),
+    Rewards:questPoints(1),
+    Rewards:experience(SkillType.MINING, 2425),
+    Rewards:item("Gas mask", 1, id.Obj.GASMASK),
+    Rewards:item("A magic scroll", 1, id.Obj.ARDOUGNESCROLL),
+    Rewards:new("Ardougne Teleport, once the scroll is read"),
+    Rewards:new("Access to West Ardougne"),
   }
 end
 

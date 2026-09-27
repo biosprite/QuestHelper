@@ -594,10 +594,10 @@ end
 ---@return Reward[]
 function Biohazard:getRewards()
   return {
-    Reward.questPoints(3),
-    Reward.experience(SkillType.THIEVING, 1250),
-    Reward.unlock("Full West Ardougne Access"),
-    Reward.unlock("Combat Training Camp Access"),
+    Reward:questPoints(3),
+    Reward:experience(SkillType.THIEVING, 1250),
+    Reward:new("Full West Ardougne Access"),
+    Reward:new("Combat Training Camp Access"),
   }
 end
 

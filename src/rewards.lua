@@ -10,7 +10,6 @@ local Requirement = require("src/requirements/requirement")
 ---@field skillType SkillType?
 ---@field xp integer?
 ---@field amount integer?
----@field getDisplayText fun(self: Reward?): string
 local Reward = setmetatable({}, Requirement)
 Reward.__index = Reward
 
@@ -20,38 +19,48 @@ Reward.__index = Reward
 ---| "ITEM"
 ---| "UNLOCK"
 
----@param kind RewardType
+---Generic new reward
 ---@param text string
----@param fields table?
+---@param kind RewardType?
 ---@return Reward
-local function reward(kind, text, fields)
-  local r = setmetatable(fields or {}, Reward)
-  r.rewardType = kind
-  r.getDisplayText = function() return text end
+function Reward:new(text, kind)
+  local r = Requirement.new(self, text)
+  r.rewardType = kind or "UNLOCK"
+
   return r
 end
 
 ---@param n integer
 ---@return Reward
-function Reward.questPoints(n)
-  return reward("QUEST_POINT", formatStr("{} Quest Point{}", n, n > 1 and "s" or ""), { amount = n, icon = id.Sprite.STONEMENUSIDEICONS_2 })
+function Reward:questPoints(n)
+  local r = self:new(formatStr("{} Quest Point{}", n, n > 1 and "s" or ""), "QUEST_POINT")
+
+  r.amount = n
+  r.icon = id.Sprite.STONEMENUSIDEICONS_2
+  return r
 end
 
 ---@param skill SkillType
 ---@param xp integer
 ---@return Reward
-function Reward.experience(skill, xp) return reward("EXPERIENCE", xp .. " XP", { skillType = skill, xp = xp }) end
+function Reward:experience(skill, xp)
+  local r = self:new(xp .. " XP", "EXPERIENCE")
+  r.skillType = skill
+  r.xp = xp
+  return r
+end
 
 ---@param name string
 ---@param quantity integer?
 ---@param itemId integer? game item id, for wiki links and icons
 ---@return Reward
-function Reward.item(name, quantity, itemId)
-  return reward("ITEM", (quantity or 1) .. " x " .. name, { name = name, quantity = quantity or 1, itemId = itemId })
-end
+function Reward:item(name, quantity, itemId)
+  local r = self:new((quantity or 1) .. " x" .. name, "ITEM")
+  r.name = name
+  r.quantity = quantity or 1
+  r.itemId = itemId
 
----@param text string
----@return Reward
-function Reward.unlock(text) return reward("UNLOCK", text, { name = text }) end
+  return r
+end
 
 return Reward

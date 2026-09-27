@@ -109,10 +109,10 @@ function OnceUponASlime:getRecommendedItems() return { self.rimmingtonTablets, s
 
 function OnceUponASlime:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Cooking XP lamp (2,500 XP)", 1, id.Obj.ONCE_UPON_A_SLIME_REWARD_COOKING_LAMP),
-    Rewards.item("Lil Miss Gloop", 1, id.Obj.VALENTINES2020_PET),
-    Rewards.unlock("King Slime's Top Hat override, from Eva after the quest"),
+    Rewards:questPoints(1),
+    Rewards:item("Cooking XP lamp (2,500 XP)", 1, id.Obj.ONCE_UPON_A_SLIME_REWARD_COOKING_LAMP),
+    Rewards:item("Lil Miss Gloop", 1, id.Obj.VALENTINES2020_PET),
+    Rewards:new("King Slime's Top Hat override, from Eva after the quest"),
   }
 end
 

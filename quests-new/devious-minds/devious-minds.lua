@@ -68,12 +68,8 @@ function DeviousMinds:setupSteps()
     wp(3402, 3492, 0),
     self.bowSword
   ):addDialogStep("Yep, got it right here for you.")
-  self.continueTalkingToMonk = NpcStep:new(
-    self,
-    "Keep talking to the monk to receive the orb.",
-    id.NPC.DEVIOUS_MONK_HOODED_VISABLE,
-    wp(3402, 3492, 0)
-  )
+  self.continueTalkingToMonk =
+    NpcStep:new(self, "Keep talking to the monk to receive the orb.", id.NPC.DEVIOUS_MONK_HOODED_VISABLE, wp(3402, 3492, 0))
   self.makeBowSword = DetailedStep:new(
     self,
     "Use the bow-string on the Slender blade to make the Bow-sword.",
@@ -126,14 +122,16 @@ function DeviousMinds:setupSteps()
     self.illuminatedPouch,
     self.bankedAllEquipmentAndWeapons
   )
-  self.prepareLawAltarRoute = NpcStep:new(
-    self,
-    "Complete Enter the Abyss with the Mage of Zamorak to unlock the strongly recommended Abyss route, or obtain a law altar teleport tablet from minigames.",
-    id.NPC.RCU_ZAMMY_MAGE_TALK,
-    wp(3108, 3562, 0),
-    self.illuminatedPouch,
-    self.bankedAllEquipmentAndWeapons
-  ):addRecommended(self.enterTheAbyss, self.lawAltarTeleportTablet)
+  self.prepareLawAltarRoute = NpcStep
+    :new(
+      self,
+      "Complete Enter the Abyss with the Mage of Zamorak to unlock the strongly recommended Abyss route, or obtain a law altar teleport tablet from minigames.",
+      id.NPC.RCU_ZAMMY_MAGE_TALK,
+      wp(3108, 3562, 0),
+      self.illuminatedPouch,
+      self.bankedAllEquipmentAndWeapons
+    )
+    :addRecommended(self.enterTheAbyss, self.lawAltarTeleportTablet)
   self.useLawAltarTablet = DetailedStep:new(
     self,
     "Break the law altar teleport tablet to travel to the law altar with the illuminated pouch.",
@@ -224,22 +222,17 @@ function DeviousMinds:getSections()
   return {
     Section:new("Starting off", { self.startQuest }, {}, {}),
     Section:new("Making the Bow-sword", { self.makeBlade, self.makeBowSword }, { self.mithril2hSword, self.bowString }, {}),
-    Section:new(
-      "A Gift for Entrana",
-      {
-        self.talkToMonk2,
-        self.continueTalkingToMonk,
-        self.makeIllumPouch,
-        self.prepareLawAltarRoute,
-        self.useLawAltarTablet,
-        self.teleToAbyss,
-        self.enterLawRift,
-        self.leaveLawAltar,
-        self.usePouchOnAltar,
-      },
-      { self.largeColossalPouchNonDegraded },
-      {}
-    ),
+    Section:new("A Gift for Entrana", {
+      self.talkToMonk2,
+      self.continueTalkingToMonk,
+      self.makeIllumPouch,
+      self.prepareLawAltarRoute,
+      self.useLawAltarTablet,
+      self.teleToAbyss,
+      self.enterLawRift,
+      self.leaveLawAltar,
+      self.usePouchOnAltar,
+    }, { self.largeColossalPouchNonDegraded }, {}),
     Section:new(
       "Surprise!",
       { self.gotoDeadMonk, self.talkToHighPriest, self.talkToSirTiffy, self.useGangPlank, self.talkToEntranaMonk },
@@ -252,10 +245,10 @@ end
 ---@return Reward[]
 function DeviousMinds:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.FLETCHING, 5000),
-    Reward.experience(SkillType.RUNECRAFTING, 5000),
-    Reward.experience(SkillType.SMITHING, 6500),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.FLETCHING, 5000),
+    Reward:experience(SkillType.RUNECRAFTING, 5000),
+    Reward:experience(SkillType.SMITHING, 6500),
   }
 end
 

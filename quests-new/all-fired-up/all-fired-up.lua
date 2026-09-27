@@ -158,10 +158,10 @@ end
 
 function AllFiredUp:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.FIREMAKING, 5500),
-    Reward.item("Coins", 20000, id.Obj.COINS),
-    Reward.unlock("Access to the All Fired Up beacon network"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.FIREMAKING, 5500),
+    Reward:item("Coins", 20000, id.Obj.COINS),
+    Reward:new("Access to the All Fired Up beacon network"),
   }
 end
 

@@ -305,9 +305,9 @@ function RagAndBoneMan:getRecommendedItems() return {} end
 
 function RagAndBoneMan:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.experience(SkillType.COOKING, 500),
-    Rewards.experience(SkillType.PRAYER, 500),
+    Rewards:questPoints(2),
+    Rewards:experience(SkillType.COOKING, 500),
+    Rewards:experience(SkillType.PRAYER, 500),
   }
 end
 

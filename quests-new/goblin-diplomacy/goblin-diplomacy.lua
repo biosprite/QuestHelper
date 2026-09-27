@@ -132,9 +132,9 @@ end
 
 function GoblinDiplomacy:getRewards()
   return {
-    Reward.questPoints(5),
-    Reward.experience(SkillType.CRAFTING, 200),
-    Reward.item("Gold bar", 1, id.Obj.GOLD_BAR),
+    Reward:questPoints(5),
+    Reward:experience(SkillType.CRAFTING, 200),
+    Reward:item("Gold bar", 1, id.Obj.GOLD_BAR),
   }
 end
 

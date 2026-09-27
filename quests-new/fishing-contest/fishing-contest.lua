@@ -173,9 +173,9 @@ end
 ---@return Reward[]
 function FishingContest:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.FISHING, 2437),
-    Reward.unlock("Access to the passage under White Wolf Mountain"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.FISHING, 2437),
+    Reward:new("Access to the passage under White Wolf Mountain"),
   }
 end
 

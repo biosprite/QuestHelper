@@ -452,11 +452,11 @@ end
 
 function VioletIsBlue:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Lamp of joy", 1, id.Obj.XMAS18_QUEST_XP_LAMP_1),
-    Rewards.item("Lamp of wonder", 1, id.Obj.XMAS18_QUEST_XP_LAMP_2),
-    Rewards.item("Lamp of laughter", 1, id.Obj.XMAS18_QUEST_XP_LAMP_3),
-    Rewards.unlock("The 'Yeti' title"),
+    Rewards:questPoints(1),
+    Rewards:item("Lamp of joy", 1, id.Obj.XMAS18_QUEST_XP_LAMP_1),
+    Rewards:item("Lamp of wonder", 1, id.Obj.XMAS18_QUEST_XP_LAMP_2),
+    Rewards:item("Lamp of laughter", 1, id.Obj.XMAS18_QUEST_XP_LAMP_3),
+    Rewards:new("The 'Yeti' title"),
   }
 end
 

@@ -193,8 +193,8 @@ end
 
 function VisionsOfHavenhythe:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.unlock("Wendlewick lodestone"),
+    Reward:questPoints(1),
+    Reward:new("Wendlewick lodestone"),
   }
 end
 

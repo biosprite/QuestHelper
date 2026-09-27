@@ -69,8 +69,8 @@ end
 
 function DemonSlayer:getRewards()
   return {
-    Reward.questPoints(3),
-    Reward.item("Silverlight", 1),
+    Reward:questPoints(3),
+    Reward:item("Silverlight", 1),
   }
 end
 

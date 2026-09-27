@@ -196,6 +196,6 @@ function BarCrawl:getSections()
 end
 
 ---@return Reward[]
-function BarCrawl:getRewards() return { Reward.unlock("Access to the Barbarian Outpost Agility Course") } end
+function BarCrawl:getRewards() return { Reward:new("Access to the Barbarian Outpost Agility Course") } end
 
 return BarCrawl

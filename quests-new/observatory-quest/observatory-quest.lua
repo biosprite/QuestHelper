@@ -222,11 +222,11 @@ end
 
 function ObservatoryQuest:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.experience(SkillType.CRAFTING, 2250),
-    Rewards.item("Uncut sapphire", 1, id.Obj.UNCUT_SAPPHIRE),
-    Rewards.unlock("A second reward that depends on the constellation you were shown"),
-    Rewards.unlock("5 Kudos from Historian Minas at the Varrock Museum"),
+    Rewards:questPoints(2),
+    Rewards:experience(SkillType.CRAFTING, 2250),
+    Rewards:item("Uncut sapphire", 1, id.Obj.UNCUT_SAPPHIRE),
+    Rewards:new("A second reward that depends on the constellation you were shown"),
+    Rewards:new("5 Kudos from Historian Minas at the Varrock Museum"),
   }
 end
 

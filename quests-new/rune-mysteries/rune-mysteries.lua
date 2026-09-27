@@ -338,14 +338,14 @@ function RuneMysteries:getRecommendedItems() return {} end
 
 function RuneMysteries:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Magic lamp (250 xp)", 1, id.Obj.ARIANE1_MAGIC_LAMP),
-    Rewards.experience(SkillType.RUNECRAFTING, 250),
-    Rewards.item("Tower mindspike", 1, id.Obj.ARIANE1_MINDSPIKE_AIR),
-    Rewards.item("First tower hat", 1, id.Obj.ARIANE1_REWARD_HAT_BLUE),
-    Rewards.item("Air talisman", 1, id.Obj.AIR_TALISMAN),
-    Rewards.item("Mind rune", 70, id.Obj.MINDRUNE),
-    Rewards.unlock("The Blue, the Green, the Grey or the Red title, from the rune guardian"),
+    Rewards:questPoints(1),
+    Rewards:item("Magic lamp (250 xp)", 1, id.Obj.ARIANE1_MAGIC_LAMP),
+    Rewards:experience(SkillType.RUNECRAFTING, 250),
+    Rewards:item("Tower mindspike", 1, id.Obj.ARIANE1_MINDSPIKE_AIR),
+    Rewards:item("First tower hat", 1, id.Obj.ARIANE1_REWARD_HAT_BLUE),
+    Rewards:item("Air talisman", 1, id.Obj.AIR_TALISMAN),
+    Rewards:item("Mind rune", 70, id.Obj.MINDRUNE),
+    Rewards:new("The Blue, the Green, the Grey or the Red title, from the rune guardian"),
   }
 end
 

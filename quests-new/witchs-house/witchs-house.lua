@@ -356,8 +356,8 @@ end
 
 function WitchsHouse:getRewards()
   return {
-    Rewards.questPoints(4),
-    Rewards.experience(SkillType.HITPOINTS, 6325),
+    Rewards:questPoints(4),
+    Rewards:experience(SkillType.HITPOINTS, 6325),
   }
 end
 

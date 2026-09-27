@@ -169,9 +169,9 @@ end
 
 function TheKnightsSword:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.experience(SkillType.SMITHING, 12725),
-    Rewards.unlock("The ability to smelt blurite ore and smith blurite bars"),
+    Rewards:questPoints(1),
+    Rewards:experience(SkillType.SMITHING, 12725),
+    Rewards:new("The ability to smelt blurite ore and smith blurite bars"),
   }
 end
 

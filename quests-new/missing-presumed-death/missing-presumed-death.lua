@@ -501,14 +501,14 @@ function MissingPresumedDeath:getCombatRequirements() return { Requirement:new("
 
 function MissingPresumedDeath:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.item("Combat lamp", 1, id.Obj.SLISKE1_LAMP_COMBAT),
-    Rewards.item("Agility lamp", 1, id.Obj.SLISKE1_LAMP_AGILITY),
-    Rewards.item("Prayer lamp", 1, id.Obj.SLISKE1_LAMP_PRAYER),
-    Rewards.item("Book of the underworld", 1, id.Obj.SLISKE1_UNDERWORLD_BOOK),
-    Rewards.item("Invitation box", 1, id.Obj.SLISKE1_INVITATION_BOX),
-    Rewards.unlock("The Mask of Sliske, Light or Shadow"),
-    Rewards.unlock("Two new death animations"),
+    Rewards:questPoints(2),
+    Rewards:item("Combat lamp", 1, id.Obj.SLISKE1_LAMP_COMBAT),
+    Rewards:item("Agility lamp", 1, id.Obj.SLISKE1_LAMP_AGILITY),
+    Rewards:item("Prayer lamp", 1, id.Obj.SLISKE1_LAMP_PRAYER),
+    Rewards:item("Book of the underworld", 1, id.Obj.SLISKE1_UNDERWORLD_BOOK),
+    Rewards:item("Invitation box", 1, id.Obj.SLISKE1_INVITATION_BOX),
+    Rewards:new("The Mask of Sliske, Light or Shadow"),
+    Rewards:new("Two new death animations"),
   }
 end
 

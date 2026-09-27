@@ -320,9 +320,9 @@ end
 
 function NewFoundations:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.unlock("Fort Forinthry and its facilities"),
-    Rewards.unlock("The Duke, Duchess and Dux titles"),
+    Rewards:questPoints(1),
+    Rewards:new("Fort Forinthry and its facilities"),
+    Rewards:new("The Duke, Duchess and Dux titles"),
   }
 end
 

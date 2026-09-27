@@ -528,14 +528,14 @@ end
 
 function TheDeathOfChivalry:getRewards()
   return {
-    Rewards.questPoints(3),
-    Rewards.experience(SkillType.MAGIC, 250),
-    Rewards.experience(SkillType.STRENGTH, 250),
-    Rewards.item("Combat XP lamp", 1, id.Obj.OWEN1_REWARD_COMBAT_LAMP),
-    Rewards.item("Prayer XP lamp", 1, id.Obj.OWEN1_REWARD_PRAYER_LAMP),
-    Rewards.item("Black Knight captain's armour", 1, id.Obj.OWEN1_CAPTAIN_BLACK_DUMMY),
-    Rewards.unlock("Sir Owen Sonde's shield, the Skull of Remembrance, 2,500 coins and runes from the tomb"),
-    Rewards.unlock("Four knight titles"),
+    Rewards:questPoints(3),
+    Rewards:experience(SkillType.MAGIC, 250),
+    Rewards:experience(SkillType.STRENGTH, 250),
+    Rewards:item("Combat XP lamp", 1, id.Obj.OWEN1_REWARD_COMBAT_LAMP),
+    Rewards:item("Prayer XP lamp", 1, id.Obj.OWEN1_REWARD_PRAYER_LAMP),
+    Rewards:item("Black Knight captain's armour", 1, id.Obj.OWEN1_CAPTAIN_BLACK_DUMMY),
+    Rewards:new("Sir Owen Sonde's shield, the Skull of Remembrance, 2,500 coins and runes from the tomb"),
+    Rewards:new("Four knight titles"),
   }
 end
 

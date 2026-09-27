@@ -204,10 +204,10 @@ end
 ---@return Reward[]
 function FightArena:getRewards()
   return {
-    Reward.questPoints(2),
-    Reward.experience(SkillType.ATTACK, 12175),
-    Reward.experience(SkillType.THIEVING, 2175),
-    Reward.item("Coins", 1000, id.Obj.COINS),
+    Reward:questPoints(2),
+    Reward:experience(SkillType.ATTACK, 12175),
+    Reward:experience(SkillType.THIEVING, 2175),
+    Reward:item("Coins", 1000, id.Obj.COINS),
   }
 end
 

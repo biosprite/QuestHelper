@@ -243,9 +243,9 @@ end
 ---@return Reward[]
 function DeathPlateau:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.item("Reward lamp (100 XP)", 3, id.Obj.DEATH_REWARD_LAMP_MAIN),
-    Reward.unlock("Repeatable supply deliveries for Denulth"),
+    Reward:questPoints(1),
+    Reward:item("Reward lamp (100 XP)", 3, id.Obj.DEATH_REWARD_LAMP_MAIN),
+    Reward:new("Repeatable supply deliveries for Denulth"),
   }
 end
 
