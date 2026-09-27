@@ -14,8 +14,8 @@ local Util = require("src/util")
 ---@field visibleWhen Requirement?
 ---@field private _dialogExclusions table<string, Requirement[]>
 ---@field private _hideConds Requirement[]
+---@field protected _allReqs Requirement[]
 ---@field protected _maxRenderDistance integer?
----@field allReqs Requirement[]
 local Step = {}
 Step.__index = Step
 
@@ -96,7 +96,6 @@ function Step:getRecommended() return self.recommended end
 ---@return T
 function Step:addDialogStep(...)
   for _, d in ipairs({ ... }) do
-    ---LuaLS cannot handle these generics well yet
     ---@diagnostic disable-next-line:undefined-field
     self.dialogSteps[#self.dialogSteps + 1] = d
   end
@@ -144,12 +143,12 @@ function Step:addRequirements(req)
   for _, r in ipairs(req) do
     ---@diagnostic disable-next-line:undefined-field
     self.requirements[#self.requirements + 1] = r
+    ---@diagnostic disable-next-line:undefined-field
     self._allReqs[#self._allReqs + 1] = r
   end
   return self
 end
 
----TODO: clarify?
 ---Add objects that should also be highlighted
 ---@param ... unknown
 ---@return Step
@@ -175,8 +174,10 @@ function Step:setLinePoints(...)
 end
 
 ---Add some text to the overlay, wherever it will be drawn
+---@generic T: Step
+---@param self T
 ---@param s string
----@return Step
+---@return T
 function Step:setOverlayText(s)
   self._overlayText = s
   return self
@@ -206,63 +207,91 @@ end
 ---Add a dialog step that stops lighting once the exclusion is met. A latched DialogRequirement on
 ---a line only that branch speaks retires the option when it has been taken. Options added this
 ---way light one at a time, in the order added, so two of them in one box do not both light.
+---@generic T: Step
+---@param self T
 ---@param dialog string
 ---@param exclusion Requirement
-function Step:addDialogStepWithExclusion(dialog, exclusion) return self:addDialogStepWithExclusions(dialog, exclusion) end
+---@return T
+function Step:addDialogStepWithExclusion(dialog, exclusion)
+  ---@diagnostic disable-next-line
+  return self:addDialogStepWithExclusions(dialog, exclusion)
+end
 
 ---As above, retired when any of the exclusions is met.
+---@generic T: Step
+---@param self T
 ---@param dialog string
 ---@param ... Requirement
+---@return T
 function Step:addDialogStepWithExclusions(dialog, ...)
   self._dialogExclusions = self._dialogExclusions or {}
   self._dialogExclusions[dialog] = { ... }
   -- Every exclusion arrives after the constructor ran this, so without it an exclusion is never
   -- registered: a VarRequirement here would answer off the value it read at login and never move.
+  ---@diagnostic disable-next-line:undefined-field
   self:_consolidateAllReqs()
+  ---@diagnostic disable-next-line:undefined-field
   return self:addDialogStep(dialog)
 end
 
----The dialog steps to highlight now: every plain one, plus the first excludable one not yet retired.
 ---@return string[]
 function Step:openDialogSteps()
   if not self._dialogExclusions then return self.dialogSteps end
+
   local open, lit = {}, false
+
   for _, dialog in ipairs(self.dialogSteps) do
     local exclusions = self._dialogExclusions[dialog]
+
     if exclusions == nil then
       open[#open + 1] = dialog
-    elseif not lit then
-      local taken = false
-      for _, req in ipairs(exclusions) do
-        if req:check() then taken = true end
-      end
-      if not taken then
-        open[#open + 1] = dialog
-        lit = true
+      goto next
+    end
+
+    if lit then goto next end
+
+    local taken = false
+    for _, req in ipairs(exclusions) do
+      if req:check() then
+        taken = true
+        break
       end
     end
+
+    if not taken then
+      open[#open + 1] = dialog
+      lit = true
+    end
+
+    ::next::
   end
   return open
 end
 
 ---Set a maximum to the render distance. If an overlay would be rendered at > the specified range, it will be skipped instead.
+---@generic T: Step
+---@param self T
 ---@param v integer
----@return Step
+---@return T
 function Step:setMaxRenderDistance(v)
   self._maxRenderDistance = v
   return self
 end
 
 ---Whether to show the step's overlay in a cutscene
+---@generic T: Step
+---@param self T
 ---@param v boolean? Defaults to true
----@return Step
+---@return T
 function Step:setAllowInCutscene(v)
   self._allowInCutscene = (v ~= false)
   return self
 end
 
----TODO: is this true?
 ---Add an icon to show wherever the overlay will draw
+---@generic T: Step
+---@param self T
+---@return T
 function Step:addIcon(itemId)
   self.iconItemId = itemId
   return self

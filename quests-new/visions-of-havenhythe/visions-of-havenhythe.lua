@@ -18,8 +18,6 @@ local C = CoordGrid.new
 local VisionsOfHavenhythe = QuestHelper:new("Visions of Havenhythe", "QUEST_WENDLE_CONNECTIONS")
 
 function VisionsOfHavenhythe:setupRequirements()
-  -- TODO: add requirements and add them in the array below
-
   self.dragonfireMead = ItemRequirement:new("Dragonfire Mead", id.Obj.QUEST_WENDLE_CONNECTIONS_MEAD)
   self.limestoneOrBrickReq = ItemRequirement:new("Limestone", { id.Obj.LIMESTONE, id.Obj.LIMESTONEBRICK }, 10)
   self.limestoneReq = ItemRequirement:new("Limestone", id.Obj.LIMESTONE, 10)
@@ -111,7 +109,6 @@ function VisionsOfHavenhythe:setupSteps()
       "Convert the limestone into limestone bricks (Adam can do this for you) and hand them to Zeke."
     )
 
-    -- TODO: fix the item req: we actually want limestone brick but need limestone highlighted
     local craft = DetailedStep:new(self, "Convert the limestone into limestone brick.", nil, self.limestoneReq:setHighlightInInventory())
 
     limestoneCond:addStep(self.craftingReq, craft)

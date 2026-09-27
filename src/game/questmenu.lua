@@ -68,7 +68,6 @@ function QuestMenu:_resolve(entry)
   if comp == nil then return nil end
 
   ---the component may not be a text one, hence the guarded read
-  ---@diagnostic disable-next-line: undefined-field
   local ok, txt = pcall(function() return comp.content or comp.label end)
   if not ok then return nil end
 

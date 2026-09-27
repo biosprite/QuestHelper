@@ -19,10 +19,10 @@ local VarRequirement = require("src/requirements/var")
 ---@field toolBeltRequirement VarRequirement?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
----@field private _lastCount integer?
+---@field lastCount integer?
+---@field lastIndeterminate boolean
 ---@field private _dirty boolean?
 ---@field private _noAggregate boolean?
----@field private _indeterminate boolean
 local ItemRequirement = setmetatable({}, Requirement)
 ItemRequirement.__index = ItemRequirement
 
@@ -86,7 +86,7 @@ function ItemRequirement:category(name, categoryId, quantity)
   i.notConsumed = false
   i.equippedOnly = false
   i.tooltip = nil
-  i._indeterminate = false
+  i.lastIndeterminate = false
 
   return i
 end
@@ -382,20 +382,20 @@ function ItemRequirement:totalCount(includeInventory, sources)
     total = math.max(total, 1)
   end
 
-  if not anyKnown then return nil end
+  if not anyKnown then return nil, false end
   return total, toolbelt
 end
 
-function ItemRequirement:indeterminate() return self._indeterminate end
+function ItemRequirement:indeterminate() return self.lastIndeterminate end
 
 function ItemRequirement:_check()
   local count = self:totalCount()
   if not count then
-    self._indeterminate = true
+    self.lastIndeterminate = true
     return false
   end
-  self._indeterminate = false
-  self._lastCount = count
+  self.lastIndeterminate = false
+  self.lastCount = count
 
   return count >= self.qty
 end
@@ -404,11 +404,11 @@ end
 ---the setters rewrites the name, amount or ids. The base only compares the answer, so it sees
 ---neither, and _dirty had no reader at all.
 function ItemRequirement:isDirty()
-  local before = self._lastCount
+  local before = self.lastCount
   if self.toolBeltRequirement then self.toolBeltRequirement:isDirty() end
   local dirty = Requirement.isDirty(self)
 
-  if self._dirty or self._lastCount ~= before then dirty = true end
+  if self._dirty or self.lastCount ~= before then dirty = true end
   self._dirty = false
   self._dirtyResult = dirty
 
@@ -435,7 +435,7 @@ end
 
 function ItemRequirement:getQuantityText()
   if self.qty == 1 then return nil end
-  if self._lastCount then return formatStr("[{}/{}]", self._lastCount, self.qty) end
+  if self.lastCount then return formatStr("[{}/{}]", self.lastCount, self.qty) end
   return formatStr("[?/{}]", self.qty)
 end
 

@@ -4,13 +4,18 @@ local Requirement = require("src/requirements/requirement")
 ---@class NpcRequirement: Requirement
 ---@field ids integer[]
 ---@field zone Zone?
+---@field private _exact boolean?
 local NpcRequirement = setmetatable({}, Requirement)
 NpcRequirement.__index = NpcRequirement
 
+---An NPC requirement is met when the NPC is currently being drawn.
+---The optional zone parameter checks if this NPC is inside the zone.
+---This constructor requires the parent ID and will match any NPC with this as parent ID.
+---@see NpcRequirement.exact to match by the specific ID only
 ---@generic T
 ---@param self T
 ---@param text string
----@param ids integer | integer[]
+---@param ids integer | integer[] The parent id or ids
 ---@param zone Zone?
 ---@return T
 function NpcRequirement:new(text, ids, zone)
@@ -22,15 +27,31 @@ function NpcRequirement:new(text, ids, zone)
   return n
 end
 
+---An NPC requirement is met when the NPC is currently being drawn.
+---The optional zone parameter checks if this NPC is inside the zone.
+---This constructor requires the exact ID and will only NPCs with this ID.
+---@see NpcRequirement.new to match by parent ID
+---@param text string
+---@param ids integer | integer[] The parent id or ids
+---@param zone Zone?
+---@return NpcRequirement
+function NpcRequirement:exact(text, ids, zone)
+  local n = self:new(text, ids, zone)
+
+  n._exact = true
+  return n
+end
+
 function NpcRequirement:_check()
   for _, id in ipairs(self.ids) do
-    local found = NPCList.ByConfigID(id) or {}
-    -- TODO: Remove When Fix is in place
-    if #found == 0 then
-      local cfg = config.NPC.FromID(id)
-      if cfg and cfg.name and cfg.name ~= "" then found = NPCList.ByName(cfg.name) or {} end
+    local found
+    if self.exact then
+      found = NPCList.ByConfigID(id)
+    else
+      found = NPCList.ByParentConfigID(id)
     end
-    for _, npc in ipairs(found) do
+
+    for _, npc in ipairs(found or {}) do
       if not self.zone then return true end
 
       if self.zone:contains(npc.coordGrid) then return true end

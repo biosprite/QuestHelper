@@ -13,6 +13,8 @@ local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
+local Settings = require("src/core/settings")
+
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
 local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "RegionUpdated" }
@@ -29,7 +31,6 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field surveyor any?
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
----@field private _drawTickRate integer Configurable value to only perform the draw tick every tickRate times
 ---@field private _drawTick integer
 local Manager = {}
 Manager.__index = Manager
@@ -67,8 +68,6 @@ function Manager:new()
   m.bank = Container:new("BANK")
   m.metalBank = Container:new("METAL_BANK")
 
-  -- TODO: if needed make this configurable option
-  m._drawTickRate = 1
   m._drawTick = 0
 
   ItemReq.setInventoryProvider({
@@ -452,15 +451,15 @@ function Manager:start()
   end
 
   Event.Logic.Subscribe("questhelper:draw", function(e)
-    Requirement.beginTick()
+    local tickrate = Settings.get("tickRate")
 
-    -- Limit draw events to the tickrate
     self._drawTick = self._drawTick + 1
-    if self._drawTick ~= self._drawTickRate then return end
+    if self._drawTick < tickrate then return end
+
+    Requirement.beginTick()
     self._drawTick = 0
 
     if not Player.IsAvailable() or not self.activeHelper then
-      -- an empty frame still hides last frame's arrows, labels and icons
       if self._drewLastFrame then
         self.overlay:beginFrame(0)
         self.overlay:endFrame()

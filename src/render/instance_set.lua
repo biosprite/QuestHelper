@@ -29,9 +29,6 @@ function InstanceSet:update(key, sig, shapeData, coord, colour, opts)
     self._active[key] = entry
   end
 
-  --TODO: remove the hasData check once bug report is cleared out
-  --setting shape data in draw frames causes it not to draw
-
   self._used[key] = true
 
   if entry.sig ~= sig then

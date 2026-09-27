@@ -14,8 +14,8 @@ local NpcNearby = require("quests-new/broken-home/npcnear")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
-local RoomNetwork = require("src/game/room_network")
-local RoomRouteStep = require("src/steps/room_route")
+local RoomNetwork = require("quests-new/broken-home/room_network")
+local RoomRouteStep = require("quests-new/broken-home/room_route")
 local Section = require("src/section")
 local StatueLayout = require("quests-new/broken-home/statues")
 local VarRequirement = require("src/requirements/var")
@@ -129,6 +129,14 @@ local FACELESS_SERVANT = {
 }
 
 ---@class BrokenHome: QuestHelper
+---@field statueLayout0 StatueLayout
+---@field statueLayout1 StatueLayout
+---@field statueLayout2 StatueLayout
+---@field statueLayout3 StatueLayout
+---@field statueLayout4 StatueLayout
+---@field statueLayout5 StatueLayout
+---@field statueLayout6 StatueLayout
+---@field statueLayout7 StatueLayout
 local BrokenHome = QuestHelper:new("Broken Home", "BROKEN_HOME")
 
 -- ----------------------------------------------------- requirements

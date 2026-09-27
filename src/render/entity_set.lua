@@ -51,7 +51,7 @@ function EntitySet:update(key, shapeData, coord, colour, opts)
   entry.instance:SetDrawDistance((opts.drawDistNear or 16) * Shapes.TILE_SIZE, (opts.drawDistFar or 40) * Shapes.TILE_SIZE)
   entry.instance.coordFine = coord
   entry.instance.colour = colour
-  entry.instance.heightOffset = 100 --TODO: make adjustable?
+  entry.instance.heightOffset = 100
   entry.instance.alignType = ShapeEntityAlignType.MODEL
   entry.instance.lineWidth = opts.lineWidth or 1
   entry.instance.ignoreDepth = opts.ignoreDepth or false

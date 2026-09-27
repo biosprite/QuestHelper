@@ -1,10 +1,10 @@
 --- Main orchestrates all the UI windows
 
 local Detail = require("src/ui/detail")
+local Gear = require("src/core/gear_preferences")
 local List = require("src/ui/list")
 local OverviewUI = require("src/ui/overview/overview")
 local Settings = require("src/core/settings")
-local Gear = require("src/core/gear_preferences")
 local SettingsUI = require("src/ui/settings")
 
 -- prettyui is injected as a global by the plugin host (see plugin.json dependencies).
@@ -131,8 +131,8 @@ end
 -- TODO: will this forever be an issue or will we always be able to use id.Component.XYZ?
 local PARENT_INTERFACES = { 1477, 1448, 1432, 1483 }
 
--- Return a REGISTERED root layer to parent all our UI under.
--- TODO: same as above; will this still be a problem afterwards?
+---Return a REGISTERED root layer to parent all our UI under.
+---@return ui.Layer?
 local function resolveParent()
   local builtin
   pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end)
@@ -143,8 +143,10 @@ local function resolveParent()
 
   if not builtin then
     for _, iid in ipairs(PARENT_INTERFACES) do
-      local ok, comp = pcall(function() return ui.Interfaces:GetComponent(iid, 0) end)
-      if ok and comp ~= nil then return comp end
+      local ok, comp = pcall(ui.Interfaces.GetComponent, ui.Interfaces, iid, 0)
+      if ok and comp ~= nil then
+        return comp--[[@as ui.Layer]]
+      end
     end
   end
 
@@ -233,7 +235,11 @@ function UI:initSettingsButton()
   local window = self.mainWindow
   self.settingsButton = prettyui.SpriteButton.new(self.parent, "SETTINGS", function()
     self.settingsButton.tooltip:Hide()
-    if self.settingsPage then self:hideSettings() else self:showSettings() end
+    if self.settingsPage then
+      self:hideSettings()
+    else
+      self:showSettings()
+    end
   end, { size = window.closeButton.width, tooltip = "Quest Helper settings" })
   self.settingsIndicator = ui.Rectangle.new(window.root)
   self.settingsIndicator:SetSize(self.settingsButton.root.width, 2)
@@ -312,9 +318,7 @@ end
 function UI:showSettings()
   self:closeDropdown()
   if not self.mounted then return end
-  if not self.settingsPage then
-    self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end)
-  end
+  if not self.settingsPage then self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end) end
   self.main.hidden = true
   self.settingsRoot.hidden = false
   self.settingsIndicator.hidden = false
@@ -440,8 +444,7 @@ function UI:selectHelper(helper)
   end
   self._pendingHelper = nil
   self:clearMain()
-  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper,
-    function(n) self.onSelectHelper("quest", n) end)
+  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper, function(n) self.onSelectHelper("quest", n) end)
   self.overview.scroll.isVisible = function() return not self.main.hidden end
   Detail:activateHelper(helper)
   self._detailDirty = false

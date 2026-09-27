@@ -1,6 +1,6 @@
 local DetailedStep = require("src/steps/detailed")
-local Shapes = require("src/render/shapes")
 local Settings = require("src/core/settings")
+local Shapes = require("src/render/shapes")
 
 -- ObjStep: highlight an object on the ground
 ---@class ObjStep: DetailedStep
@@ -8,7 +8,6 @@ local Settings = require("src/core/settings")
 ---@field private _maxDistance integer
 ---@field private _allowMultiple boolean
 ---@field private _mappedIds table<integer, boolean>
----@field private _forceArrow boolean?
 local ObjStep = setmetatable({}, DetailedStep)
 ObjStep.__index = ObjStep
 
