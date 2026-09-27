@@ -34,15 +34,10 @@ function RequirementsData.rows(reqs, dim)
   ---@param req Requirement
   local function consider(req)
     if not RequirementsData.isVisible(req) then return end
-    local met
-    if dim then
-      -- TODO: figure out a way to improve this?
-      -- we need to check to update the number but just throw away the result
-      RequirementsData.metState(req)
-      met = nil
-    else
-      met = RequirementsData.metState(req)
-    end
+    local met = RequirementsData.metState(req)
+
+    -- we don't want to skip the metState on dim cause it the check it does updates the numbers & UI
+    if dim then met = nil end
 
     local icon = req.icon or Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
     local rightAlign

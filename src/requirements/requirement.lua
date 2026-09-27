@@ -19,8 +19,8 @@ local Util = require("src/util")
 ---@field private _preferredItems ItemRequirement[]?
 local Requirement = {}
 Requirement.__index = Requirement
-local Preferred = require("src/requirements/preferred")
 local Gear = require("src/core/gear_preferences")
+local Preferred = require("src/requirements/preferred")
 
 local currentTick = 0
 
@@ -96,7 +96,7 @@ function Requirement:isDirty()
   if preferred then
     local parts = {}
     for _, item in ipairs(preferred) do
-      parts[#parts + 1] = tostring(item._lastCount) .. ":" .. tostring(item._indeterminate)
+      parts[#parts + 1] = tostring(item.lastCount) .. ":" .. tostring(item.lastIndeterminate)
     end
     local signature = table.concat(parts, ",")
     if signature ~= self._gearSignature then
@@ -122,7 +122,9 @@ function Requirement:indeterminate()
   local preferred = Preferred.resolve(self)
   if not preferred then return true end
   self:check()
-  for _, item in ipairs(preferred) do if item:indeterminate() then return true end end
+  for _, item in ipairs(preferred) do
+    if item:lastIndeterminate() then return true end
+  end
   return false
 end
 

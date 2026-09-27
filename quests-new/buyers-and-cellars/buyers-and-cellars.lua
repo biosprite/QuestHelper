@@ -59,6 +59,7 @@ function BuyersAndCellars:setupZones()
   self.robinLumbrige = CoordGrid.new(0, 50, 50, 12, 8)
   self.southLumbridgeCastle = Coords.Zone:new(CoordGrid.new(0, 50, 50, 1, 2), CoordGrid.new(0, 50, 50, 26, 20))
   self.urhneyHouse = Coords.Zone:new(CoordGrid.new(0, 50, 49, 11, 16), CoordGrid.new(0, 50, 49, 3, 11))
+  self.urhneyCoord = CoordGrid.new(0, 50, 49, 6, 13)
 
   self.thievesEntrance = CoordGrid.new(0, 50, 51, 23, 4)
   self.thievesExit = CoordGrid.new(0, 72, 92, 56, 2)
@@ -123,7 +124,7 @@ function BuyersAndCellars:setupSteps()
 
     cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 7, "<="), self.goToRobin)
 
-    local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp."):addHighlightZones(self.urhneyHouse)
+    local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp.", self.urhneyCoord)
     local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
 
     urhneyCond:addStep(

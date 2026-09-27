@@ -1,8 +1,8 @@
 -- NpcStep: highlight an NPC to talk to / interact with.
-local DetailedStep = require("src/steps/detailed")
 local Coords = require("src/coords")
-local Shapes = require("src/render/shapes")
+local DetailedStep = require("src/steps/detailed")
 local Settings = require("src/core/settings")
+local Shapes = require("src/render/shapes")
 
 ---@class NpcStep: DetailedStep
 ---@field npcIds integer[]
@@ -15,9 +15,13 @@ local Settings = require("src/core/settings")
 ---@field private _snapToGrid boolean
 ---@field private _removeRoofIDs table<integer, boolean> Which NPCs have been tackled this frame for their roof removals
 ---@field private _warned boolean?
+---@field private _exact boolean? Whether to match the configID or by parent config ID
 local NpcStep = setmetatable({}, { __index = DetailedStep })
 NpcStep.__index = NpcStep
 
+---This uses the parent NPC config ID.
+---@see NpcStep.exact to match by the exact config ID.
+---
 ---@generic T
 ---@param self T
 ---@param helper Helper
@@ -37,6 +41,13 @@ function NpcStep:new(helper, text, npcIds, coord, ...)
 
   s._removeRoofIDs = {}
   s._snapToGrid = false
+
+  return s
+end
+
+function NpcStep:exact(helper, text, npcIds, coord, ...)
+  local s = self:new(helper, text, npcIds, coord, ...)
+  s._exact = true
 
   return s
 end
@@ -106,18 +117,22 @@ end
 ---Finds all entities with the specified npcIds, sorted ascending by distance
 ---@return {npc: NPCEntity, d :integer}[]
 ---@private
-function NpcStep:findEntities()
+function NpcStep:_findEntities()
   local out = {}
   local range = self.maxRoamRange or 48
   local origin
+
   if Player.IsAvailable() then
     origin = Player.GetEntity().coordGrid
   else
     origin = self:resolvedCoord()
   end
 
+  local func = NPCList.ByParentConfigID
+  if self._exact then func = NPCList.ByConfigID end
+
   for _, cfgId in ipairs(self.npcIds) do
-    local found = NPCList.ByConfigID(cfgId) or {}
+    local found = func(cfgId) or {}
     for _, npc in ipairs(found) do
       local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
       if d <= range and (not origin or npc.coordGrid.level == origin.level) and self:_onCoords(npc.coordGrid) then
@@ -125,6 +140,7 @@ function NpcStep:findEntities()
       end
     end
   end
+
   table.sort(out, function(a, b) return a.d < b.d end)
   return out
 end
@@ -132,62 +148,14 @@ end
 ---Find the closest entity
 ---@return NPCEntity?
 ---@private
-function NpcStep:findEntity()
-  local found = self:findEntities()
+function NpcStep:_findEntity()
+  local found = self:_findEntities()
   return found[1] and found[1].npc or nil
-end
-
----Find the name of the NPC this step is targeting
----@return string?
----@private
-function NpcStep:targetName()
-  if self.npcName then return self.npcName end
-  for _, cfgId in ipairs(self.npcIds) do
-    local cfg = config.NPC.FromID(cfgId)
-    if cfg and cfg.name and cfg.name ~= "" then return cfg.name end
-  end
-  return nil
-end
-
----Finds all entities with the stored NPC name, sorted ascending by distance
----@return {npc: NPCEntity, d :integer}[]
----@private
-function NpcStep:findByName()
-  local name = self:targetName()
-  if not name then return {} end
-  local origin = self:resolvedCoord()
-  local range = self.maxRoamRange or 48
-  local out = {}
-  local found = NPCList.ByName(name)
-
-  if not found then return {} end
-
-  for _, npc in ipairs(found) do
-    local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-    if d <= range and (not origin or npc.coordGrid.level == origin.level) and self:_onCoords(npc.coordGrid) then
-      out[#out + 1] = { npc = npc, d = d }
-    end
-  end
-
-  table.sort(out, function(a, b) return a.d < b.d end)
-  return out
-end
-
----Try to find the set NPCs, regardless if they were set by name or ID
----@return "id" | "name" | "none"
----@return {npc: NPCEntity, d :integer}[]
----@protected
-function NpcStep:_resolveHighlight()
-  local byId = self:findEntities()
-  if #byId > 0 then return "id", byId end
-  local byName = self:findByName()
-  if #byName > 0 then return "name", byName end
-  return "none", {}
 end
 
 ---@return CoordGrid?
 function NpcStep:minimapTarget()
-  local _, found = self:_resolveHighlight()
+  local found = self:_findEntities()
   if found[1] then return found[1].npc.coordGrid end
   return self:resolvedCoord()
 end
@@ -223,12 +191,7 @@ end
 ---@param overlay Overlay
 ---@protected
 function NpcStep:_renderNpcs(overlay)
-  local mode, found = self:_resolveHighlight()
-  if not self._warned and mode == "name" then
-    self._warned = true
-    log("[NpcStep] npc found by name: " .. tostring(found[1].npc.parentConfigID))
-  end
-
+  local found = self:_findEntities()
   local tilesToMark = {}
 
   for _, e in ipairs(found) do
@@ -255,8 +218,7 @@ function NpcStep:_renderNpcs(overlay)
     tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l }
 
     ::continue::
-    --TODO: configurable with remove roof
-    self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid)
+    if Settings.get("removeRoof") then self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid) end
 
     if not self.allowMultipleHighlights then break end
   end

@@ -3,9 +3,9 @@ local Coords = require("src/coords")
 local EntitySet = require("src/render/entity_set")
 local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
+local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
-local Settings = require("src/core/settings")
 
 local REMOVE_ROOF_MARGIN = 4
 local TILE_FILL = 0x000000
@@ -15,7 +15,7 @@ local NO_OPTS = {}
 ---@class DetailedStep: Step
 ---@field coord (CoordGrid | RegionRelativePoint)? This specific-given coord is a destination coord. Usually, when no other entities are marked (such as NPCs)
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]
----@field routes (CoordGrid | RegionRelativePoint)[][]?
+---@field routes (CoordGrid)[][]?
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field protected _highlightZones Zone[] Zones to highlight
@@ -31,6 +31,7 @@ local NO_OPTS = {}
 ---@field protected _guidanceTarget GuidanceTarget?
 ---@field protected _arrowHeight number?
 ---@field protected _entityDestination boolean?
+---@field protected _forceArrow boolean?
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
@@ -108,21 +109,24 @@ function DetailedStep:addTileMarkers(...)
 end
 
 ---A routing line drawn through the given tiles, in authoring order.
----@generic T
+---@generic T: DetailedStep
 ---@param self T
 ---@param ... CoordGrid
 ---@return T
 function DetailedStep:addRoute(...)
-  ---@diagnostic disable-next-line
+  ---@diagnostic disable-next-line:undefined-field
   self.routes[#self.routes + 1] = { ... }
   return self
 end
 
 ---A tile marked with a sprite floating above it (e.g. id.Sprite.* icons).
+---@generic T: DetailedStep
+---@param self T
 ---@param coord CoordGrid
 ---@param spriteId integer
----@return DetailedStep
+---@return T
 function DetailedStep:addIconMarker(coord, spriteId)
+  ---@diagnostic disable-next-line:undefined-field
   self.iconMarkers[#self.iconMarkers + 1] = { coord = coord, sprite = spriteId }
   return self
 end
@@ -142,6 +146,8 @@ end
 ---@field sprite integer? id.Sprite.* drawn floating above the tile
 ---@field cross boolean? Draw a cross on the canvas, which stays visible through terrain
 ---@field blocksRoute boolean? Routes drawn by this step break across these tiles
+---@field lineWidth integer?
+---@field fill boolean?
 
 ---Tiles marked with a colour, and optionally an icon, a cross, or a break in the step's route.
 ---@param coords CoordGrid[]
@@ -178,8 +184,8 @@ function DetailedStep:_offerGuidanceTarget(coord, fine, npcUID, arrowHeight)
   if previous then
     local origin = Player.IsAvailable() and Player.GetEntity().coordGrid
     if not origin then return end
-    local oldDistance = (previous.coord.x - origin.x)^2 + (previous.coord.z - origin.z)^2
-    local distance = (coord.x - origin.x)^2 + (coord.z - origin.z)^2
+    local oldDistance = (previous.coord.x - origin.x) ^ 2 + (previous.coord.z - origin.z) ^ 2
+    local distance = (coord.x - origin.x) ^ 2 + (coord.z - origin.z) ^ 2
     if distance >= oldDistance then return end
   end
   self._guidanceTarget = { coord = coord, fine = fine, npcUID = npcUID, arrowHeight = arrowHeight, sceneLoaded = true }
@@ -230,8 +236,16 @@ end
 function DetailedStep:groundItemTile(coord)
   local wanted = { table.unpack(self.groundItemIds or {}) }
   for _, req in ipairs(self.requirements) do
-    if getmetatable(req) == ItemRequirement and req:shouldDisplay() and (req:totalCount(true) or 0) < req.qty then
-      for _, itemId in ipairs(req.ids) do
+    if
+      getmetatable(req) == ItemRequirement
+      and req:shouldDisplay()
+      and (
+        req--[[@as ItemRequirement]]:totalCount(true) or 0
+      ) < req--[[@as ItemRequirement]].qty
+    then
+      for _, itemId in
+        ipairs(req--[[@as ItemRequirement]].ids)
+      do
         wanted[#wanted + 1] = itemId
       end
     end
@@ -475,21 +489,21 @@ function DetailedStep:_renderGroundItem(overlay, coord)
   local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
   local at = CoordFine.new(item.coordGrid.level, cx, bb.minY, cz)
   local style = Settings.get("groundStyle")
-  if style == "box" then self._boxInstances:update(
-    key .. ":fill",
-    formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
-    Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
-    at,
-    Settings.rgba("groundColour", overlay.boxAlpha * FILL_ALPHA / 255),
-    GROUND_ITEM_OPTS
-  )
+  if style == "box" then
+    self._boxInstances:update(
+      key .. ":fill",
+      formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
+      Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
+      at,
+      Settings.rgba("groundColour", overlay.boxAlpha * FILL_ALPHA / 255),
+      GROUND_ITEM_OPTS
+    )
   elseif style == "tile" then
     local fine = item.coordGrid:ToCoordFine(false)
     local height = World.GetGroundHeight(fine.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
     if height then
       fine.position = Vector3.new(fine.x, height, fine.z)
-      self:_renderDynamicTiles(overlay, { { c = fine, id = key .. ":tile", w = 512, l = 512 } },
-        true, "outline", "groundColour")
+      self:_renderDynamicTiles(overlay, { { c = fine, id = key .. ":tile", w = 512, l = 512 } }, true, "outline", "groundColour")
     end
   end
 
@@ -543,7 +557,6 @@ function DetailedStep:getTileKey(t) return formatStr("{}:{}:{}:{}", tostring(sel
 ---@param t Zone
 function DetailedStep:getZoneKey(t) return formatStr("{}:{}:{}:{}:{}:{}", tostring(self), t.level, t.maxX, t.maxZ, t.minX, t.minZ) end
 
---TODO: add config for roof remove
 function DetailedStep:startUp()
   Step.startUp(self)
 
@@ -559,21 +572,23 @@ function DetailedStep:startUp()
     tiles[#tiles + 1] = m.coord
   end
 
-  for _, t in ipairs(tiles) do
-    local c = Coords.resolve(t)
-    if not c then goto continue end
+  if Settings.get("removeRoof") == true then
+    for _, t in ipairs(tiles) do
+      local c = Coords.resolve(t)
+      if not c then goto continue end
 
-    local min = CoordGrid.new(c)
-    local max = CoordGrid.new(c)
-    min.x = min.x - REMOVE_ROOF_MARGIN / 2
-    min.z = min.z - REMOVE_ROOF_MARGIN / 2
-    max.x = max.x + REMOVE_ROOF_MARGIN / 2
-    max.z = max.z + REMOVE_ROOF_MARGIN / 2
+      local min = CoordGrid.new(c)
+      local max = CoordGrid.new(c)
+      min.x = min.x - REMOVE_ROOF_MARGIN / 2
+      min.z = min.z - REMOVE_ROOF_MARGIN / 2
+      max.x = max.x + REMOVE_ROOF_MARGIN / 2
+      max.z = max.z + REMOVE_ROOF_MARGIN / 2
 
-    local key = self:getTileKey(c)
-    World.RemoveRoof.Add(key, min, max)
+      local key = self:getTileKey(c)
+      World.RemoveRoof.Add(key, min, max)
 
-    ::continue::
+      ::continue::
+    end
   end
 
   for _, t in ipairs(self._highlightZones or {}) do
@@ -600,6 +615,8 @@ function DetailedStep:shutDown()
   self._boxInstances:clear()
   self._zoneEntities:clear()
 
+  -- always remove roofs as it doesn't error and it's possible that the
+  -- setting was toggled on/off during the step
   for _, t in ipairs(self.tileMarkers or {}) do
     local c = Coords.resolve(t)
     if not c then goto continue end

@@ -1,7 +1,12 @@
-local Settings = require("src/core/settings")
 local Layout = require("src/ui/layout")
+local Settings = require("src/core/settings")
 local TextLayout = require("src/ui/text_layout")
 
+---@class SettingsUI
+---@field root ui.Layer
+---@field onBack fun()
+---@field group integer
+---@field controls table
 local SettingsUI = {}
 SettingsUI.__index = SettingsUI
 
@@ -31,21 +36,33 @@ end
 ---@param x number
 ---@param y number
 ---@param width number
----@return nil
+---@return ui.Text
 function SettingsUI:label(text, x, y, width)
+  local lines = TextLayout.measureWrapped(Layout.txtCfg.font, text, width)
+
   local label = ui.Text.new(self.view.content)
   label:SetPos(x, y)
-  label:SetSize(width, 28)
+  label:SetSize(width, 28 * lines)
   label:SetConfig(Layout.txtCfg)
+  label.maxLines = 0
   label.content, label.rgba, label.clickthrough = text, 0xE7D7B0FF, true
+  return label
 end
 
 ---@return nil
 function SettingsUI:clear()
-  if self.gearPage then self.gearPage:Destroy(); self.gearPage = nil end
-  for _, control in ipairs(self.controls) do control:Destroy() end
+  if self.gearPage then
+    self.gearPage:Destroy()
+    self.gearPage = nil
+  end
+  for _, control in ipairs(self.controls) do
+    control:Destroy()
+  end
   self.controls = {}
-  if self.view then self.view:Destroy(); self.view = nil end
+  if self.view then
+    self.view:Destroy()
+    self.view = nil
+  end
   self.root:DeleteAll()
 end
 
@@ -60,35 +77,76 @@ function SettingsUI:build()
   back.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
   back.label = "Back"
   back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
+
   local entries = {}
-  for i, group in ipairs(Settings.groups) do entries[i] = { id = i, label = group.name } end
+  for i, group in ipairs(Settings.groups) do
+    entries[i] = { id = i, label = group.name }
+  end
+
   entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food" }
   self.controls[#self.controls + 1] = comboBox(self.root, {
-    x = 80, y = 10, width = width - 68, height = 30, entries = entries, selectedID = self.group,
-    onChange = function(_, selected) self.group = selected; self.rebuild = true end,
+    x = 80,
+    y = 10,
+    width = width - 68,
+    height = 30,
+    entries = entries,
+    selectedID = self.group,
+    onChange = function(_, selected)
+      self.group = selected
+      self.rebuild = true
+    end,
   })
+
   if self.group == #Settings.groups + 1 then
     self.gearState = self.gearState or {}
     self.gearPage = require("src/ui/gear_settings").new(self.root, self.gearState)
     self.rebuild = false
     return
   end
+
   self.view = prettyui.SimpleView.new(self.root, {
-    x = 0, y = 50, width = self.width, height = math.max(1, self.height - 62), scrollStep = 36,
+    x = 0,
+    y = 50,
+    width = self.width,
+    height = math.max(1, self.height - 62),
+    scrollStep = 36,
     contentHeight = math.max(1, self.height - 62) + 1,
   })
+
   local group = Settings.groups[self.group]
   local contentWidth = self.view.content.width - 24
-  local y = 8 + TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, 0, contentWidth,
-    group.description, Vector4.new(0.72, 0.76, 0.80, 1), Layout.txtHeight + 3)
+  local y = 8
+    + TextLayout.drawWrapped(
+      self.view.content,
+      Layout.txtCfg,
+      12,
+      0,
+      contentWidth,
+      group.description,
+      Vector4.new(0.72, 0.76, 0.80, 1),
+      Layout.txtHeight + 3
+    )
+
   for _, entry in ipairs(group.entries) do
     local value = Settings.get(entry.key)
     local control
     if entry.colour then
-      local labelHeight = TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, y + 3,
-        contentWidth - 44, entry.name, Vector4.new(231 / 255, 215 / 255, 176 / 255, 1), Layout.txtHeight + 3)
+      local labelHeight = TextLayout.drawWrapped(
+        self.view.content,
+        Layout.txtCfg,
+        12,
+        y + 3,
+        contentWidth - 44,
+        entry.name,
+        Vector4.new(231 / 255, 215 / 255, 176 / 255, 1),
+        Layout.txtHeight + 3
+      )
       control = prettyui.ColourPicker.new(self.view.content, {
-        x = contentWidth - 18, y = y, size = 30, value = value, windowTitle = entry.name,
+        x = contentWidth - 18,
+        y = y,
+        size = 30,
+        value = value,
+        windowTitle = entry.name,
         onChange = function(_, colour) Settings.set(entry.key, colour) end,
       })
       y = y + math.max(30, labelHeight + 3) + 12
@@ -100,16 +158,33 @@ function SettingsUI:build()
         if value == choice[1] then selected = i end
       end
       control = comboBox(self.view.content, {
-        x = 12, y = y + 26, width = contentWidth, height = 30, entries = choices, selectedID = selected,
+        x = 12,
+        y = y + 26,
+        width = contentWidth * 4 / 5,
+        height = 30,
+        entries = choices,
+        selectedID = selected,
         onChange = function(_, index) Settings.set(entry.key, entry.choices[index][1]) end,
       })
       y = y + 68
+    elseif entry.integer then
+      local label = self:label(entry.name, 12, y, contentWidth * 2 / 3 - 10)
+      label.alignVertical = ui.AlignMode.TOPLEFT
+      control = prettyui.TextField.new(self.view.content, {
+        x = 12 + contentWidth * 2 / 3,
+        y = y,
+        width = contentWidth / 3,
+        height = 30,
+        text = tostring(value),
+        placeholder = "1",
+        filterMode = ui.InputFieldFilterMode.NUMERIC,
+        onChange = function(_, _, txt) Settings.set(entry.key, math.tointeger(txt)) end,
+      })
+      y = y + label.height + 4
     else
       control = prettyui.CheckboxButton.new(self.view.content, {
         { text = entry.name, value = entry.key, selected = value },
-      }, { x = 12, y = y, width = contentWidth,
-        onChange = function(_, _, key, checked) Settings.set(key, checked) end,
-      })
+      }, { x = 12, y = y, width = contentWidth, onChange = function(_, _, key, checked) Settings.set(key, checked) end })
       local lines = TextLayout.measureWrapped(Layout.txtCfg.font, entry.name, contentWidth - 22)
       local height = math.max(22, lines * (Layout.txtHeight + 3))
       local item = control.items[1]
@@ -128,7 +203,10 @@ function SettingsUI:build()
     button:SetSize(contentWidth, 30)
     button.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
     button.label = reset[1]
-    button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Settings.reset(reset[2]); self.rebuild = true end)
+    button:Subscribe(ui.Hook.ONBUTTONPRESSED, function()
+      Settings.reset(reset[2])
+      self.rebuild = true
+    end)
     y = y + 38
   end
   self.view:SetContentHeight(y + 8)

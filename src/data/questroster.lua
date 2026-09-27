@@ -240,6 +240,7 @@ return {
     implementation = "class",
     path = "quests-new/buyers-and-cellars/buyers-and-cellars",
     configName = "BUYERS_AND_CELLARS",
+    complete = true,
   },
   {
     name = "Cabin Fever",
