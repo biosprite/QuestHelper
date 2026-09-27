@@ -77,9 +77,7 @@ function SheepHerder:setupSteps()
     { id.NPC.HERDER_PLAGUESHEEP_3, id.NPC.HERDER_PLAGUESHEEP_2, id.NPC.HERDER_PLAGUESHEEP_1, id.NPC.HERDER_PLAGUESHEEP_4 },
     wp(2597, 3361, 0),
     self.sheepFeed:copy():setHighlightInInventory(true)
-  )
-    :addIcon(id.Obj.POISONED_FEED)
-    :setMaxRoamRange(3)
+  ):addIcon(id.Obj.POISONED_FEED)
   self.prodRedSheep = NpcStep:new(
     self,
     "Prod one of the red sheep south east of the enclosure to the enclosure gate.",
@@ -118,7 +116,6 @@ function SheepHerder:setupSteps()
   )
   self.pickupCattleprod = ObjStep:new(self, "Pick up the nearby cattleprod.", id.Obj.CATTLEPROD, wp(2604, 3358, 0))
     :addTileMarkers(wp(2604, 3358, 0))
-    :setForceArrow(true)
   self.enterEnclosure = LocStep:new(
     self,
     "Enter the enclosure north of Ardougne wearing the plague jacket and trousers.",

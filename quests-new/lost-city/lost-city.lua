@@ -71,7 +71,8 @@ function LostCity:setupSteps()
   )
     :addCoords(wp(3154, 3193, 0))
     :addTileMarkers(wp(3154, 3193, 0))
-  self.findShamus = ConditionalStep:new(self, self.chopTree):addStep(NpcRequirement:new(id.NPC.ZANARISLEPRECHAUN), self.talkToShamus)
+  self.findShamus = ConditionalStep:new(self, self.chopTree)
+    :addStep(NpcRequirement:new("Zanaris Leprechaun", id.NPC.ZANARISLEPRECHAUN), self.talkToShamus)
   self.killDramenSpirit = NpcStep
     :new(
       self,
@@ -100,7 +101,7 @@ function LostCity:setupSteps()
     }, { id.NPC.SHIPMONK1_B, id.NPC.SHIPMONK1_C }, wp(3049, 3236, 0))
     :addDialogStep("Yes, please, a teleport would be useful.")
   self.killingTheSpirit = ConditionalStep:new(self, self.goToEntrana)
-    :addStep(Logic.AND(self.inDungeon, NpcRequirement:new(id.NPC.TREE_SPIRIT)), self.killDramenSpirit)
+    :addStep(Logic.AND(self.inDungeon, NpcRequirement:new("Tree spirit", id.NPC.TREE_SPIRIT)), self.killDramenSpirit)
     :addStep(self.inDungeon, self.attemptToCutDramen)
     :addStep(self.onEntrana, self.goDownHole)
   self.teleportAway = DetailedStep:new(

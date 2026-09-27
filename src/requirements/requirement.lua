@@ -1,4 +1,4 @@
--- Base Requirement type.
+local Util = require("src/util")
 
 ---@class Requirement
 ---@field text string
@@ -71,6 +71,18 @@ function Requirement:check()
 end
 
 function Requirement.beginTick() currentTick = currentTick + 1 end
+
+---Return an exact copy of this requirement, allowing adjustements without affecting the original
+---@generic T: Requirement
+---@param self T
+---@return T
+function Requirement:copy()
+  local c = setmetatable({}, getmetatable(self))
+  for k, v in pairs(self) do
+    c[k] = Util.copy(v)
+  end
+  return c
+end
 
 ---We need to cache the result cause some reqs are shared (such as var requirement)
 ---and otherwise we'd be calling isDirty twice
