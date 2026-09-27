@@ -10,16 +10,16 @@ local ROOT = 22
 
 ---The organ with one of its keys ringed. The keyboard is the client's, so the outline hangs off
 ---the organ's root component and goes whenever that does: reopening the organ gives a new one.
----@class OrganStep: LocStep
+---@class RMOrganStep: LocStep
 ---@field organ table? the keyboard while it is open
 ---@field host table? the component the outline is built on
 ---@field outline table?
 ---@field protected _key integer? the key a step rings whatever the chart says
-local OrganStep = setmetatable({}, LocStep)
-OrganStep.__index = OrganStep
+local RMOrganStep = setmetatable({}, LocStep)
+RMOrganStep.__index = RMOrganStep
 
 ---Any key on the bottom row will do when the point is only to keep playing.
-OrganStep.BOTTOM_ROW = 129
+RMOrganStep.BOTTOM_ROW = 129
 
 ---@generic T
 ---@param self T
@@ -28,19 +28,19 @@ OrganStep.BOTTOM_ROW = 129
 ---@param key integer? the key to ring while the organ is open
 ---@param ... Requirement
 ---@return T
-function OrganStep:new(helper, text, key, ...)
+function RMOrganStep:new(helper, text, key, ...)
   local s = LocStep.new(self, helper, text, ORGANS, ORGAN, ...)
   s._key = key
   return s
 end
 
-function OrganStep:dropOutline()
+function RMOrganStep:dropOutline()
   if self.outline then pcall(function() self.outline:Destroy() end) end
   self.outline, self.host = nil, nil
 end
 
 ---@return table? the organ interface while it is open
-function OrganStep:openOrgan()
+function RMOrganStep:openOrgan()
   local ok, organ = pcall(function() return ui.Interfaces:GetInterface(KEYBOARD) end)
   self.organ = ok and organ or nil
   if self.organ == nil then self:dropOutline() end
@@ -48,7 +48,7 @@ function OrganStep:openOrgan()
 end
 
 ---@param comp integer? a key of the organ, nil to hide the outline
-function OrganStep:outlineComponent(comp)
+function RMOrganStep:outlineComponent(comp)
   local host = self.organ:GetComponent(ROOT)
   if host ~= self.host then self:dropOutline() end
   self.host = host
@@ -70,17 +70,17 @@ end
 
 ---Which key to ring this frame. A step that reads the chart answers with the note that is due.
 ---@return integer?
-function OrganStep:keyToOutline() return self._key end
+function RMOrganStep:keyToOutline() return self._key end
 
-function OrganStep:render(overlay)
+function RMOrganStep:render(overlay)
   if self:openOrgan() ~= nil then self:outlineComponent(self:keyToOutline()) end
   LocStep.render(self, overlay)
 end
 
-function OrganStep:shutDown()
+function RMOrganStep:shutDown()
   self:dropOutline()
   self.organ = nil
   LocStep.shutDown(self)
 end
 
-return OrganStep
+return RMOrganStep
