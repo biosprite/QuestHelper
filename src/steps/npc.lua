@@ -1,12 +1,15 @@
 -- NpcStep: highlight an NPC to talk to / interact with.
 local DetailedStep = require("src/steps/detailed")
+local Coords = require("src/coords")
 local Shapes = require("src/render/shapes")
+local Settings = require("src/core/settings")
 
 ---@class NpcStep: DetailedStep
 ---@field npcIds integer[]
 ---@field maxRoamRange integer
 ---@field mustBeFocusedOnPlayer boolean
 ---@field npcName string?
+---@field coords CoordGrid[]?
 ---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field allowMultipleHighlights boolean
 ---@field private _snapToGrid boolean
@@ -25,6 +28,7 @@ NpcStep.__index = NpcStep
 ---@return T
 function NpcStep:new(helper, text, npcIds, coord, ...)
   local s = DetailedStep.new(self, helper, text, coord, ...)
+  s._entityDestination = true
   s.npcIds = type(npcIds) == "table" and npcIds or { npcIds }
   s.allowMultipleHighlights = true
   s.maxRoamRange = 48
@@ -73,6 +77,24 @@ function NpcStep:setMaxRoamRange(v)
   return self
 end
 
+---@param coords CoordGrid|CoordGrid[]
+---@return NpcStep
+function NpcStep:addCoords(coords)
+  self.coords = coords[1] and coords or { coords }
+  return self
+end
+
+---@param coord CoordGrid
+---@return boolean
+function NpcStep:_onCoords(coord)
+  if not self.coords then return true end
+  for _, target in ipairs(self.coords) do
+    local resolved = Coords.resolve(target)
+    if resolved and resolved.level == coord.level and resolved.x == coord.x and resolved.z == coord.z then return true end
+  end
+  return false
+end
+
 ---@param v boolean?
 ---@return NpcStep
 function NpcStep:setMustBeFocusedOnPlayer(v)
@@ -98,7 +120,9 @@ function NpcStep:findEntities()
     local found = NPCList.ByConfigID(cfgId) or {}
     for _, npc in ipairs(found) do
       local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-      if d <= range and (not origin or npc.coordGrid.level == origin.level) then out[#out + 1] = { npc = npc, d = d } end
+      if d <= range and (not origin or npc.coordGrid.level == origin.level) and self:_onCoords(npc.coordGrid) then
+        out[#out + 1] = { npc = npc, d = d }
+      end
     end
   end
   table.sort(out, function(a, b) return a.d < b.d end)
@@ -140,7 +164,9 @@ function NpcStep:findByName()
 
   for _, npc in ipairs(found) do
     local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
-    if d <= range and (not origin or npc.coordGrid.level == origin.level) then out[#out + 1] = { npc = npc, d = d } end
+    if d <= range and (not origin or npc.coordGrid.level == origin.level) and self:_onCoords(npc.coordGrid) then
+      out[#out + 1] = { npc = npc, d = d }
+    end
   end
 
   table.sort(out, function(a, b) return a.d < b.d end)
@@ -206,7 +232,13 @@ function NpcStep:_renderNpcs(overlay)
   local tilesToMark = {}
 
   for _, e in ipairs(found) do
-    local c, l, w
+    local c, l, w, at, height
+    if not e.npc.isValid then goto continue end
+    at = CoordFine.new(e.npc.coordGrid.level, e.npc.position)
+    height = self:arrowHeight(at, e.npc.aabb and e.npc.aabb.maxY, 256)
+    self:_offerGuidanceTarget(e.npc.coordGrid, at, e.npc.uid, height)
+    self._entityMarked = true
+    if not self._hideArrow then overlay:markTarget(at, { npcUID = e.npc.uid, arrowHeight = height }) end
     if not e.npc.aabb then goto continue end
 
     w = math.max(e.npc.aabb.width, Shapes.TILE_SIZE)
@@ -222,11 +254,6 @@ function NpcStep:_renderNpcs(overlay)
 
     tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l }
 
-    -- An arrow each. One for the set left every highlight after the first unpointed at, and which
-    -- one kept it was whichever the sort happened to put first.
-    self._entityMarked = true
-    overlay:markTarget(CoordFine.new(e.npc.coordGrid.level, e.npc.position))
-
     ::continue::
     --TODO: configurable with remove roof
     self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid)
@@ -234,7 +261,7 @@ function NpcStep:_renderNpcs(overlay)
     if not self.allowMultipleHighlights then break end
   end
 
-  self:_renderDynamicTiles(overlay, tilesToMark, true)
+  self:_renderDynamicTiles(overlay, tilesToMark, true, Settings.get("npcStyle"))
 end
 
 ---@param overlay Overlay

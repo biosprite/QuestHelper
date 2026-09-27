@@ -3,6 +3,8 @@
 -- all tiles OFF. Solves toggle*x = state XOR target over GF(2) and highlights the tiles to click.
 -- Returned as a callable table for the quest spec's `ref` action.
 local Step = require("src/steps/step")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
+local Settings = require("src/core/settings")
 
 local N = 25
 local ALL = (1 << N) - 1
@@ -124,14 +126,23 @@ function ILHPuzzle:_clearRects()
   self._rects = {}
 end
 
-function ILHPuzzle:startUp() self:_ensureLive() end
+---@return nil
+function ILHPuzzle:startUp()
+  Step.startUp(self)
+  self:_ensureLive()
+end
 
+---@return nil
 function ILHPuzzle:shutDown()
+  Step.shutDown(self)
   self:_clearRects()
   self._host = nil
+  if self._ref then Event.VarTransmit.Unsubscribe(self._ref) end
+  self._ref, self._live = nil, false
 end
 
 function ILHPuzzle:render()
+  if not Settings.get("widgets") then self:_clearRects(); return end
   self:_ensureLive()
   local iface = safe(function() return ui.Interfaces:GetInterface(IFACE) end)
   local host = iface and safe(function() return iface:GetComponent(HOST_STATIC) end) or nil
@@ -161,7 +172,7 @@ function ILHPuzzle:render()
           rect:SetPos(tile.x, tile.y)
           rect:SetSize(tile.width, tile.height, 0.0, 0.0)
         end
-        rect.colour = Vector4.new(0.0, 1.0, 1.0, 1.0)
+        rect.colour = Settings.vector("widgetColour")
         rect:MoveToFront()
         rect.hidden = false
       else
@@ -171,4 +182,10 @@ function ILHPuzzle:render()
   end
 end
 
-return setmetatable({ build = ILHPuzzle.new }, { __call = function(_, helper) return ILHPuzzle.new(helper) end })
+---@param helper Helper
+---@return PuzzleWrapperStep
+local function build(helper)
+  return PuzzleWrapperStep:new(helper, ILHPuzzle.new(helper), "Solve the door's tile puzzle.")
+end
+
+return setmetatable({ build = build }, { __call = function(_, helper) return build(helper) end })

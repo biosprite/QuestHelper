@@ -7,6 +7,8 @@
 ---@field considerForFilter boolean
 ---@field note string? Advice drawn under the requirement
 ---@field icon integer?
+---@field displayItemId integer? Representative item icon; does not satisfy this requirement
+---@field gearPreference string? Saved gear or food preference to use for an unspecified item
 ---@field private _mustBeActive boolean?
 ---@field private _talkerName string?
 ---@field private _showConds any[]?
@@ -14,8 +16,11 @@
 ---@field protected _dirtyResult boolean A subclass that widens what counts as a change writes it back
 ---@field private _lastResult boolean
 ---@field private _newResult boolean?
+---@field private _preferredItems ItemRequirement[]?
 local Requirement = {}
 Requirement.__index = Requirement
+local Preferred = require("src/requirements/preferred")
+local Gear = require("src/core/gear_preferences")
 
 local currentTick = 0
 
@@ -45,8 +50,23 @@ function Requirement:_check() return false end
 --- Subclasses should NOT override this method
 --- with the exception of Composite
 ---@see Composite.check
+---@return boolean
 function Requirement:check()
-  if self._newResult == nil then self._newResult = self:_check() end
+  local preferred = Preferred.resolve(self)
+  if preferred ~= self._preferredItems then
+    self._preferredItems, self._newResult = preferred, nil
+  end
+  if self._newResult == nil then
+    if preferred then
+      local met = true
+      for _, item in ipairs(preferred) do
+        if not item:_check() then met = false end
+      end
+      self._newResult = met
+    else
+      self._newResult = self:_check()
+    end
+  end
   return self._newResult
 end
 
@@ -54,11 +74,28 @@ function Requirement.beginTick() currentTick = currentTick + 1 end
 
 ---We need to cache the result cause some reqs are shared (such as var requirement)
 ---and otherwise we'd be calling isDirty twice
+---@return boolean
 function Requirement:isDirty()
   if self._dirtyTick == currentTick then return self._dirtyResult end
 
   local newResult = self:check()
   local dirty = newResult ~= self._lastResult
+  local preferred = Preferred.resolve(self)
+  if preferred then
+    local parts = {}
+    for _, item in ipairs(preferred) do
+      parts[#parts + 1] = tostring(item._lastCount) .. ":" .. tostring(item._indeterminate)
+    end
+    local signature = table.concat(parts, ",")
+    if signature ~= self._gearSignature then
+      dirty = true
+      self._gearSignature = signature
+    end
+  end
+  if Preferred.kind(self) and self._gearRevision ~= Gear.revision then
+    dirty = true
+    self._gearRevision = Gear.revision
+  end
   self._lastResult = newResult
   self._newResult = nil
 
@@ -68,7 +105,23 @@ function Requirement:isDirty()
   return dirty
 end
 
-function Requirement:indeterminate() return true end
+---@return boolean
+function Requirement:indeterminate()
+  local preferred = Preferred.resolve(self)
+  if not preferred then return true end
+  self:check()
+  for _, item in ipairs(preferred) do if item:indeterminate() then return true end end
+  return false
+end
+
+---@generic T: Requirement
+---@param self T
+---@param kind "combat"|"melee"|"ranged"|"magic"|"necromancy"|"food"|"armour"|"combat_food"
+---@return T
+function Requirement:setGearPreference(kind)
+  self.gearPreference = kind
+  return self
+end
 
 function Requirement:getDisplayText() return self.text end
 
@@ -97,6 +150,15 @@ end
 
 ---@return string?
 function Requirement:getNote() return self.note end
+
+---@generic T: Requirement
+---@param self T
+---@param objectID integer?
+---@return T
+function Requirement:setDisplayItemId(objectID)
+  self.displayItemId = objectID
+  return self
+end
 
 function Requirement:getName() return self.text or "" end
 function Requirement:getTooltip() return self.tooltip or "" end

@@ -17,9 +17,10 @@ local STOP_LABEL = "Stop Quest Helper: {}"
 local INTERFACE_ENTRY, PLUGIN_ENTRY = 1, 10
 
 local function norm(s)
-  -- strip RS3 formatting tags (<col=..>, <p=N>, <br>, ...) before comparing
+  -- strip RS3 formatting tags (<col=..>, <p=N>, <br>, ...) and our own row mark before comparing
   s = tostring(s or ""):gsub("<[^>]*>", " ")
-  return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
+  s = s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower()
+  return (s:gsub("^[%p%s]+", ""))
 end
 
 ---@generic T

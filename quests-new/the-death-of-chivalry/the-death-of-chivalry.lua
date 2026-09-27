@@ -16,6 +16,7 @@ local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local TilePuzzleStep = require("quests-new/the-death-of-chivalry/tile-puzzle-step")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
@@ -123,7 +124,8 @@ function TheDeathOfChivalry:setupRequirements()
   self.cageKey = ItemRequirement:new("Cage door key", id.Obj.OWEN1_CAGEKEY):setHighlightInInventory(true)
   self.shield = ItemRequirement:new("Sir Owen Sonde's shield", id.Obj.OWEN1_SHIELD)
 
-  self.itemReqs = {}
+  self.combatGear = Requirement:new("Your best combat gear"):setGearPreference("combat")
+  self.itemReqs = { self.combatGear }
 
   self.inTheCrypt = ZoneRequirement:new(self.crypt, false, "In the crypt")
   self.onTheGroundFloor = ZoneRequirement:new(self.groundFloor, false, "On the fortress ground floor")
@@ -294,7 +296,8 @@ function TheDeathOfChivalry:setupSteps()
       self,
       "Bank at the chest and gear up for three fights scaled to your level, then enter the portal. The captain's armour has to come off first.",
       PORTALS,
-      PORTAL
+      PORTAL,
+      self.combatGear
     )
     :addDialogStep("Yes, enter the portal.")
 
@@ -302,7 +305,8 @@ function TheDeathOfChivalry:setupSteps()
     self,
     "Kill the three Black Knights torturing the damsel. Do not kill all three at once or a body never appears.",
     KNIGHTS,
-    CAMPSITE
+    CAMPSITE,
+    self.combatGear
   )
   self.throughThePortal = ConditionalStep:new(self, self.fightTheKnights)
   self.throughThePortal:addStep(self.inTheRitualChamber, self.enterThePortal)
@@ -346,18 +350,20 @@ function TheDeathOfChivalry:setupSteps()
     self,
     "Talk to Fern in the middle of the room and fight her. She uses ranged and is weak to crush. Run from her charge, then go back in.",
     FERNS,
-    FERN
+    FERN,
+    self.combatGear
   )
     :addDialogStep("I am ready to be judged.")
     :addDialogStep("I fight to protect the innocent.")
     :addDialogStep("I'm ready.")
   self.approachTheWand = LocStep:new(self, "Go south to the wand and try to take it.", WANDS, WAND)
-  self.matchTheTiles = TilePuzzleStep:new(self, WAND)
+  self.matchTheTiles = PuzzleWrapperStep:new(self, TilePuzzleStep:new(self, WAND),
+    "Match the eight pairs of tiles round the wand to lower the barrier.")
   self.takeTheWand = LocStep:new(self, "Try to take the wand, then offer your own blood to the ward.", WANDS, WAND)
     :addDialogStep("I shall sacrifice my own blood.")
     :addDialogStep("Yes.")
   self.boardSolved = Requirement:new("Every pair of tiles matched")
-  local board = self.matchTheTiles
+  local board = self.matchTheTiles.solvingStep
   function self.boardSolved.check() return board:nextPair() == nil end
   self.solveTheTiles = ConditionalStep:new(self, self.matchTheTiles):addStep(self.boardSolved, self.takeTheWand)
   self.watchDawnTakeTheWand = NpcStep:new(self, "Finish the conversation as Dawn takes the wand.", DAWN_WITH_THE_WAND, WAND)
@@ -369,7 +375,8 @@ function TheDeathOfChivalry:setupSteps()
     self,
     "Kill the zombie Black Knights and zombie Sir Owen. They cannot climb stairs, so ranged or magic from the steps is safe.",
     ZOMBIES,
-    FERN
+    FERN,
+    self.combatGear
   )
   self.searchSirOwen = NpcStep:new(self, "Search Sir Owen's body and take his shield.", OWENS_BODY, FERN)
     :addDialogStep("(Loot Sir Owen's corpse.)")
@@ -381,21 +388,24 @@ function TheDeathOfChivalry:setupSteps()
     self,
     "Kill Dawn. Run off the white circles before her purple cloud lands, and use the altar on the east side for prayer.",
     DAWN_WITH_THE_WAND,
-    DAWNS_ARENA
+    DAWNS_ARENA,
+    self.combatGear
   )
   self.skeletonsUp = NpcRequirement:new(SKELETONS, nil, "Skeletons up")
   self.hideBehindACoffin = NearestCoffinStep:new(
     self,
     "Skeletons are up. Get behind the nearest coffin, where Dawn cannot reach you, and kill them from there.",
     COFFINS,
-    DAWNS_ARENA
+    DAWNS_ARENA,
+    self.combatGear
   )
   self.fightDawn = ConditionalStep:new(self, self.attackDawn):addStep(self.skeletonsUp, self.hideBehindACoffin)
   self.approachDawn = NpcStep:new(
     self,
     "Go up to Dawn on the platform in the middle of the crypt. Approaching her starts the fight.",
     DAWN_WITH_THE_WAND,
-    DAWNS_ARENA
+    DAWNS_ARENA,
+    self.combatGear
   )
   self.enterTheArena = ConditionalStep:new(self, self.openTheArenaPortcullis):addStep(self.inTheCrypt, self.approachDawn)
   self.searchDawn = NpcStep:new(self, "Search Dawn's body for the wand, her key and the Skull of Remembrance.", DAWNS_BODY, DAWNS_ARENA)
@@ -494,7 +504,7 @@ function TheDeathOfChivalry:getSections()
       self.chantNorthEast,
       self.chantSouthEast,
       self.enterThePortal,
-    }),
+    }, { self.combatGear }),
     Section:new("The Saradominist crypt", {
       self.fightTheKnights,
       self.searchTheKnights,
@@ -504,13 +514,14 @@ function TheDeathOfChivalry:getSections()
       self.enterTheCrypt,
       self.inspectTheBones,
       self.openTheCryptPortcullis,
-    }),
-    Section:new("Fern and the wand", { self.enterTheWardRoom, self.fightFern, self.approachTheWand, self.matchTheTiles, self.takeTheWand }),
+    }, { self.combatGear }),
+    Section:new("Fern and the wand", { self.enterTheWardRoom, self.fightFern, self.approachTheWand, self.matchTheTiles, self.takeTheWand }, { self.combatGear }),
     Section:new(
       "The death of Sir Owen",
-      { self.watchDawnTakeTheWand, self.confrontDawn, self.fightTheZombies, self.searchSirOwen, self.openTheArenaPortcullis }
+      { self.watchDawnTakeTheWand, self.confrontDawn, self.fightTheZombies, self.searchSirOwen, self.openTheArenaPortcullis },
+      { self.combatGear }
     ),
-    Section:new("Dawn", { self.approachDawn, self.attackDawn, self.hideBehindACoffin, self.searchDawn }),
+    Section:new("Dawn", { self.approachDawn, self.attackDawn, self.hideBehindACoffin, self.searchDawn }, { self.combatGear }),
     Section:new("Saradomin and the wand", { self.goBackSouth, self.talkToSaradominInTheTomb, self.questComplete }),
   }
 end

@@ -1,4 +1,5 @@
 local Layout = require("src/ui/layout")
+local Settings = require("src/core/settings")
 
 ---@class OverviewStyle
 local Style = {}
@@ -92,5 +93,14 @@ Style.SectionPalette = {
     text = Vector4.new(0.56, 0.51, 0.44, 1.0),
   },
 }
+
+---@return nil
+local function applyColours()
+  Style.Col.met = Settings.vector("metColour")
+  Style.Col.unmet = Settings.vector("unmetColour")
+  Style.Col.unknown = Settings.vector("unknownColour")
+end
+applyColours()
+Settings.subscribe("style", applyColours)
 
 return Style

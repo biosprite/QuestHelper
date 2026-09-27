@@ -3,6 +3,7 @@
 local Coords = require("src/coords")
 local MazeRoute = require("quests-new/sliskes-endgame/mazeroute")
 local NpcStep = require("src/steps/npc")
+local Settings = require("src/core/settings")
 
 ---@class MazeRouteStep: NpcStep
 ---@field altTargets (CoordGrid | RegionRelativePoint)[]?
@@ -33,6 +34,7 @@ end
 
 function MazeRouteStep:render(overlay)
   NpcStep.render(self, overlay)
+  if not Settings.get("routes") then return end
 
   local candidates = {}
   local _, found = self:_resolveHighlight()

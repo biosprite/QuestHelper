@@ -3,6 +3,9 @@
 local Detail = require("src/ui/detail")
 local List = require("src/ui/list")
 local OverviewUI = require("src/ui/overview/overview")
+local Settings = require("src/core/settings")
+local Gear = require("src/core/gear_preferences")
+local SettingsUI = require("src/ui/settings")
 
 -- prettyui is injected as a global by the plugin host (see plugin.json dependencies).
 
@@ -29,8 +32,23 @@ local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 ---@field onSelectHelper fun(type: string, name: string)
 ---@field overview OverviewUI?
 ---@field private _pendingHelper Helper?
+---@field private _detailDirty boolean
 ---@field private _mountTries integer
 local UI = {}
+
+---@param window table
+---@return ui.Layer
+local function pageLayer(window)
+  local layer = ui.Layer.new(window.content)
+  layer:SetSize(0, 0, 1, 1)
+  layer.clickthrough = false
+  local context = prettyui.Tooltip.getContext(window.content)
+  prettyui.Tooltip.registerContext(layer, context.parent, function(target)
+    local x, y = context.position(layer)
+    return x + (target.x or 0), y + (target.y or 0)
+  end, context)
+  return layer
+end
 
 ---@param parent ui.Layer
 ---@param title string
@@ -51,8 +69,8 @@ local function makeWindow(parent, title, saveKey, default, onClose)
     y = y,
     width = w,
     height = h,
-    minWidth = 220,
-    minHeight = 160,
+    minWidth = default.minWidth or 220,
+    minHeight = default.minHeight or 160,
     onClose = onClose,
   })
   win._saveKey = saveKey
@@ -81,6 +99,7 @@ local function persistIfMoved(win)
     return
   end
   saveWindowPos(win)
+  return true
 end
 
 -- Keep the window fully within the parent (screen) bounds. If a drag pushes it past an edge,
@@ -102,6 +121,7 @@ local function setHidden(win, hidden)
   if hidden then
     win.root.hidden = true
     if win.titleDrag then win.titleDrag.hidden = true end
+    win:_SyncOverlays(true)
   else
     win:Show()
   end
@@ -143,6 +163,9 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   end
   self.mounted = false
   self._pendingHelper = nil
+  self._detailDirty = false
+  Settings.subscribe("ui", function() self._settingsDirty = true end)
+  Gear.subscribe("ui", function() self._settingsDirty = true end)
 
   if not self:_mount() then
     log("[ui] waiting for game interface to mount quest helper...")
@@ -168,16 +191,25 @@ function UI:_mount()
 
   self.mainWindow = makeWindow(parent, "Quest Helper", "ui-main-pos", MAIN_POS_DEFAULT, function() self:onWindowClosed("main") end)
   self.detailWindow = makeWindow(parent, "Current Step", "ui-detail-pos", DETAIL_POS_DEFAULT, function() self:onWindowClosed("detail") end)
-  self.main = self.mainWindow.content
+  self.main = pageLayer(self.mainWindow)
+  self.settingsRoot = pageLayer(self.mainWindow)
+  self.settingsRoot.hidden = true
   self.detail = self.detailWindow.content
+  self:initSettingsButton()
 
   Detail:init(self.detail)
 
   Event.Logic.Subscribe(PERSIST_EVENT, function()
     clampWindow(self.mainWindow, self.parent)
     clampWindow(self.detailWindow, self.parent)
-    persistIfMoved(self.mainWindow)
+    if persistIfMoved(self.mainWindow) then self:layoutSettingsButton() end
     persistIfMoved(self.detailWindow)
+    if self.settingsPage and self.mainVisible then self.settingsPage:refresh() end
+    if self._settingsDirty then
+      self._settingsDirty = false
+      if self.overview then self.overview:onSettingsChanged() end
+      self:refreshDetail()
+    end
   end)
 
   self:initRibbon()
@@ -194,12 +226,42 @@ function UI:_mount()
   return true
 end
 
-local DROPDOWN_W, DROPDOWN_H = 190, 88
+local DROPDOWN_W, DROPDOWN_H = 190, 126
+
+---@return nil
+function UI:initSettingsButton()
+  local window = self.mainWindow
+  self.settingsButton = prettyui.SpriteButton.new(self.parent, "SETTINGS", function()
+    self.settingsButton.tooltip:Hide()
+    if self.settingsPage then self:hideSettings() else self:showSettings() end
+  end, { size = window.closeButton.width, tooltip = "Quest Helper settings" })
+  self.settingsIndicator = ui.Rectangle.new(window.root)
+  self.settingsIndicator:SetSize(self.settingsButton.root.width, 2)
+  self.settingsIndicator.colour = Vector4.new(0.96, 0.82, 0.46, 1)
+  self.settingsIndicator.fill = true
+  self.settingsIndicator.clickthrough = true
+  self.settingsIndicator.hidden = true
+  window.titleText:SetWidth(-80, 1)
+  -- The title drag target lives above the window, so its buttons must also be overlays.
+  window:_RegisterOverlay(self.settingsButton.root, nil, function() self:layoutSettingsButton() end)
+  self:layoutSettingsButton()
+end
+
+---@return nil
+function UI:layoutSettingsButton()
+  local window, button = self.mainWindow, self.settingsButton.root
+  local x = window.root.x + window.closeButton.x - button.width - 6
+  local y = window.root.y + window.closeButton.y
+  if button.x ~= x or button.y ~= y then
+    button:SetPos(x, y)
+    self.settingsIndicator:SetPos(x - window.root.x, window.closeButton.y + button.height + 2)
+  end
+end
 
 function UI:initRibbon()
   local vis = PersistentDB:GetStructuredData(VIS_KEY)
-  self.mainVisible = (vis == nil) or (vis.main ~= false)
-  self.detailVisible = (vis == nil) or (vis.detail ~= false)
+  self.mainVisible = vis ~= nil and vis.main == true
+  self.detailVisible = vis ~= nil and vis.detail == true
   setHidden(self.mainWindow, not self.mainVisible)
   setHidden(self.detailWindow, not self.detailVisible)
 
@@ -243,6 +305,47 @@ function UI:buildDropdown()
   }, {
     onChange = function(_, _, value, selected) self:setWindowVisible(value, selected) end,
   })
+  self.dropdown:AddSimpleButton("Settings", function() self:showSettings() end)
+end
+
+---@return nil
+function UI:showSettings()
+  self:closeDropdown()
+  if not self.mounted then return end
+  if not self.settingsPage then
+    self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end)
+  end
+  self.main.hidden = true
+  self.settingsRoot.hidden = false
+  self.settingsIndicator.hidden = false
+  self.settingsButton:SetTooltip(self.overview and "Back to quest" or "Back to quest list")
+  self.mainWindow:SetTitle("Quest Helper Settings")
+  self:setWindowVisible("main", true)
+end
+
+---@return nil
+function UI:hideSettings()
+  if not self.settingsPage then return end
+  self.settingsPage:destroy()
+  self.settingsPage = nil
+  self.settingsRoot.hidden = true
+  self.settingsIndicator.hidden = true
+  self.settingsButton:SetTooltip("Quest Helper settings")
+  self.main.hidden = false
+  self.mainWindow:SetTitle("Quest Helper")
+  self.mainWindow:_SyncOverlays(not self.mainVisible)
+end
+
+---@return nil
+function UI:clearMain()
+  self:hideSettings()
+  if self.overview then
+    self.overview:destroy()
+    self.overview = nil
+  else
+    List:destroy()
+  end
+  self.main:DeleteAll()
 end
 
 function UI:openDropdown()
@@ -268,24 +371,36 @@ function UI:setWindowVisible(which, visible)
   if not win then return end
   if which == "detail" then
     self.detailVisible = visible
+    if visible and self._detailDirty then self:refreshDetail() end
   else
     self.mainVisible = visible
   end
   setHidden(win, not visible)
+  if self.visCheck then self.visCheck:SetSelected(which, visible, false) end
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
----Show both windows; the saved state is written even before mount so the ribbon picks it up.
-function UI:revealWindows()
-  self.mainVisible = true
-  self.detailVisible = true
-  setHidden(self.mainWindow, false)
-  setHidden(self.detailWindow, false)
-  if self.visCheck then
-    self.visCheck:SetSelected("main", true, false)
-    self.visCheck:SetSelected("detail", true, false)
+---Apply auto-open preferences to an explicitly started helper.
+---@return nil
+function UI:onHelperStarted()
+  local saved = PersistentDB:GetStructuredData(VIS_KEY) or {}
+  if self.mainVisible == nil then self.mainVisible = saved.main == true end
+  if self.detailVisible == nil then self.detailVisible = saved.detail == true end
+  if Settings.get("openOverviewOnStart") then self.mainVisible = true end
+  local helper = self._pendingHelper or Detail.helper
+  if helper == nil or helper:isComplete() then
+    self.detailVisible = false
+  elseif Settings.get("openCurrentStepOnStart") then
+    self.detailVisible = true
   end
-  PersistentDB:SetStructuredData(VIS_KEY, { main = true, detail = true })
+  setHidden(self.mainWindow, not self.mainVisible)
+  setHidden(self.detailWindow, not self.detailVisible)
+  if self.detailVisible and self._detailDirty then self:refreshDetail() end
+  if self.visCheck then
+    self.visCheck:SetSelected("main", self.mainVisible, false)
+    self.visCheck:SetSelected("detail", self.detailVisible, false)
+  end
+  PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
 function UI:onWindowClosed(which)
@@ -298,16 +413,23 @@ function UI:onWindowClosed(which)
   if self.visCheck then self.visCheck:SetSelected(which, false, false) end
 end
 
+---@return nil
+function UI:refreshDetail()
+  self._detailDirty = not self.detailVisible
+  if self.detailVisible then Detail:refresh() end
+end
+
 function UI:onStepChanged()
   if not self.mounted then return end
+  if Detail.helper and Detail.helper:isComplete() then self:setWindowVisible("detail", false) end
   if self.overview then self.overview:onStepChanged() end
-  Detail:refresh()
+  self:refreshDetail()
 end
 
 function UI:onRequirementsChanged()
   if not self.mounted then return end
   if self.overview then self.overview:onRequirementsChanged() end
-  Detail:refresh()
+  self:refreshDetail()
 end
 
 ---@param helper Helper
@@ -317,23 +439,31 @@ function UI:selectHelper(helper)
     return
   end
   self._pendingHelper = nil
-  self.main:DeleteAll()
-  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper, function(n) self.onSelectHelper("quest", n) end)
+  self:clearMain()
+  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper,
+    function(n) self.onSelectHelper("quest", n) end)
+  self.overview.scroll.isVisible = function() return not self.main.hidden end
   Detail:activateHelper(helper)
+  self._detailDirty = false
+  if helper:isComplete() then self:setWindowVisible("detail", false) end
 end
 
 function UI:drawList()
+  if Detail.helper or self._pendingHelper then self:setWindowVisible("detail", false) end
   if not self.mounted then
     self._pendingHelper = nil
     return
   end
-  self.main:DeleteAll()
-  self.overview = nil
+  self:clearMain()
   List:init(self.main, self.helpers, self.onSelectHelper)
   Detail:deactivateHelper()
+  self._detailDirty = false
 end
 
 function UI:destroy()
+  Settings.subscribe("ui", nil)
+  Gear.subscribe("ui", nil)
+  if self.main then self:clearMain() end
   Event.Logic.Unsubscribe(MOUNT_EVENT)
   Event.Logic.Unsubscribe(PERSIST_EVENT)
   saveWindowPos(self.mainWindow)
@@ -348,6 +478,13 @@ function UI:destroy()
   end
   self.visCheck = nil
   self.overview = nil
+  if self.settingsButton then
+    self.mainWindow:_UnregisterOverlay(self.settingsButton.root)
+    self.settingsButton:Destroy()
+    self.settingsButton = nil
+    self.settingsIndicator:Destroy()
+    self.settingsIndicator = nil
+  end
   if self.mainWindow then
     self.mainWindow:Destroy()
     self.mainWindow = nil
@@ -356,11 +493,8 @@ function UI:destroy()
     self.detailWindow:Destroy()
     self.detailWindow = nil
   end
-  if self.parent then
-    pcall(function() self.parent:Destroy() end)
-    self.parent = nil
-  end
-  self.main, self.detail = nil, nil
+  self.parent = nil
+  self.main, self.detail, self.settingsRoot = nil, nil, nil
   self.mounted = false
 end
 

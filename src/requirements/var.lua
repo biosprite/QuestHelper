@@ -143,6 +143,8 @@ function VarRequirement:set(var, newValue)
   -- e.g. FOLLOWER_OBJ which is -1 when empty
   if type(newValue) == "number" or type(newValue) == "string" then
     self.value = newValue
+  elseif type(newValue) == "boolean" then
+    self.value = newValue and 1 or 0
   elseif t == ValueType.OBJ then
     self.value = (newValue --[[@as ObjType]]).id
   elseif t == ValueType.INV then

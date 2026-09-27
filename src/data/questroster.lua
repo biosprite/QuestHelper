@@ -23,6 +23,7 @@ return {
     implementation = "table",
     path = "quests/fairytalei",
     configName = "FAIRY_TALE_I",
+    complete = true,
   },
   {
     name = "A Fairy Tale II: Cure a Queen",
@@ -45,14 +46,16 @@ return {
   {
     name = "A Shadow over Ashdale",
     implementation = "class",
-    path = "quests-new/a-shadow-over-ashdale",
+    path = "quests-new/a-shadow-over-ashdale/a-shadow-over-ashdale",
     configName = "ASH1",
+    complete = true,
   },
   {
     name = "A Soul's Bane",
     implementation = "class",
     path = "quests-new/a-souls-bane/a-souls-bane",
     configName = "SOULS_BANE",
+    complete = true,
   },
   {
     name = "A Tail Of Two Cats",
@@ -75,8 +78,9 @@ return {
   {
     name = "All Fired Up",
     implementation = "class",
-    path = "quests-new/all-fired-up",
+    path = "quests-new/all-fired-up/all-fired-up",
     configName = "ALL_FIRED_UP",
+    complete = true,
   },
   {
     name = "Alpha vs Omega",
@@ -129,8 +133,9 @@ return {
   {
     name = "Bar Crawl",
     implementation = "class",
-    path = "quests-new/bar-crawl",
+    path = "quests-new/bar-crawl/bar-crawl",
     configName = "BARCRAWL",
+    complete = true,
   },
   {
     name = "Barbarian Training",
@@ -183,8 +188,9 @@ return {
   {
     name = "Biohazard",
     implementation = "class",
-    path = "quests-new/biohazard",
+    path = "quests-new/biohazard/biohazard",
     configName = "BIOHAZARD",
+    complete = true,
   },
   {
     name = "Birthright of the Dwarves",
@@ -224,14 +230,15 @@ return {
   },
   {
     name = "Broken Home",
-    implementation = "table",
-    path = "quests/broken-home/broken-home",
+    implementation = "class",
+    path = "quests-new/broken-home/broken-home",
     configName = "BROKEN_HOME",
+    complete = true,
   },
   {
     name = "Buyers and Cellars",
     implementation = "class",
-    path = "quests-new/buyers-and-cellars",
+    path = "quests-new/buyers-and-cellars/buyers-and-cellars",
     configName = "BUYERS_AND_CELLARS",
   },
   {
@@ -303,8 +310,9 @@ return {
   {
     name = "Clock Tower",
     implementation = "class",
-    path = "quests-new/clock-tower",
+    path = "quests-new/clock-tower/clock-tower",
     configName = "CLOCK_TOWER",
+    complete = true,
   },
   {
     name = "Cold War",
@@ -321,7 +329,7 @@ return {
   {
     name = "Cook's Assistant",
     implementation = "class",
-    path = "quests-new/cooks-assistant",
+    path = "quests-new/cooks-assistant/cooks-assistant",
     configName = "COOKS_ASSISTANT",
   },
   {
@@ -389,12 +397,14 @@ return {
     implementation = "class",
     path = "quests-new/dealing-with-scabaras/dealing-with-scabaras",
     configName = "DEALING_WITH_SCABARAS",
+    complete = true,
   },
   {
     name = "Death Plateau",
     implementation = "class",
-    path = "quests-new/death-plateau",
+    path = "quests-new/death-plateau/death-plateau",
     configName = "DEATH_PLATEAU",
+    complete = true,
   },
   {
     name = "Death To The Dorgeshuun",
@@ -411,7 +421,7 @@ return {
   {
     name = "Demon Slayer",
     implementation = "class",
-    path = "quests-new/demon-slayer",
+    path = "quests-new/demon-slayer/demon-slayer",
     configName = "DEMON_SLAYER",
   },
   {
@@ -447,14 +457,16 @@ return {
   {
     name = "Devious Minds",
     implementation = "class",
-    path = "quests-new/devious-minds",
+    path = "quests-new/devious-minds/devious-minds",
     configName = "DEVIOUS_MINDS",
+    complete = true,
   },
   {
     name = "Diamond in the Rough",
     implementation = "class",
-    path = "quests-new/diamond-in-the-rough",
+    path = "quests-new/diamond-in-the-rough/diamond-in-the-rough",
     configName = "OZAN2",
+    complete = true,
   },
   {
     name = "Dimension of Disaster: Coin of the Realm",
@@ -573,8 +585,9 @@ return {
   {
     name = "Dwarf Cannon",
     implementation = "class",
-    path = "quests-new/dwarf-cannon",
+    path = "quests-new/dwarf-cannon/dwarf-cannon",
     configName = "DWARF_CANNON",
+    complete = true,
   },
   {
     name = "Eadgars Ruse",
@@ -705,7 +718,7 @@ return {
   {
     name = "Fight Arena",
     implementation = "class",
-    path = "quests-new/fight-arena",
+    path = "quests-new/fight-arena/fight-arena",
     configName = "FIGHT_ARENA",
   },
   {
@@ -717,8 +730,9 @@ return {
   {
     name = "Fishing Contest",
     implementation = "class",
-    path = "quests-new/fishing-contest",
+    path = "quests-new/fishing-contest/fishing-contest",
     configName = "FISHING_CONTEST",
+    complete = true,
   },
   {
     name = "Flag Fall (miniquest)",
@@ -759,8 +773,9 @@ return {
   {
     name = "Gertrudes Cat",
     implementation = "class",
-    path = "quests-new/gertrudes-cat",
+    path = "quests-new/gertrudes-cat/gertrudes-cat",
     configName = "GERTRUDES_CAT",
+    complete = true,
   },
   {
     name = "Ghosts Ahoy",
@@ -783,8 +798,9 @@ return {
   {
     name = "Goblin Diplomacy",
     implementation = "class",
-    path = "quests-new/goblin-diplomacy",
+    path = "quests-new/goblin-diplomacy/goblin-diplomacy",
     configName = "GOBLIN_DIPLOMACY",
+    complete = true,
   },
   {
     name = "Gower Quest",
@@ -813,8 +829,9 @@ return {
   {
     name = "Gunnar's Ground",
     implementation = "class",
-    path = "quests-new/gunnars-ground",
+    path = "quests-new/gunnars-ground/gunnars-ground",
     configName = "GUNNARS_GROUND",
+    complete = true,
   },
   {
     name = "Harbinger (miniquest)",
@@ -885,8 +902,9 @@ return {
   {
     name = "Holy Grail",
     implementation = "class",
-    path = "quests-new/holy-grail",
+    path = "quests-new/holy-grail/holy-grail",
     configName = "HOLY_GRAIL",
+    complete = true,
   },
   {
     name = "Hopespears Will",
@@ -969,8 +987,9 @@ return {
   {
     name = "Jungle Potion",
     implementation = "class",
-    path = "quests-new/jungle-potion",
+    path = "quests-new/jungle-potion/jungle-potion",
     configName = "JUNGLE_POTION",
+    complete = true,
   },
   {
     name = "Kennith's Concerns",
@@ -1041,14 +1060,15 @@ return {
   {
     name = "Let Them Eat Pie",
     implementation = "class",
-    path = "quests-new/let-them-eat-pie",
+    path = "quests-new/let-them-eat-pie/let-them-eat-pie",
     configName = "LET_THEM_EAT_PIE",
   },
   {
     name = "Lost City",
     implementation = "class",
-    path = "quests-new/lost-city",
+    path = "quests-new/lost-city/lost-city",
     configName = "LOST_CITY",
+    complete = true,
   },
   {
     name = "Lost Her Marbles (miniquest)",
@@ -1077,8 +1097,9 @@ return {
   {
     name = "Making History",
     implementation = "class",
-    path = "quests-new/making-history",
+    path = "quests-new/making-history/making-history",
     configName = "MAKING_HISTORY",
+    complete = true,
   },
   {
     name = "Meeting History",
@@ -1101,14 +1122,16 @@ return {
   {
     name = "Missing, Presumed Death",
     implementation = "class",
-    path = "quests-new/missing-presumed-death",
+    path = "quests-new/missing-presumed-death/missing-presumed-death",
     configName = "SLISKE1",
+    complete = true,
   },
   {
     name = "Monk's Friend",
     implementation = "class",
-    path = "quests-new/monks-friend",
+    path = "quests-new/monks-friend/monks-friend",
     configName = "MONKS_FRIEND",
+    complete = true,
   },
   {
     name = "Monkey Madness",
@@ -1137,8 +1160,9 @@ return {
   {
     name = "Murder Mystery",
     implementation = "class",
-    path = "quests-new/murder-mystery",
+    path = "quests-new/murder-mystery/murder-mystery",
     configName = "MURDER_MYSTERY",
+    complete = true,
   },
   {
     name = "Murder on the Border",
@@ -1175,12 +1199,14 @@ return {
     implementation = "table",
     path = "quests/necromancy",
     configName = "QUEST_NECROMANCY_TUTORIAL",
+    complete = true,
   },
   {
     name = "New Foundations",
     implementation = "class",
-    path = "quests-new/new-foundations",
+    path = "quests-new/new-foundations/new-foundations",
     configName = "QUEST_FORT_INTRO",
+    complete = true,
   },
   {
     name = "Nomad's Elegy",
@@ -1197,8 +1223,9 @@ return {
   {
     name = "Observatory Quest",
     implementation = "class",
-    path = "quests-new/observatory-quest",
+    path = "quests-new/observatory-quest/observatory-quest",
     configName = "OBSERVATORY",
+    complete = true,
   },
   {
     name = "Ode of the Devourer",
@@ -1215,8 +1242,9 @@ return {
   {
     name = "Once Upon a Slime",
     implementation = "class",
-    path = "quests-new/once-upon-a-slime",
+    path = "quests-new/once-upon-a-slime/once-upon-a-slime",
     configName = "ONCE_UPON_A_SLIME",
+    complete = true,
   },
   {
     name = "Once Upon a Time in Gielinor: Finale",
@@ -1299,14 +1327,16 @@ return {
   {
     name = "Pirate's Treasure",
     implementation = "class",
-    path = "quests-new/pirates-treasure",
+    path = "quests-new/pirates-treasure/pirates-treasure",
     configName = "PIRATES_TREASURE",
+    complete = true,
   },
   {
     name = "Plague City",
     implementation = "class",
-    path = "quests-new/plague-city",
+    path = "quests-new/plague-city/plague-city",
     configName = "PLAGUE_CITY",
+    complete = true,
   },
   {
     name = "Plague's End",
@@ -1317,8 +1347,9 @@ return {
   {
     name = "Priest In Peril",
     implementation = "class",
-    path = "quests-new/priest-in-peril",
+    path = "quests-new/priest-in-peril/priest-in-peril",
     configName = "PRIEST_IN_PERIL",
+    complete = true,
   },
   {
     name = "Princess and the Pauper",
@@ -1343,6 +1374,7 @@ return {
     implementation = "class",
     path = "quests-new/rag-and-bone-man/rag-and-bone-man",
     configName = "RAG_AND_BONE_MAN",
+    complete = true,
   },
   {
     name = "Raksha, the Shadow Colossus",
@@ -1493,12 +1525,14 @@ return {
     implementation = "class",
     path = "quests-new/rune-memories/rune-memories",
     configName = "ARIANE2",
+    complete = true,
   },
   {
     name = "Rune Mysteries",
     implementation = "class",
     path = "quests-new/rune-mysteries/rune-mysteries",
     configName = "ARIANE1",
+    complete = true,
   },
   {
     name = "Rune Mythos",
@@ -1515,14 +1549,16 @@ return {
   {
     name = "Scorpion Catcher",
     implementation = "class",
-    path = "quests-new/scorpion-catcher",
+    path = "quests-new/scorpion-catcher/scorpion-catcher",
     configName = "SCORPION_CATCHER",
+    complete = true,
   },
   {
     name = "Sea Slug",
     implementation = "class",
-    path = "quests-new/sea-slug",
+    path = "quests-new/sea-slug/sea-slug",
     configName = "SEA_SLUG",
+    complete = true,
   },
   { name = "Secrets of Amberfell", implementation = "table", path = "quests/secretsofamberfell" },
   {
@@ -1540,20 +1576,23 @@ return {
   {
     name = "Sheep Herder",
     implementation = "class",
-    path = "quests-new/sheep-herder",
+    path = "quests-new/sheep-herder/sheep-herder",
     configName = "SHEEP_HERDER",
+    complete = true,
   },
   {
     name = "Sheep Shearer",
     implementation = "class",
-    path = "quests-new/sheep-shearer",
+    path = "quests-new/sheep-shearer/sheep-shearer",
     configName = "SHEEP_SHEARER",
+    complete = true,
   },
   {
     name = "Shield of Arrav",
     implementation = "class",
-    path = "quests-new/shield-of-arrav",
+    path = "quests-new/shield-of-arrav/shield-of-arrav",
     configName = "SHIELD_OF_ARRAV",
+    complete = true,
   },
   {
     name = "Shilo Village",
@@ -1591,6 +1630,7 @@ return {
     implementation = "class",
     path = "quests-new/song-from-the-depths/song-from-the-depths",
     configName = "QBD1",
+    complete = true,
   },
   {
     name = "Soul Searching",
@@ -1627,6 +1667,7 @@ return {
     implementation = "class",
     path = "quests-new/stolen-hearts/stolen-hearts",
     configName = "OZAN1",
+    complete = true,
   },
   {
     name = "Stronghold Of Security",
@@ -1654,8 +1695,9 @@ return {
   {
     name = "Swept Away",
     implementation = "class",
-    path = "quests-new/swept-away",
+    path = "quests-new/swept-away/swept-away",
     configName = "SWEPT_AWAY",
+    complete = true,
   },
   {
     name = "Tai Bwo Wannai Trio",
@@ -1678,8 +1720,9 @@ return {
   {
     name = "Tears Of Guthix",
     implementation = "class",
-    path = "quests-new/tears-of-guthix",
+    path = "quests-new/tears-of-guthix/tears-of-guthix",
     configName = "TEARS_OF_GUTHIX",
+    complete = true,
   },
   {
     name = "Temple Of Ikov",
@@ -1714,8 +1757,9 @@ return {
   {
     name = "The Blood Pact",
     implementation = "class",
-    path = "quests-new/the-blood-pact",
+    path = "quests-new/the-blood-pact/the-blood-pact",
     configName = "BLOOD_PACT",
+    complete = true,
   },
   {
     name = "The Branches of Darkmeyer",
@@ -1758,6 +1802,7 @@ return {
     implementation = "class",
     path = "quests-new/the-death-of-chivalry/the-death-of-chivalry",
     configName = "OWEN1",
+    complete = true,
   },
   {
     name = "The Dig Site",
@@ -1846,14 +1891,16 @@ return {
   {
     name = "The Jack of Spades",
     implementation = "class",
-    path = "quests-new/the-jack-of-spades",
+    path = "quests-new/the-jack-of-spades/the-jack-of-spades",
     configName = "OZAN3",
+    complete = true,
   },
   {
     name = "The Knight's Sword",
-    implementation = "table",
+    implementation = "class",
     path = "quests-new/the-knights-sword/the-knights-sword",
     configName = "KNIGHTS_SWORD",
+    complete = true,
   },
   {
     name = "The Light Within",
@@ -1914,6 +1961,7 @@ return {
     implementation = "table",
     path = "quests/therestlessghost",
     configName = "RESTLESS_GHOST",
+    complete = true,
   },
   {
     name = "The Slug Menace",
@@ -2014,14 +2062,16 @@ return {
   {
     name = "Tree Gnome Village",
     implementation = "class",
-    path = "quests-new/tree-gnome-village",
+    path = "quests-new/tree-gnome-village/tree-gnome-village",
     configName = "TREE_GNOME_VILLAGE",
+    complete = true,
   },
   {
     name = "Tribal Totem",
     implementation = "class",
-    path = "quests-new/tribal-totem",
+    path = "quests-new/tribal-totem/tribal-totem",
     configName = "TRIBAL_TOTEM",
+    complete = true,
   },
   {
     name = "Troll Romance",
@@ -2032,8 +2082,9 @@ return {
   {
     name = "Troll Stronghold",
     implementation = "class",
-    path = "quests-new/troll-stronghold",
+    path = "quests-new/troll-stronghold/troll-stronghold",
     configName = "TROLL_STRONGHOLD",
+    complete = true,
   },
   {
     name = "Tuai Leit's Own (miniquest)",
@@ -2050,8 +2101,9 @@ return {
   {
     name = "Underground Pass",
     implementation = "class",
-    path = "quests-new/underground-pass",
+    path = "quests-new/underground-pass/underground-pass",
     configName = "UNDERGROUND_PASS",
+    complete = true,
   },
   {
     name = "Unwelcome Guests",
@@ -2062,8 +2114,9 @@ return {
   {
     name = "Vampyre Slayer",
     implementation = "class",
-    path = "quests-new/vampyre-slayer",
+    path = "quests-new/vampyre-slayer/vampyre-slayer",
     configName = "VAMPYRE_SLAYER",
+    complete = true,
   },
   {
     name = "Varrock Balloon Flight",
@@ -2088,18 +2141,21 @@ return {
     implementation = "class",
     path = "quests-new/violet-is-blue/violet-is-blue",
     configName = "XMAS18",
+    complete = true,
   },
   {
     name = "Violet is Blue Too",
     implementation = "class",
     path = "quests-new/violet-is-blue-too/violet-is-blue-too",
     configName = "VIB2",
+    complete = true,
   },
   {
     name = "Visions of Havenhythe",
     implementation = "class",
-    path = "quests-new/visions-of-havenhythe",
+    path = "quests-new/visions-of-havenhythe/visions-of-havenhythe",
     configName = "QUEST_WENDLE_CONNECTIONS",
+    complete = true,
   },
   {
     name = "Wandering Ga'al (miniquest)",
@@ -2122,8 +2178,9 @@ return {
   {
     name = "Waterfall Quest",
     implementation = "class",
-    path = "quests-new/waterfall-quest",
+    path = "quests-new/waterfall-quest/waterfall-quest",
     configName = "WATERFALL",
+    complete = true,
   },
   {
     name = "What Lies Below",
@@ -2134,8 +2191,9 @@ return {
   {
     name = "What's Mine is Yours",
     implementation = "class",
-    path = "quests-new/whats-mine-is-yours",
+    path = "quests-new/whats-mine-is-yours/whats-mine-is-yours",
     configName = "WHATS_MINE_IS_YOURS",
+    complete = true,
   },
   {
     name = "While Guthix Sleeps",
@@ -2145,15 +2203,17 @@ return {
   },
   {
     name = "Witch's Potion",
-    implementation = "table",
-    path = "quests/witchspotion",
+    implementation = "class",
+    path = "quests-new/witchs-potion/witchs-potion",
     configName = "WITCHS_POTION",
+    complete = true,
   },
   {
     name = "Witchs House",
     implementation = "class",
-    path = "quests-new/witchs-house",
+    path = "quests-new/witchs-house/witchs-house",
     configName = "WITCHS_HOUSE",
+    complete = true,
   },
   {
     name = "Within the Light",
@@ -2170,14 +2230,16 @@ return {
   {
     name = "Wolf Whistle",
     implementation = "class",
-    path = "quests-new/wolf-whistle",
+    path = "quests-new/wolf-whistle/wolf-whistle",
     configName = "WOLF_WHISTLE",
+    complete = true,
   },
   {
     name = "You Are It",
     implementation = "class",
-    path = "quests-new/you-are-it",
+    path = "quests-new/you-are-it/you-are-it",
     configName = "TRAIL",
+    complete = true,
   },
   {
     name = "Zogre Flesh Eaters",

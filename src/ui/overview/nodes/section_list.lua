@@ -21,7 +21,7 @@ local function stepIsCurrent(step, leaf)
   if step == leaf then return true end
   if step:getActiveStep() == leaf then return true end
 
-  for _, sub in ipairs(step.substeps or {}) do
+  for _, sub in ipairs(step:getSubSteps()) do
     if sub == leaf or (sub.getActiveStep and sub:getActiveStep() == leaf) then return true end
   end
 
@@ -34,6 +34,18 @@ end
 ---@return integer? currentSectionIdx
 ---@return integer? currentStepIdx # 1-based index into the flattened step sequence across all sections
 local function findCurrent(sections, top, leaf)
+  local active, current = {}, top
+  while current and not active[current] do
+    active[current] = true
+    current = current._activeBranch and current:_activeBranch() or nil
+  end
+  local activeStepNb = 0
+  for si, section in ipairs(sections) do
+    for _, step in ipairs(section.steps) do
+      activeStepNb = activeStepNb + 1
+      if active[step] then return si, activeStepNb end
+    end
+  end
   -- exact identity first: shared routing conditionals make several rows RESOLVE
   -- to the same leaf, so resolution alone would highlight the first of them
   local stepNb = 0
@@ -177,8 +189,9 @@ function SectionsList:build(helper)
   self:restack()
 end
 
+---@return boolean sectionChanged
 function SectionsList:onStepChanged()
-  if not self._helper then return end
+  if not self._helper then return false end
 
   local showRequirements = #self._sections > 1
   local leaf = self._helper:getCurrentLeaf()
@@ -207,14 +220,17 @@ function SectionsList:onStepChanged()
   self._curStepIdx = curStepIdx
 
   self:restack()
+  return newStepSection ~= nil and newStepSection ~= prevStepSection
 end
 
 ---Requirement state feeds the item rows, so every section showing them has to be rebuilt.
-function SectionsList:onRequirementsChanged()
+---@param refreshText boolean?
+---@return nil
+function SectionsList:onRequirementsChanged(refreshText)
   if not self._helper then return end
 
   local showRequirements = #self._sections > 1
-  if not showRequirements then return end
+  if not showRequirements and not refreshText then return end
 
   local leaf = self._helper:getCurrentLeaf()
   local curSectionIdx, curStepIdx = findCurrent(self._sections, self._helper.topStep, leaf)
@@ -235,15 +251,13 @@ function SectionsList:onRequirementsChanged()
 end
 
 ---Find the active section and tell it to scroll
+---@param scroll table
+---@param y integer
+---@param height integer
+---@return nil
 function SectionsList:scrollToActive(scroll, y, height)
-  if not self._curStepIdx then return end
-  local cur = 0
-  for si, section in ipairs(self._sections) do
-    if self._curStepIdx >= cur and self._curStepIdx < cur + #section.steps then
-      self._sectionNodes[si]:scrollToActive(scroll, self._curStepIdx - cur + 1, y + self.layer.y, height)
-    end
-    cur = cur + #section.steps
-  end
+  local si = sectionIndexForStepIdx(self._sections, self._curStepIdx)
+  if si then self._sectionNodes[si]:scrollToActive(scroll, y + self.layer.y, height) end
 end
 
 return SectionsList

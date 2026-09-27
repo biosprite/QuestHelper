@@ -1,0 +1,147 @@
+local Settings = require("src/core/settings")
+local Layout = require("src/ui/layout")
+local TextLayout = require("src/ui/text_layout")
+
+local SettingsUI = {}
+SettingsUI.__index = SettingsUI
+
+---@param parent ui.Layer
+---@param options table
+---@return table
+local function comboBox(parent, options)
+  local entries, selected = options.entries, options.selectedID
+  options.entries, options.selectedID = {}, nil
+  local control = prettyui.ComboBox.new(parent, options)
+  control._suppressCallbacks = true
+  control:SetEntries(entries, selected)
+  control._suppressCallbacks = false
+  return control
+end
+
+---@param root ui.Layer
+---@param onBack fun()
+---@return SettingsUI
+function SettingsUI.new(root, onBack)
+  local self = setmetatable({ root = root, onBack = onBack, group = 1, controls = {} }, SettingsUI)
+  self:build()
+  return self
+end
+
+---@param text string
+---@param x number
+---@param y number
+---@param width number
+---@return nil
+function SettingsUI:label(text, x, y, width)
+  local label = ui.Text.new(self.view.content)
+  label:SetPos(x, y)
+  label:SetSize(width, 28)
+  label:SetConfig(Layout.txtCfg)
+  label.content, label.rgba, label.clickthrough = text, 0xE7D7B0FF, true
+end
+
+---@return nil
+function SettingsUI:clear()
+  if self.gearPage then self.gearPage:Destroy(); self.gearPage = nil end
+  for _, control in ipairs(self.controls) do control:Destroy() end
+  self.controls = {}
+  if self.view then self.view:Destroy(); self.view = nil end
+  self.root:DeleteAll()
+end
+
+---@return nil
+function SettingsUI:build()
+  self:clear()
+  self.width, self.height = self.root.width, self.root.height
+  local width = self.width - 24
+  local back = ui.Button.new(self.root)
+  back:SetPos(12, 10)
+  back:SetSize(60, 30)
+  back.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
+  back.label = "Back"
+  back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
+  local entries = {}
+  for i, group in ipairs(Settings.groups) do entries[i] = { id = i, label = group.name } end
+  entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food" }
+  self.controls[#self.controls + 1] = comboBox(self.root, {
+    x = 80, y = 10, width = width - 68, height = 30, entries = entries, selectedID = self.group,
+    onChange = function(_, selected) self.group = selected; self.rebuild = true end,
+  })
+  if self.group == #Settings.groups + 1 then
+    self.gearState = self.gearState or {}
+    self.gearPage = require("src/ui/gear_settings").new(self.root, self.gearState)
+    self.rebuild = false
+    return
+  end
+  self.view = prettyui.SimpleView.new(self.root, {
+    x = 0, y = 50, width = self.width, height = math.max(1, self.height - 62), scrollStep = 36,
+    contentHeight = math.max(1, self.height - 62) + 1,
+  })
+  local group = Settings.groups[self.group]
+  local contentWidth = self.view.content.width - 24
+  local y = 8 + TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, 0, contentWidth,
+    group.description, Vector4.new(0.72, 0.76, 0.80, 1), Layout.txtHeight + 3)
+  for _, entry in ipairs(group.entries) do
+    local value = Settings.get(entry.key)
+    local control
+    if entry.colour then
+      local labelHeight = TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, y + 3,
+        contentWidth - 44, entry.name, Vector4.new(231 / 255, 215 / 255, 176 / 255, 1), Layout.txtHeight + 3)
+      control = prettyui.ColourPicker.new(self.view.content, {
+        x = contentWidth - 18, y = y, size = 30, value = value, windowTitle = entry.name,
+        onChange = function(_, colour) Settings.set(entry.key, colour) end,
+      })
+      y = y + math.max(30, labelHeight + 3) + 12
+    elseif entry.choices then
+      self:label(entry.name, 12, y, contentWidth)
+      local choices, selected = {}, 1
+      for i, choice in ipairs(entry.choices) do
+        choices[i] = { id = i, label = choice[2] }
+        if value == choice[1] then selected = i end
+      end
+      control = comboBox(self.view.content, {
+        x = 12, y = y + 26, width = contentWidth, height = 30, entries = choices, selectedID = selected,
+        onChange = function(_, index) Settings.set(entry.key, entry.choices[index][1]) end,
+      })
+      y = y + 68
+    else
+      control = prettyui.CheckboxButton.new(self.view.content, {
+        { text = entry.name, value = entry.key, selected = value },
+      }, { x = 12, y = y, width = contentWidth,
+        onChange = function(_, _, key, checked) Settings.set(key, checked) end,
+      })
+      local lines = TextLayout.measureWrapped(Layout.txtCfg.font, entry.name, contentWidth - 22)
+      local height = math.max(22, lines * (Layout.txtHeight + 3))
+      local item = control.items[1]
+      item.label.maxLines = 0
+      item.label.alignVertical = ui.AlignMode.TOPLEFT
+      item.label:SetSize(-22, height, 1)
+      item.row:SetSize(0, height, 1)
+      control.root:SetSize(contentWidth, height)
+      y = y + height + 12
+    end
+    self.controls[#self.controls + 1] = control
+  end
+  for _, reset in ipairs({ { "Reset this section", group.id }, { "Reset all settings" } }) do
+    local button = ui.Button.new(self.view.content)
+    button:SetPos(12, y)
+    button:SetSize(contentWidth, 30)
+    button.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
+    button.label = reset[1]
+    button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Settings.reset(reset[2]); self.rebuild = true end)
+    y = y + 38
+  end
+  self.view:SetContentHeight(y + 8)
+  self.rebuild = false
+end
+
+---@return nil
+function SettingsUI:refresh()
+  if self.rebuild or self.width ~= self.root.width or self.height ~= self.root.height then self:build() end
+  if self.gearPage then self.gearPage:refresh() end
+end
+
+---@return nil
+function SettingsUI:destroy() self:clear() end
+
+return SettingsUI

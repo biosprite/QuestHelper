@@ -73,6 +73,10 @@ function SectionNode:build(data)
   self:restack()
 end
 
-function SectionNode:scrollToActive(scroll, i, y, height) self._stepList:scrollToActive(scroll, i, y + self.layer.y, height) end
+---@param scroll table
+---@param y integer
+---@param height integer
+---@return nil
+function SectionNode:scrollToActive(scroll, y, height) self._header:scrollToActive(scroll, y + self.layer.y, height) end
 
 return SectionNode

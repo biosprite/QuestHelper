@@ -40,9 +40,9 @@ function OverviewUI.new(root, helper, unloadHelper, selectHelper)
     scrollStep = 40,
   })
 
-  --TODO: scroll bar uses its own width as available so we must substract scrollbar margin
-  --everywhere where we need the 'available width'
   o.contentRoot = ContentRoot:new(o.scroll.content, selectHelper)
+  -- Keep the scrollbar gutter reserved while sections expand and collapse.
+  o.contentRoot.layer:SetWidth(o.scroll.content.width)
   o.contentRoot.onHeightChanged = function(node) o.scroll:SetContentHeight(node.height) end
 
   o.contentRoot:setMetaVisible(o._showMeta)
@@ -80,12 +80,26 @@ function OverviewUI:onHelperChanged(helper)
 end
 
 ---Current leaf/step advanced.
+---@return nil
 function OverviewUI:onStepChanged()
-  self.contentRoot:onStepChanged()
-  self.contentRoot:scrollToActive(self.scroll)
+  local position = self.scroll.scrollY
+  if self.contentRoot:onStepChanged() then
+    self.contentRoot:scrollToActive(self.scroll)
+  else
+    self.scroll:SetScrollPosition(position)
+  end
 end
 
-function OverviewUI:onRequirementsChanged() self.contentRoot:onRequirementsChanged() end
+---@param refreshText boolean?
+---@return nil
+function OverviewUI:onRequirementsChanged(refreshText)
+  local position = self.scroll.scrollY
+  self.contentRoot:onRequirementsChanged(refreshText)
+  self.scroll:SetScrollPosition(position)
+end
+
+---@return nil
+function OverviewUI:onSettingsChanged() self:onRequirementsChanged(true) end
 
 function OverviewUI:destroy()
   self.titleBar:destroy()

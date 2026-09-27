@@ -6,6 +6,7 @@ local VarRequirement = require("src/requirements/var")
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
 ---@field equippedOnly boolean
+---@field obtainableDuringQuest boolean?
 ---@field qty integer
 ---@field ids integer[]
 ---@field categoryId integer?
@@ -18,7 +19,6 @@ local VarRequirement = require("src/requirements/var")
 ---@field toolBeltRequirement VarRequirement?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
----@field displayItemId boolean?
 ---@field private _lastCount integer?
 ---@field private _dirty boolean?
 ---@field private _noAggregate boolean?
@@ -197,7 +197,18 @@ end
 ---@return string
 function ItemRequirement:getDisplayText()
   local text = Requirement.getDisplayText(self)
-  return self.equippedOnly and text .. " (equipped)" or text
+  if self.equippedOnly then text = text .. " (equipped)" end
+  if self.obtainableDuringQuest then text = text .. " (obtainable during quest)" end
+  return text
+end
+
+---@param value boolean?
+---@return ItemRequirement
+function ItemRequirement:setObtainableDuringQuest(value)
+  local obtainable = value ~= false
+  if self.obtainableDuringQuest ~= obtainable then self._dirty = true end
+  self.obtainableDuringQuest = obtainable
+  return self
 end
 
 function ItemRequirement:named(name)
@@ -208,11 +219,6 @@ function ItemRequirement:doNotAggregate()
   self._noAggregate = true
   return self
 end
-function ItemRequirement:setDisplayItemId(id)
-  self.displayItemId = id
-  return self
-end
-
 function ItemRequirement:setDisplayMatchedItemName(v)
   self._displayMatchedName = (v ~= false)
   return self
@@ -300,28 +306,35 @@ function ItemRequirement:inventoryCount()
 end
 
 ---@param includeInventory boolean? Count carried items even for an equipped requirement
+---@param sources table? Override count providers; false excludes bank or ground items
 ---@return integer?
-function ItemRequirement:totalCount(includeInventory)
+---@return boolean toolbelt
+function ItemRequirement:totalCount(includeInventory, sources)
+  sources = sources or {}
+  local inventory = sources.inventory or inventoryProvider
+  local worn = sources.worn or wornProvider
+  local bank = sources.bank == nil and bankProvider or sources.bank
+  local ground = sources.ground == nil and groundProvider or sources.ground
   local total, anyKnown = 0, false
   local countInv = includeInventory or not self.equippedOnly
   local countWorn = self.checkWorn or self.equippedOnly
-  for _, id in ipairs(self.ids) do
-    local c = countInv and inventoryProvider.byId(id) or nil
+  for _, id in ipairs(self.ids or {}) do
+    local c = countInv and inventory.byId(id) or nil
     if c then
       anyKnown = true
       total = total + c
     end
 
     if countWorn then
-      c = wornProvider.byId(id)
+      c = worn.byId(id)
       if c then
         anyKnown = true
         total = total + c
       end
     end
 
-    if self.checkBank then
-      c = bankProvider.byId(id)
+    if self.checkBank and bank then
+      c = bank.byId(id)
       if c then
         anyKnown = true
         total = total + c
@@ -336,9 +349,9 @@ function ItemRequirement:totalCount(includeInventory)
       end
     end
 
-    if countInv then
+    if countInv and ground then
       for _, coord in ipairs(self.tiles or {}) do
-        local g = groundProvider(id, coord)
+        local g = ground(id, coord)
         if g then
           anyKnown = true
           total = total + g
@@ -348,14 +361,14 @@ function ItemRequirement:totalCount(includeInventory)
   end
 
   if self.categoryId then
-    local c = countInv and inventoryProvider.byCategory(self.categoryId) or nil
+    local c = countInv and inventory.byCategory(self.categoryId) or nil
     if c then
       anyKnown = true
       total = total + c
     end
 
     if countWorn then
-      c = wornProvider.byCategory(self.categoryId)
+      c = worn.byCategory(self.categoryId)
       if c then
         anyKnown = true
         total = total + c
@@ -363,13 +376,14 @@ function ItemRequirement:totalCount(includeInventory)
     end
   end
 
-  if countInv and self.toolBeltRequirement and self.toolBeltRequirement:check() then
+  local toolbelt = countInv and self.toolBeltRequirement ~= nil and self.toolBeltRequirement:check() or false
+  if toolbelt then
     anyKnown = true
     total = math.max(total, 1)
   end
 
   if not anyKnown then return nil end
-  return total
+  return total, toolbelt
 end
 
 function ItemRequirement:indeterminate() return self._indeterminate end

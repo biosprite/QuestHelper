@@ -17,6 +17,7 @@
 ---@field path string? The path to the implementation in this project
 ---@field data string? Direct data of the implementation, used when e.g. sharing implementations over the internet
 ---@field implementation ImplementationType
+---@field complete boolean? Whether the helper is finished; incomplete ones are not offered
 ---@field _helper Helper? The instantiated helper
 
 ---@class Quest: Entry

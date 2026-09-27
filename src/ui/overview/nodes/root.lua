@@ -65,20 +65,25 @@ function ContentRoot:setMetaVisible(visible)
   self:restack()
 end
 
+---@return boolean sectionChanged
 function ContentRoot:onStepChanged()
   if self._helper:isComplete() then
     self:_rebuildBody()
-    return
+    return false
   end
 
-  if self._body then self._body:onStepChanged() end
+  return self._body and self._body:onStepChanged() or false
 end
 
-function ContentRoot:onRequirementsChanged()
+---@param refreshText boolean?
+---@return nil
+function ContentRoot:onRequirementsChanged(refreshText)
   self._metaPanel:onRequirementsChanged()
-  if self._body then self._body:onRequirementsChanged() end
+  if self._body then self._body:onRequirementsChanged(refreshText) end
 end
 
-function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self._metaPanel.height, self.layer.height) end
+---@param scroll table
+---@return nil
+function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self.layer.y, self.layer.height) end
 
 return ContentRoot

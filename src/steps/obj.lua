@@ -1,5 +1,6 @@
 local DetailedStep = require("src/steps/detailed")
 local Shapes = require("src/render/shapes")
+local Settings = require("src/core/settings")
 
 -- ObjStep: highlight an object on the ground
 ---@class ObjStep: DetailedStep
@@ -21,6 +22,7 @@ ObjStep.__index = ObjStep
 ---@return T
 function ObjStep:new(helper, text, objIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
+  s._entityDestination = true
   objIds = type(objIds) == "table" and objIds or { objIds }
 
   s._objIds = objIds
@@ -86,17 +88,18 @@ local function objKey(o) return formatStr("{}:{}:{}", o.coordGrid.level, o.coord
 function ObjStep:_renderContent(overlay)
   local objs = overlay.showGroundItems ~= false and self:_findObjs() or {}
   self._groundItem = objs[1]
-  local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
+  local col = Settings.rgba("groundColour", overlay.boxAlpha * 120 / 255)
+  local style = Settings.get("groundStyle")
   local tiles = {}
 
   for _, o in ipairs(objs) do
-    if o.aabb then
+    if style == "box" and o.aabb then
       local p = CoordFine.new(o.coordGrid.level, o.aabb.minX - 2, o.aabb.minY - 2, o.aabb.minZ - 2)
       local w, h, d = o.aabb.width + 4, o.aabb.height + 4, o.aabb.length + 4
       self._boxInstances:update(objKey(o), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
     end
 
-    if overlay.showTiles ~= false then
+    if style == "tile" or (style == "box" and overlay.showTiles ~= false and Settings.get("tiles")) then
       local corner = o.coordGrid:ToCoordFine(false)
       local height = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
       if height then
@@ -105,13 +108,16 @@ function ObjStep:_renderContent(overlay)
       end
     end
     if not self._forceArrow then
-      overlay:markTarget(o.coordGrid:ToCoordFine(true))
+      local at = o.coordGrid:ToCoordFine(true)
+      local height = self:arrowHeight(at, o.aabb and o.aabb.maxY)
+      self:_offerGuidanceTarget(o.coordGrid, at, nil, height)
+      if not self._hideArrow then overlay:markTarget(at, { arrowHeight = height }) end
       self._entityMarked = true
     end
     if not self._allowMultiple then break end
   end
 
-  self:_renderDynamicTiles(overlay, tiles, true)
+  self:_renderDynamicTiles(overlay, tiles, true, style == "tile" and "outline" or "filled", "groundColour")
   DetailedStep._renderContent(self, overlay)
 end
 

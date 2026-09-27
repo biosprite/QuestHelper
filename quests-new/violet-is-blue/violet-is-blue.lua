@@ -8,6 +8,7 @@ local DialogRequirement = require("src/requirements/dialog")
 local FindProp = require("quests-new/violet-is-blue/find-prop")
 local GatherStep = require("quests-new/violet-is-blue/gather-step")
 local IceMaze = require("quests-new/violet-is-blue/ice-maze")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local ItemRequirement = require("src/requirements/item")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
@@ -281,7 +282,9 @@ function VioletIsBlue:setupSteps()
   self.putVioletInTheBarrel =
     NpcStep:new(self, "Speak to Violet so she climbs into the barrel.", VIOLET_OUTSIDE, wp(5215, 9562, 0), self.haveTheBarrel)
   self.pushVioletThroughTheMaze =
-    IceMaze:new(self, "Click the marked tile, pushing Violet ahead of you. Right-click her barrel to reset the puzzle if you get stuck.")
+    PuzzleWrapperStep:new(self,
+      IceMaze:new(self, "Click the marked tile, pushing Violet ahead of you. Right-click her barrel to reset the puzzle if you get stuck."),
+      "Help Violet across the ice maze. Right-click her barrel to reset the puzzle if you get stuck.")
   self.talkToVioletAcrossTheIce = NpcStep:new(self, "Speak to Violet. She will ask for a sled.", VIOLET_ACROSS, wp(4890, 9612, 0))
 
   local iceSpot = wp(4902, 9626, 0)

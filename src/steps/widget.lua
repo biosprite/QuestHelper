@@ -1,4 +1,5 @@
 local Step = require("src/steps/step")
+local Settings = require("src/core/settings")
 
 ---@class WidgetStep: Step
 ---@field type "static" | "dynamic"
@@ -51,6 +52,7 @@ function WidgetStep:markComponent(component, parent, colour)
   local c = self._components[sig]
 
   if c then
+    c.colour = colour
     c:SetSize(component.width, component.height)
     c:SetPos(component.x, component.y)
     return
@@ -91,7 +93,8 @@ end
 
 ---@protected
 function WidgetStep:_renderContent()
-  local col = Vector4.new(0, 1, 1, 0.5)
+  if not Settings.get("widgets") then self:clear(); return end
+  local col = Settings.vector("widgetColour", 0.5)
 
   if self.staticIds then -- static case
     for _, c in ipairs(self.staticIds) do
