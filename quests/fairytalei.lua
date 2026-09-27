@@ -19,9 +19,9 @@ return {
   },
   recommended = {
     items = {
-      { id = 14753, name = "Varrock teleport" },
-      { id = 14759, name = "Falador teleport" },
-      { id = 14756, name = "Lumbridge teleport" },
+      { id = "POH_TABLET_VARROCKTELEPORT", name = "Varrock teleport" },
+      { id = "POH_TABLET_FALADORTELEPORT", name = "Falador teleport" },
+      { id = "POH_TABLET_LUMBRIDGETELEPORT", name = "Lumbridge teleport" },
       { name = "Teleport to Morytania" },
       { name = "Food", quantity = -1 },
     },

@@ -1,4 +1,7 @@
 local Coords = require("src/coords")
+local NativeHints = require("src/render/native_hints")
+local RegionMap = require("src/game/regionmap")
+local Settings = require("src/core/settings")
 
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
 ---Additionally, it keeps track of things such as the bouncing of opacities, which can be utilize by other highlights.
@@ -16,6 +19,11 @@ local Coords = require("src/coords")
 ---@field labelIndex integer
 ---@field itemIconIndex integer
 ---@field disabled boolean
+---@field hints NativeHints
+---@field private _hintArrowIndex integer
+---@field private _trailIndex integer
+---@field private _hasRoute boolean
+---@field private _breadcrumbTarget GuidanceTarget?
 ---@field showTiles boolean Whether tile markers are drawn
 ---@field showGroundItems boolean Whether dropped items are highlighted
 ---
@@ -52,6 +60,7 @@ local WORLD_ITEM_PX = 42
 local CROSS_PX = 14
 local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
+local LOCAL_BREADCRUMB_RANGE = 32
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -74,6 +83,8 @@ function Overlay:new()
   o.itemIconIndex = 0
   o.iconIndex = 0
   o.disabled = false
+  o.hints = NativeHints.new()
+  o._hintArrowIndex, o._trailIndex = 0, 0
   -- Highlight kinds, on unless something turns them off. They live here rather than on the step so
   -- one place answers for the whole overlay, and so a settings panel has somewhere to write to.
   o.showTiles = true
@@ -205,6 +216,7 @@ end
 ---Drop all component references so the next frame rebuilds them; the old ones
 ---are dead after the client rebuilds the game-area interface (cutscenes do this).
 function Overlay:reset()
+  self.hints:clear()
   self.layer = nil
   self.canvas = nil
   self.arrows = {}
@@ -214,6 +226,10 @@ function Overlay:reset()
 end
 
 function Overlay:beginFrame(dt)
+  self.hints:beginFrame(dt)
+  self._hintArrowIndex, self._trailIndex = 0, 0
+  self._hasRoute = false
+  self._breadcrumbTarget = nil
   self.index = 0
   self.arrowIndex = 0
   self.labelIndex = 0
@@ -222,7 +238,7 @@ function Overlay:beginFrame(dt)
   self.iconItem = nil
 
   self.time = (self.time or 0) + dt
-  local p = 0.5 + 0.5 * math.sin(self.time * 5)
+  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.5
   self.boxAlpha = 0.28 + 0.42 * p
   self.arrowAlpha = 0.40 + 0.60 * p
   self.bobY = math.sin(self.time * 3) * 6
@@ -310,6 +326,7 @@ function Overlay:drawObjIconMarker(coord, objId)
 end
 
 function Overlay:drawItemIcon(screen)
+  if not Settings.get("itemIcons") then return end
   local itemId = self.iconItem
   if not itemId or not screen then return end
   local s = self:nextItemIcon()
@@ -328,6 +345,7 @@ end
 ---@param y integer Screen Y
 ---@param targetCoord CoordGrid
 function Overlay:drawDistanceLabel(x, y, targetCoord)
+  if not Settings.get("distance") then return end
   x = x or 0
   y = y or 0
 
@@ -349,6 +367,7 @@ end
 ---@param cy number screen y to center the arrow on
 ---@param angle number rotation in radians
 function Overlay:drawEdgeArrow(cx, cy, angle)
+  if not Settings.get("arrows") then return false end
   local arrow = self:nextArrow()
   if not arrow then return false end
 
@@ -359,20 +378,14 @@ function Overlay:drawEdgeArrow(cx, cy, angle)
   return true
 end
 
----@param coord CoordFine
+---@param screen {x: number, y: number}
 ---@return boolean
-function Overlay:drawArrow(coord)
+function Overlay:drawArrow(screen)
+  if not Settings.get("arrows") then return false end
   local arrow = self:nextArrow()
   if not arrow then return false end
-  local p
 
-  p = ScreenConvert.CoordFineToScreen(coord--[[@as CoordFine]], ARROW_HEIGHT_FINE)
-  if not p then
-    arrow.hidden = true
-    return false
-  end
-
-  arrow:SetPos(p.x - ARROW_W / 2, p.y - ARROW_H - (self.bobY or 0))
+  arrow:SetPos(screen.x - ARROW_W / 2, screen.y - ARROW_H - (self.bobY or 0))
   arrow.rotationRadians = 0
   arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
   arrow.hidden = false
@@ -425,11 +438,38 @@ local function roundCorners(pts)
 end
 
 ---Polyline through world coords; unprojectable vertices break the line.
----@param coords CoordGrid[]?
+---@param coords (CoordGrid|false)[]?
 ---@param colour number[]? {r,g,b}
 function Overlay:drawRoute(coords, colour)
+  if not Settings.get("routes") then return end
   if coords == nil or #coords < 2 then return end
   if not self:ensureLayer() then return end
+  self._hasRoute = true
+  local run = {}
+  ---@return nil
+  local function flush()
+    if #run >= 2 then
+      self._trailIndex = self._trailIndex + 1
+      if not self.hints:trail("route:" .. self._trailIndex, run) then self:_drawCanvasRoute(run, colour) end
+    end
+    run = {}
+  end
+  for _, coord in ipairs(coords) do
+    if not coord then
+      flush()
+    else
+      local prev = run[#run]
+      if prev and prev.level ~= coord.level then flush(); prev = nil end
+      if not prev or prev.x ~= coord.x or prev.z ~= coord.z then run[#run + 1] = coord end
+    end
+  end
+  flush()
+end
+
+---@param coords CoordGrid[]
+---@param colour number[]?
+---@return nil
+function Overlay:_drawCanvasRoute(coords, colour)
   local cr, cg, cb = rgb(colour)
   local col = Vector4.new(cr, cg, cb, 0.9)
   local edge = Vector4.new(0, 0, 0, 0.55)
@@ -471,9 +511,7 @@ function Overlay:drawRoute(coords, colour)
 
   for i = 1, #coords do
     local c = coords[i]
-    local pt = nil
-    -- CoordGrid is userdata, so an unresolved point is the boolean false, never a table
-    if c then pt = ScreenConvert.CoordGridToScreen(c, 0) end
+    local pt = ScreenConvert.CoordGridToScreen(c, 0)
     if pt then
       local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
       if up == nil or up.y >= pt.y then pt = nil end
@@ -526,19 +564,21 @@ end
 
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
----@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?}?
+---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
   opts = opts or {}
 
   local grid = coord:ToCoordGrid()
+  self._hintArrowIndex = self._hintArrowIndex + 1
+  local native = Settings.get("arrows") and not opts.onlyShowEdge and self.hints:arrow("target:" .. self._hintArrowIndex, coord, opts.npcUID, false, opts.arrowHeight)
 
   --because screenconvert returns coords on screen even if they're super far away (e.g camera is anbled very flat)
   --we do an additional check for distance
   --if this is true, the arrow will be rendered at the edge regardless
   local tooFar = self.tileDistance(grid, self.origin) > (opts.maxDistance or MAX_ARROW_DISTANCE)
-  local screen = ScreenConvert.CoordFineToScreen(coord, 0)
+  local screen = ScreenConvert.CoordFineToScreen(coord, opts.arrowHeight or ARROW_HEIGHT_FINE)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
 
@@ -553,10 +593,11 @@ function Overlay:markTarget(coord, opts)
 
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen and not tooFar and not opts.onlyShowEdge then
-    self:drawArrow(coord)
-    -- CoordFineToScreen takes the height as its own argument; coord.y does not move the projection
-    local iconAt = ScreenConvert.CoordFineToScreen(coord, opts.iconHeight or ICON_HEIGHT_FINE) or screen
-    self:drawItemIcon(iconAt)
+    if not native then self:drawArrow(screen) end
+    if self.iconItem then
+      local iconAt = ScreenConvert.CoordFineToScreen(coord, opts.iconHeight or ICON_HEIGHT_FINE) or screen
+      self:drawItemIcon(iconAt)
+    end
   else
     local ex, ey = Overlay.edgePoint(w / 2, h / 2, screen.x, screen.y, w, h, ARROW_EDGE_MARGIN)
     local angle = Overlay.angleTo(w / 2, h / 2, screen.x, screen.y)
@@ -566,6 +607,40 @@ function Overlay:markTarget(coord, opts)
     end
   end
 end
+
+---@class GuidanceTarget
+---@field coord CoordGrid
+---@field fine CoordFine?
+---@field npcUID integer?
+---@field arrowHeight number?
+---@field sceneLoaded boolean? True for a resolved entity, false for an unresolved entity, nil for a tile
+
+---@param target GuidanceTarget
+---@return boolean
+function Overlay:canDrawBreadcrumb(target)
+  if not self.origin or target.coord.level ~= self.origin.level or target.sceneLoaded == false then return false end
+  if not World.IsAvailable() then return false end
+  if target.sceneLoaded == true then return true end
+  if self.tileDistance(target.coord, self.origin) > LOCAL_BREADCRUMB_RANGE then return false end
+  local c = target.coord
+  local height, available = World.GetGroundHeight(c.level, c.x * 512 + 256, c.z * 512 + 256, HeightOffsetType.NONE)
+  return available == true and height >= 0
+end
+
+---@param target GuidanceTarget?
+---@return nil
+function Overlay:guideTo(target)
+  if not target or not self.origin or not self:ensureLayer() then return end
+  local mapCoord = RegionMap.toSource(target.coord)
+  if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord) end
+  if Settings.get("pointer") then
+    self.hints:arrow("pointer", target.fine or target.coord:ToCoordFine(true), target.npcUID, true)
+  end
+  if Settings.get("routes") then self._breadcrumbTarget = target end
+end
+
+---@return nil
+function Overlay:clearHints() self.hints:clear() end
 
 ---Try to find an appropriate nearby coordinate for a very far coordinate,
 ---such that we can utilize ScreenConvert and render items near the edge of the screen in the same direction.
@@ -605,6 +680,9 @@ function Overlay:farTargetEdge(coord, w, h, m)
 end
 
 function Overlay:endFrame()
+  local target = self._breadcrumbTarget
+  if target and not self._hasRoute and self:canDrawBreadcrumb(target) then self:drawRoute({ self.origin, target.coord }) end
+  self.hints:endFrame()
   -- Canvas is cleared at beginFrame; do NOT clear here or we'd erase this frame's tile markers.
   -- endFrame only hides pooled sprites (arrows/labels/icons) that weren't used this frame.
   for i = self.arrowIndex + 1, POOL_SIZE do

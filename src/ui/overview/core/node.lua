@@ -69,10 +69,10 @@ function Node:destroy() self.layer:Destroy() end
 ---@param scroll table prettyui's scroll
 ---@param y integer The y of the parent, to add on to this component's y
 ---@param height integer The total height of the content
+---@return nil
 function Node:scrollToActive(scroll, y, height)
   y = math.max(0, y + self.layer.y - SCROLL_OFFSET)
-  local mul = scroll.height / height
-  scroll:SetScrollPosition(y * mul)
+  scroll:SetScrollPosition(y)
 end
 
 ---@param height integer?

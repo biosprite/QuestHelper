@@ -1,43 +1,27 @@
--- Broken Home library book puzzle.
--- HOUSE_MASTERMIND_1..7 hold the order the books go in, _1_TEMP.._7_TEMP hold what the player has
--- placed. Solved when the two agree. The order is rolled per playthrough so it has to be read live.
-
+local IfaceWalk = require("src/render/ifacewalk")
 local LocStep = require("src/steps/loc")
+local Settings = require("src/core/settings")
 
 local SLOTS = 7
--- pile of books interface. left book n is static id 2n-1, pile slot n is 15+2n
-local IFACE = 1548
+local IFACE = id.Interface.HOUSE_LIBRARY_PUZZLE
 local HOST_STATIC = 34
-local function leftBook(n) return 2 * n - 1 end
 local FIELD = "HOUSE_MASTERMIND_"
 local BASES = { "HOUSE_MAIN_VAR", "HOUSE_MASTERMIND_VAR_TEMP" }
-
-local function safe(fn)
-  local ok, v = pcall(fn)
-  if ok then return v end
-end
-
-local function readVar(name)
-  return safe(function()
-    local v = var.VarPlayer[name]
-    return v and v.value
-  end)
-end
-
-local function readSet(suffix)
-  local out, any = {}, false
-  for i = 1, SLOTS do
-    local v = readVar(FIELD .. i .. suffix)
-    out[i] = type(v) == "number" and v or 0
-    if out[i] ~= 0 then any = true end
-  end
-  return out, any
-end
-
 local subCounter = 0
 
--- A LocStep, so the pile is outlined in the room as well as drawn on inside the interface. The
--- interface work below is the sorting;
+---@param suffix string
+---@return integer[]
+---@return boolean
+local function readSet(suffix)
+  local out, complete = {}, true
+  for i = 1, SLOTS do
+    local v = var.VarPlayer[FIELD .. i .. suffix]
+    out[i] = v and v.value or 0
+    if out[i] < 1 or out[i] > SLOTS then complete = false end
+  end
+  return out, complete
+end
+
 ---@class BookPileStep: LocStep
 local BookPileStep = setmetatable({}, { __index = LocStep })
 BookPileStep.__index = BookPileStep
@@ -45,58 +29,47 @@ BookPileStep.__index = BookPileStep
 ---@param helper Helper
 ---@param locIds integer[]
 ---@param coord CoordGrid
+---@return BookPileStep
 function BookPileStep:new(helper, locIds, coord)
   local s = LocStep.new(self, helper, "Sort the pile of books.", locIds, coord)
   s._live = false
-  s._rects = {}
-  s._host = nil
-  s._next = 0
-  s._lines = { "Sort the pile of books." }
+  s._next = nil
   s:_refresh()
   return s
 end
 
+---@return nil
 function BookPileStep:_refresh()
   local target, hasTarget = readSet("")
   local working = readSet("_TEMP")
-
+  self._next = nil
   if not hasTarget then
-    -- the order is generated when the room is entered, so before that there is nothing to show
-    self:addText("Sort the pile of books.")
-    self._lines = { "Sort the pile of books.", "The order appears once you are at the shelf." }
+    self:setText("Sort the pile of books.")
+    self._lines = { "Sort the pile of books.", "The order appears once you open the puzzle." }
     return
   end
 
   local order, done = {}, 0
   for i = 1, SLOTS do
-    local mark = working[i] == target[i] and "  (done)" or ""
-    if working[i] == target[i] then done = done + 1 end
-    order[#order + 1] = string.format("%d.  book %d%s", i, target[i], mark)
-  end
-
-  -- the next book to place is the first slot that does not agree yet
-  self._next = 0
-  for i = 1, SLOTS do
-    if working[i] ~= target[i] then
+    local correct = working[i] == target[i]
+    if correct then
+      done = done + 1
+    elseif self._next == nil then
       self._next = target[i]
-      break
     end
+    order[#order + 1] = string.format("%d. Book %d%s", i, target[i], correct and " (done)" or "")
   end
-
-  local head = done >= SLOTS and "Books are in the right order."
-    or string.format("Sort the books into this order (%d of %d placed):", done, SLOTS)
-
-  -- getText may return a table, getActiveText must return a string or buildBody throws
+  if done == SLOTS then self._next = 0 end
+  local head = done == SLOTS and "Click Check to finish the book puzzle."
+    or string.format("Sort the books into this order, from bottom to top (%d of %d placed):", done, SLOTS)
   self:setText(head)
-  self._lines = { head }
-  for _, l in ipairs(order) do
-    self._lines[#self._lines + 1] = l
-  end
+  self._lines = { head, table.unpack(order) }
 end
 
-function BookPileStep:getText() return self._lines or { self.text } end
+---@return string[]
+function BookPileStep:getText() return self._lines end
 
--- idempotent, called from startUp so the step is right as soon as it shows
+---@return nil
 function BookPileStep:_ensureLive()
   if self._live then return end
   self._live = true
@@ -104,8 +77,8 @@ function BookPileStep:_ensureLive()
   subCounter = subCounter + 1
   self._ref = "bhbooks:var:" .. subCounter
   Event.VarTransmit.Subscribe(self._ref, function(e)
-    for _, b in ipairs(BASES) do
-      if e.var.configName == b then
+    for _, name in ipairs(BASES) do
+      if e.var.configName == name then
         self:_refresh()
         return
       end
@@ -113,69 +86,71 @@ function BookPileStep:_ensureLive()
   end)
 end
 
-function BookPileStep:_clearRects()
-  for _, r in pairs(self._rects) do
-    pcall(function() r:Destroy() end)
-  end
-  self._rects = {}
+---@return nil
+function BookPileStep:_clearHighlight()
+  if self._rect then self._rect:Destroy() end
+  self._rect, self._component = nil, nil
 end
 
--- Outline the next book. From render(), not startUp: the interface only exists while the puzzle
--- is open and its content layer is a new object each time.
-function BookPileStep:render(overlay)
-  LocStep.render(self, overlay)
-  self:_ensureLive()
-  local iface = safe(function() return ui.Interfaces:GetInterface(IFACE) end)
-  local host = iface and safe(function() return iface:GetComponent(HOST_STATIC) end) or nil
+---@param overlay Overlay
+---@return nil
+function BookPileStep:_renderContent(overlay)
+  LocStep._renderContent(self, overlay)
+  local iface = ui.Interfaces:GetInterface(IFACE)
+  local host = iface and iface:GetComponent(HOST_STATIC)
   if host ~= self._host then
-    self:_clearRects()
-    self._host = host
+    self:_clearHighlight()
+    self._host, self._checkButton = host, nil
   end
-  if host == nil then return end
+  if not host or not Settings.get("widgets") or self._next == nil then
+    self:_clearHighlight()
+    return
+  end
 
-  for n = 1, SLOTS do
-    local want = self._next == n
-    local rect = self._rects[n]
-    if want and rect == nil then
-      rect = safe(function() return ui.Rectangle.new(host) end)
-      if rect then
-        rect.fill = false
-        self._rects[n] = rect
-      end
+  local component
+  if self._next == 0 then
+    if not self._checkButton then
+      IfaceWalk.walk(IFACE, function(comp, _, visible)
+        if visible ~= false and comp.content == "Check" then self._checkButton = comp end
+      end)
     end
-    if rect then
-      if want then
-        local book = safe(function() return iface:GetComponent(leftBook(n)) end)
-        if book ~= nil then
-          rect:SetPos(book.x, book.y)
-          rect:SetSize(book.width, book.height, 0.0, 0.0)
-        end
-        rect.colour = Vector4.new(0.0, 1.0, 1.0, 1.0)
-        rect:MoveToFront()
-        rect.hidden = false
-      else
-        rect.hidden = true
-      end
-    end
+    component = self._checkButton
+  else
+    component = iface:GetComponent(2 * self._next - 1)
   end
+  if component ~= self._component then self:_clearHighlight() end
+  if not component or not component.parent then return end
+  if not self._rect then
+    self._rect = ui.Rectangle.new(component.parent)
+    self._rect.fill = false
+    self._component = component
+  end
+  self._rect:SetPos(component.x, component.y)
+  self._rect:SetSize(component.width, component.height)
+  self._rect.colour = Settings.vector("widgetColour", 1)
+  self._rect:MoveToFront()
 end
 
+---@return nil
 function BookPileStep:startUp()
   LocStep.startUp(self)
   self:_ensureLive()
 end
 
+---@return nil
 function BookPileStep:shutDown()
   LocStep.shutDown(self)
-  self:_clearRects()
-  self._host = nil
-  if self._ref then
-    pcall(function() Event.VarTransmit.Unsubscribe(self._ref) end)
-    self._ref = nil
-  end
-  self._live = false
+  self:_clearHighlight()
+  self._host, self._checkButton = nil, nil
+  if self._ref then Event.VarTransmit.Unsubscribe(self._ref) end
+  self._ref, self._live = nil, false
 end
 
 return setmetatable({ build = BookPileStep.new }, {
+  ---@param _ table
+  ---@param helper Helper
+  ---@param locIds integer[]
+  ---@param coord CoordGrid
+  ---@return BookPileStep
   __call = function(_, helper, locIds, coord) return BookPileStep:new(helper, locIds, coord) end,
 })

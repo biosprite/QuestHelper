@@ -14,8 +14,7 @@ local SEED_EVENT = "dws-mysterious-step"
 ---@field private _solvedFor integer?
 ---@field private _solution table<integer, integer[]>
 ---@field private _var VarEntry
----@field private _conditional DWSMysteriousStep
----@field private _fixedBranches integer Branches kept when the solution is rebuilt
+---@field private _solutionSteps WidgetStep[]
 local DWSMysteriousStep = setmetatable({}, ConditionalStep)
 DWSMysteriousStep.__index = DWSMysteriousStep
 
@@ -36,45 +35,23 @@ function DWSMysteriousStep:new(helper, thievingZone)
     clickDevice,
     "Enter the room with the mysterious device and find triplets of runes. If not using the QuestHelper guidance, click the 3 gears on the right hand side to get more tries."
   )
-  self._conditional = s
-
   local enter = DetailedStep:new(helper, "Go inside the room with the mysterious device."):addHighlightZones(thievingZone)
   s:addStep(ZoneRequirement:new(thievingZone, true), enter)
   s:addStep(Logic.NOT(puzzleActive), clickDevice)
-  s._fixedBranches = #s.branches
-
   s._var = var.VarPlayer.SCAB_SEED_SERVERSIDE
-  s:_solve()
-  s:_watchSeed()
+  s:_addSolutionSteps()
 
   return s
 end
 
+---@return nil
 function DWSMysteriousStep:_addSolutionSteps()
-  local s = self._conditional
-
-  for i = #s.branches, s._fixedBranches + 1, -1 do
-    s.branches[i].req:unregister()
-    s.branches[i].step:shutDown()
-    s.branches[i] = nil
-  end
-
-  local varReqs = {}
-  for i = 0, 11 do
-    varReqs[#varReqs + 1] = VarRequirement:new("SCAB_CORRECT_CHOICES_TOTAL_SERVERSIDE", i)
-  end
-
-  local function addRuneStep(i)
-    local locs = self._solution[i]
-    local comps = {}
-    for _, j in ipairs(locs) do
-      comps[#comps + 1] = id.Component["SCAB_RUNE_GAME__SCAB_RUNE_" .. tostring(j + 1)]
-    end
-    s:addStep(varReqs[i], WidgetStep:new(self.helper, "Click the shown components", comps))
-  end
-
+  self._solutionSteps = {}
   for i = 1, 12 do
-    addRuneStep(i)
+    local step = WidgetStep:new(self.helper, "Click the shown components", {})
+    step.staticIds = {}
+    self._solutionSteps[i] = step
+    self:addStep(VarRequirement:new("SCAB_CORRECT_CHOICES_TOTAL_SERVERSIDE", i - 1), step)
   end
 end
 
@@ -115,6 +92,7 @@ local function findTriplets(seed)
   return tripletPos
 end
 
+---@return nil
 function DWSMysteriousStep:_solve()
   local val = self._var.value
   if val == 0 then return end
@@ -123,21 +101,28 @@ function DWSMysteriousStep:_solve()
 
   self._solution = findTriplets(val)
   self._solvedFor = val
-  self:_addSolutionSteps()
+  for i, step in ipairs(self._solutionSteps) do
+    step:clear()
+    step.staticIds = {}
+    for _, j in ipairs(self._solution[i]) do
+      step.staticIds[#step.staticIds + 1] = id.Component["SCAB_RUNE_GAME__SCAB_RUNE_" .. tostring(j + 1)]
+    end
+  end
 end
 
----The puzzle reseeds on every attempt, and this step is nested so its lifecycle hooks
----are not driven by the helper: poll rather than rely on a transmit arriving.
+---@return nil
 function DWSMysteriousStep:_watchSeed()
   Event.Logic.Subscribe(SEED_EVENT, function() self:_solve() end)
 end
 
+---@return nil
 function DWSMysteriousStep:startUp()
   ConditionalStep.startUp(self)
   self:_watchSeed()
   self:_solve()
 end
 
+---@return nil
 function DWSMysteriousStep:shutDown()
   ConditionalStep.shutDown(self)
   Event.Logic.Unsubscribe(SEED_EVENT)

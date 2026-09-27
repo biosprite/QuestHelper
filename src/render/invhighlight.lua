@@ -1,5 +1,6 @@
 -- Inventory item highlighter — the "use THIS item" cue.
 local IfaceWalk = require("src/render/ifacewalk")
+local Settings = require("src/core/settings")
 
 ---@class InvHighlight
 ---@field maxComps number
@@ -138,6 +139,7 @@ end
 ---@param dt any
 ---@return integer # The amount of components that were drawn
 function InvHighlight:highlight(interfaceId, wanted, dt)
+  if Settings.get("inventoryStyle") == "none" then self:hideAll(); return 0 end
   self:prune()
   if self.disabled then return 0 end
   if not interfaceId or not wanted or not next(wanted) then
@@ -146,7 +148,7 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
   end
 
   self.time = self.time + (dt or 0.016)
-  local p = 0.5 + 0.5 * math.sin(self.time * 5)
+  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.5
   -- What three stacked layers came to, when every slot got one per visit.
   local alpha = 0.22 + 0.14 * p
 
@@ -166,7 +168,9 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
       local h = comp.height
       local rec = self:ensureHl(parent, comp, key, x, y, w, h)
       if rec then
-        rec.rect.colour = Vector4.new(0.0, 1.0, 1.0, alpha)
+        local filled = Settings.get("inventoryStyle") == "filled"
+        rec.rect.fill = filled
+        rec.rect.colour = Settings.vector("inventoryColour", filled and alpha or 1)
         rec.layer.hidden = false
         want[key] = true
         shown = shown + 1

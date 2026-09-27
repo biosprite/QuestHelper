@@ -142,6 +142,7 @@ function Step:addRequirements(req)
   for _, r in ipairs(req) do
     ---@diagnostic disable-next-line:undefined-field
     self.requirements[#self.requirements + 1] = r
+    self._allReqs[#self._allReqs + 1] = r
   end
   return self
 end
@@ -185,6 +186,7 @@ end
 function Step:addRecommended(...)
   for _, r in ipairs({ ... }) do
     self.recommended[#self.recommended + 1] = r
+    self._allReqs[#self._allReqs + 1] = r
   end
   return self
 end

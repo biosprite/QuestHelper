@@ -6,8 +6,8 @@ return {
   tracker = { start = 0, var = "RESTLESS_GHOST_CONTROL" },
   recommended = {
     items = {
-      { id = 14756, name = "Lumbridge teleports", quantity = 2 },
-      { id = 9083, name = "Necklace of passage" },
+      { id = "POH_TABLET_LUMBRIDGETELEPORT", name = "Lumbridge teleports", quantity = 2 },
+      { name = "Lumbridge lodestone (alternative to teleport tablets)" },
     },
   },
   enemies = {

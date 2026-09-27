@@ -55,6 +55,7 @@ function ListUI:init(root, helpers, onSelectHelper)
   self.helpers = helpers
   self.title = "Quest Helper"
   self.onSelectHelper = onSelectHelper
+  self.controls = {}
 
   self._searchQuery = ""
   self._categoryFilter = PersistentDB:GetString("ui-categoryfilter") or "quest"
@@ -91,7 +92,7 @@ function ListUI:initHeader()
 end
 
 function ListUI:initSearch()
-  prettyui.TextField.new(self.root, {
+  self.controls[#self.controls + 1] = prettyui.TextField.new(self.root, {
     x = MARGIN_X / 2,
     y = self._currY,
     width = -MARGIN_X,
@@ -123,7 +124,7 @@ function ListUI:initList()
     for i, label in ipairs(options) do
       entries[i] = { label = label, id = i }
     end
-    prettyui.ComboBox.new(self.root, {
+    self.controls[#self.controls + 1] = prettyui.ComboBox.new(self.root, {
       x = x,
       y = self._currY,
       xAnchor = xAnchor,
@@ -182,6 +183,12 @@ function ListUI:initList()
     end
     self.onSelectHelper(self._categoryFilter, helper.name)
   end)
+end
+
+---@return nil
+function ListUI:destroy()
+  for _, control in ipairs(self.controls or {}) do control:Destroy() end
+  self.controls = {}
 end
 
 ---@param helpers HelperInfo[]

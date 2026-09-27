@@ -223,7 +223,6 @@ end
 ---@param length integer in fine units
 ---@return number[] positions
 local function tileInstancePositions(source, width, length)
-  local originHeight = World.GetGroundHeight(source.level, source.x, source.z, HeightOffsetType.GROUND_DECOR) or 0
   local corners = {
     { 0, 0 }, -- TL
     { width, 0 }, -- TR
@@ -237,7 +236,7 @@ local function tileInstancePositions(source, width, length)
     local wx, wz = source.x + lx, source.z + lz
     local groundHeight = World.GetGroundHeight(source.level, wx, wz, HeightOffsetType.GROUND_DECOR) or source.y
 
-    positions[#positions + 1] = Vector3.new(lx, groundHeight - originHeight, lz)
+    positions[#positions + 1] = Vector3.new(lx, groundHeight - source.y, lz)
   end
   return positions
 end

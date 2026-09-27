@@ -1,6 +1,7 @@
 -- LocStep: highlight a scenery object to interact with.
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep
@@ -23,6 +24,7 @@ LocStep.__index = LocStep
 ---@return T
 function LocStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
+  s._entityDestination = true
   locIds = type(locIds) == "table" and locIds or { locIds }
   s._allowMultipleHighlights = true
   s._maxDistance = 35
@@ -153,13 +155,28 @@ function LocStep:_renderLocs(overlay)
     if i > 1 and not self._allowMultipleHighlights then return end
 
     self._entityMarked = true
+    local at, iconHeight = self:_arrowOver(l)
+    local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
+    self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
     if not self._hideArrow then
-      local at, iconHeight = self:_arrowOver(l)
-      overlay:markTarget(at, { iconHeight = iconHeight })
+      overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height })
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
-    local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120) -- not 255 as we want a bit lower opacity
+    local col = Settings.rgba("targetColour", overlay.boxAlpha * 120 / 255)
+    local style = Settings.get("objectStyle")
+    if style == "none" then goto continue end
+    if style == "tile" then
+      local corner = l.coordGrid:ToCoordFine(false)
+      local groundY = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
+      if groundY then
+        corner.position = Vector3.new(corner.x, groundY, corner.z)
+        self:_renderDynamicTiles(overlay, {
+          { c = corner, id = key .. ":tile", w = l.width * Shapes.TILE_SIZE, l = l.length * Shapes.TILE_SIZE },
+        }, true, "outline")
+      end
+      goto continue
+    end
 
     if l.aabb then
       local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)

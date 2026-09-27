@@ -5,9 +5,9 @@ local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
 local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
+local Settings = require("src/core/settings")
 
 local REMOVE_ROOF_MARGIN = 4
-local TILE_COLOUR = 0x00FFFF
 local TILE_FILL = 0x000000
 local TILE_FILL_ALPHA = 0x60
 local NO_OPTS = {}
@@ -28,6 +28,9 @@ local NO_OPTS = {}
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
 ---@field protected _hideArrow boolean?
+---@field protected _guidanceTarget GuidanceTarget?
+---@field protected _arrowHeight number?
+---@field protected _entityDestination boolean?
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
@@ -62,6 +65,25 @@ end
 function DetailedStep:hideArrow(v)
   self._hideArrow = v ~= false
   return self
+end
+
+---@param height number? Height above terrain, in fine units; nil restores automatic placement
+---@return self
+function DetailedStep:setArrowHeight(height)
+  self._arrowHeight = height and math.max(0, height)
+  return self
+end
+
+---@param coord CoordFine
+---@param worldY number?
+---@param clearance number?
+---@return number
+function DetailedStep:arrowHeight(coord, worldY, clearance)
+  if self._arrowHeight then return self._arrowHeight end
+  if not worldY then return 900 end
+  local ground, available = World.GetGroundHeight(coord.level, coord.x, coord.z, HeightOffsetType.GROUND_DECOR)
+  if not available then return 900 end
+  return math.max(0, math.floor(worldY - ground + (clearance or 192) + 0.5))
 end
 
 ---Set zones to  highlight
@@ -145,6 +167,38 @@ function DetailedStep:resolvedCoord() return Coords.resolve(self.coord) end
 ---Where the minimap arrow should point; live entity positions override the authored coord.
 ---@return CoordGrid?
 function DetailedStep:minimapTarget() return self:resolvedCoord() end
+
+---@param coord CoordGrid
+---@param fine CoordFine?
+---@param npcUID integer?
+---@param arrowHeight number?
+---@return nil
+function DetailedStep:_offerGuidanceTarget(coord, fine, npcUID, arrowHeight)
+  local previous = self._guidanceTarget
+  if previous then
+    local origin = Player.IsAvailable() and Player.GetEntity().coordGrid
+    if not origin then return end
+    local oldDistance = (previous.coord.x - origin.x)^2 + (previous.coord.z - origin.z)^2
+    local distance = (coord.x - origin.x)^2 + (coord.z - origin.z)^2
+    if distance >= oldDistance then return end
+  end
+  self._guidanceTarget = { coord = coord, fine = fine, npcUID = npcUID, arrowHeight = arrowHeight, sceneLoaded = true }
+end
+
+---@return GuidanceTarget?
+function DetailedStep:guidanceTarget()
+  if self._guidanceTarget then return self._guidanceTarget end
+  if not self._forceArrow and self._groundItem and self._groundItem.isValid then
+    return { coord = self._groundItem.coordGrid, arrowHeight = self._arrowHeight, sceneLoaded = true }
+  end
+  local coord = self:resolvedCoord()
+  if coord then
+    local loaded = nil
+    if self._entityDestination and not self._forceArrow then loaded = false end
+    return { coord = coord, arrowHeight = self._arrowHeight, sceneLoaded = loaded }
+  end
+  return nil
+end
 
 local GROUND_ITEM_RADIUS = 30
 
@@ -287,7 +341,8 @@ local function zoneKey(zone) return formatStr("{}:{}:{}:{}:{}", zone.level, zone
 ---@param overlay Overlay
 ---@protected
 function DetailedStep:_renderZones(overlay)
-  local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 120)
+  if not Settings.get("tiles") then return end
+  local col = Settings.rgba("tileColour", overlay.boxAlpha * 120 / 255)
   for _, zone in ipairs(self._highlightZones or {}) do
     local res = Coords.resolve(zone:SW())
     if not res then goto nextZone end
@@ -325,9 +380,13 @@ end
 ---a previous tile still needs to be rendered or not
 ---@param overlay Overlay
 ---@param tiles {c: CoordFine, id: string, w: integer, l: integer, rot: integer}[]
+---@param hideMarkers boolean?
+---@param style string?
+---@param colourKey string?
 ---@protected
-function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers)
-  local col = 0x00FFFF00 | math.floor(overlay.boxAlpha * 255)
+function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, colourKey)
+  if style == "none" then return end
+  local col = Settings.rgba(colourKey or "targetColour", overlay.boxAlpha)
 
   tiles = tiles or {}
 
@@ -337,10 +396,10 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers)
     local borderShape = Shapes.buildTileInstanceBorder(c, t.w, t.l)
     local fillShape = Shapes.buildTileInstanceShape(c, t.w, t.l)
 
-    local sig = formatStr("{}:{}:{}:{}:{}", c.level, c.x, c.z, t.w, t.l)
+    local sig = formatStr("{}:{}:{}:{}:{}:{}", c.level, c.x, c.y, c.z, t.w, t.l)
 
     self._tileBorderInstances:update(t.id, sig, borderShape, c, col, { lineWidth = 2 })
-    self._tileFillInstances:update(t.id, sig, fillShape, c, 0x00000060)
+    if style ~= "outline" then self._tileFillInstances:update(t.id, sig, fillShape, c, 0x00000060) end
 
     if not hideMarkers then overlay:markTarget(c) end
   end
@@ -351,7 +410,7 @@ end
 ---@protected
 function DetailedStep:_renderMarkedTiles(overlay)
   self._blockedTiles = nil
-  if overlay.showTiles == false then return end
+  if overlay.showTiles == false or not Settings.get("tiles") then return end
 
   local alpha = math.floor(overlay.boxAlpha * 255)
   local blocked, n = nil, 0
@@ -368,7 +427,7 @@ function DetailedStep:_renderMarkedTiles(overlay)
     local res = Coords.resolve(coord)
     if not res then return end
 
-    local rgb = opts.colour or TILE_COLOUR
+    local rgb = opts.colour or (Settings.get("tileColour") >> 8)
     local fine = res:ToCoordFine(false)
     local height = World.GetGroundHeight(res.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
     if not height then return end
@@ -415,17 +474,30 @@ function DetailedStep:_renderGroundItem(overlay, coord)
   local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
   local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
   local at = CoordFine.new(item.coordGrid.level, cx, bb.minY, cz)
-  self._boxInstances:update(
+  local style = Settings.get("groundStyle")
+  if style == "box" then self._boxInstances:update(
     key .. ":fill",
     formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
     Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
     at,
-    0x00FFFF00 | math.floor(overlay.boxAlpha * FILL_ALPHA),
+    Settings.rgba("groundColour", overlay.boxAlpha * FILL_ALPHA / 255),
     GROUND_ITEM_OPTS
   )
+  elseif style == "tile" then
+    local fine = item.coordGrid:ToCoordFine(false)
+    local height = World.GetGroundHeight(fine.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
+    if height then
+      fine.position = Vector3.new(fine.x, height, fine.z)
+      self:_renderDynamicTiles(overlay, { { c = fine, id = key .. ":tile", w = 512, l = 512 } },
+        true, "outline", "groundColour")
+    end
+  end
 
   if not self._entityMarked and not self._hideArrow then
-    overlay:markTarget(CoordFine.new(item.coordGrid.level, cx, bb.maxY, cz))
+    local target = CoordFine.new(item.coordGrid.level, cx, bb.maxY, cz)
+    local height = self:arrowHeight(target, bb.maxY)
+    overlay:markTarget(target, { arrowHeight = height })
+    if not self._forceArrow then self:_offerGuidanceTarget(item.coordGrid, target, nil, height) end
   end
 
   return true
@@ -443,7 +515,7 @@ function DetailedStep:_renderContent(overlay)
   local ok = self:_renderGroundItem(overlay, coord)
   if self._entityMarked or ok or not coord then return end
 
-  if not self._hideArrow then overlay:markTarget(coord:ToCoordFine(true)) end
+  if not self._hideArrow then overlay:markTarget(coord:ToCoordFine(true), { arrowHeight = self._arrowHeight }) end
 end
 
 ---The single primary arrow: a live entity marked by a subclass wins, then a
@@ -452,7 +524,10 @@ function DetailedStep:render(overlay)
   self:_beginFrames()
   self._entityMarked = false
   self._groundItem = nil
+  self._guidanceTarget = nil
   Step.render(self, overlay)
+
+  if not self._hideArrow then overlay:guideTo(self:guidanceTarget()) end
 
   self:_endFrames()
 end

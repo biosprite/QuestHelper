@@ -1,6 +1,7 @@
 -- ShopStep: box the slot holding an item in an open shop.
 
 local DetailedStep = require("src/steps/detailed")
+local Settings = require("src/core/settings")
 
 ---@class ShopStep: DetailedStep
 ---@field objIds integer[]
@@ -163,16 +164,23 @@ end
 function ShopStep:_pulse()
   if self._count == 0 then return end
   self._time = self._time + FRAME
-  local alpha = ALPHA_LOW + ALPHA_SWING * (0.5 + 0.5 * math.sin(self._time * PULSE_RATE))
+  local phase = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self._time * PULSE_RATE)) or 0.5
+  local alpha = ALPHA_LOW + ALPHA_SWING * phase
   for i = 1, self._count do
     local box = self:_find(i)
-    if box ~= nil then box.colour = Vector4.new(0.0, 1.0, 1.0, alpha) end
+    if box ~= nil then box.colour = Settings.vector("widgetColour", alpha) end
   end
 end
 
 ---@param overlay Overlay
 ---@protected
 function ShopStep:_renderContent(overlay)
+  if not Settings.get("widgets") then
+    for i = 1, self._count do self:_destroy(i) end
+    self._statics, self._count, self._sinceWalk = {}, 0, nil
+    DetailedStep._renderContent(self, overlay)
+    return
+  end
   self._sinceWalk = (self._sinceWalk or WALK_EVERY) + 1
   if self._sinceWalk >= WALK_EVERY then
     self._sinceWalk = 0

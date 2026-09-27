@@ -11,13 +11,14 @@ local UI = require("src/ui/main")
 ---
 ---@field private _currentVarValue integer? The master var value, changed upon Event.VarTransmit
 ---@field protected _varQuestEndState integer
----@field private _initialized boolean
+---@field private _running boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
----@field private _masterVarShift integer?
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
+---@param mask integer
+---@return integer
 local function getShift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
 
 ---@generic T: QuestHelper
@@ -33,7 +34,7 @@ function QuestHelper:new(name, configName)
   q.name = name
   q.questConfigName = configName
   q.eventRequirements = {}
-  q._initialized = false
+  q._running = false
   q._currentVarValue = 0
   q._varQuestEndState = math.maxinteger
 
@@ -60,28 +61,42 @@ function QuestHelper:new(name, configName)
   local v = q.masterQuestVar.varPlayer
   q._varQuestEndState = q.masterQuestVar.endState
 
-  if v.isVarBit then q._masterVarShift = getShift(v.varBitMask) end
-
-  log(formatStr("[DEBUG] val: {}, end: {}, name: {}", q._currentVarValue, q._varQuestEndState, q.masterQuestVar.varPlayer.configName))
-
-  Event.VarTransmit.Subscribe("var-" .. name, function(e)
-    if e.var.configName == v.configName then
-      q._currentVarValue = e.newValue
-      q:syncToVar()
-      return
-    end
-    if v.baseVar and e.var.configName == v.baseVar.configName then
-      local oldMasked = (e.oldValue & v.varBitMask) >> q._masterVarShift
-      local newMasked = (e.newValue & v.varBitMask) >> q._masterVarShift
-      if oldMasked == newMasked then return end
-      q._currentVarValue = v.value
-      q:syncToVar()
-    end
-  end)
-
   q._currentVarValue = v.value
 
   return q
+end
+
+---@return VarType?
+function QuestHelper:getProgressVar()
+  return self.masterQuestVar and self.masterQuestVar.varPlayer or nil
+end
+
+---@param value integer
+---@return integer
+function QuestHelper:normalizeProgress(value) return value end
+
+---@return nil
+function QuestHelper:subscribeProgress()
+  local v = self:getProgressVar()
+  if not v then return end
+  local bitShift = v.isVarBit and getShift(v.varBitMask) or nil
+  Event.VarTransmit.Subscribe("var-" .. self.name, function(e)
+    local value
+    if e.var.configName == v.configName then
+      value = e.newValue
+    elseif bitShift and v.baseVar and e.var.configName == v.baseVar.configName then
+      local oldMasked = (e.oldValue & v.varBitMask) >> bitShift
+      local newMasked = (e.newValue & v.varBitMask) >> bitShift
+      if oldMasked == newMasked then return end
+      value = newMasked
+    else
+      return
+    end
+    value = self:normalizeProgress(value)
+    if value == self._currentVarValue then return end
+    self._currentVarValue = value
+    self:syncToVar()
+  end)
 end
 
 ---@param configName string
@@ -154,10 +169,9 @@ end
 
 ---@return boolean
 function QuestHelper:start()
-  if self._initialized then
-    self:tick()
-    return true
-  end
+  if self._running then return true end
+  local progress = self:getProgressVar()
+  if progress then self._currentVarValue = self:normalizeProgress(progress.value) end
 
   self:initializeRequirements()
   self:setupConfig()
@@ -180,10 +194,13 @@ function QuestHelper:start()
     self._keyIndex[k] = i
   end
 
+  self._allReqs = nil
   for _, req in ipairs(self:getAllRequirements()) do
     req:register()
   end
 
+  self._running = true
+  self:subscribeProgress()
   self:activateTopStep()
   return true
 end
@@ -232,15 +249,17 @@ end
 
 function QuestHelper:isStarted() return self._currentVarValue > 0 end
 
+---@return nil
 function QuestHelper:stop()
+  if not self._running then return end
+  self._running = false
+  Event.VarTransmit.Unsubscribe("var-" .. self.name)
   if self.topStep then self.topStep:shutDown() end
   self.topStep = nil
 
   for _, req in ipairs(self:getAllRequirements()) do
     req:unregister()
   end
-
-  Event.VarTransmit.Unsubscribe("var-" .. self.name)
 end
 
 return QuestHelper

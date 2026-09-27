@@ -8,6 +8,7 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MazeData = require("quests-new/sliskes-endgame/mazedata")
 local MazeRouteStep = require("quests-new/sliskes-endgame/mazeroutestep")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local RegionRequirement = require("src/requirements/region")
@@ -26,28 +27,15 @@ local MASTER_VAR = "QUEST_ENDGAME_MAIN"
 
 -- The var carries incidental flags; canonicalize to accepted marker + invitation bits.
 local INVITE_MASK = 0x7C0000
-local function normalize(v)
-  if type(v) ~= "number" then return 0 end
-  if v < 33 then return v end -- 0 = not started, 32 = offered but not accepted
-  return 33 + (v & INVITE_MASK)
+---@param value integer
+---@return integer
+function SliskesEndgame:normalizeProgress(value)
+  if value < 33 then return value end
+  return 33 + (value & INVITE_MASK)
 end
 
-Event.VarTransmit.Unsubscribe("var-Sliske's Endgame")
-Event.VarTransmit.Subscribe("var-Sliske's Endgame", function(e)
-  if e.var.configName ~= MASTER_VAR then return end
-  SliskesEndgame._currentVarValue = normalize(e.newValue)
-  SliskesEndgame:syncToVar()
-end)
-
-local baseStart = QuestHelper.start
-function SliskesEndgame:start()
-  local ok = pcall(function()
-    local live = var.VarPlayer[MASTER_VAR].value
-    if type(live) == "number" then self._currentVarValue = normalize(live) end
-  end)
-  if not ok then log("[sliskes-endgame] could not read live " .. MASTER_VAR) end
-  return baseStart(self)
-end
+---@return VarType?
+function SliskesEndgame:getProgressVar() return var.VarPlayer[MASTER_VAR] end
 
 local RELOMIA_DRAYNOR = 17134
 local RELOMIA_HEART = 23808 -- parent 23807
@@ -195,23 +183,25 @@ function SliskesEndgame:setupSteps()
     self.reenterMaze = reenterMaze
 
     -- anchor = SW puzzle room, used while the beam NPC is unseen
-    local mazeSpawn = MazeRouteStep:new(
+    local mazeSpawn = PuzzleWrapperStep:new(self, MazeRouteStep:new(
       self,
       "Make your way to the puzzle room and stand in the beam of light.",
       { BEAM_OF_LIGHT },
       Coords.regionRelativePoint(104, 136, 0)
-    )
+    ), "Explore the first area of the labyrinth and solve its puzzle.")
     self.mazeSpawn = mazeSpawn
 
-    local toBarrierNE = MazeRouteStep:new(self, "Go through the barrier to the north-east.", nil, Coords.regionRelativePoint(119, 190, 0))
+    local toBarrierNE = PuzzleWrapperStep:new(self,
+      MazeRouteStep:new(self, "Go through the barrier to the north-east.", nil, Coords.regionRelativePoint(119, 190, 0)),
+      "Find a way into the next area of the labyrinth.")
     self.toBarrierNE = toBarrierNE
 
-    local shadowPuzzle = MazeRouteStep:new(
+    local shadowPuzzle = PuzzleWrapperStep:new(self, MazeRouteStep:new(
       self,
       "Make your way to the mask room and rotate the four shadow casters so their faces match the solution panel.",
       nil,
       Coords.worldPoint(3927, 6707, 0)
-    )
+    ), "Explore the mask room and solve the shadow-caster puzzle.")
     self.shadowPuzzle = shadowPuzzle
 
     local cond = ConditionalStep:new(self, shadowPuzzle, "Attend Sliske's summit at the Heart of Gielinor.")
@@ -226,11 +216,13 @@ function SliskesEndgame:setupSteps()
       Coords.regionRelativePoint(71, 64, 0)
     )
     backToSW:addAltTargets(Coords.regionRelativePoint(87, 64, 0), Coords.regionRelativePoint(119, 64, 0))
+    backToSW = PuzzleWrapperStep:new(self, backToSW, "Return to the first area of the labyrinth and solve its puzzle.")
     self.backToSW = backToSW
 
     local wanderBack = MazeRouteStep
       :new(self, "Head back through the barriers to the first area — the beam-of-light puzzle must be solved first.")
       :setSeekBoundary(true)
+    wanderBack = PuzzleWrapperStep:new(self, wanderBack, "Return to the first area of the labyrinth and solve its puzzle.")
     self.wanderBack = wanderBack
 
     local preSolve = ConditionalStep:new(self, wanderBack)

@@ -46,10 +46,11 @@ function TitleBar:build(data)
 
   local title = ui.Text.new(self.layer)
   title:SetConfig(Layout.headerTxtCfg)
-  title:SetSize(0, Layout.headerTxtHeight, 1)
-  title:SetPos(0, -Layout.headerTxtHeight / 2, 0, 0.5)
+  title:SetSize(-2 * (SPRITE_SIZE + 4), Layout.headerTxtHeight, 1)
+  title:SetPos(SPRITE_SIZE + 4, -Layout.headerTxtHeight / 2, 0, 0.5)
   title.alignHorizontal = ui.AlignMode.CENTRE
   title.content = data.text:upper():gsub("%s*%(MINIQUEST%)%s*", "")
+  title.clickthrough = true
 
   local line = ui.Line.new(self.layer)
   line:SetSize(0, 0, 1)

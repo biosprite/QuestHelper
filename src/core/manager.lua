@@ -4,6 +4,7 @@ local InvHighlight = require("src/render/invhighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestMenu = require("src/game/questmenu")
+local QuestSearch = require("src/game/questsearch")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
@@ -14,6 +15,7 @@ local Requirement = require("src/requirements/requirement")
 
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
+local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "RegionUpdated" }
 
 ---@class Manager
 ---@field entries table<EntryType, Entry[]>
@@ -23,6 +25,7 @@ local SAVE_KEY_TYPE = "activeEntryType"
 ---@field widget WidgetHighlight
 ---@field invhl InvHighlight
 ---@field questMenu QuestMenu
+---@field questSearch QuestSearch
 ---@field surveyor any?
 ---@field debug boolean
 ---@field loaders table<ImplementationType, Helper>
@@ -44,10 +47,17 @@ function Manager:new()
 
   -- MODAL_CHOICE is the numbered "Select an Option" list, the statues in You Are It for one
   m.widget = WidgetHighlight:new({
-    interfaceIds = { id.Interface.CHOICE_V2, id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT, id.Interface.MODAL_CHOICE },
+    interfaceIds = {
+      id.Interface.CHOICE_V2,
+      id.Interface.CHAT_V2_LEFT,
+      id.Interface.CHAT_V2_RIGHT,
+      id.Interface.MODAL_CHOICE,
+      id.Interface.HOUSE_KEYHOLE_OVERLAY,
+    },
   })
   m.invhl = InvHighlight:new()
   m.questMenu = QuestMenu:new()
+  m.questSearch = QuestSearch.new()
 
   m.loaders = {
     table = require("src/core/tablespec"),
@@ -109,7 +119,11 @@ end
 
 ---@param type EntryType
 ---@param entry Entry
+---@return nil
 function Manager:register(type, entry)
+  -- an unfinished helper stays out of the UI list and the journal menu entirely
+  if not entry.complete then return end
+
   local typed = self.entries[type]
   if not typed then
     typed = {}
@@ -120,6 +134,7 @@ function Manager:register(type, entry)
 end
 
 ---@param entries Entry[]
+---@return nil
 function Manager:registerQuests(entries)
   for _, q in ipairs(entries) do
     self:register("quest", q)
@@ -251,6 +266,21 @@ function Manager:selectByNameAndType(type, name)
   return false
 end
 
+---Every name a registered quest can show under in the game's own quest lists.
+---@return string[]
+function Manager:questNames()
+  local names = {}
+  for _, e in
+    ipairs(self.entries.quest --[[@as Quest[] ]] or {})
+  do
+    names[#names + 1] = e.name
+
+    local q = config.Quest[e.configName or ""]
+    if q ~= nil and q.name then names[#names + 1] = q.name end
+  end
+  return names
+end
+
 ---Whether the named entry is the helper currently running.
 ---@param type EntryType
 ---@param name string
@@ -280,13 +310,18 @@ function Manager:startActive()
   self.started = true
 end
 
-function Manager:stopActive()
+---@param keepSelection boolean? Preserve the helper while outside the game.
+---@return nil
+function Manager:stopActive(keepSelection)
   self.invhl:hideAll()
-  if self.activeHelper and self.started then
-    self.activeHelper:stop()
-    self.activeHelper = nil
-    self.started = false
-  end
+  self.widget:resetCache()
+  self.overlay:beginFrame(0)
+  self.overlay:endFrame()
+  self._drewLastFrame = false
+  if self.activeHelper and self.started then self.activeHelper:stop() end
+  self.started = false
+  self._lastLeaf = nil
+  if not keepSelection then self.activeHelper = nil end
 end
 
 ---The user explicitly deactivating the helper forgets the saved selection;
@@ -298,6 +333,8 @@ function Manager:clearSelection()
 end
 
 function Manager:start()
+  self.questSearch:setHelperNames(self:questNames())
+  self.questSearch:start()
   local infos = {}
   for type, entries in pairs(self.entries) do
     infos[type] = {}
@@ -321,7 +358,7 @@ function Manager:start()
   -- before the UI, so a failure building that doesn't take the menu options down with it
   self.questMenu:start(self.entries, {
     onSelect = function(type, name)
-      if self:selectByNameAndType(type, name) then UI:revealWindows() end
+      if self:selectByNameAndType(type, name) then UI:onHelperStarted() end
     end,
     -- as the UI's own deactivate button does
     onStop = function()
@@ -331,7 +368,9 @@ function Manager:start()
     isActive = function(type, name) return self:isActiveEntry(type, name) end,
   })
 
-  UI:init(infos, function(type, name) self:selectByNameAndType(type, name) end, function() self:clearSelection() end)
+  UI:init(infos, function(type, name)
+    if self:selectByNameAndType(type, name) then UI:onHelperStarted() end
+  end, function() self:clearSelection() end)
 
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
@@ -340,9 +379,11 @@ function Manager:start()
   -- QH is only active in the 'Game' state
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
     if e.newState == GameState.GAME then
+      local resuming = self.activeHelper ~= nil and not self.started
       self:startActive()
+      if resuming and self.started then UI:selectHelper(self.activeHelper) end
     elseif e.oldState == GameState.GAME then
-      self:stopActive()
+      self:stopActive(true)
     end
   end)
 
@@ -350,6 +391,15 @@ function Manager:start()
     if not Player.IsAvailable() then return end
     RegionMap.tick()
   end)
+  ---@return nil
+  local function clearWorldHints()
+    self.overlay:clearHints()
+    RegionMap.invalidate()
+  end
+  for _, name in ipairs(HINT_WORLD_EVENTS) do
+    local event = Event[name]
+    if event then event.Subscribe("questhelper:hints", clearWorldHints) end
+  end
   Event.Logic.Subscribe("questhelper:fasttick", function()
     if self.activeHelper and self.started then self.activeHelper:tick() end
   end)
@@ -411,11 +461,10 @@ function Manager:start()
     if self._drawTick ~= self._drawTickRate then return end
     self._drawTick = 0
 
-    if not Player.IsAvailable() then return end
-    if not self.activeHelper then
+    if not Player.IsAvailable() or not self.activeHelper then
       -- an empty frame still hides last frame's arrows, labels and icons
       if self._drewLastFrame then
-        self.overlay:beginFrame(0.02)
+        self.overlay:beginFrame(0)
         self.overlay:endFrame()
         self._drewLastFrame = false
       end
@@ -445,11 +494,15 @@ end
 
 -- So stopping logic actually matters here on teardown.,
 function Manager:stop()
+  self.questSearch:stop()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   -- both sit on Logic; move the draw one back with the TODO above
   Event.Logic.Unsubscribe("questhelper:fasttick")
   Event.Logic.Unsubscribe("questhelper:draw")
+  for _, name in ipairs(HINT_WORLD_EVENTS) do
+    if Event[name] then Event[name].Unsubscribe("questhelper:hints") end
+  end
   self:stopActive()
   self.questMenu:stop()
   UI:destroy()
