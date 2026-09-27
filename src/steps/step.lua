@@ -1,3 +1,5 @@
+local Util = require("src/util")
+
 ---The Step class can be directly used for some simple steps. The functionalities are limited to:
 ---1. Dialog option highlighting
 ---2. Any highlights that the requirements implement
@@ -191,32 +193,12 @@ function Step:addRecommended(...)
   return self
 end
 
-local function cloneContainer(t, seen)
-  if type(t) ~= "table" then return t end
-
-  if getmetatable(t) then
-    -- has a metatable => it's a class instance (Requirement, Step, Helper, ...)
-    -- meant to be shared
-    return t
-  end
-
-  seen = seen or {}
-  if seen[t] then return seen[t] end -- cycles protection
-
-  local c = {}
-  seen[t] = c
-  for k, v in pairs(t) do
-    c[k] = cloneContainer(v, seen)
-  end
-  return c
-end
-
 ---Return an exact copy of this step, allowing adjustements without affecting the original
 ---@return Step
 function Step:copy()
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do
-    c[k] = cloneContainer(v)
+    c[k] = Util.copy(v)
   end
   return c
 end
