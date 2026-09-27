@@ -4,7 +4,6 @@
     "dependencies": ["prettyui"],
     "requiredPermissions": [],
     "optionalPermissions": [],
-    "urls": {
-        "wiki": "https://runescape.wiki/"
-    }
+    "urls": {},
+    "contactEmailAddress": "help@questhelper.xyz"
 }
