@@ -13,7 +13,7 @@ local WornSlot = {
 ---@field anySlot boolean Named no slots, so every slot counts
 ---@field reverse boolean?
 ---@field allowedObjIds table<integer, boolean>?
----@field private _worn InvHandle?
+---@field private _worn Inv?
 local WornRequirement = setmetatable({}, Requirement)
 WornRequirement.__index = WornRequirement
 
@@ -30,8 +30,6 @@ function WornRequirement:new(text, objIds, slots)
   local f = Requirement.new(self, text or "")
   f.objIds = objIds
   f.slots = {}
-  -- Asked for before the loop drops any name it cannot map, so a slot that is not configured yet
-  -- stays one slot rather than silently widening to all of them.
   f.anySlot = #slots == 0
   for _, sn in ipairs(slots) do
     local s = WornSlot[sn]
@@ -47,7 +45,7 @@ function WornRequirement:new(text, objIds, slots)
 end
 
 ---The reverse: met when the given objects are NOT worn in the given slots. Both nil is the useful
----degenerate case, "nothing worn at all".
+---case "nothing worn at all".
 ---@param text string
 ---@param objIds integer | integer[] | nil Which objIds to match (ORed). Nil for any object
 ---@param slots WornSlot | WornSlot[] | nil Which slots to match the objIds in (ORed). Nil for any slot

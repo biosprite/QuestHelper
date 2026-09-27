@@ -7,7 +7,6 @@
 
 ---@alias ImplementationType
 ---| "table" A table representation which will get parsed by the spec and converted into a usable class
----| "data" Raw data that needs to be parsed and converted into a usable class
 ---| "class" A direct implmenetation, meaning no parsing or conversion needs to take place
 
 ---Entry is a high-level, abstract class which is implemented by the

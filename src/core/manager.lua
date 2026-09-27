@@ -45,7 +45,6 @@ function Manager:new()
   m.started = false
   m.overlay = Overlay:new()
 
-  -- MODAL_CHOICE is the numbered "Select an Option" list, the statues in You Are It for one
   m.widget = WidgetHighlight:new({
     interfaceIds = {
       id.Interface.CHOICE_V2,
@@ -61,7 +60,6 @@ function Manager:new()
 
   m.loaders = {
     table = require("src/core/tablespec"),
-    data = require("src/core/dataspec"),
   }
 
   m.inventory = Container:new("INV")
@@ -81,7 +79,8 @@ function Manager:new()
     byId = function(objId) return m.worn:count(objId) end,
     byCategory = function(id) return m.worn:countCategory(id) end,
   })
-  -- the bank only answers while it is open, so remember what was there the last time we looked
+
+  -- the bank only answers while it is open
   local bankSeen = {}
   ItemReq.setBankProvider({
     byId = function(objId)
@@ -134,10 +133,10 @@ function Manager:register(type, entry)
 end
 
 ---@param entries Entry[]
----@return nil
-function Manager:registerQuests(entries)
+---@param kind EntryType
+function Manager:registerMultiple(entries, kind)
   for _, q in ipairs(entries) do
-    self:register("quest", q)
+    self:register(kind or "quest", q)
   end
 end
 
@@ -174,8 +173,7 @@ function Manager:instantiate(entry)
       return nil
     end
 
-    --let's wrap the actual loader in a pcall since we're planning to let people share their helpers
-    --even though it's not yet functioning
+    --TODO: clean up once we decide what to do with the spec
     local ok, h = pcall(function() return loader:new(entry.name, entry.configName, require(input)) end)
     if not ok then
       log(formatStr("[manager] failed to load {}: {}", entry.name, h))
