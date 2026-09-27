@@ -16,11 +16,11 @@ local NOTES = {
 
 ---The organ played from the chart on the wall: which note is due, and how many are left. The chart
 ---is the count rather than a tally of ours, so it survives a relog and a key pressed unwatched.
----@class ChartStep: OrganStep
+---@class RMChartStep: RMOrganStep
 ---@field note OrganNote? the note that is due
 ---@field played integer how many of it the chart already shows
-local ChartStep = setmetatable({}, OrganStep)
-ChartStep.__index = ChartStep
+local RMChartStep = setmetatable({}, OrganStep)
+RMChartStep.__index = RMChartStep
 
 ---@generic T
 ---@param self T
@@ -28,11 +28,11 @@ ChartStep.__index = ChartStep
 ---@param text string
 ---@param ... Requirement
 ---@return T
-function ChartStep:new(helper, text, ...) return OrganStep.new(self, helper, text, nil, ...) end
+function RMChartStep:new(helper, text, ...) return OrganStep.new(self, helper, text, nil, ...) end
 
 ---How many of each note the chart already shows.
 ---@return table<string, integer>
-function ChartStep:chart()
+function RMChartStep:chart()
   local counts = {}
   for n = CHART_FIRST, CHART_LAST do
     local comp = self.organ:GetComponent(n)
@@ -44,7 +44,7 @@ end
 
 ---The first note the chart is still short of, and how many of it are already in.
 ---@return OrganNote?, integer
-function ChartStep:nextNote()
+function RMChartStep:nextNote()
   local counts = self:chart()
   for _, note in ipairs(NOTES) do
     local played = counts[note.name] or 0
@@ -53,7 +53,7 @@ function ChartStep:nextNote()
   return nil, 0
 end
 
-function ChartStep:followTheChart()
+function RMChartStep:followTheChart()
   if self:openOrgan() == nil then
     self.note, self.played = nil, 0
   else
@@ -62,15 +62,15 @@ function ChartStep:followTheChart()
   end
 end
 
-function ChartStep:render(overlay)
+function RMChartStep:render(overlay)
   self:followTheChart()
   LocStep.render(self, overlay)
 end
 
-function ChartStep:getActiveText()
+function RMChartStep:getActiveText()
   if self.organ == nil then return LocStep.getActiveText(self) end
   if self.note == nil then return "Take the key from the organ." end
   return "Press " .. self.note.name .. ", " .. self.played .. " of " .. self.note.times .. " played."
 end
 
-return ChartStep
+return RMChartStep

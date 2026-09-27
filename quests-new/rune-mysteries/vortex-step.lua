@@ -7,9 +7,9 @@ local VORTICES = { "Blue vortex", "Red vortex", "Green vortex", "Grey vortex" }
 --TODO: Remove in the future
 ---A loc step that also boxes the vortices drifting round it. They move, so their tiles are worked
 ---out again every frame rather than marked once on the step.
----@class VortexStep: LocStep
-local VortexStep = setmetatable({}, LocStep)
-VortexStep.__index = VortexStep
+---@class RMVortexStep: LocStep
+local RMVortexStep = setmetatable({}, LocStep)
+RMVortexStep.__index = RMVortexStep
 
 ---@generic T
 ---@param self T
@@ -18,12 +18,12 @@ VortexStep.__index = VortexStep
 ---@param ids integer | integer[]
 ---@param at CoordGrid
 ---@return T
-function VortexStep:new(helper, text, ids, at) return LocStep.new(self, helper, text, ids, at) end
+function RMVortexStep:new(helper, text, ids, at) return LocStep.new(self, helper, text, ids, at) end
 
 ---Where each vortex is standing now, as a tile the overlay can draw. A vortex is wider than one
 ---tile and reports its middle, so the box comes off its bounding box, half the width each axis.
 ---@return { c: CoordFine, id: string, w: integer, l: integer }[]
-function VortexStep:vortexTiles()
+function RMVortexStep:vortexTiles()
   local tiles = {}
   for _, name in ipairs(VORTICES) do
     for _, npc in ipairs(NPCList.ByName(name) or {}) do
@@ -39,9 +39,9 @@ function VortexStep:vortexTiles()
   return tiles
 end
 
-function VortexStep:_renderContent(overlay)
+function RMVortexStep:_renderContent(overlay)
   LocStep._renderContent(self, overlay)
   self:_renderDynamicTiles(overlay, self:vortexTiles(), true)
 end
 
-return VortexStep
+return RMVortexStep

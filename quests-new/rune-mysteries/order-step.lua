@@ -34,9 +34,9 @@ local ORDER_ANSWERS = {
 
 ---The rune guardian's questions. Each answer picks an order, and the answer text does not say which,
 ---so the mark is written into the option box as the box is drawn.
----@class OrderStep: NpcStep
-local OrderStep = setmetatable({}, NpcStep)
-OrderStep.__index = OrderStep
+---@class RMOrderStep: NpcStep
+local RMOrderStep = setmetatable({}, NpcStep)
+RMOrderStep.__index = RMOrderStep
 
 ---@generic T
 ---@param self T
@@ -45,11 +45,11 @@ OrderStep.__index = OrderStep
 ---@param ids integer | integer[]
 ---@param at CoordGrid
 ---@return T
-function OrderStep:new(helper, text, ids, at) return NpcStep.new(self, helper, text, ids, at) end
+function RMOrderStep:new(helper, text, ids, at) return NpcStep.new(self, helper, text, ids, at) end
 
 ---Mark every answer on screen with the order it counts for. Options already carrying a colour tag
 ---are left alone: the walk runs every frame and would otherwise mark its own marks.
-function OrderStep:nameTheOrders()
+function RMOrderStep:nameTheOrders()
   IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
     local text = comp.content
     if type(text) ~= "string" or text:find("<col=", 1, true) then return end
@@ -63,9 +63,9 @@ function OrderStep:nameTheOrders()
   end)
 end
 
-function OrderStep:render(overlay)
+function RMOrderStep:render(overlay)
   self:nameTheOrders()
   NpcStep.render(self, overlay)
 end
 
-return OrderStep
+return RMOrderStep
