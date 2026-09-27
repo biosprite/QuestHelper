@@ -7,28 +7,17 @@ local Requirement = require("src/requirements/requirement")
 local NpcRequirement = setmetatable({}, Requirement)
 NpcRequirement.__index = NpcRequirement
 
-local function isZone(v) return type(v) == "table" and type(v.contains) == "function" end
-
 ---@generic T
 ---@param self T
----@param a string | integer[] the display name, or the ids
----@param b string | integer[] | Zone | nil the ids when a was the name, otherwise the zone to look in
----@param c any
+---@param text string
+---@param ids integer | integer[]
+---@param zone Zone?
 ---@return T
-function NpcRequirement:new(a, b, c)
-  --TODO: fix up params and names, let's not make it so dynamic
-  local name, ids, zone
-  if type(a) == "string" then
-    name, ids, zone = a, b, c
-  else
-    ids, zone = a, b
-    if type(c) == "string" then name = c end
-  end
-
-  local n = Requirement.new(self, name or "")
+function NpcRequirement:new(text, ids, zone)
+  local n = Requirement.new(self, text or "")
 
   n.ids = type(ids) == "table" and ids or { ids }
-  n.zone = isZone(zone) and zone or nil
+  n.zone = zone
 
   return n
 end

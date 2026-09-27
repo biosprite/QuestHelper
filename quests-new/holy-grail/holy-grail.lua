@@ -252,7 +252,7 @@ function HolyGrail:setupSteps()
       Logic.OR(ZoneRequirement:new(self.fisherWest), ZoneRequirement:new(self.fisherEast), ZoneRequirement:new(self.fisherNorth)),
       self.talkToFisherman
     )
-    :addStep(Logic.AND(self.excalibur, NpcRequirement:new(id.NPC.BLACK_KNIGHT_TITAN)), self.attackTitan)
+    :addStep(Logic.AND(self.excalibur, NpcRequirement:new("Black knight titan", id.NPC.BLACK_KNIGHT_TITAN)), self.attackTitan)
     :addStep(Logic.AND(self.magicWhistle2, self.excalibur, ZoneRequirement:new(self.whistleTower)), self.blowWhistle1)
     :addStep(Logic.AND(self.magicWhistle2, self.excalibur), self.goToTeleportLocation1)
     :addStep(self.magicWhistle2, self.goGetExcalibur)
