@@ -167,11 +167,11 @@ function PiratesTreasure:getRequiredItems() return { self.coins, self.tenBananas
 
 function PiratesTreasure:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.item("Coins", 450, id.Obj.COINS),
-    Rewards.item("Emerald", 1, id.Obj.EMERALD),
-    Rewards.item("Gold ring", 1, id.Obj.GOLD_RING),
-    Rewards.unlock("Work on the banana plantation, 30 coins a crate"),
+    Rewards:questPoints(2),
+    Rewards:item("Coins", 450, id.Obj.COINS),
+    Rewards:item("Emerald", 1, id.Obj.EMERALD),
+    Rewards:item("Gold ring", 1, id.Obj.GOLD_RING),
+    Rewards:new("Work on the banana plantation, 30 coins a crate"),
   }
 end
 

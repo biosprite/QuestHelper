@@ -181,10 +181,10 @@ end
 
 function PriestInPeril:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.PRAYER, 1406),
-    Reward.item("Wolfbane dagger", 1, id.Obj.DAGGER_WOLFBANE),
-    Reward.unlock("5 Kudo's from Historian Minas at the Varrock Museum"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.PRAYER, 1406),
+    Reward:item("Wolfbane dagger", 1, id.Obj.DAGGER_WOLFBANE),
+    Reward:new("5 Kudo's from Historian Minas at the Varrock Museum"),
   }
 end
 

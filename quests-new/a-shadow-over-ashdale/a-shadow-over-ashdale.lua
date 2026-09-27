@@ -333,13 +333,13 @@ end
 
 function AShadowOverAshdale:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.item("300 Attack XP lamp", 1, id.Obj.ASH1_REWARD_ATTACK_LAMP),
-    Reward.item("300 Strength XP lamp", 1, id.Obj.ASH1_REWARD_STRENGTH_LAMP),
-    Reward.item("300 Defence XP lamp", 1, id.Obj.ASH1_REWARD_DEFENCE_LAMP),
-    Reward.item("300 Constitution XP lamp", 1, id.Obj.ASH1_REWARD_CONSTITUTION_LAMP),
-    Reward.item("Black pearl", 3, id.Obj.ASH1_REWARD_CONSUMABLE),
-    Reward.unlock("Access to the weekly Agoroth battle"),
+    Reward:questPoints(1),
+    Reward:item("300 Attack XP lamp", 1, id.Obj.ASH1_REWARD_ATTACK_LAMP),
+    Reward:item("300 Strength XP lamp", 1, id.Obj.ASH1_REWARD_STRENGTH_LAMP),
+    Reward:item("300 Defence XP lamp", 1, id.Obj.ASH1_REWARD_DEFENCE_LAMP),
+    Reward:item("300 Constitution XP lamp", 1, id.Obj.ASH1_REWARD_CONSTITUTION_LAMP),
+    Reward:item("Black pearl", 3, id.Obj.ASH1_REWARD_CONSUMABLE),
+    Reward:new("Access to the weekly Agoroth battle"),
   }
 end
 

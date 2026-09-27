@@ -181,7 +181,7 @@ end
 
 ---@return Reward[]
 function TearsOfGuthix:getRewards()
-  return { Reward.questPoints(1), Reward.experience(SkillType.CRAFTING, 1000), Reward.unlock("Access to Tears of Guthix") }
+  return { Reward:questPoints(1), Reward:experience(SkillType.CRAFTING, 1000), Reward:new("Access to Tears of Guthix") }
 end
 
 return TearsOfGuthix

@@ -320,10 +320,10 @@ end
 
 function TreeGnomeVillage:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.experience(SkillType.ATTACK, 11450),
-    Rewards.item("Gnome amulet", 1, id.Obj.GNOME_AMULET),
-    Rewards.unlock("Travel by spirit tree"),
+    Rewards:questPoints(2),
+    Rewards:experience(SkillType.ATTACK, 11450),
+    Rewards:item("Gnome amulet", 1, id.Obj.GNOME_AMULET),
+    Rewards:new("Travel by spirit tree"),
   }
 end
 

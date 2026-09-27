@@ -190,10 +190,10 @@ end
 ---@return Reward[]
 function SeaSlug:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.FISHING, 7175),
-    Reward.item("Oyster pearls", 1, id.Obj.BIGOYSTERPEARLS),
-    Reward.unlock("Access to the Fishing Platform"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.FISHING, 7175),
+    Reward:item("Oyster pearls", 1, id.Obj.BIGOYSTERPEARLS),
+    Reward:new("Access to the Fishing Platform"),
   }
 end
 

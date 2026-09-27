@@ -496,15 +496,15 @@ end
 function QuestSpec:getRewards()
   local out, rw = {}, self.data.rewards or {}
   local qp = rw.questPoints or self.data.questPoints
-  if type(qp) == "number" and qp > 0 then out[#out + 1] = Rewards.questPoints(qp) end
+  if type(qp) == "number" and qp > 0 then out[#out + 1] = Rewards:questPoints(qp) end
   for _, xp in ipairs(rw.experience or {}) do
-    out[#out + 1] = Rewards.experience(xp.skill, xp.amount)
+    out[#out + 1] = Rewards:experience(xp.skill, xp.amount)
   end
   for _, it in ipairs(rw.items or {}) do
-    out[#out + 1] = Rewards.item(it.name, it.quantity)
+    out[#out + 1] = Rewards:item(it.name, it.quantity)
   end
   for _, o in ipairs(rw.other or {}) do
-    out[#out + 1] = Rewards.unlock(o.text or o)
+    out[#out + 1] = Rewards:new(o.text or o)
   end
   return out
 end

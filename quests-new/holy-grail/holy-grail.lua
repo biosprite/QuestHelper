@@ -98,7 +98,9 @@ function HolyGrail:setupSteps()
     id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_DOOR_CLOSED,
     wp(3108, 3353, 0),
     self.holyTableNapkin
-  ):addCoords({ wp(3108, 3353, 0) }):addDialogStep("Yes.")
+  )
+    :addCoords({ wp(3108, 3353, 0) })
+    :addDialogStep("Yes.")
   self.finishQuest =
     NpcStep:new(self, "Return to Camelot and give the Holy Grail to King Arthur.", id.NPC.KING_ARTHUR, wp(2763, 3513, 0), self.holyGrail)
   self.goGetExcalibur = DetailedStep:new(
@@ -126,35 +128,37 @@ function HolyGrail:setupSteps()
     wp(2742, 3236, 0),
     self.magicWhistle,
     self.magicGoldenFeather
-  ):addDialogStep("I'd like to go to Brimhaven."):addHighlightZones(self.whistleTower)
+  )
+    :addDialogStep("I'd like to go to Brimhaven.")
+    :addHighlightZones(self.whistleTower)
   self.goUpNewCastleLadder = LocStep:new(self, "Climb the ladder to the Holy Grail.", id.Loc.LADDER, wp(2651, 4684, 1))
     :addCoords({ wp(2651, 4684, 1) })
-  self.goUpNewCastleStairs =
-    LocStep:new(self, "Go up the eastern staircase to reach the Holy Grail.", id.Loc.SPIRALSTAIRS, wp(2648, 4683, 0))
-      :addCoords({ wp(2648, 4683, 0) })
+  self.goUpNewCastleStairs = LocStep
+    :new(self, "Go up the eastern staircase to reach the Holy Grail.", id.Loc.SPIRALSTAIRS, wp(2648, 4683, 0))
+    :addCoords({ wp(2648, 4683, 0) })
   self.goDownWestCastleSecond = LocStep:new(
     self,
     "Go down the western staircase. The Holy Grail is reached from the eastern side of the castle.",
     id.Loc.STAIRSTOP,
     wp(2640, 4683, 2)
-  ):addCoords({ wp(2640, 4683, 2) }):setVisibleWhen(self.inRestoredWestSecond)
+  )
+    :addCoords({ wp(2640, 4683, 2) })
+    :setVisibleWhen(self.inRestoredWestSecond)
   self.goDownWestCastleFirst = LocStep:new(
     self,
     "Go down to the ground floor, then head to the eastern staircase for the Holy Grail.",
     id.Loc.SPIRALSTAIRSTOP,
     wp(2634, 4681, 1)
-  ):addCoords({ wp(2634, 4681, 1) }):setVisibleWhen(self.inRestoredWestFirst)
+  )
+    :addCoords({ wp(2634, 4681, 1) })
+    :setVisibleWhen(self.inRestoredWestFirst)
   self.goUpStairsBrokenCastle = LocStep:new(self, "Go up the stairs inside of the castle.", id.Loc.SPIRALSTAIRS, wp(2761, 4680, 0))
     :addCoords({ wp(2761, 4680, 0) })
   self.goUpStairsCamelot = LocStep:new(self, "Go upstairs and talk to Merlin.", id.Loc.KR_CAM_WOODENSTAIRS, wp(2750, 3509, 0))
     :addCoords({ wp(2750, 3509, 0) })
-  self.goUpStairsDraynor1 = LocStep:new(
-    self,
-    "Go up the stairs in Draynor Manor.",
-    id.Loc.FAI_DRAYNOR_GRAND_STAIRS_END,
-    wp(3107, 3362, 0),
-    self.holyTableNapkin
-  ):addCoords({ wp(3107, 3362, 0) })
+  self.goUpStairsDraynor1 =
+    LocStep:new(self, "Go up the stairs in Draynor Manor.", id.Loc.FAI_DRAYNOR_GRAND_STAIRS_END, wp(3107, 3362, 0), self.holyTableNapkin)
+      :addCoords({ wp(3107, 3362, 0) })
   self.goUpStairsDraynor2 = LocStep:new(
     self,
     "Climb the ladder to the top floor of Draynor Manor.",
@@ -338,10 +342,10 @@ end
 ---@return Reward[]
 function HolyGrail:getRewards()
   return {
-    Reward.questPoints(2),
-    Reward.experience(SkillType.PRAYER, 11000),
-    Reward.experience(SkillType.DEFENCE, 15300),
-    Reward.unlock("Access to the Fisher Realm"),
+    Reward:questPoints(2),
+    Reward:experience(SkillType.PRAYER, 11000),
+    Reward:experience(SkillType.DEFENCE, 15300),
+    Reward:new("Access to the Fisher Realm"),
   }
 end
 

@@ -303,8 +303,8 @@ end
 
 function ClockTower:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.item("Coins", 500),
+    Reward:questPoints(1),
+    Reward:item("Coins", 500),
   }
 end
 

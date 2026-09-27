@@ -255,6 +255,6 @@ function SheepHerder:getSections()
 end
 
 ---@return Reward[]
-function SheepHerder:getRewards() return { Reward.questPoints(4), Reward.item("Coins", 3100, id.Obj.COINS) } end
+function SheepHerder:getRewards() return { Reward:questPoints(4), Reward:item("Coins", 3100, id.Obj.COINS) } end
 
 return SheepHerder

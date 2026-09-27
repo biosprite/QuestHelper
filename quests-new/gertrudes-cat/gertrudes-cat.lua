@@ -217,12 +217,12 @@ end
 ---@return Reward[]
 function GertrudesCat:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.item("Cooking XP lamp (1,525 XP)", 1, id.Obj.GERTRUDES_CAT_REWARD_COOKING_LAMP),
-    Reward.item("Pet kitten", 1, id.Obj.KITTENOBJECT_BROWN),
-    Reward.item("Chocolate cake", 1, id.Obj.CHOCOLATE_CAKE),
-    Reward.item("Stew", 1, id.Obj.STEW),
-    Reward.unlock("Ability to raise kittens."),
+    Reward:questPoints(1),
+    Reward:item("Cooking XP lamp (1,525 XP)", 1, id.Obj.GERTRUDES_CAT_REWARD_COOKING_LAMP),
+    Reward:item("Pet kitten", 1, id.Obj.KITTENOBJECT_BROWN),
+    Reward:item("Chocolate cake", 1, id.Obj.CHOCOLATE_CAKE),
+    Reward:item("Stew", 1, id.Obj.STEW),
+    Reward:new("Ability to raise kittens."),
   }
 end
 

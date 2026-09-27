@@ -208,13 +208,13 @@ end
 
 function YouAreIt:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Sealed clue scroll (easy)", 1, id.Obj.TRAIL17_TRAIL_START_EASY),
-    Rewards.item("Sealed clue scroll (medium)", 1, id.Obj.TRAIL17_TRAIL_START_MEDIUM),
-    Rewards.item("Sealed clue scroll (hard)", 1, id.Obj.TRAIL17_TRAIL_START_HARD),
-    Rewards.item("Puzzle casket", 1, id.Obj.QUEST_TRAIL_SLIDER_PUZZLEBOX),
-    Rewards.item("Old necklace", 1, id.Obj.QUEST_TRAIL_CHAROS_NECKLACE),
-    Rewards.unlock("Necklace trinkets to find around Gielinor, the Necklace of Charos once all five are combined"),
+    Rewards:questPoints(1),
+    Rewards:item("Sealed clue scroll (easy)", 1, id.Obj.TRAIL17_TRAIL_START_EASY),
+    Rewards:item("Sealed clue scroll (medium)", 1, id.Obj.TRAIL17_TRAIL_START_MEDIUM),
+    Rewards:item("Sealed clue scroll (hard)", 1, id.Obj.TRAIL17_TRAIL_START_HARD),
+    Rewards:item("Puzzle casket", 1, id.Obj.QUEST_TRAIL_SLIDER_PUZZLEBOX),
+    Rewards:item("Old necklace", 1, id.Obj.QUEST_TRAIL_CHAROS_NECKLACE),
+    Rewards:new("Necklace trinkets to find around Gielinor, the Necklace of Charos once all five are combined"),
   }
 end
 

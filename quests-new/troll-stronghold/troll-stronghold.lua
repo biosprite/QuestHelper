@@ -55,16 +55,14 @@ function TrollStronghold:setupRequirements()
   self.cellKey1 = ItemRequirement:new("Cell key 1", id.Obj.TROLL_KEY_GODRIC, 1)
   self.cellKey2 = ItemRequirement:new("Cell key 2", id.Obj.TROLL_KEY_EADGAR, 1)
   self.prisonKey = ItemRequirement:new("Prison key", id.Obj.TROLL_KEY_PRISON, 1)
-  self.climbingBoots = ItemRequirement:new("Climbing boots", { id.Obj.DEATH_CLIMBINGBOOTS_QUEST, id.Obj.DEATH_CLIMBINGBOOTS }):includeWorn()
+  self.climbingBoots = ItemRequirement:new("Climbing boots", { id.Obj.DEATH_CLIMBINGBOOTS_QUEST, id.Obj.DEATH_CLIMBINGBOOTS })
+    :includeWorn()
     :setTooltip("Climbing boots or rock climbing boots both work. Freda sells standard climbing boots for 12 coins.")
   self.climbingBootsEquipped = self.climbingBoots:copy():equipped()
   self.coins12 = ItemRequirement:new("Coins", id.Obj.COINS, 12):includeMoneyPouch()
-  self.climbingBootsOr12Coins = Logic.OR(
-    "Climbing boots or 12 coins",
-    self.climbingBoots,
-    self.coins12
-  )
-  self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
+  self.climbingBootsOr12Coins = Logic.OR("Climbing boots or 12 coins", self.climbingBoots, self.coins12)
+  self.combatGear = Requirement:new("Combat gear")
+    :setGearPreference("combat")
     :setTooltip("Magic or Ranged gear is useful for safespotting Dad and the Troll Generals.")
   self.foodPrayerPotions = Requirement:new("Food + prayer potions")
   self.fremennikLodestone = VarRequirement:new("THAS_ACTIVE_FREMENNIK", 1, "==")
@@ -79,8 +77,7 @@ function TrollStronghold:setupSteps()
   self.talkToDenulth =
     NpcStep:new(self, "Talk to Commander Denulth at the Burthorpe training ground.", id.NPC.DEATH_IG_COMMANDER, wp(2918, 3561, 0))
       :addDialogStep("How goes your fight with the trolls?", "Is there anything I can do to help?", "I'll get Godric back!")
-  self.goToDunstan =
-    NpcStep:new(self, "Return to Dunstan in Burthorpe to finish the quest.", id.NPC.DEATH_SMITHY, wp(2926, 3551, 0))
+  self.goToDunstan = NpcStep:new(self, "Return to Dunstan in Burthorpe to finish the quest.", id.NPC.DEATH_SMITHY, wp(2926, 3551, 0))
   self.freeGodric = LocStep:new(self, "Unlock Godric's cell.", id.Loc.TROLL_CELLDOOR_GODRIC, wp(2832, 10078, 0), self.cellKey1)
     :addCoords({ wp(2832, 10078, 0) })
   self.pickupKey1 = ObjStep:new(self, "Pickup the key.", id.Obj.TROLL_KEY_GODRIC, wp(2833, 10079, 0), self.cellKey1)
@@ -121,18 +118,17 @@ function TrollStronghold:setupSteps()
     :addCoords({ wp(2847, 3688, 0) })
   self.leaveArenaCavern = LocStep:new(self, "Leave through the cave's north exit.", id.Loc.TROLL_PASS_EXIT, wp(2906, 10036, 0))
     :addCoords({ wp(2906, 10036, 0) })
-  self.enterArenaCavern = LocStep:new(
-    self,
-    "Enter the cave north of the arena.",
-    id.Loc.TROLLHEIM_MOUNTAIN_CAVE_ENTRANCE_4X4_1A,
-    wp(2910, 3637, 0)
-  ):addCoords({ wp(2910, 3637, 0) })
+  self.enterArenaCavern =
+    LocStep:new(self, "Enter the cave north of the arena.", id.Loc.TROLLHEIM_MOUNTAIN_CAVE_ENTRANCE_4X4_1A, wp(2910, 3637, 0))
+      :addCoords({ wp(2910, 3637, 0) })
   self.leaveArena = LocStep:new(
     self,
     "Leave through the northern gate and continue to the cave.",
     { id.Loc.TROLLHEIM_TROLLGATE_LEFT, id.Loc.TROLLHEIM_TROLLGATE_RIGHT },
     wp(2927, 3619, 0)
-  ):addCoords({ wp(2927, 3619, 0), wp(2928, 3619, 0) }):addDialogStep("I'll be going now.")
+  )
+    :addCoords({ wp(2927, 3619, 0), wp(2928, 3619, 0) })
+    :addDialogStep("I'll be going now.")
   self.fightDad = NpcStep:new(
     self,
     "Fight Dad until he gives up. You can safe spot him from the gate you entered through.",
@@ -211,54 +207,36 @@ function TrollStronghold:setupSteps()
     { id.Loc.DEATH_ROCK_WALL_MULTI, id.Loc.DEATH_ROCK_WALL_GAP },
     wp(2265, 4758, 0)
   ):addCoords({ wp(2265, 4758, 0) })
-  self.jumpDown = LocStep:new(
-    self,
-    "Jump down from the entrance ledge.",
-    id.Loc.DEATH_LOW_AGILITY_MOUNTAIN_CLIMBING_WALL_ICON,
-    wp(3406, 4281, 2)
-  ):addCoords({ wp(3406, 4281, 2) })
-  self.squeezeFirstGap = LocStep:new(
-    self,
-    "Squeeze through the gap to the east.",
-    id.Loc.DEATH_AGILITY_CAVE_WALL_GAP_LEFT_ICON,
-    wp(3421, 4280, 1)
-  ):addCoords({ wp(3421, 4280, 1) })
-  self.jumpFirstStones = LocStep:new(
-    self,
-    "Jump south across the stepping stones.",
-    id.Loc.DEATH_AGILITY_CAVE_PILLAR_STEPING_STONES_RIGHT_ICON,
-    wp(3434, 4276, 1)
-  ):addCoords({ wp(3434, 4276, 1) })
+  self.jumpDown = LocStep
+    :new(self, "Jump down from the entrance ledge.", id.Loc.DEATH_LOW_AGILITY_MOUNTAIN_CLIMBING_WALL_ICON, wp(3406, 4281, 2))
+    :addCoords({ wp(3406, 4281, 2) })
+  self.squeezeFirstGap = LocStep
+    :new(self, "Squeeze through the gap to the east.", id.Loc.DEATH_AGILITY_CAVE_WALL_GAP_LEFT_ICON, wp(3421, 4280, 1))
+    :addCoords({ wp(3421, 4280, 1) })
+  self.jumpFirstStones =
+    LocStep
+      :new(self, "Jump south across the stepping stones.", id.Loc.DEATH_AGILITY_CAVE_PILLAR_STEPING_STONES_RIGHT_ICON, wp(3434, 4276, 1))
+      :addCoords({ wp(3434, 4276, 1) })
   self.returnFromWrongClimb = LocStep:new(
     self,
     "Jump back down to the tunnel, then continue south to the rope swing.",
     id.Loc.DEATH_LOW_AGILITY_MOUNTAIN_CLIMBING_WALL_ICON,
     wp(3439, 4270, 2)
-  ):addCoords({ wp(3439, 4270, 2) }):setVisibleWhen(self.onWrongLedge)
-  self.swingAcross = LocStep:new(
-    self,
-    "Continue south and swing across the gap using the rope.",
-    id.Loc.QUEST_DEATH_ROPE_SWING,
-    wp(3432, 4261, 1)
-  ):addCoords({ wp(3432, 4261, 1) })
-  self.jumpSecondStones = LocStep:new(
-    self,
-    "Jump west across the stepping stones.",
-    id.Loc.DEATH_AGILITY_CAVE_PILLAR_STEPING_STONES_LEFT_ICON,
-    wp(3421, 4260, 1)
-  ):addCoords({ wp(3421, 4260, 1) })
-  self.squeezeSecondGap = LocStep:new(
-    self,
-    "Squeeze through the gap to the south.",
-    id.Loc.DEATH_AGILITY_CAVE_WALL_GAP_LEFT_ICON,
-    wp(3417, 4253, 1)
-  ):addCoords({ wp(3417, 4253, 1) })
-  self.climbFinalWall = LocStep:new(
-    self,
-    "Cross the chamber and climb the marked wall to the east.",
-    id.Loc.DEATH_AGILITY_CLIMBING_WALL,
-    wp(3422, 4237, 1)
-  ):addCoords({ wp(3422, 4237, 1) })
+  )
+    :addCoords({ wp(3439, 4270, 2) })
+    :setVisibleWhen(self.onWrongLedge)
+  self.swingAcross = LocStep
+    :new(self, "Continue south and swing across the gap using the rope.", id.Loc.QUEST_DEATH_ROPE_SWING, wp(3432, 4261, 1))
+    :addCoords({ wp(3432, 4261, 1) })
+  self.jumpSecondStones =
+    LocStep:new(self, "Jump west across the stepping stones.", id.Loc.DEATH_AGILITY_CAVE_PILLAR_STEPING_STONES_LEFT_ICON, wp(3421, 4260, 1))
+      :addCoords({ wp(3421, 4260, 1) })
+  self.squeezeSecondGap =
+    LocStep:new(self, "Squeeze through the gap to the south.", id.Loc.DEATH_AGILITY_CAVE_WALL_GAP_LEFT_ICON, wp(3417, 4253, 1))
+      :addCoords({ wp(3417, 4253, 1) })
+  self.climbFinalWall =
+    LocStep:new(self, "Cross the chamber and climb the marked wall to the east.", id.Loc.DEATH_AGILITY_CLIMBING_WALL, wp(3422, 4237, 1))
+      :addCoords({ wp(3422, 4237, 1) })
   self.exitTunnel = LocStep:new(self, "Leave through the cave exit to the east.", id.Loc.DEATH_CAVE_EXIT, wp(3436, 4239, 2))
     :addCoords({ wp(3436, 4239, 2) })
   self.travelToTrollCountry = ConditionalStep:new(self, self.enterSabbotCave):addStep(self.fremennikLodestone, self.teleportToFremennik)
@@ -278,10 +256,7 @@ function TrollStronghold:setupSteps()
     :addStep(Logic.AND(ZoneRequirement:new(self.prison), GroundItemRequirement:new({ id.Obj.TROLL_KEY_EADGAR })), self.pickupKey2)
     :addStep(ZoneRequirement:new(self.prison), self.getBerryKey)
     :addStep(ZoneRequirement:new(self.prisonStairsRoom), self.goDownToPrison)
-    :addStep(
-      Logic.AND(VarRequirement:new("TROLL_QUEST", 30, ">="), ZoneRequirement:new(self.strongholdFloor1)),
-      self.goDownToPrison
-    )
+    :addStep(Logic.AND(VarRequirement:new("TROLL_QUEST", 30, ">="), ZoneRequirement:new(self.strongholdFloor1)), self.goDownToPrison)
     :addStep(
       Logic.AND(Logic.OR(VarRequirement:new("TROLL_QUEST", 30, ">="), self.prisonKey), ZoneRequirement:new(self.strongholdFloor1)),
       self.goThroughPrisonDoor
@@ -340,14 +315,22 @@ function TrollStronghold:getRecommendedItems() return self.itemRecs end
 
 ---@return Requirement[]
 function TrollStronghold:getSkillRequirements()
-  return { SkillRequirement:new(SkillType.AGILITY, 15, true, "15 Agility"), SkillRequirement:new(SkillType.THIEVING, 30, false, "30 Thieving") }
+  return {
+    SkillRequirement:new(SkillType.AGILITY, 15, true, "15 Agility"),
+    SkillRequirement:new(SkillType.THIEVING, 30, false, "30 Thieving"),
+  }
 end
 
 ---@return Section[]
 function TrollStronghold:getSections()
   return {
     Section:new("Starting off", { self.talkToDenulth }, {}, {}),
-    Section:new("Prepare for the journey", { self.getCoinsOrBoots, self.buyClimbingBoots }, { self.climbingBootsOr12Coins, self.combatGear }, self.itemRecs),
+    Section:new(
+      "Prepare for the journey",
+      { self.getCoinsOrBoots, self.buyClimbingBoots },
+      { self.climbingBootsOr12Coins, self.combatGear },
+      self.itemRecs
+    ),
     Section:new("Death Plateau cave route", {
       self.enterSabbotCave,
       self.enterTunnel,
@@ -362,7 +345,11 @@ function TrollStronghold:getSections()
       self.exitTunnel,
       self.climbFromPlateau,
     }, { self.climbingBoots }),
-    Section:new("Fremennik lodestone route", { self.teleportToFremennik, self.climbFremennikRocks, self.climbWesternPass }, { self.climbingBoots }),
+    Section:new(
+      "Fremennik lodestone route",
+      { self.teleportToFremennik, self.climbFremennikRocks, self.climbWesternPass },
+      { self.climbingBoots }
+    ),
     Section:new("Reach the Stronghold", {
       self.climbOverRocks,
       self.enterArena,
@@ -393,11 +380,11 @@ end
 ---@return Reward[]
 function TrollStronghold:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.item("Law Talisman", 1, id.Obj.LAW_TALISMAN),
-    Reward.unlock("Ability to make Law Runes"),
-    Reward.unlock("Access to Trollheim and the Troll Stronghold"),
-    Reward.unlock("Access to the God Wars Dungeon"),
+    Reward:questPoints(1),
+    Reward:item("Law Talisman", 1, id.Obj.LAW_TALISMAN),
+    Reward:new("Ability to make Law Runes"),
+    Reward:new("Access to Trollheim and the Troll Stronghold"),
+    Reward:new("Access to the God Wars Dungeon"),
   }
 end
 

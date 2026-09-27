@@ -124,7 +124,7 @@ end
 
 ---@return Reward[]
 function SheepShearer:getRewards()
-  return { Reward.questPoints(1), Reward.experience(SkillType.CRAFTING, 150), Reward.item("Coins", 60, id.Obj.COINS) }
+  return { Reward:questPoints(1), Reward:experience(SkillType.CRAFTING, 150), Reward:item("Coins", 60, id.Obj.COINS) }
 end
 
 ---@return nil

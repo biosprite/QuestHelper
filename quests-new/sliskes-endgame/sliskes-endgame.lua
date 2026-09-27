@@ -283,11 +283,11 @@ end
 
 function SliskesEndgame:getRewards()
   return {
-    Reward.questPoints(3),
-    Reward.unlock("5x 250,000 XP lamps"),
-    Reward.unlock("Ring of Whispers, Necklace of Shadows"),
-    Reward.unlock("3 off-hand Catalyst fragments (Hunter, Farming, Runecrafting)"),
-    Reward.unlock("Tiny Sliske bobblehead pet"),
+    Reward:questPoints(3),
+    Reward:new("5x 250,000 XP lamps"),
+    Reward:new("Ring of Whispers, Necklace of Shadows"),
+    Reward:new("3 off-hand Catalyst fragments (Hunter, Farming, Runecrafting)"),
+    Reward:new("Tiny Sliske bobblehead pet"),
   }
 end
 

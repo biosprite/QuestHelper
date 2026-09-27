@@ -188,10 +188,10 @@ end
 ---@return Reward[]
 function LostCity:getRewards()
   return {
-    Reward.questPoints(3),
-    Reward.unlock("Access to Zanaris."),
-    Reward.unlock("Ability to craft Cosmic Runes"),
-    Reward.unlock("Ability to buy and wield Dragon Daggers & Longswords"),
+    Reward:questPoints(3),
+    Reward:new("Access to Zanaris."),
+    Reward:new("Ability to craft Cosmic Runes"),
+    Reward:new("Ability to buy and wield Dragon Daggers & Longswords"),
   }
 end
 

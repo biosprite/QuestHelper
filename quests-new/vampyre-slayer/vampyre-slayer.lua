@@ -143,8 +143,8 @@ end
 
 function VampyreSlayer:getRewards()
   return {
-    Rewards.questPoints(3),
-    Rewards.experience(SkillType.ATTACK, 4825),
+    Rewards:questPoints(3),
+    Rewards:experience(SkillType.ATTACK, 4825),
   }
 end
 

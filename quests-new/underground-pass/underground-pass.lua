@@ -1176,10 +1176,10 @@ end
 ---@return Reward[]
 function UndergroundPass:getRewards()
   return {
-    Reward.questPoints(5),
-    Reward.experience(SkillType.AGILITY, 3000),
-    Reward.experience(SkillType.ATTACK, 3000),
-    Reward.item("Iban's Staff", 1, id.Obj.IBANSTAFF),
+    Reward:questPoints(5),
+    Reward:experience(SkillType.AGILITY, 3000),
+    Reward:experience(SkillType.ATTACK, 3000),
+    Reward:item("Iban's Staff", 1, id.Obj.IBANSTAFF),
   }
 end
 

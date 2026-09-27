@@ -190,9 +190,9 @@ function ShieldOfArrav:getRequiredItems() return { self.coins } end
 
 function ShieldOfArrav:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Coins", 1200, id.Obj.COINS),
-    Rewards.unlock("5 kudos and an antique lamp from Historian Minas, for members"),
+    Rewards:questPoints(1),
+    Rewards:item("Coins", 1200, id.Obj.COINS),
+    Rewards:new("5 kudos and an antique lamp from Historian Minas, for members"),
   }
 end
 

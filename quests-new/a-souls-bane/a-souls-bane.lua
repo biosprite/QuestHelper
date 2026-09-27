@@ -294,11 +294,11 @@ end
 ---@return Reward[]
 function ASoulsBane:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.DEFENCE, 500),
-    Reward.experience(SkillType.HITPOINTS, 500),
-    Reward.item("Coins", 500, id.Obj.COINS),
-    Reward.unlock("Access to the Dungeon of Tolna"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.DEFENCE, 500),
+    Reward:experience(SkillType.HITPOINTS, 500),
+    Reward:item("Coins", 500, id.Obj.COINS),
+    Reward:new("Access to the Dungeon of Tolna"),
   }
 end
 

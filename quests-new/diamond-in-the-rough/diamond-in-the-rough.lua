@@ -143,8 +143,7 @@ function DiamondInTheRough:setupSteps()
       self,
       "Pick up the sundial gnomon dropped by the bandits. If you lost it, talk to Ozan and he'll repair the sundial instead.",
       gnomonCoord
-    )
-      :addRequirements(self.gnomonReq)
+    ):addRequirements(self.gnomonReq)
     local cond = ConditionalStep:new(self, default, "Pick up the sundial gnomon and repair the sundial.")
     cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)))
     self.step55 = cond
@@ -351,12 +350,12 @@ end
 
 function DiamondInTheRough:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.AGILITY, 250),
-    Reward.experience(SkillType.THIEVING, 250),
-    Reward.experience(SkillType.HITPOINTS, 250),
-    Reward.item("250 combat XP lamp"),
-    Reward.unlock("Access to the Kalphite Nursery"),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.AGILITY, 250),
+    Reward:experience(SkillType.THIEVING, 250),
+    Reward:experience(SkillType.HITPOINTS, 250),
+    Reward:item("250 combat XP lamp"),
+    Reward:new("Access to the Kalphite Nursery"),
   }
 end
 

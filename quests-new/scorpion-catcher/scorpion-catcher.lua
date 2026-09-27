@@ -282,9 +282,9 @@ end
 ---@return Reward[]
 function ScorpionCatcher:getRewards()
   return {
-    Reward.questPoints(1),
-    Reward.experience(SkillType.STRENGTH, 6625),
-    Reward.unlock("Ability to have Thormac turn a Battlestaff into a Mystic Staff for 40,000 Coins."),
+    Reward:questPoints(1),
+    Reward:experience(SkillType.STRENGTH, 6625),
+    Reward:new("Ability to have Thormac turn a Battlestaff into a Mystic Staff for 40,000 Coins."),
   }
 end
 

@@ -2084,8 +2084,8 @@ end
 ---@return Reward[]
 function BrokenHome:getRewards()
   return {
-    Reward.unlock("1 x Small XP lamp"),
-    Reward.item("Asylum doctor's ring", 1),
+    Reward:new("1 x Small XP lamp"),
+    Reward:item("Asylum doctor's ring", 1),
   }
 end
 return BrokenHome

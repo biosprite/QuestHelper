@@ -411,9 +411,9 @@ end
 
 function SweptAway:getRewards()
   return {
-    Rewards.questPoints(2),
-    Rewards.item("Broomstick", 1, id.Obj.SWEPT_BROOM),
-    Rewards.unlock("Ten bowls of goulash, each worth ten times a skill's level in experience"),
+    Rewards:questPoints(2),
+    Rewards:item("Broomstick", 1, id.Obj.SWEPT_BROOM),
+    Rewards:new("Ten bowls of goulash, each worth ten times a skill's level in experience"),
   }
 end
 

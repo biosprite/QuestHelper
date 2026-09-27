@@ -396,13 +396,13 @@ end
 
 function VioletIsBlueToo:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.item("Lamp of joy", 1, id.Obj.VIB2_QUEST_XP_LAMP_1),
-    Rewards.item("Lamp of wonder", 1, id.Obj.VIB2_QUEST_XP_LAMP_2),
-    Rewards.item("Lamp of laughter", 1, id.Obj.VIB2_QUEST_XP_LAMP_3),
-    Rewards.item("Fairylight whip", 1, id.Obj.VIB2_FAIRYLIGHT_WHIP),
-    Rewards.item("Fairylight necklace", 1, id.Obj.VIB2_FAIRYLIGHT_NECKLACE),
-    Rewards.unlock("Fairylight whip and necklace cosmetic overrides"),
+    Rewards:questPoints(1),
+    Rewards:item("Lamp of joy", 1, id.Obj.VIB2_QUEST_XP_LAMP_1),
+    Rewards:item("Lamp of wonder", 1, id.Obj.VIB2_QUEST_XP_LAMP_2),
+    Rewards:item("Lamp of laughter", 1, id.Obj.VIB2_QUEST_XP_LAMP_3),
+    Rewards:item("Fairylight whip", 1, id.Obj.VIB2_FAIRYLIGHT_WHIP),
+    Rewards:item("Fairylight necklace", 1, id.Obj.VIB2_FAIRYLIGHT_NECKLACE),
+    Rewards:new("Fairylight whip and necklace cosmetic overrides"),
   }
 end
 

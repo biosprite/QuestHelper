@@ -319,12 +319,12 @@ end
 
 function WhatsMineIsYours:getRewards()
   return {
-    Rewards.questPoints(1),
-    Rewards.experience(SkillType.MINING, 1000),
-    Rewards.experience(SkillType.SMITHING, 400),
-    Rewards.item("Coins", 180, id.Obj.COINS),
-    Rewards.item("Gofannon amulet", 1, id.Obj.PNR_AMULET),
-    Rewards.unlock("Doric & Son's forge and anvil, and Doric's tasks"),
+    Rewards:questPoints(1),
+    Rewards:experience(SkillType.MINING, 1000),
+    Rewards:experience(SkillType.SMITHING, 400),
+    Rewards:item("Coins", 180, id.Obj.COINS),
+    Rewards:item("Gofannon amulet", 1, id.Obj.PNR_AMULET),
+    Rewards:new("Doric & Son's forge and anvil, and Doric's tasks"),
   }
 end
 
