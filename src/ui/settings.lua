@@ -4,7 +4,9 @@ local TextLayout = require("src/ui/text_layout")
 
 ---@class SettingsUI
 ---@field root ui.Layer
----@field onBack fun()
+---@field onBack fun()?
+---@field popupParent ui.Layer?
+---@field onShowWindow fun(which: string)?
 ---@field group integer
 ---@field controls table
 local SettingsUI = {}
@@ -24,10 +26,19 @@ local function comboBox(parent, options)
 end
 
 ---@param root ui.Layer
----@param onBack fun()
+---@param onBack fun()?
+---@param popupParent ui.Layer?
+---@param onShowWindow fun(which: string)?
 ---@return SettingsUI
-function SettingsUI.new(root, onBack)
-  local self = setmetatable({ root = root, onBack = onBack, group = 1, controls = {} }, SettingsUI)
+function SettingsUI.new(root, onBack, popupParent, onShowWindow)
+  local self = setmetatable({
+    root = root,
+    onBack = onBack,
+    popupParent = popupParent,
+    onShowWindow = onShowWindow,
+    group = 1,
+    controls = {},
+  }, SettingsUI)
   self:build()
   return self
 end
@@ -59,6 +70,7 @@ function SettingsUI:clear()
     control:Destroy()
   end
   self.controls = {}
+  self.colourPickers = {}
   if self.view then
     self.view:Destroy()
     self.view = nil
@@ -71,13 +83,15 @@ function SettingsUI:build()
   self:clear()
   self.width, self.height = self.root.width, self.root.height
   local width = self.width - 24
-  local back = ui.Button.new(self.root)
-  back:SetPos(12, 10)
-  back:SetSize(60, 30)
-  back.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
-  back.label = "Back"
-  back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
-
+  if self.onBack then
+    local back = ui.Button.new(self.root)
+    back:SetPos(12, 10)
+    back:SetSize(60, 30)
+    back.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
+    back.label = "Back"
+    back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
+  end
+  local tabsX = self.onBack and 80 or 12
   local entries = {}
   for i, group in ipairs(Settings.groups) do
     entries[i] = { id = i, label = group.name }
@@ -85,9 +99,9 @@ function SettingsUI:build()
 
   entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food" }
   self.controls[#self.controls + 1] = comboBox(self.root, {
-    x = 80,
+    x = tabsX,
     y = 10,
-    width = width - 68,
+    width = width - tabsX + 12,
     height = 30,
     entries = entries,
     selectedID = self.group,
@@ -127,6 +141,17 @@ function SettingsUI:build()
       Layout.txtHeight + 3
     )
 
+  if group.id == "windows" and self.onShowWindow then
+    for _, window in ipairs({ { "main", "Show Quest Helper" }, { "detail", "Show current step" } }) do
+      local button = ui.Button.new(self.view.content)
+      button:SetPos(12, y)
+      button:SetSize(contentWidth, 30)
+      button.stylesheetID, button.label = id.StyleSheet.BUTTON_DEFAULT, window[2]
+      button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onShowWindow(window[1]) end)
+      y = y + 38
+    end
+  end
+
   for _, entry in ipairs(group.entries) do
     local value = Settings.get(entry.key)
     local control
@@ -147,8 +172,14 @@ function SettingsUI:build()
         size = 30,
         value = value,
         windowTitle = entry.name,
+        windowParent = self.popupParent,
+        windowWidth = 220,
+        windowHeight = 300,
+        windowX = self.popupParent and math.max(0, math.floor((self.popupParent.width - 220) / 2)),
+        windowY = self.popupParent and math.max(0, math.floor((self.popupParent.height - 300) / 2)),
         onChange = function(_, colour) Settings.set(entry.key, colour) end,
       })
+      self.colourPickers[#self.colourPickers + 1] = control
       y = y + math.max(30, labelHeight + 3) + 12
     elseif entry.choices then
       self:label(entry.name, 12, y, contentWidth)
@@ -211,6 +242,11 @@ function SettingsUI:build()
   end
   self.view:SetContentHeight(y + 8)
   self.rebuild = false
+end
+
+---@return nil
+function SettingsUI:closePopups()
+  for _, picker in ipairs(self.colourPickers) do picker:Close() end
 end
 
 ---@return nil

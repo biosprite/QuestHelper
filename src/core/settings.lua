@@ -7,7 +7,7 @@ Settings.groups = {
   {
     id = "windows",
     name = "Helper windows",
-    description = "Choose which windows open when you start a helper. You can also open them from the Quest Helper ribbon menu.",
+    description = "Choose which windows open automatically when you start a helper.",
     entries = {
       { key = "openOverviewOnStart", name = "Open quest overview when starting a helper", default = true },
       { key = "openCurrentStepOnStart", name = "Open current step when starting a helper", default = true },

@@ -38,6 +38,8 @@ Style.SectionStatus = { NORMAL = "normal", CURRENT = "current", DONE = "done" }
 Style.MetState = { MET = true, UNMET = false, UNKNOWN = nil }
 
 Style.Col = {
+  gearTitle = Vector4.new(0.90, 0.82, 0.62, 1),
+  gearMuted = Vector4.new(0.68, 0.73, 0.77, 1),
   title = Vector4.new(1.0, 0.85, 0.30, 1.0),
   header = Vector4.new(1.0, 0.62, 0.22, 1.0),
   subhead = Vector4.new(0.60, 0.64, 0.72, 1.0),

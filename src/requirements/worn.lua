@@ -97,20 +97,19 @@ function WornRequirement:_check()
     -- no objIds = any match
     if #self.objIds == 0 then
       result = true
-      goto endloop
+      break
     end
 
     for _, obj in ipairs(self.objIds) do
       if obj == slot.obj.id then
         result = true
-        goto endloop
+        break
       end
     end
+    if result then break end
 
     ::continue::
   end
-
-  ::endloop::
 
   if self.reverse then return not result end
   return result

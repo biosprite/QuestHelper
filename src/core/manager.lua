@@ -30,7 +30,6 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field questSearch QuestSearch
 ---@field surveyor any?
 ---@field debug boolean
----@field loaders table<ImplementationType, Helper>
 ---@field private _drawTick integer
 local Manager = {}
 Manager.__index = Manager
@@ -58,10 +57,6 @@ function Manager:new()
   m.invhl = InvHighlight:new()
   m.questMenu = QuestMenu:new()
   m.questSearch = QuestSearch.new()
-
-  m.loaders = {
-    table = require("src/core/tablespec"),
-  }
 
   m.inventory = Container:new("INV")
   m.worn = Container:new("WORN")
@@ -142,45 +137,11 @@ end
 ---@param entry Entry
 ---@return Helper?
 function Manager:instantiate(entry)
-  if not entry.path and not entry.data then return nil end
-  log(formatStr("[manager] instantiating {}", entry.name))
-
-  -- already instantiated
+  if not entry.path then return nil end
   if entry._helper then return entry._helper end
 
-  ---@type Helper
-  local helper
-  if entry.implementation == "class" then
-    helper = require(entry.path)
-    log(formatStr("[manager] class-based implementation started: {}", helper.name))
-  else
-    local loader = self.loaders[entry.implementation]
-    if not loader then
-      log(formatStr("[manager] invalid implementation type {} specified ({})", entry.implementation, entry.name))
-      return nil
-    end
-
-    local input = entry.implementation == "data" and entry.data or entry.path
-    if not input then
-      log(
-        formatStr(
-          "[manager] implementation {} requires {} to be present",
-          entry.implementation,
-          entry.implementation == "data" and "data" or "path"
-        )
-      )
-      return nil
-    end
-
-    --TODO: clean up once we decide what to do with the spec
-    local ok, h = pcall(function() return loader:new(entry.name, entry.configName, require(input)) end)
-    if not ok then
-      log(formatStr("[manager] failed to load {}: {}", entry.name, h))
-      return nil
-    end
-
-    helper = h
-  end
+  local helper = require(entry.path)
+  log(formatStr("[manager] class-based implementation started: {}", helper.name))
 
   entry._helper = helper
   return helper

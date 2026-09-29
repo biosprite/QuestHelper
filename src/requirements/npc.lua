@@ -42,10 +42,11 @@ function NpcRequirement:exact(text, ids, zone)
   return n
 end
 
+---@return boolean
 function NpcRequirement:_check()
   for _, id in ipairs(self.ids) do
     local found
-    if self.exact then
+    if self._exact then
       found = NPCList.ByConfigID(id)
     else
       found = NPCList.ByParentConfigID(id)

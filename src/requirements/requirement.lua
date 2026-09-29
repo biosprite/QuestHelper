@@ -84,8 +84,8 @@ function Requirement:copy()
   return c
 end
 
----We need to cache the result cause some reqs are shared (such as var requirement)
----and otherwise we'd be calling isDirty twice
+---True when the result or displayed details changed since the previous tick.
+---Cached per tick so every consumer of a shared requirement sees the same change.
 ---@return boolean
 function Requirement:isDirty()
   if self._dirtyTick == currentTick then return self._dirtyResult end
@@ -123,7 +123,7 @@ function Requirement:indeterminate()
   if not preferred then return true end
   self:check()
   for _, item in ipairs(preferred) do
-    if item:lastIndeterminate() then return true end
+    if item.lastIndeterminate then return true end
   end
   return false
 end

@@ -1,5 +1,6 @@
 -- DetailedQuestStep: a step with a world location to highlight.
 local Coords = require("src/coords")
+local Distance = require("src/game/distance")
 local EntitySet = require("src/render/entity_set")
 local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
@@ -53,7 +54,7 @@ function DetailedStep:new(helper, text, coord, ...)
 
   s._highlightZones = {}
 
-  s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- tostring on a table gives something like "table: 0xsomeHexcode", TBD if this is proper
+  s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- Each step owns distinct shape instances.
   s._tileFillInstances = InstanceSet.new("tilefills_" .. tostring(s))
   s._boxInstances = InstanceSet.new("box_" .. tostring(s))
   s._zoneEntities = EntitySet.new("zones_" .. tostring(s))
@@ -184,8 +185,8 @@ function DetailedStep:_offerGuidanceTarget(coord, fine, npcUID, arrowHeight)
   if previous then
     local origin = Player.IsAvailable() and Player.GetEntity().coordGrid
     if not origin then return end
-    local oldDistance = (previous.coord.x - origin.x) ^ 2 + (previous.coord.z - origin.z) ^ 2
-    local distance = (coord.x - origin.x) ^ 2 + (coord.z - origin.z) ^ 2
+    local oldDistance = Distance.squared(previous.coord, origin)
+    local distance = Distance.squared(coord, origin)
     if distance >= oldDistance then return end
   end
   self._guidanceTarget = { coord = coord, fine = fine, npcUID = npcUID, arrowHeight = arrowHeight, sceneLoaded = true }
@@ -270,7 +271,7 @@ function DetailedStep:groundItemTile(coord)
     if c and (c.level or 0) == lvl then
       for _, id in ipairs(wanted) do
         if e:HasObjID(id) then
-          local d = math.max(math.abs(c.x - origin.x), math.abs((c.z or 0) - origin.z))
+          local d = Distance.chebyshev(c, origin)
           if not bestD or d < bestD then
             best, bestD = e, d
           end
@@ -407,13 +408,12 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, co
   for _, t in ipairs(tiles) do
     local c = t.c
 
-    local borderShape = Shapes.buildTileInstanceBorder(c, t.w, t.l)
-    local fillShape = Shapes.buildTileInstanceShape(c, t.w, t.l)
-
     local sig = formatStr("{}:{}:{}:{}:{}:{}", c.level, c.x, c.y, c.z, t.w, t.l)
 
-    self._tileBorderInstances:update(t.id, sig, borderShape, c, col, { lineWidth = 2 })
-    if style ~= "outline" then self._tileFillInstances:update(t.id, sig, fillShape, c, 0x00000060) end
+    self._tileBorderInstances:update(t.id, sig, function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end, c, col, { lineWidth = 2 })
+    if style ~= "outline" then
+      self._tileFillInstances:update(t.id, sig, function() return Shapes.buildTileInstanceShape(c, t.w, t.l) end, c, 0x00000060)
+    end
 
     if not hideMarkers then overlay:markTarget(c) end
   end
@@ -448,11 +448,14 @@ function DetailedStep:_renderMarkedTiles(overlay)
     fine.position = Vector3.new(fine.x, height, fine.z)
     local key = formatStr("mark{}:{}", n, tileKey(res))
     local sig = formatStr("{}:{}", key, height)
-    local border = Shapes.buildTileInstanceBorder(fine)
-    local fillShape = Shapes.buildTileInstanceShape(fine)
-
-    self._tileBorderInstances:update(key, sig, border, fine, (rgb << 8) | alpha, { lineWidth = opts.lineWidth or 2 })
-    self._tileFillInstances:update(key, sig, fillShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
+    self._tileBorderInstances:update(
+      key, sig, function() return Shapes.buildTileInstanceBorder(fine) end,
+      fine, (rgb << 8) | alpha, { lineWidth = opts.lineWidth or 2 }
+    )
+    self._tileFillInstances:update(
+      key, sig, function() return Shapes.buildTileInstanceShape(fine) end,
+      fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
+    )
 
     if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
     if opts.sprite then overlay:drawIconMarker(res, opts.sprite) end
