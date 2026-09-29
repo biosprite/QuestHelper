@@ -491,7 +491,10 @@ function UI:destroy()
   if self.parent then self.parent:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT) end
   saveWindowPos(self.mainWindow)
   saveWindowPos(self.detailWindow)
-  if self.hubSettings then self.hubSettings:destroy(); self.hubSettings = nil end
+  if self.hubSettings then
+    self.hubSettings:destroy()
+    self.hubSettings = nil
+  end
   if self.hubSettingsRoot then
     prettyui.Tooltip.unregisterContext(self.hubSettingsRoot)
     self.hubSettingsRoot:Destroy()

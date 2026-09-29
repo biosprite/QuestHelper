@@ -103,7 +103,7 @@ function Helper:getSections()
   local keys = {}
 
   for k in pairs(self.steps) do
-    table.insert(keys, k)
+    keys[#keys + 1] = k
   end
 
   table.sort(keys)

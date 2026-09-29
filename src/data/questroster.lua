@@ -162,6 +162,7 @@ return {
     implementation = "class",
     path = "quests/let-them-eat-pie/let-them-eat-pie",
     configName = "LET_THEM_EAT_PIE",
+    complete = true,
   },
   {
     name = "Lost City",

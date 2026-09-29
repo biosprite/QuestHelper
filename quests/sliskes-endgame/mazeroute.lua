@@ -168,7 +168,17 @@ local function ensureFlood()
   local fkey = fcx + fcz * cc.gw
   if cache == nil or cache.epoch ~= RegionMap.epoch or cache.fkey ~= fkey then
     local dist, prev = flood(cc.cells, cc.gw, cc.gh, fcx, fcz)
-    cache = { epoch = RegionMap.epoch, fkey = fkey, cells = cc.cells, dist = dist, prev = prev, baseX = cc.baseX, baseZ = cc.baseZ, gw = cc.gw, gh = cc.gh }
+    cache = {
+      epoch = RegionMap.epoch,
+      fkey = fkey,
+      cells = cc.cells,
+      dist = dist,
+      prev = prev,
+      baseX = cc.baseX,
+      baseZ = cc.baseZ,
+      gw = cc.gw,
+      gh = cc.gh,
+    }
   end
   return cache, pc
 end

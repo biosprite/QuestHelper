@@ -1,5 +1,6 @@
 -- Skill level requirement.
 local Requirement = require("src/requirements/requirement")
+local enum = config.Enum.STAT_TO_STRING
 
 ---A row
 ---@class SkillRequirement: Requirement
@@ -33,50 +34,9 @@ end
 
 function SkillRequirement:indeterminate() return not Player.IsAvailable() end
 
----@enum SKILLS
-local SKILLS = {
-  "Attack",
-  "Defence",
-  "Strength",
-  "Constitution",
-  "Ranged",
-  "Prayer",
-  "Magic",
-  "Cooking",
-  "Woodcutting",
-  "Fletching",
-  "Fishing",
-  "Firemaking",
-  "Crafting",
-  "Smithing",
-  "Mining",
-  "Herblore",
-  "Agility",
-  "Thieving",
-  "Slayer",
-  "Farming",
-  "Runecrafting",
-  "Hunter",
-  "Construction",
-  "Summoning",
-  "Dungeoneering",
-  "Divination",
-  "Invention",
-  "Archaeology",
-  "Necromancy",
-}
-
-local NAME_OF = {}
-for _, name in ipairs(SKILLS) do
-  local skill = SkillType[name:upper()]
-  if skill then NAME_OF[skill] = name end
-end
-
 ---@param st SkillType
 ---@return string
-local function skillName(st)
-  return NAME_OF[st] or tostring(st)
-end
+local function skillName(st) return enum:GetOutputValue(st) end
 
 function SkillRequirement:getDisplayText()
   if self.text and self.text ~= "" then return self.text end
