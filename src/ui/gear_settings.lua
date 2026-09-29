@@ -3,10 +3,11 @@ local Catalogue = require("src/game/gear_catalogue")
 local Layout = require("src/ui/layout")
 local TextLayout = require("src/ui/text_layout")
 local Toast = require("src/ui/toast")
+local Style = require("src/ui/style")
 local GearUI = {}
 GearUI.__index = GearUI
-local GOLD = Vector4.new(0.90, 0.82, 0.62, 1)
-local MUTED = Vector4.new(0.68, 0.73, 0.77, 1)
+local GOLD = Style.Col.gearTitle
+local MUTED = Style.Col.gearMuted
 
 ---@param parent ui.Layer
 ---@param state table

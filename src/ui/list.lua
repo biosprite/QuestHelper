@@ -197,13 +197,13 @@ end
 ---@param hideMini boolean
 local function filterHelpers(helpers, query, filterIdx, hideMini)
   local filter = FilterOption[filterIdx]
-  helpers = Filter["byStatus"](helpers, filter)
+  helpers = Filter.byStatus(helpers, filter)
 
   --TODO: add hide miniquest (perhaps also locked) to UI
-  helpers = Filter["byMiniquest"](helpers, hideMini)
+  helpers = Filter.byMiniquest(helpers, hideMini)
 
   -- query filter
-  helpers = Filter["byName"](helpers, query)
+  helpers = Filter.byName(helpers, query)
 
   return helpers
 end

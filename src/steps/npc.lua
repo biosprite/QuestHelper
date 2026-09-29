@@ -3,6 +3,7 @@ local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
+local Distance = require("src/game/distance")
 
 ---@class NpcStep: DetailedStep
 ---@field npcIds integer[]
@@ -134,7 +135,7 @@ function NpcStep:_findEntities()
   for _, cfgId in ipairs(self.npcIds) do
     local found = func(cfgId) or {}
     for _, npc in ipairs(found) do
-      local d = origin and math.max(math.abs(npc.coordGrid.x - origin.x), math.abs(npc.coordGrid.z - origin.z)) or 0
+      local d = origin and Distance.chebyshev(npc.coordGrid, origin) or 0
       if d <= range and (not origin or npc.coordGrid.level == origin.level) and self:_onCoords(npc.coordGrid) then
         out[#out + 1] = { npc = npc, d = d }
       end

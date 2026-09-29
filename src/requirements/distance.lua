@@ -1,5 +1,6 @@
 -- How far the player is from a point, and which of two points is closer.
 local RegionMap = require("src/game/regionmap")
+local Distance = require("src/game/distance")
 local Requirement = require("src/requirements/requirement")
 
 ---@class DistanceRequirement: Requirement
@@ -8,13 +9,6 @@ local Requirement = require("src/requirements/requirement")
 ---@field range integer? Tiles, when it is a plain reach check
 local DistanceRequirement = setmetatable({}, Requirement)
 DistanceRequirement.__index = DistanceRequirement
-
----Tiles the way walking counts them. A diagonal step costs one, so it is the longer axis rather
----than the hypotenuse, and the two disagree often enough to pick the wrong one of two points.
----@param a CoordGrid
----@param b CoordGrid
----@return integer
-local function tiles(a, b) return math.max(math.abs(a.x - b.x), math.abs(a.z - b.z)) end
 
 ---Met while the player is within `range` tiles of `to`. Nil range is for `nearer`, which measures
 ---against a second point instead.
@@ -61,8 +55,8 @@ function DistanceRequirement:_check()
   local coord = self:playerCoord()
   if not coord then return false end
 
-  if self.than then return tiles(coord, self.to) <= tiles(coord, self.than) end
-  return tiles(coord, self.to) <= (self.range or 0)
+  if self.than then return Distance.chebyshev(coord, self.to) <= Distance.chebyshev(coord, self.than) end
+  return Distance.chebyshev(coord, self.to) <= (self.range or 0)
 end
 
 return DistanceRequirement

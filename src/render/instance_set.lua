@@ -12,7 +12,7 @@ function InstanceSet:beginFrame() self._used = {} end
 
 ---@param key string
 ---@param sig any SetShapeData only runs again when this changes
----@param shapeData ShapeData|string
+---@param shapeData ShapeData|string|fun(): ShapeData
 ---@param coord CoordFine
 ---@param colour integer
 ---@param opts { ignoreDepth: boolean?, lineWidth: integer?, heightOffset: integer?  }?
@@ -32,6 +32,7 @@ function InstanceSet:update(key, sig, shapeData, coord, colour, opts)
   self._used[key] = true
 
   if entry.sig ~= sig then
+    if type(shapeData) == "function" then shapeData = shapeData() end
     local ok
     if type(shapeData) == "string" then
       ok = entry.instance:SetShapeDataName(shapeData)

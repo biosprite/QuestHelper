@@ -72,7 +72,7 @@ function ItemRequirement:new(name, ids, quantity)
   i.notConsumed = false
   i.equippedOnly = false
   i.tooltip = nil
-  i._indeterminate = false
+  i.lastIndeterminate = false
 
   return i
 end

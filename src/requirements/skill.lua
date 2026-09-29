@@ -66,16 +66,15 @@ local SKILLS = {
   "Necromancy",
 }
 
-local NAME_OF
-local function skillName(st)
-  if not NAME_OF then -- build on first pass
-    NAME_OF = {}
-    for _, n in ipairs(SKILLS) do
-      local v = SkillType[n:upper()]
-      if v then NAME_OF[v] = n end
-    end
-  end
+local NAME_OF = {}
+for _, name in ipairs(SKILLS) do
+  local skill = SkillType[name:upper()]
+  if skill then NAME_OF[skill] = name end
+end
 
+---@param st SkillType
+---@return string
+local function skillName(st)
   return NAME_OF[st] or tostring(st)
 end
 
