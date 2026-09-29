@@ -1,5 +1,6 @@
 -- Quest-prerequisite requirement: "player has completed <quest>".
 local Requirement = require("src/requirements/requirement")
+local enum = config.Enum.QL4_QUESTS
 
 ---@class QuestRequirement: Requirement
 ---@field name string
@@ -29,13 +30,9 @@ function QuestRequirement:new(questConfigName, name)
 end
 
 local FROM_NAME = {}
-for i = 0, 1000 do
-  local idFromNum = id.Quest.FromID(i)
-  local passed, specificQuest = pcall(function(id) return config.Quest[id] end, idFromNum)
-  if not passed then goto continue end
-
-  FROM_NAME[specificQuest.name] = specificQuest.configName
-  ::continue::
+for _, vs in ipairs(enum.values) do
+  local quest = vs[2]
+  FROM_NAME[quest.name] = quest.configName
 end
 
 function QuestRequirement:fromName(name)

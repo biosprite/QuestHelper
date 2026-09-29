@@ -70,7 +70,7 @@ Settings.groups = {
       { key = "targetColour", name = "NPCs and objects", default = 0x00FFFFFF, colour = true },
       { key = "tileColour", name = "Marked tiles", default = 0x00FFFFFF, colour = true },
       { key = "groundColour", name = "Ground items", default = 0x00FFFFFF, colour = true },
-      { key = "inventoryColour", name = "Inventory items", default = 0x00FFFFFF, colour = true },
+      { key = "inventoryColour", name = "Inventory items", default = 0x00FFFF80, colour = true },
       { key = "dialogueColour", name = "Dialogue choices", default = 0x00FFFFFF, colour = true },
       { key = "widgetColour", name = "Interface actions", default = 0x00FFFFFF, colour = true },
       { key = "metColour", name = "Requirements met", default = 0x6BD96BFF, colour = true },

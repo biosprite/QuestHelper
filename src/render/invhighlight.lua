@@ -65,6 +65,7 @@ local function isLive(rec)
     if child == rec.layer then found = true end
     return found
   end
+  ---@cast host ui.ComponentCollection
   host:IterateDynamicComponents(visit)
   return found
 end
@@ -74,10 +75,13 @@ function InvHighlight:prune()
   for key, rec in pairs(self.byKey) do
     if not isLive(rec) then
       self.byKey[key] = nil
+      rec.layer:Destroy()
       self._created = self._created - 1
     end
   end
 end
+
+local function hostKey(h) return h.interfaceID .. ":" .. h.staticID .. ":" .. h.categoryID .. ":" .. h.dynamicID end
 
 ---@param parent ui.ComponentCollection?
 ---@param comp ui.Component
@@ -90,7 +94,9 @@ end
 function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
   local host = parent or comp
   local rec = self.byKey[key]
-  if rec and rec.host ~= host then
+  local hk = hostKey(host)
+
+  if rec and rec.hostKey ~= hk then
     if isLive(rec) then rec.layer:Destroy() end
     self.byKey[key] = nil
     self._created = self._created - 1
@@ -123,6 +129,7 @@ function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
       hostStaticId = host.staticID,
       hostCategoryId = host.categoryID,
       hostDynamicId = host.dynamicID,
+      hostKey = hk,
     }
     self.byKey[key] = rec
     self._created = self._created + 1
@@ -139,7 +146,10 @@ end
 ---@param dt any
 ---@return integer # The amount of components that were drawn
 function InvHighlight:highlight(interfaceId, wanted, dt)
-  if Settings.get("inventoryStyle") == "none" then self:hideAll(); return 0 end
+  if Settings.get("inventoryStyle") == "none" then
+    self:hideAll()
+    return 0
+  end
   self:prune()
   if self.disabled then return 0 end
   if not interfaceId or not wanted or not next(wanted) then
@@ -162,15 +172,17 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
       -- The walk reaches a backpack slot from each static above it, three times. Keyed by its own
       -- ids, every visit lands on one layer, and an item landing in front does not move it to a new one.
       local key = interfaceId .. ":" .. comp.staticID .. ":" .. comp.categoryID .. ":" .. comp.dynamicID
+      if want[key] then return end -- first fisit wins
+
       local x = comp.x
       local y = comp.y
       local w = comp.width
       local h = comp.height
       local rec = self:ensureHl(parent, comp, key, x, y, w, h)
       if rec then
-        local filled = Settings.get("inventoryStyle") == "filled"
-        rec.rect.fill = filled
-        rec.rect.colour = Settings.vector("inventoryColour", filled and alpha or 1)
+        local tofill = Settings.get("inventoryStyle") == "filled"
+        rec.rect.fill = tofill
+        rec.rect.colour = Settings.vector("inventoryColour", filled and alpha or 0.5)
         rec.layer.hidden = false
         want[key] = true
         shown = shown + 1
