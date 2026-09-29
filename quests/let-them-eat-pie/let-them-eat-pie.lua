@@ -2,6 +2,7 @@ local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
+local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
@@ -65,7 +66,6 @@ function LetThemEatPie:setupSteps()
   start:addSubSteps(continueConversation)
 
   do
-    --TODO: highlight zone?
     local goTopMill = DetailedStep:new(
       self,
       "Go to the watermill north-east of the bank, south of the pub and climb the stairs.",
@@ -193,6 +193,8 @@ function LetThemEatPie:setupSteps()
   local cookPie = DetailedStep:new(self, "Go to the oven next to the pub and cook the pie.", CoordGrid.new(0, 45, 53, 17, 48))
   self.cookPie = cookPie
 
+  self.talkAgain = self.talkToNails:copy()
+
   do
     local pickpocketPierre = NpcStep:new(self, "Pickpocket Foppish Pierre to the south.", pierre, self.pierreCoord)
     self.pickpocketPierre = pickpocketPierre
@@ -213,10 +215,14 @@ function LetThemEatPie:setupSteps()
     local cond = ConditionalStep:new(self, talkToRolo)
     self.poisonRolo = cond
 
-    local goUpInPub = DetailedStep:new(self, "Climb up the stairs in the Pick and Lute tavern.", CoordGrid.new(0, 45, 53, 8, 52))
+    --TODO: improve cutscene/instance detection
+    --so for now it jumps back to this step, leading us to putting the dialogue on here.
+    local goUpInPub =
+      LocStep
+        :new(self, "Climb up the stairs in the Pick and Lute tavern.", id.Loc.OMGE_TAVERLY_TAVERN_STAIRS, CoordGrid.new(0, 45, 53, 8, 52))
+        :addDialogStep("I think I've had enough")
     self.goUpInPub = goUpInPub
 
-    --TODO: improve cutscene/instance detection
     cond:addStep(
       Logic.NOT(Logic.OR(self.pubTopReq, ZoneRequirement:new(self.cutsceneZone1), ZoneRequirement:new(self.cutsceneZone2))),
       goUpInPub
@@ -233,10 +239,13 @@ function LetThemEatPie:setupSteps()
     local deliverCond = ConditionalStep:new(self, deliverSeal, "Deliver the seal to Nails")
     self.deliverSeal = deliverCond
 
-    deliverCond:addStep(self.pubTopReq, DetailedStep:new(self, "Go down the stairs.", CoordGrid.new(1, 45, 53, 11, 50)))
+    deliverCond:addStep(
+      self.pubTopReq,
+      LocStep:new(self, "Go down the stairs.", id.Loc.OMGE_TAVERLY_TAVERN_STAIRS_TOP_EDGE, CoordGrid.new(1, 45, 53, 11, 50))
+    )
     cond:addStep(self.sealReq, deliverCond)
 
-    local steal = DetailedStep:new(self, "Open the chest and steal the seal.", CoordGrid.new(1, 45, 53, 15, 51))
+    local steal = LocStep:new(self, "Open the chest and steal the seal.", id.Loc.LTEP_CHEST_CLOSED, CoordGrid.new(1, 45, 53, 15, 51))
     self.stealChest = steal
     cond:addStep(self.pubTopReq, steal)
   end
@@ -267,7 +276,7 @@ function LetThemEatPie:loadSteps()
   steps[10] = self.makePie
   steps[12] = self.cookPie
 
-  steps[13] = self.talkToNails:copy()
+  steps[13] = self.talkAgain
   steps[15] = self.spicePie
   steps[20] = self.poisonRolo
   steps[25] = self.stealSeal
@@ -292,7 +301,7 @@ function LetThemEatPie:getSections()
       self.inspectHole,
       self.makeTerriblePie,
       self.cookPie,
-      self.talkToNails:copy(),
+      self.talkAgain,
     }),
     Section:new("Attentive serving", {
       self.pickpocketPierre,
