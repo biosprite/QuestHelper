@@ -1,23 +1,24 @@
-local Combat = require("src/requirements/combat")
-local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local ItemRequirement = require("src/requirements/item")
-local LocStep = require("src/steps/loc")
-local Logic = require("src/requirements/logic")
-local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local RegionRequirement = require("src/requirements/region")
 local Reward = require("src/rewards")
 local Section = require("src/section")
-local SkillRequirement = require("src/requirements/skill")
 local Step = require("src/steps/step")
+
+local Combat = require("src/requirements/combat")
+local ItemRequirement = require("src/requirements/item")
+local Logic = require("src/requirements/logic")
+local LoreReq = require("quests/dealing-with-scabaras/lore-requirement")
+local RegionRequirement = require("src/requirements/region")
+local SkillRequirement = require("src/requirements/skill")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 
 local BronzeStep = require("quests/dealing-with-scabaras/bronze-step")
+local ConditionalStep = require("src/steps/conditional")
 local DungeonStep = require("quests/dealing-with-scabaras/dungeon-puzzle-step")
-local LoreReq = require("quests/dealing-with-scabaras/lore-requirement")
+local LocStep = require("src/steps/loc")
 local MathsStep = require("quests/dealing-with-scabaras/maths-step")
+local NpcStep = require("src/steps/npc")
 
 local C = CoordGrid.new
 
