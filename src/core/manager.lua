@@ -370,6 +370,7 @@ function Manager:start()
 
   --TODO: after bug is fixed; replace 0.02 back to e.timeDeltaSecs
   --and the Logic event to Draw event
+  local function drawFrame(e)
     self.overlay:beginFrame(0.02)
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)

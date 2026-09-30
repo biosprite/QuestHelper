@@ -12,29 +12,23 @@ PuzzleWrapperStep.__index = PuzzleWrapperStep
 PuzzleWrapperStep.DEFAULT_TEXT = "Solve the puzzle. Enable puzzle solvers in Quest Helper settings for the solution."
 local nextID = 0
 
----@generic T: PuzzleWrapperStep
----@param self T
 ---@param helper Helper
 ---@param solvingStep Step
----@param hint Step|string|nil A full hint step, hint text, or the default non-solution prompt
----@return T
+---@param hint Step|string? A full hint step, hint text, or the default non-solution prompt
+---@return PuzzleWrapperStep
 function PuzzleWrapperStep:new(helper, solvingStep, hint)
   local s = ConditionalStep.new(self, helper, solvingStep)
   s.solvingStep = solvingStep
-  if not hint or type(hint) == "string" then
-    ---@cast hint string?
-    s.noSolvingStep = Step:new(helper, hint or self.DEFAULT_TEXT)
-  else
-    ---@cast hint Step
-    s.noSolvingStep = hint
-  end
+  s.noSolvingStep = type(hint) == "table" and hint or Step:new(helper, hint or self.DEFAULT_TEXT)
   nextID = nextID + 1
   s._settingsKey = "puzzle-wrapper:" .. nextID
   return s
 end
 
 ---@return Step
-function PuzzleWrapperStep:_activeBranch() return Settings.get("solvePuzzles") and self.solvingStep or self.noSolvingStep end
+function PuzzleWrapperStep:_activeBranch()
+  return Settings.get("solvePuzzles") and self.solvingStep or self.noSolvingStep
+end
 
 ---@return Step
 function PuzzleWrapperStep:getActiveStep() return self:_activeBranch():getActiveStep() end
@@ -99,7 +93,8 @@ end
 
 ---@return boolean
 function PuzzleWrapperStep:isVisible()
-  return Step.isVisible(self) and not (self._hideHintInSidebar and not Settings.get("solvePuzzles")) and self:_activeBranch():isVisible()
+  return Step.isVisible(self) and not (self._hideHintInSidebar and not Settings.get("solvePuzzles"))
+    and self:_activeBranch():isVisible()
 end
 
 ---@return nil

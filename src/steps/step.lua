@@ -22,7 +22,7 @@ Step.__index = Step
 ---@generic T
 ---@param self T
 ---@param helper Helper
----@param text string|string[]|nil
+---@param text string?
 ---@param ... Requirement[]?
 ---@return T
 function Step:new(helper, text, ...)
@@ -96,6 +96,7 @@ function Step:getRecommended() return self.recommended end
 ---@return T
 function Step:addDialogStep(...)
   for _, d in ipairs({ ... }) do
+    ---@diagnostic disable-next-line:undefined-field
     self.dialogSteps[#self.dialogSteps + 1] = d
   end
   return self

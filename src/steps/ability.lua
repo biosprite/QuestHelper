@@ -19,4 +19,6 @@ function AbilityStep:new(helper, text, abilityIds)
   return s
 end
 
+function AbilityStep:render(overlay) end
+
 return AbilityStep

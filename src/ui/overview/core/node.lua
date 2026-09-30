@@ -70,6 +70,7 @@ function Node:destroy() self.layer:Destroy() end
 ---@param y integer The y of the parent, to add on to this component's y
 ---@param height integer The total height of the content
 ---@return nil
+function Node:scrollToActive(scroll, y, height)
   y = math.max(0, y + self.layer.y - SCROLL_OFFSET)
   scroll:SetScrollPosition(y)
 end

@@ -1,15 +1,21 @@
 local ConditionalStep = require("src/steps/conditional")
 local DetailedStep = require("src/steps/detailed")
+local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 
+local Combat = require("src/requirements/combat")
+local Coords = require("src/coords")
 local FreeInvReq = require("src/requirements/freeinvslot")
 local ItemRequirement = require("src/requirements/item")
 local Logic = require("src/requirements/logic")
+local NPCRequirement = require("src/requirements/npc")
 local SkillRequirement = require("src/requirements/skill")
+local ZoneRequirement = require("src/requirements/zone")
 
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
 local Section = require("src/section")
+local Step = require("src/steps/step")
 
 local C = CoordGrid.new
 

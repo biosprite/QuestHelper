@@ -256,7 +256,7 @@ function DealingWithScabaras:setupSteps()
         C(1, 52, 144, 56, 33),
         C(1, 53, 144, 24, 36),
         C(1, 53, 144, 25, 36),
-      }, { colour = 0xFF0000, lineWidth = 2, cross = true, blocksRoute = true })
+      }, { colour = 0xFF0000, fill = 0xFF0000, lineWidth = 2, cross = true, blocksRoute = true })
       :addRoute(
         C(1, 53, 144, 28, 36),
         C(1, 53, 144, 9, 36),

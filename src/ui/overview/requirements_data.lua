@@ -1,3 +1,4 @@
+local Reward = require("src/rewards")
 local Util = require("src/ui/util")
 
 -- Requirement -> display-row transforms.

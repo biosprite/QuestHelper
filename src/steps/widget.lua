@@ -1,5 +1,5 @@
-local Settings = require("src/core/settings")
 local Step = require("src/steps/step")
+local Settings = require("src/core/settings")
 
 ---@class WidgetStep: Step
 ---@field type "static" | "dynamic"
@@ -82,6 +82,7 @@ function WidgetStep:missedOnce(key, msg)
   log(msg)
 end
 
+---@private
 function WidgetStep:clear()
   for _, c in pairs(self._components) do
     c:Destroy()
@@ -92,10 +93,7 @@ end
 
 ---@protected
 function WidgetStep:_renderContent()
-  if not Settings.get("widgets") then
-    self:clear()
-    return
-  end
+  if not Settings.get("widgets") then self:clear(); return end
   local col = Settings.vector("widgetColour", 0.5)
 
   if self.staticIds then -- static case

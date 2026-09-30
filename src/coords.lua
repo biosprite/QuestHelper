@@ -142,25 +142,12 @@ function Coords.resolveAll(c)
     cache, cacheEpoch = {}, RegionMap.epoch
   end
 
-  local isRegion, key
-  if Coords.isRegionPoint(c) then
-    isRegion = true
-    key = c
-  else
-    isRegion = false
-    key = ((c.level or 0) << 28 | c.x << 14 | c.z)
-  end
-
+  local key = Coords.isRegionPoint(c) and c or ((c.level or 0) << 28 | c.x << 14 | c.z)
   local all = cache[key]
-  if all then return all end
-
-  if isRegion then
-    all = c:resolveAll(RegionMap)
-  else
-    ---@cast c CoordGrid
-    all = RegionMap.resolveAll(c)
+  if not all then
+    all = Coords.isRegionPoint(c) and c:resolveAll(RegionMap) or RegionMap.resolveAll(c)
+    cache[key] = all
   end
-  cache[key] = all
   return all
 end
 
