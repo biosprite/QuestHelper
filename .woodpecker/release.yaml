@@ -14,7 +14,7 @@ steps:
     commands:
       - apk add --no-cache curl jq
       - API="$${CI_FORGE_URL}/api/v1/repos/$${CI_REPO}"
-      - AUTH="Authorization: token $${FORGE_TOKEN}"
+      - 'AUTH="Authorization: token $${FORGE_TOKEN}"'
       - TAG="$${CI_COMMIT_TAG:-$${CI_COMMIT_REF#refs/tags/}}"
       - VERSION="$${TAG#v}"
 
@@ -34,7 +34,7 @@ steps:
       - unzip -p "$ZIP" plugin.json | jq -e --arg v "$VERSION" '.version == $v and (.requiredDependencies.prettyui != null)' > /dev/null
 
       - BASE="https://g-$${MODIO_GAME_ID}.modapi.io/v1/games/$${MODIO_GAME_ID}/mods/$${MODIO_MOD_ID}/files"
-      - MODIO_AUTH="Authorization: Bearer $${MODIO_TOKEN}"
+      - 'MODIO_AUTH="Authorization: Bearer $${MODIO_TOKEN}"'
       - |
         EXISTING=$(curl --fail-with-body -sS -G "$BASE" -H "$MODIO_AUTH" -H "Accept: application/json" \
           --data-urlencode "version=$VERSION" | jq -r '.data[0].id // empty')
