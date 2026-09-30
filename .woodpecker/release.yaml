@@ -1,0 +1,53 @@
+when:
+  event: release
+
+steps:
+  - name: publish-modio
+    image: alpine:latest
+    environment:
+      MODIO_GAME_ID: "13295"
+      MODIO_MOD_ID: "6399152"
+      MODIO_TOKEN:
+        from_secret: modio_token
+      FORGE_TOKEN:
+        from_secret: forge_token
+    commands:
+      - apk add --no-cache curl jq
+      - API="$${CI_FORGE_URL}/api/v1/repos/$${CI_REPO}"
+      - AUTH="Authorization: token $${FORGE_TOKEN}"
+      - TAG="$${CI_COMMIT_TAG:-$${CI_COMMIT_REF#refs/tags/}}"
+      - VERSION="$${TAG#v}"
+
+      - REL=$(curl --fail-with-body -sS -H "$AUTH" "$API/releases/tags/$TAG")
+      - printf '%s' "$REL" | jq -e '.draft == false' > /dev/null || { echo "Release is still a draft"; exit 1; }
+      - printf '%s' "$REL" | jq -r '.body' > changelog.md
+
+      # Fetch the exact ZIP that was drafted and check it against the drafted checksums
+      - ZIP_URL=$(printf '%s' "$REL" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
+      - SUM_URL=$(printf '%s' "$REL" | jq -r '.assets[] | select(.name == "SHA256SUMS.txt") | .browser_download_url')
+      - ZIP=$(basename "$ZIP_URL")
+      - curl --fail-with-body -sSL -H "$AUTH" -o "$ZIP" "$ZIP_URL"
+      - curl --fail-with-body -sSL -H "$AUTH" -o SHA256SUMS.txt "$SUM_URL"
+      - sha256sum -c SHA256SUMS.txt
+
+      # Last sanity check on what is about to be published
+      - unzip -p "$ZIP" plugin.json | jq -e --arg v "$VERSION" '.version == $v and (.requiredDependencies.prettyui != null)' > /dev/null
+
+      - BASE="https://g-$${MODIO_GAME_ID}.modapi.io/v1/games/$${MODIO_GAME_ID}/mods/$${MODIO_MOD_ID}/files"
+      - MODIO_AUTH="Authorization: Bearer $${MODIO_TOKEN}"
+      - |
+        EXISTING=$(curl --fail-with-body -sS -G "$BASE" -H "$MODIO_AUTH" -H "Accept: application/json" \
+          --data-urlencode "version=$VERSION" | jq -r '.data[0].id // empty')
+        if [ -n "$EXISTING" ]; then
+          echo "Version $VERSION already on mod.io (file $EXISTING): updating changelog only"
+          curl --fail-with-body -sS -X PUT "$BASE/$EXISTING" -H "$MODIO_AUTH" -H "Accept: application/json" \
+            --data-urlencode "changelog@changelog.md" \
+            --data-urlencode "active=true" | jq .
+        else
+          curl --fail-with-body -sS -X POST "$BASE" -H "$MODIO_AUTH" -H "Accept: application/json" \
+            -F "filedata=@$ZIP" \
+            -F "filehash=$(md5sum "$ZIP" | cut -d' ' -f1)" \
+            --form-string "version=$VERSION" \
+            --form-string "active=true" \
+            --form-string "changelog=$(cat changelog.md)" | jq .
+        fi

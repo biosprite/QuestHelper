@@ -1,0 +1,126 @@
+when:
+  event: tag
+
+clone:
+  # for git cliff, needs full history
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      partial: false
+      tags: true
+
+steps:
+  - name: build
+    image: alpine:latest
+    environment:
+      MOD_NAME: questhelper
+      PRETTYUI_MOD_ID: "6398181"
+    commands:
+      - apk add --no-cache git zip jq
+      - git config --global --add safe.directory '*'
+      - |
+        ROOT="$PWD"
+        COMMIT=$(git rev-parse --verify "$CI_COMMIT_SHA")
+        VERSION="$${CI_COMMIT_TAG#v}"
+        STAGE="$ROOT/stage"; LIST="$ROOT/stage.list"; OUT="$ROOT/dist"
+        rm -rf "$STAGE" "$LIST" "$OUT"; mkdir -p "$STAGE" "$OUT"
+
+        # 1. Committed files only
+        git archive --format=tar "$COMMIT" | tar -x -C "$STAGE"
+        cd "$STAGE"
+
+        # 2. Release file filter, ignore src/dev
+        find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do
+          case "$f" in
+            src/dev/*) ;;
+            main.lua|plugin.json|src/*.lua|quests/*.lua|quests-new/*.lua|resources/*) printf '%s\n' "$f" ;;
+          esac
+        done > "$LIST"
+
+        # 3. ZIP
+        ZIP="$OUT/$MOD_NAME-$VERSION.zip"
+        zip -X -D -9 -q "$ZIP" -@ < "$LIST"
+
+        # 4. Checksums + build manifest
+        SHA=$(sha256sum "$ZIP" | cut -d' ' -f1)
+        echo "$SHA  $(basename "$ZIP")" > "$OUT/SHA256SUMS.txt"
+        while IFS= read -r f; do sha256sum "$f"; done < "$LIST" | jq -R -s \
+          --arg commit "$COMMIT" --arg archive "$(basename "$ZIP")" --arg sha "$SHA" \
+          --argjson size "$(stat -c %s "$ZIP")" --slurpfile m plugin.json '
+          $m[0] as $p
+          | {
+              name: $p.name, version: $p.version, commit: $commit,
+              archive: $archive, sizeBytes: $size, sha256: $sha,
+              requiredDependencies: ($p.requiredDependencies // {}),
+              permissions: {
+                requiredPermissions: ($p.requiredPermissions // []),
+                optionalPermissions: ($p.optionalPermissions // [])
+              },
+              files: (split("\n") | map(select(length > 0) | capture("^(?<sha256>[0-9a-f]+)  (?<path>.*)$")))
+            }
+        ' > "$OUT/build-manifest.json"
+        ls -l "$OUT"
+
+  - name: check-manifest
+    image: alpine:latest
+    commands:
+      - apk add --no-cache jq
+      - |
+        VERSION="$${CI_COMMIT_TAG#v}"
+        ZIP=$(ls dist/*.zip)
+        M=$(unzip -p "$ZIP" plugin.json)
+        FAILED=0
+        fail() { echo "FAIL: $*" >&2; FAILED=1; }
+
+        [ "$(printf '%s' "$M" | jq -r '.version')" = "$VERSION" ] \
+          || fail "plugin.json version does not match tag $CI_COMMIT_TAG"
+
+        printf '%s' "$M" | jq -e '(.version // "") | test("^[A-Za-z0-9._-]+$")' > /dev/null \
+          || fail "version is not filename-safe"
+
+        printf '%s' "$M" | jq -e '(.contactEmailAddress // "") | test("^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$")' > /dev/null \
+          || fail "contactEmailAddress is missing or invalid"
+
+        printf '%s' "$M" | jq -e '(((.urls // []) | length) == 0) or ((((.requiredPermissions // []) + (.optionalPermissions // [])) | index("httpAccess")) != null)' > /dev/null \
+          || fail "urls require the httpAccess permission"
+
+        [ "$FAILED" = 0 ] || exit 1
+        echo "OK: $(basename "$ZIP")"
+
+  - name: changelog
+    image: alpine:latest
+    commands:
+      - apk add --no-cache git git-cliff
+      - git config --global --add safe.directory '*'
+      - git-cliff --latest --strip header -o dist/CHANGELOG.md
+      - cat dist/CHANGELOG.md
+
+  - name: draft-release
+    image: alpine:latest
+    environment:
+      FORGE_TOKEN:
+        from_secret: forge_token
+    commands:
+      - apk add --no-cache curl jq
+      - API="$${CI_FORGE_URL}/api/v1/repos/$${CI_REPO}"
+      - AUTH="Authorization: token $${FORGE_TOKEN}"
+      - TAG="$CI_COMMIT_TAG"
+      - ZIP=$(ls dist/*.zip)
+      # Re-runs: replace any existing draft for this tag
+      - |
+        curl --fail-with-body -sS -H "$AUTH" "$API/releases?draft=true&limit=50" \
+          | jq -r --arg t "$TAG" '.[] | select(.tag_name == $t) | .id' \
+          | while read -r id; do
+              curl --fail-with-body -sS -X DELETE -H "$AUTH" "$API/releases/$id"
+            done
+      - |
+        REL_ID=$(jq -n --arg tag "$TAG" --rawfile body dist/CHANGELOG.md \
+          '{tag_name: $tag, name: $tag, body: $body, draft: true, prerelease: false}' \
+          | curl --fail-with-body -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
+              -d @- "$API/releases" \
+          | jq -r .id)
+        for f in "$ZIP" dist/SHA256SUMS.txt dist/build-manifest.json; do
+          curl --fail-with-body -sS -X POST -H "$AUTH" -F "attachment=@$f" \
+            "$API/releases/$REL_ID/assets?name=$(basename "$f")" > /dev/null
+        done
+        echo "Draft release created (id $REL_ID)"
