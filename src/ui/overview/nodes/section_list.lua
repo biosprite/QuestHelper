@@ -1,5 +1,4 @@
 local Container = require("src/ui/overview/core/container")
-local Inset = require("src/ui/overview/core/inset")
 local RequirementsData = require("src/ui/overview/requirements_data")
 local SectionNode = require("src/ui/overview/nodes/section_node")
 local Style = require("src/ui/style")

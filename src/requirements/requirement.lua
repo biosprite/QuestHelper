@@ -147,6 +147,9 @@ function Requirement:shouldDisplay()
   return true
 end
 
+---@generic T: Requirement
+---@param self T
+---@return T
 function Requirement:setConditionToHide(req)
   self.conditionToHide = req
   return self

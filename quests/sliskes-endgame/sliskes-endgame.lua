@@ -8,8 +8,8 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MazeData = require("quests/sliskes-endgame/mazedata")
 local MazeRouteStep = require("quests/sliskes-endgame/mazeroutestep")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local NpcStep = require("src/steps/npc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local QuestHelper = require("src/core/helpers/quest")
 local RegionRequirement = require("src/requirements/region")
 local Reward = require("src/rewards")
@@ -183,25 +183,35 @@ function SliskesEndgame:setupSteps()
     self.reenterMaze = reenterMaze
 
     -- anchor = SW puzzle room, used while the beam NPC is unseen
-    local mazeSpawn = PuzzleWrapperStep:new(self, MazeRouteStep:new(
+    local mazeSpawn = PuzzleWrapperStep:new(
       self,
-      "Make your way to the puzzle room and stand in the beam of light.",
-      { BEAM_OF_LIGHT },
-      Coords.regionRelativePoint(104, 136, 0)
-    ), "Explore the first area of the labyrinth and solve its puzzle.")
+      MazeRouteStep:new(
+        self,
+        "Make your way to the puzzle room and stand in the beam of light.",
+        { BEAM_OF_LIGHT },
+        Coords.regionRelativePoint(104, 136, 0)
+      ),
+      "Explore the first area of the labyrinth and solve its puzzle."
+    )
     self.mazeSpawn = mazeSpawn
 
-    local toBarrierNE = PuzzleWrapperStep:new(self,
+    local toBarrierNE = PuzzleWrapperStep:new(
+      self,
       MazeRouteStep:new(self, "Go through the barrier to the north-east.", nil, Coords.regionRelativePoint(119, 190, 0)),
-      "Find a way into the next area of the labyrinth.")
+      "Find a way into the next area of the labyrinth."
+    )
     self.toBarrierNE = toBarrierNE
 
-    local shadowPuzzle = PuzzleWrapperStep:new(self, MazeRouteStep:new(
+    local shadowPuzzle = PuzzleWrapperStep:new(
       self,
-      "Make your way to the mask room and rotate the four shadow casters so their faces match the solution panel.",
-      nil,
-      Coords.worldPoint(3927, 6707, 0)
-    ), "Explore the mask room and solve the shadow-caster puzzle.")
+      MazeRouteStep:new(
+        self,
+        "Make your way to the mask room and rotate the four shadow casters so their faces match the solution panel.",
+        nil,
+        Coords.worldPoint(3927, 6707, 0)
+      ),
+      "Explore the mask room and solve the shadow-caster puzzle."
+    )
     self.shadowPuzzle = shadowPuzzle
 
     local cond = ConditionalStep:new(self, shadowPuzzle, "Attend Sliske's summit at the Heart of Gielinor.")
@@ -209,25 +219,25 @@ function SliskesEndgame:setupSteps()
     cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 15, "<="), heartCamp)
     cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 20, "<="), summit)
     cond:addStep(VarRequirement:new("QUEST_ENDGAME_MAIN_RESET", 35, "<="), killNomad)
-    local backToSW = MazeRouteStep:new(
+    local backToSWInner = MazeRouteStep:new(
       self,
       "Return south through a barrier to the first area — the beam-of-light puzzle must be solved first.",
       nil,
       Coords.regionRelativePoint(71, 64, 0)
     )
-    backToSW:addAltTargets(Coords.regionRelativePoint(87, 64, 0), Coords.regionRelativePoint(119, 64, 0))
-    backToSW = PuzzleWrapperStep:new(self, backToSW, "Return to the first area of the labyrinth and solve its puzzle.")
+    backToSWInner:addAltTargets(Coords.regionRelativePoint(87, 64, 0), Coords.regionRelativePoint(119, 64, 0))
+    local backToSW = PuzzleWrapperStep:new(self, backToSWInner, "Return to the first area of the labyrinth and solve its puzzle.")
     self.backToSW = backToSW
 
-    local wanderBack = MazeRouteStep
-      :new(self, "Head back through the barriers to the first area — the beam-of-light puzzle must be solved first.")
-      :setSeekBoundary(true)
-    wanderBack = PuzzleWrapperStep:new(self, wanderBack, "Return to the first area of the labyrinth and solve its puzzle.")
+    local wanderBackInner =
+      MazeRouteStep:new(self, "Head back through the barriers to the first area — the beam-of-light puzzle must be solved first.")
+        :setSeekBoundary(true)
+    local wanderBack = PuzzleWrapperStep:new(self, wanderBackInner, "Return to the first area of the labyrinth and solve its puzzle.")
     self.wanderBack = wanderBack
 
-    local preSolve = ConditionalStep:new(self, wanderBack)
+    local preSolve = ConditionalStep:new(self, wanderBackInner)
     preSolve:addStep(inSW, mazeSpawn)
-    preSolve:addStep(inMask, backToSW)
+    preSolve:addStep(inMask, backToSWInner)
 
     cond:addStep(outsideMaze, reenterMaze)
     -- <=40: light puzzle not yet solved; above: SW quadrant exits NE, elsewhere -> mask room

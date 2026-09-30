@@ -20,7 +20,7 @@ LocStep.__index = LocStep
 ---@param helper Helper
 ---@param locIds integer | integer[]
 ---@param coord StepCoord?
----@param text string?
+---@param text string|string[]|nil
 ---@return T
 function LocStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
@@ -158,9 +158,7 @@ function LocStep:_renderLocs(overlay)
     local at, iconHeight = self:_arrowOver(l)
     local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
     self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
-    if not self._hideArrow then
-      overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height })
-    end
+    if not self._hideArrow then overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height }) end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
     local col = Settings.rgba("targetColour", overlay.boxAlpha * 120 / 255)

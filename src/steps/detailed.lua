@@ -40,7 +40,7 @@ DetailedStep.__index = DetailedStep
 ---@generic T
 ---@param self T
 ---@param helper Helper
----@param text string
+---@param text string|string[]|nil
 ---@param coord StepCoord?
 ---@param ... Requirement[]?
 ---@return T
@@ -410,7 +410,14 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, co
 
     local sig = formatStr("{}:{}:{}:{}:{}:{}", c.level, c.x, c.y, c.z, t.w, t.l)
 
-    self._tileBorderInstances:update(t.id, sig, function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end, c, col, { lineWidth = 2 })
+    self._tileBorderInstances:update(
+      t.id,
+      sig,
+      function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end,
+      c,
+      col,
+      { lineWidth = 2 }
+    )
     if style ~= "outline" then
       self._tileFillInstances:update(t.id, sig, function() return Shapes.buildTileInstanceShape(c, t.w, t.l) end, c, 0x00000060)
     end
@@ -449,12 +456,19 @@ function DetailedStep:_renderMarkedTiles(overlay)
     local key = formatStr("mark{}:{}", n, tileKey(res))
     local sig = formatStr("{}:{}", key, height)
     self._tileBorderInstances:update(
-      key, sig, function() return Shapes.buildTileInstanceBorder(fine) end,
-      fine, (rgb << 8) | alpha, { lineWidth = opts.lineWidth or 2 }
+      key,
+      sig,
+      function() return Shapes.buildTileInstanceBorder(fine) end,
+      fine,
+      (rgb << 8) | alpha,
+      { lineWidth = opts.lineWidth or 2 }
     )
     self._tileFillInstances:update(
-      key, sig, function() return Shapes.buildTileInstanceShape(fine) end,
-      fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
+      key,
+      sig,
+      function() return Shapes.buildTileInstanceShape(fine) end,
+      fine,
+      ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
     )
 
     if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end

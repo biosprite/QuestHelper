@@ -72,7 +72,7 @@ function TearsOfGuthix:setupSteps()
       wp(3198, 9553, 0),
       wp(3198, 9571, 0),
       wp(3215, 9559, 0),
-    }, { colour = 0xFF3030, fill = 0x501010, cross = true, blocksRoute = true })
+    }, { colour = 0xFF3030, fill = true, cross = true, blocksRoute = true })
   self.enterSwamp = LocStep:new(
     self,
     "Climb down the dark hole under the tree in Lumbridge Swamp.",
