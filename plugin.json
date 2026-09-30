@@ -1,8 +1,8 @@
 {
     "name": "Quest Helper",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "contactEmailAddress": "help@questhelper.xyz",
     "hasSettingsIcon": true,
     "hasRibbonIcon": true,
-    "requiredDependencies": {"prettyui": "prettyui-073"}
+    "requiredDependencies": {"prettyui": "6398181"}
 }
