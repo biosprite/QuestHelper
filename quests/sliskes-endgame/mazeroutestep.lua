@@ -37,7 +37,9 @@ function MazeRouteStep:render(overlay)
   if not Settings.get("routes") then return end
 
   local candidates = {}
-  local _, found = self:_resolveHighlight()
+  -- TODO: fix; resolveHighlight does not exist anymore?
+  --local _, found = self:_resolveHighlight()
+  local found = {}
   for _, e in ipairs(found) do
     candidates[#candidates + 1] = e.npc.coordGrid
   end

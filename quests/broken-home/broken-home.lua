@@ -1,5 +1,6 @@
 local AllSkillsAtLeast = require("quests/broken-home/allskills")
 local BacktrackStep = require("quests/broken-home/backtrack")
+local BookPuzzleStep = require("quests/broken-home/book-puzzle-step")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -22,7 +23,6 @@ local StreamPuzzleStep = require("quests/broken-home/stream-puzzle-step")
 local VarRequirement = require("src/requirements/var")
 local WornRequirement = require("src/requirements/worn")
 local ZoneRequirement = require("src/requirements/zone")
-local BookPuzzleStep = require("quests/broken-home/book-puzzle-step")
 
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -136,6 +136,15 @@ local FACELESS_SERVANT = {
 ---@field statueLayout5 StatueLayout
 ---@field statueLayout6 StatueLayout
 ---@field statueLayout7 StatueLayout
+---@field resetTheStatues NpcStep
+---@field takeTheFourthEye LocStep
+---@field pushedStreamA VarRequirement
+---@field pushedStreamB VarRequirement
+---@field pushedStreamC VarRequirement
+---@field pushStreamStatueA NpcStep
+---@field pushStreamStatueB NpcStep
+---@field pushStreamStatueC NpcStep
+---@field standOnTheMiddlePlate LocStep
 local BrokenHome = QuestHelper:new("Broken Home", "BROKEN_HOME")
 
 -- ----------------------------------------------------- requirements
@@ -2014,7 +2023,9 @@ end
 function BrokenHome:resetForReplay()
   if self.ghostBehindTheDoor then self.ghostBehindTheDoor:reset() end
   local progress = self:getProgressVar()
-  if progress then self._currentVarValue = self:normalizeProgress(progress.value) end
+  if progress then
+    self._currentVarValue = self:normalizeProgress(progress.value--[[@as integer]])
+  end
   if self.steps then self:activateTopStep() end
 end
 

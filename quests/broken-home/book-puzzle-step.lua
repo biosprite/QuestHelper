@@ -1,7 +1,7 @@
 local Coords = require("src/coords")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local IfaceWalk = require("src/render/ifacewalk")
 local LocStep = require("src/steps/loc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local Settings = require("src/core/settings")
 
 local wp = Coords.worldPoint
@@ -120,7 +120,7 @@ function BookPileStep:_renderContent(overlay)
     end
     component = self._checkButton
   else
-    component = iface:GetComponent(2 * self._next - 1)
+    component = iface and iface:GetComponent(2 * self._next - 1)
   end
   if component ~= self._component then self:_clearHighlight() end
   if not component or not component.parent then return end
@@ -151,16 +151,16 @@ function BookPileStep:shutDown()
 end
 
 ---@class BrokenHomeBookPuzzleStep: PuzzleWrapperStep
-local BookPuzzleStep = setmetatable({}, PuzzleWrapperStep)
-BookPuzzleStep.__index = BookPuzzleStep
+local BrokenHomeBookPuzzleStep = setmetatable({}, PuzzleWrapperStep)
+BrokenHomeBookPuzzleStep.__index = BrokenHomeBookPuzzleStep
 
 ---@param helper BrokenHome
 ---@return BrokenHomeBookPuzzleStep
-function BookPuzzleStep:new(helper)
+function BrokenHomeBookPuzzleStep:new(helper)
   local coord = wp(2959, 6237, 0)
   local solver = BookPileStep:new(helper, LIBRARY_BOOKS, coord)
   local hint = LocStep:new(helper, "Sort the pile of books.", LIBRARY_BOOKS, coord)
   return PuzzleWrapperStep.new(self, helper, solver, hint)
 end
 
-return BookPuzzleStep
+return BrokenHomeBookPuzzleStep

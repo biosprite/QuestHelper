@@ -71,7 +71,8 @@ function LostCity:setupSteps()
   )
     :addCoords(wp(3154, 3193, 0))
     :addTileMarkers(wp(3154, 3193, 0))
-  self.findShamus = ConditionalStep:new(self, self.chopTree):addStep(NpcRequirement:new("Shamus", id.NPC.ZANARISLEPRECHAUN), self.talkToShamus)
+  self.findShamus = ConditionalStep:new(self, self.chopTree)
+    :addStep(NpcRequirement:new("Shamus", id.NPC.ZANARISLEPRECHAUN), self.talkToShamus)
   self.killDramenSpirit = NpcStep
     :new(
       self,
