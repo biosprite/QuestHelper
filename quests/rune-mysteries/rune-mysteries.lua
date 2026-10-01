@@ -19,8 +19,7 @@ local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
 local TOWER_ENTRANCE = wp(3101, 3170, 0)
-local BEAM = wp(3102, 3155, 0)
-local BEAM_TOP = wp(3102, 3155, 2)
+local BEAM = wp(3101, 3154, 0)
 local MINDSPIKE = wp(3101, 3158, 0)
 local LURE_TILE = wp(3105, 3155, 0)
 local BRIDGE = wp(3104, 3187, 0)
@@ -28,7 +27,7 @@ local TRAIBORN = wp(3092, 3159, 2)
 local SEDRIDOR = wp(3096, 3147, 2)
 local ELLARON = wp(3110, 3159, 2)
 local EAST_BOOKCASE = wp(3112, 3155, 0)
-local SEASHORE_DOOR = wp(3132, 3168, 0)
+local SEASHORE_DOOR = wp(3133, 3167, 0)
 local SHRINE_ROOM = wp(1697, 6112, 0)
 local GUARDIAN = wp(1683, 6112, 0)
 local GUARDIANS_DOOR = wp(1684, 6111, 0)
@@ -70,6 +69,8 @@ local BEAMS = {
   id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL1,
   id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL1_WITH_OPS,
   id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL1_NO_OPS,
+  id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL3,
+  id.Loc.WIZTOWER2012_CENTRAL_PORTAL_BEAM_LVL3_WITH_OPS,
 }
 local BOOKCASE = id.Loc.WIZTOWER2012_LIBRARY_BOOKCASE
 local SEASHORE_DOORS = {
@@ -101,7 +102,6 @@ local WIZARD_LINES = {
   "Where do these things come from?",
   "Ariane says the tower is in danger.",
   "What are you going to do?",
-  "Thanks.",
 }
 
 ---@param helper Helper
@@ -117,7 +117,9 @@ local RuneMysteries = QuestHelper:new("Rune Mysteries", "ARIANE1")
 
 function RuneMysteries:setupZones()
   self.towerGround = Zone:new(wp(3088, 3134, 0), wp(3118, 3175, 0))
+  self.towerFirst = Zone:new(wp(3088, 3134, 1), wp(3118, 3175, 1))
   self.towerTop = Zone:new(wp(3088, 3134, 2), wp(3118, 3175, 2))
+  self.towerRoof = Zone:new(wp(3088, 3134, 3), wp(3118, 3175, 3))
   self.ruins = Zone:new(wp(1600, 6090, 0), wp(1710, 6190, 0))
   self.stairwell = Zone:new(wp(1610, 6095, 0), wp(1683, 6125, 0))
   self.chamber = Zone:new(wp(1605, 6150, 0), wp(1660, 6190, 0))
@@ -130,10 +132,15 @@ function RuneMysteries:setupRequirements()
   self.harmonyBook = ItemRequirement:new("The Harmony of the Runes", id.Obj.ARIANE1_MAGIC_MUSIC_BOOK):setHighlightInInventory(true)
   self.waterBook = ItemRequirement:new("The Runes of the Spells of Water", id.Obj.ARIANE1_WATER_SPELLS_BOOK):setHighlightInInventory(true)
   self.bothBooks = Logic.AND(self.harmonyBook, self.waterBook)
+  self.openedWaterBook = VarRequirement:new("BOOK_TITLE", "The Runes of the Spells of Water", "==", "VarClient")
+  self.readTheHarmonyBook = VarRequirement:new("ARIANE1_QUEST", 70, ">=")
 
   self.itemReqs = {}
 
-  self.onTheTopFloor = ZoneRequirement:new(self.towerTop, false, "On the top floor of the tower")
+  self.onTheTopFloor = ZoneRequirement:new(self.towerTop, false, "On the second floor of the tower")
+  self.onTheFirstFloor = ZoneRequirement:new(self.towerFirst)
+  self.onTheRoof = ZoneRequirement:new(self.towerRoof)
+  self.onAnUpperFloor = ZoneRequirement:new({ self.towerFirst, self.towerTop, self.towerRoof })
   self.inTheTower = ZoneRequirement:new(self.towerGround, false, "On the ground floor of the tower")
   self.inTheRuins = ZoneRequirement:new(self.ruins, false, "In the ruins")
   self.inTheStairwell = ZoneRequirement:new(self.stairwell, false, "In the stairwell room")
@@ -146,6 +153,23 @@ function RuneMysteries:setupRequirements()
   self.orderJoined = VarRequirement:new("ARIANE1_ORDER_JOINED", 1, ">=")
   self.feltSomething = DialogRequirement:new({ "surely you feel something" }, true, true)
   self.wishedForMoreTime = DialogRequirement:new({ "spend more time exploring the ruins" }, true, true)
+end
+
+---@param text string
+---@param destination integer
+---@param dialog string[]?
+---@return ConditionalStep
+function RuneMysteries:travelByBeam(text, destination, dialog)
+  ---@param floor integer
+  ---@return LocStep
+  local function fromFloor(floor)
+    local option = destination == 0 and "Bottom Floor" or floor > destination and "Descend" or "Ascend"
+    local instruction = floor > destination and destination ~= 0 and "Descend the beam to the second floor." or text
+    return LocStep:new(self, instruction, BEAMS, wp(BEAM.x, BEAM.z, floor)):addDialogStep(option, table.unpack(dialog or {}))
+  end
+  return ConditionalStep:new(self, fromFloor(destination == 0 and 2 or 0), text)
+    :addStep(self.onTheFirstFloor, fromFloor(1))
+    :addStep(self.onTheRoof, fromFloor(3))
 end
 
 function RuneMysteries:setupSteps()
@@ -178,24 +202,24 @@ function RuneMysteries:setupSteps()
   self.talkToArianeOutside = ariane(self, "Talk to Ariane on the bridge outside.", ARIANE_ON_THE_BRIDGE, BRIDGE)
     :addDialogStep("What do you want me to do?")
     :addDialogStep("I'll get on it.")
-  self.clearTheLibrary = ConditionalStep:new(self, self.talkToArianeOutside):addStep(self.libraryFight, self.prepareForVortex)
+  self.clearTheLibrary = ConditionalStep:new(self, self.talkToAriane):addStep(self.libraryFight, self.prepareForVortex)
 
-  self.ascendTheBeam = LocStep:new(self, "Ascend the beam twice.", BEAMS, BEAM):addDialogStep("I'll get on it.")
+  self.ascendTheBeam = self:travelByBeam("Ascend the beam to the second floor.", 2, { "I'll get on it." })
   self.talkToTraiborn = NpcStep:new(self, "Talk to Wizard Traiborn in the north-west room.", TRAIBORNS, TRAIBORN)
   self.talkToSedridor = NpcStep:new(self, "Talk to Archmage Sedridor in the south room.", SEDRIDORS, SEDRIDOR)
   self.talkToEllaron = NpcStep:new(self, "Talk to Wizard Ellaron in the north-east room.", ELLARONS, ELLARON)
-  self.descendTheBeam = LocStep:new(self, "Descend the beam twice, or right-click it and choose the bottom floor.", BEAMS, BEAM_TOP)
-  for _, step in ipairs({ self.talkToTraiborn, self.talkToSedridor, self.talkToEllaron, self.descendTheBeam }) do
+  self.descendTheBeam = self:travelByBeam("Return to the beam and choose Bottom Floor to reach the ground floor.", 0)
+  for _, step in ipairs({ self.talkToTraiborn, self.talkToSedridor, self.talkToEllaron }) do
     for _, line in ipairs(WIZARD_LINES) do
       step:addDialogStep(line)
     end
   end
-  self.talkToArianeAgain = ariane(self, "Go back down and tell Ariane on the bridge what Traiborn saw.", ARIANE_ON_THE_BRIDGE, BRIDGE)
+  self.talkToArianeAgain = ariane(self, "Tell Ariane on the bridge what Traiborn saw.", ARIANE_ON_THE_BRIDGE, BRIDGE)
   for _, line in ipairs(ARIANE_BRIDGE_LINES) do
     self.talkToArianeAgain:addDialogStep(line)
   end
   self.askTheWizards = ConditionalStep:new(self, self.ascendTheBeam)
-  self.reportToAriane = ConditionalStep:new(self, self.talkToArianeAgain):addStep(self.onTheTopFloor, self.descendTheBeam)
+  self.reportToAriane = ConditionalStep:new(self, self.talkToArianeAgain):addStep(self.onAnUpperFloor, self.descendTheBeam)
   local wizards = {
     { self.spokenToTraiborn, self.talkToTraiborn },
     { self.spokenToSedridor, self.talkToSedridor },
@@ -212,10 +236,7 @@ function RuneMysteries:setupSteps()
     :addDialogStep("You mean the rumour about Water Surge?")
     :addDialogStep("What do you mean, the key lies in understanding Water Surge?")
     :addDialogStep("It's such a pity you couldn't help me. Maybe I'll visit the library.")
-  self.ascendToEllaron = LocStep:new(self, "Ascend the beam twice to Wizard Ellaron.", BEAMS, BEAM)
-  for _, line in ipairs(ARIANE_BRIDGE_LINES) do
-    self.ascendToEllaron:addDialogStep(line)
-  end
+  self.ascendToEllaron = self:travelByBeam("Ascend the beam to Wizard Ellaron on the second floor.", 2, ARIANE_BRIDGE_LINES)
   self.goUpToEllaron = ConditionalStep:new(self, self.ascendToEllaron):addStep(self.onTheTopFloor, self.askEllaronAboutTheRuins)
 
   self.searchTheBookcase = LocStep:new(
@@ -224,22 +245,32 @@ function RuneMysteries:setupSteps()
     BOOKCASE,
     EAST_BOOKCASE
   ):addCoords(EAST_BOOKCASE)
+  self.descendForTheBooks = self:travelByBeam("Return to the beam and choose Bottom Floor to reach the library.", 0, {
+    "It's such a pity you couldn't help me. Maybe I'll visit the library.",
+  })
+  self.readWaterBook = DetailedStep:new(self, "Read The Runes of the Spells of Water in your backpack.", EAST_BOOKCASE, self.waterBook)
+  self.readHarmonyBook = DetailedStep:new(self, "Read The Harmony of the Runes in your backpack.", EAST_BOOKCASE, self.harmonyBook)
   self.playTheOrgan = ChartStep:new(
     self,
-    "Read both books, then play the organ at the south end of the ground floor. Press B ten times, A sharp seven times, G sharp once and G once, in any order, then take the key. The small black keys are the sharps.",
+    "Play the organ at the south end of the ground floor. Press B ten times, A sharp seven times, G sharp once and G once, in any order, then take the key. The small black keys are the sharps.",
     self.harmonyBook,
     self.waterBook
   )
+  self.readTheBooks = ConditionalStep:new(self, self.readWaterBook)
+    :addStep(self.readTheHarmonyBook, self.playTheOrgan)
+    :addStep(self.openedWaterBook, self.readHarmonyBook)
   self.talkToArianeWithTheKey =
     ariane(self, "Head to the north side of the island and talk to Ariane.", ARIANE_ON_THE_BRIDGE, BRIDGE, self.basementKey)
       :addDialogStep("I've got the key to the ruins.")
       :addDialogStep("We should find out all we can.")
   self.findTheKey = ConditionalStep:new(self, self.searchTheBookcase)
+    :addStep(self.onAnUpperFloor, self.descendForTheBooks)
     :addStep(self.basementKey, self.talkToArianeWithTheKey)
-    :addStep(self.bothBooks, self.playTheOrgan)
+    :addStep(self.bothBooks, self.readTheBooks)
 
-  self.enterTheSeashoreDoor =
-    LocStep:new(self, "Head east and enter the door on the seashore.", SEASHORE_DOORS, SEASHORE_DOOR, self.basementKey)
+  self.enterTheSeashoreDoor = LocStep
+    :new(self, "Head east and enter the door on the seashore.", SEASHORE_DOORS, SEASHORE_DOOR, self.basementKey)
+    :addTileMarkers(SEASHORE_DOOR)
   self.talkToArianeInTheShrine = ariane(self, "Talk to Ariane.", ARIANE_IN_THE_SHRINE, SHRINE_ROOM)
     :addDialogStepWithExclusion("We should keep our minds on the job.", self.feltSomething)
     :addDialogStepWithExclusion("Yes, it's inspiring.", self.wishedForMoreTime)
@@ -324,6 +355,7 @@ function RuneMysteries:loadSteps()
   local steps = {
     [0] = self.talkToAriane,
     [10] = self.clearTheLibrary,
+    [20] = self.talkToArianeOutside,
     [30] = self.talkToArianeOutside,
     [40] = self.askTheWizards,
     [50] = self.goUpToEllaron,
@@ -374,7 +406,16 @@ function RuneMysteries:getSections()
     }),
     Section:new(
       "The hidden key",
-      { self.ascendToEllaron, self.askEllaronAboutTheRuins, self.searchTheBookcase, self.playTheOrgan, self.talkToArianeWithTheKey }
+      {
+        self.ascendToEllaron,
+        self.askEllaronAboutTheRuins,
+        self.descendForTheBooks,
+        self.searchTheBookcase,
+        self.readWaterBook,
+        self.readHarmonyBook,
+        self.playTheOrgan,
+        self.talkToArianeWithTheKey,
+      }
     ),
     Section:new("Descent", {
       self.enterTheSeashoreDoor,
