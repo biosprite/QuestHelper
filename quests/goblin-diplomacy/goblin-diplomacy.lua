@@ -25,7 +25,8 @@ function GoblinDiplomacy:setupRequirements()
   self.yellowDye = ItemRequirement:new("Yellow dye", id.Obj.YELLOWDYE):setHighlightInInventory()
   self.orangeDye = ItemRequirement:new("Orange dye", id.Obj.ORANGEDYE):setHighlightInInventory()
 
-  self.orangeDyeMultiple = Logic.OR(Logic.AND(self.redDye, self.yellowDye), self.orangeDye):setText("Red and Yellow dye OR Orange dye")
+  self.redAndYellowDyes = Logic.AND(self.redDye, self.yellowDye)
+  self.orangeDyeMultiple = Logic.OR(self.redAndYellowDyes, self.orangeDye):setText("Orange dye, or red and yellow dye")
 
   self.goblinMail = ItemRequirement:new("Goblin Mail", id.Obj.GOBLIN_ARMOUR):setHighlightInInventory()
   self.multipleGoblinMail =
@@ -41,9 +42,16 @@ function GoblinDiplomacy:setupZones() self.onGate = Coords.Zone:new(C(2, 46, 54,
 function GoblinDiplomacy:setupSteps()
   local generals = { id.NPC.GENERAL_WARTFACE_GREEN, id.NPC.GENERAL_BENTNOZE_RED }
   local generalPos = C(0, 46, 54, 13, 58)
+  local onGate = ZoneRequirement:new(self.onGate)
+  self.climbDown = LocStep:new(
+    self,
+    "Climb down the ladder at the south entrance to Goblin Village.",
+    id.Loc.GOB_VILLAGE_2012_GATEHOUSE_LADDER_TOP,
+    C(2, 46, 54, 10, 40)
+  )
 
-  self.step0 = NpcStep:new(self, "Talk to Generals Wartface and Bentnoze in the Goblin Village north of Fallador.", generals, generalPos)
-    :addDialogStep("So how is life for the goblins", "Do you want me to pick an armour colour for you", "What about a different colour")
+  self.step0 = NpcStep:new(self, "Talk to Generals Wartface and Bentnoze in Goblin Village, north of Falador.", generals, generalPos)
+    :addDialogStep("So how is life for the goblins?", "Do you want me to pick an armour colour for you?", "What about a different colour?")
 
   do
     local searchedReqs = {}
@@ -51,43 +59,61 @@ function GoblinDiplomacy:setupSteps()
     local boxSteps = {}
     local allArmours = Logic.AND(self.orangeMail, self.blueMail, self.goblinMail)
     local coords = { C(0, 46, 54, 15, 61), C(0, 46, 54, 5, 51), C(2, 46, 54, 11, 41) }
+    local crateTexts = {
+      "Search the crate north of the generals' hut in Goblin Village for goblin mail.",
+      "Search the crate in the west hut of Goblin Village for goblin mail.",
+      "Search the crate up the ladder at the south entrance to Goblin Village for goblin mail.",
+    }
 
     for i = 1, 3 do
       searchedReqs[#searchedReqs + 1] = VarRequirement:new(formatStr("GOBDIP_CRATE{}_SEARCHED", i), 0)
       boxSteps[#boxSteps + 1] =
-        LocStep:new(self, "Search the box for some goblin armour.", id.Loc["GOBLIN_OUTPOST_LARGE_CRATE_ARMOUR" .. i], coords[i])
+        LocStep:new(self, crateTexts[i], id.Loc["GOBLIN_OUTPOST_LARGE_CRATE_ARMOUR" .. i], coords[i])
     end
 
     local default = Step:new(
       self,
-      "Go get more goblin armour. You've already searched all crates so you'll have to get it some other, such as killing the goblins."
+      "Get more goblin mail. You have searched all three crates, so obtain more by killing goblins or buying it."
     )
     local cond = ConditionalStep:new(self, default)
+    local needGateArmour = Logic.AND(searchedReqs[3], Logic.OR(Logic.NOT(self.multipleGoblinMail), Logic.NOT(self.goblinMail)))
+    cond:addStep(Logic.AND(onGate, needGateArmour), boxSteps[3])
+    cond:addStep(onGate, self.climbDown)
 
-    local mix = DetailedStep:new(self, "Mix the red and yellow dye to make orange dye")
+    local mix = DetailedStep:new(self, "Mix the red and yellow dye to make orange dye.")
       :addRequirements({ self.yellowDye, self.redDye })
       :addDialogStep("Mix red and yellow dyes")
     self.mix = mix
-    cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.orangeDye), Logic.NOT(self.orangeMail)), mix)
+    self.getOrangeDye = Step:new(self, "Get orange dye, or get red and yellow dye to mix together.", self.orangeDyeMultiple)
+    self.prepareOrangeDye = ConditionalStep:new(self, self.getOrangeDye, "Get orange dye, or make it from red and yellow dye.")
+      :addStep(self.redAndYellowDyes, mix)
+    cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.orangeDye), Logic.NOT(self.orangeMail)), self.prepareOrangeDye)
 
-    local blueArmour = DetailedStep:new(self, "Dye one goblin mail blue"):addRequirements({ self.goblinMail, self.blueDye })
+    local blueArmour = DetailedStep:new(self, "Use blue dye on one goblin mail."):addRequirements({ self.goblinMail, self.blueDye })
     self.dyeBlue = blueArmour
-    cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.blueMail)), blueArmour)
+    self.getBlueDye = Step:new(self, "Get blue dye to colour one goblin mail.", self.blueDye)
+    self.prepareBlueMail = ConditionalStep:new(self, self.getBlueDye, "Use blue dye on one goblin mail.")
+      :addStep(self.blueDye, blueArmour)
+    cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.blueMail)), self.prepareBlueMail)
 
-    local orangeArmour = DetailedStep:new(self, "Dye one goblin mail orange"):addRequirements({ self.goblinMail, self.orangeDye })
+    local orangeArmour = DetailedStep:new(self, "Use orange dye on one goblin mail."):addRequirements({ self.goblinMail, self.orangeDye })
     self.dyeOrange = orangeArmour
     cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.orangeMail)), orangeArmour)
 
     local useOrange = NpcStep:new(self, "Use the orange goblin mail on one of the generals.", generals, generalPos)
       :addRequirements(self.orangeMail)
       :addIcon(id.Obj.GOBLIN_ARMOUR_ORANGE)
-    self.useBlue = useOrange
+    self.useOrange = useOrange
     cond:addStep(allArmours, useOrange)
 
-    local climbStairs =
-      LocStep:new(self, "Climb the ladder at the gate.", id.Loc.GOB_VILLAGE_2012_GATEHOUSE_LADDER_BOTTOM, C(0, 46, 54, 10, 40))
+    local climbStairs = LocStep:new(
+      self,
+      "Climb the ladder at the south entrance to Goblin Village to reach the armour crate.",
+      id.Loc.GOB_VILLAGE_2012_GATEHOUSE_LADDER_BOTTOM,
+      C(0, 46, 54, 10, 40)
+    )
     self.getCrateArmour = boxSteps[1]
-    boxSteps[1]:addSubSteps(boxSteps[2], boxSteps[3], climbStairs)
+    boxSteps[1]:addSubSteps(boxSteps[2], boxSteps[3], climbStairs, self.climbDown)
     cond:addStep(searchedReqs[1], boxSteps[1])
     cond:addStep(searchedReqs[2], boxSteps[2])
     cond:addStep(Logic.AND(searchedReqs[3], ZoneRequirement:new(self.onGate, true)), climbStairs)
@@ -100,11 +126,14 @@ function GoblinDiplomacy:setupSteps()
     local default = NpcStep:new(self, "Use the blue armour on one of the generals.", generals, generalPos, self.blueMail)
       :addIcon(id.Obj.GOBLIN_ARMOUR_DARKBLUE)
     local cond = ConditionalStep:new(self, default, "Use the blue armour on one of the generals.")
-    cond:addStep(Logic.NOT(self.blueMail), Step:new(self, "Get a goblin mail and use blue paint on it."))
+    cond:addStep(onGate, self.climbDown)
+    cond:addStep(Logic.AND(Logic.NOT(self.blueMail), self.goblinMail), self.prepareBlueMail)
+    cond:addStep(Logic.NOT(self.blueMail), Step:new(self, "Get goblin mail, then use blue dye on it."))
 
     self.step4 = cond
   end
-  self.step5 = NpcStep:new(self, "Use some normal goblin armour on the generals", generals, generalPos, self.goblinMail)
+  local useNormal = NpcStep:new(self, "Use normal goblin mail on one of the generals.", generals, generalPos, self.goblinMail)
+  self.step5 = ConditionalStep:new(self, useNormal, "Use normal goblin mail on one of the generals."):addStep(onGate, self.climbDown)
 end
 
 function GoblinDiplomacy:loadSteps()
@@ -124,7 +153,7 @@ function GoblinDiplomacy:getSections()
     Section:new("Getting started", { self.step0 }),
     Section:new(
       "Finishing up",
-      { self.getCrateArmour, self.mix, self.dyeBlue, self.dyeOrange, self.useBlue, self.step4, self.step5 },
+      { self.getCrateArmour, self.prepareOrangeDye, self.prepareBlueMail, self.dyeOrange, self.useOrange, self.step4, self.step5 },
       { self.orangeDyeMultiple, self.blueDye }
     ),
   }
