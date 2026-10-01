@@ -31,6 +31,9 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field surveyor any?
 ---@field debug boolean
 ---@field private _drawTick integer
+---@field private _questInfos table<string, HelperInfo>
+---@field private _questStateVars table<string, boolean>
+---@field private _questStatesDirty boolean
 local Manager = {}
 Manager.__index = Manager
 
@@ -290,10 +293,28 @@ function Manager:clearSelection()
   PersistentDB:Delete(SAVE_KEY_TYPE)
 end
 
+---@return nil
+function Manager:refreshQuestStates()
+  if not self._questStatesDirty then return end
+  self._questStatesDirty = false
+
+  local changed = false
+  for name, info in pairs(self._questInfos) do
+    local current = QuestHelper.getHelperInfo(name, info.name)
+    if current.state ~= info.state then
+      info.state = current.state
+      changed = true
+    end
+  end
+  if changed then UI:onQuestStatesChanged() end
+end
+
 function Manager:start()
   self.questSearch:setHelperNames(self:questNames())
   self.questSearch:start()
   local infos = {}
+  self._questInfos, self._questStateVars = {}, {}
+  self._questStatesDirty = false
   for type, entries in pairs(self.entries) do
     infos[type] = {}
 
@@ -301,7 +322,15 @@ function Manager:start()
       for _, e in
         ipairs(entries --[[@as Quest[] ]] or {})
       do
-        table.insert(infos[type], QuestHelper.getHelperInfo(e.configName, e.name))
+        local info = QuestHelper.getHelperInfo(e.configName, e.name)
+        table.insert(infos[type], info)
+        if e.configName then self._questInfos[e.configName] = info end
+        local quest = config.Quest[e.configName or ""]
+        for _, progress in ipairs(quest and quest.masterQuestVars or {}) do
+          local v = progress.varPlayer
+          self._questStateVars[v.configName] = true
+          if v.isVarBit and v.baseVar then self._questStateVars[v.baseVar.configName] = true end
+        end
       end
       goto continue
     end
@@ -337,6 +366,7 @@ function Manager:start()
   -- QH is only active in the 'Game' state
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
     if e.newState == GameState.GAME then
+      self._questStatesDirty = true
       local resuming = self.activeHelper ~= nil and not self.started
       self:startActive()
       if resuming and self.started then UI:selectHelper(self.activeHelper) end
@@ -345,8 +375,12 @@ function Manager:start()
     end
   end)
 
+  Event.VarTransmit.Subscribe("questhelper:quest-states", function(e)
+    if self._questStateVars[e.var.configName] then self._questStatesDirty = true end
+  end)
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
+    self:refreshQuestStates()
     RegionMap.tick()
   end)
   ---@return nil
@@ -455,6 +489,7 @@ function Manager:stop()
   self.questSearch:stop()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
+  Event.VarTransmit.Unsubscribe("questhelper:quest-states")
   -- both sit on Logic; move the draw one back with the TODO above
   Event.Logic.Unsubscribe("questhelper:fasttick")
   Event.Logic.Unsubscribe("questhelper:draw")

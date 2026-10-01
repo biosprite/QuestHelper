@@ -24,7 +24,7 @@ local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 ---@field detailWindow table prettyui.Window
 ---@field hubSettings SettingsUI?
 ---@field hubSettingsRoot ui.Layer?
----@field helpers HelperInfo[]
+---@field helpers table<string, HelperInfo[]>
 ---@field mainVisible boolean
 ---@field detailVisible boolean
 ---@field mounted boolean
@@ -450,6 +450,11 @@ function UI:onRequirementsChanged()
   if not self.mounted then return end
   if self.overview then self.overview:onRequirementsChanged() end
   self:refreshDetail()
+end
+
+---@return nil
+function UI:onQuestStatesChanged()
+  if self.mounted and not self.overview then List:populateHelperList() end
 end
 
 ---@param helper Helper
