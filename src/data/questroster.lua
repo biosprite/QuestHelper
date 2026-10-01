@@ -67,6 +67,7 @@ return {
     implementation = "class",
     path = "quests/cooks-assistant/cooks-assistant",
     configName = "COOKS_ASSISTANT",
+    complete = true,
   },
   {
     name = "Dealing with Scabaras",
