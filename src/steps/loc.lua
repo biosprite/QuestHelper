@@ -1,6 +1,7 @@
 -- LocStep: highlight a scenery object to interact with.
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local Distance = require("src/game/distance")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 
@@ -8,6 +9,7 @@ local Shapes = require("src/render/shapes")
 ---@field locIdMap integer[]
 ---@field coords CoordGrid[]?
 ---@field private _allowMultipleHighlights boolean
+---@field private _singleArrow boolean?
 ---@field private _maxDistance integer
 ---@field private _maxRange integer?
 ---@field private _aabb AABB?
@@ -27,6 +29,7 @@ function LocStep:new(helper, text, locIds, coord, ...)
   s._entityDestination = true
   locIds = type(locIds) == "table" and locIds or { locIds }
   s._allowMultipleHighlights = true
+  s._singleArrow = true
   s._maxDistance = 35
   s.locIdMap = {}
 
@@ -41,6 +44,13 @@ end
 ---@param v boolean?
 function LocStep:allowMultipleHighlights(v)
   self._allowMultipleHighlights = not (v == false)
+  return self
+end
+
+---@param v boolean?
+---@return LocStep self
+function LocStep:singleArrow(v)
+  self._singleArrow = v ~= false
   return self
 end
 
@@ -150,6 +160,20 @@ end
 function LocStep:_renderLocs(overlay)
   local locs = self:resolve()
 
+  local arrowLoc
+  if self._singleArrow then
+    local playerCoord = Player.GetEntity().coordGrid
+    local nearest
+    for _, l in ipairs(locs) do
+      if l.isValid then
+        local d = Distance.squared(l.coordGrid, playerCoord)
+        if not nearest or d < nearest then
+          nearest, arrowLoc = d, l
+        end
+      end
+    end
+  end
+
   for i, l in ipairs(locs) do
     if not l.isValid then goto continue end
     if i > 1 and not self._allowMultipleHighlights then return end
@@ -158,7 +182,7 @@ function LocStep:_renderLocs(overlay)
     local at, iconHeight = self:_arrowOver(l)
     local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
     self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
-    if not self._hideArrow then
+    if not self._hideArrow and (not arrowLoc or l == arrowLoc) then
       overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height })
     end
 
