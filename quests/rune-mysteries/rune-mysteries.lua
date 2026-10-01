@@ -21,6 +21,8 @@ local Zone = Coords.Zone
 local TOWER_ENTRANCE = wp(3101, 3170, 0)
 local BEAM = wp(3102, 3155, 0)
 local BEAM_TOP = wp(3102, 3155, 2)
+local MINDSPIKE = wp(3101, 3158, 0)
+local LURE_TILE = wp(3105, 3155, 0)
 local BRIDGE = wp(3104, 3187, 0)
 local TRAIBORN = wp(3092, 3159, 2)
 local SEDRIDOR = wp(3096, 3147, 2)
@@ -102,8 +104,6 @@ local WIZARD_LINES = {
   "Thanks.",
 }
 
-local BEAM_TILES = { wp(3102, 3155, 0), wp(3103, 3155, 0), wp(3102, 3156, 0), wp(3103, 3156, 0) }
-
 ---@param helper Helper
 ---@param text string
 ---@param ids integer[]
@@ -124,7 +124,8 @@ function RuneMysteries:setupZones()
 end
 
 function RuneMysteries:setupRequirements()
-  self.mindspike = ItemRequirement:new("Tower mindspike (air), Borann drops his by the beam", id.Obj.ARIANE1_MINDSPIKE_AIR):includeWorn()
+  self.mindspike = ItemRequirement:new("Tower mindspike (air)", id.Obj.ARIANE1_MINDSPIKE_AIR):includeWorn()
+  self.equippedMindspike = self.mindspike:copy():equipped():setHighlightInInventory(true)
   self.basementKey = ItemRequirement:new("Wizards' Tower basement key", id.Obj.ARIANE1_BASEMENT_KEY):setHighlightInInventory(true)
   self.harmonyBook = ItemRequirement:new("The Harmony of the Runes", id.Obj.ARIANE1_MAGIC_MUSIC_BOOK):setHighlightInInventory(true)
   self.waterBook = ItemRequirement:new("The Runes of the Spells of Water", id.Obj.ARIANE1_WATER_SPELLS_BOOK):setHighlightInInventory(true)
@@ -153,21 +154,31 @@ function RuneMysteries:setupSteps()
     :addDialogStep("What can I do to help?")
     :addDialogStep("Accept Quest")
 
+  self.pickUpMindspike = LocStep:new(
+    self,
+    "Pick up the Tower mindspike Borann dropped beside the beam.",
+    id.Loc.ARIANE1_MINDSPIKE_MULTI,
+    MINDSPIKE
+  ):addDialogStep("Okay, I'll deal with this!")
+  self.equipMindspike = DetailedStep:new(self, "Equip the Tower mindspike from your backpack.", MINDSPIKE, self.equippedMindspike)
   self.lureTheVortex = NpcStep
     :new(
       self,
-      "Pick up the Tower mindspike Borann dropped, attack the vortex with any spell and lure it into the middle of the energy beam. Stand on the far side of the beam so it comes to you, and take off any ranged, melee or necromancy armour if it will not come.",
+      "Attack the vortex with a spell, then stand on the marked tile east of the beam to lure it through. Take off any ranged, melee or necromancy armour if it will not come.",
       LIBRARY_VORTEX,
       BEAM,
-      self.mindspike
+      self.equippedMindspike
     )
-    :addTileMarkers(table.unpack(BEAM_TILES))
+    :addTileMarkers(LURE_TILE)
     :addDialogStep("Okay, I'll deal with this!")
+  self.prepareForVortex = ConditionalStep:new(self, self.lureTheVortex)
+    :addStep(Logic.NOT(self.mindspike), self.pickUpMindspike)
+    :addStep(Logic.NOT(self.equippedMindspike), self.equipMindspike)
 
   self.talkToArianeOutside = ariane(self, "Talk to Ariane on the bridge outside.", ARIANE_ON_THE_BRIDGE, BRIDGE)
     :addDialogStep("What do you want me to do?")
     :addDialogStep("I'll get on it.")
-  self.clearTheLibrary = ConditionalStep:new(self, self.talkToArianeOutside):addStep(self.libraryFight, self.lureTheVortex)
+  self.clearTheLibrary = ConditionalStep:new(self, self.talkToArianeOutside):addStep(self.libraryFight, self.prepareForVortex)
 
   self.ascendTheBeam = LocStep:new(self, "Ascend the beam twice.", BEAMS, BEAM):addDialogStep("I'll get on it.")
   self.talkToTraiborn = NpcStep:new(self, "Talk to Wizard Traiborn in the north-west room.", TRAIBORNS, TRAIBORN)
@@ -351,7 +362,7 @@ end
 
 function RuneMysteries:getSections()
   return {
-    Section:new("Getting started", { self.talkToAriane, self.lureTheVortex }),
+    Section:new("Getting started", { self.talkToAriane, self.pickUpMindspike, self.equipMindspike, self.lureTheVortex }),
     Section:new("The old tower", {
       self.talkToArianeOutside,
       self.ascendTheBeam,
