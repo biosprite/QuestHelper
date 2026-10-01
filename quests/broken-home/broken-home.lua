@@ -1447,7 +1447,7 @@ function BrokenHome:setupSteps()
     DetailedStep:new(self, "Right-click Peek through the west door after the scream.", self.peekAfterTheScream.coord),
     "Right-click Peek through the west door after the scream."
   )
-  self.findTheSkullDoor = RoomRouteStep:new(
+  local skullDoorRoute = RoomRouteStep:new(
     self,
     self.roomNetwork,
     "southwestHall",
@@ -1455,6 +1455,9 @@ function BrokenHome:setupSteps()
     DetailedStep:new(self, "Return to the downstairs hallway and unlock the skull door.", self.openTheSkullDoor.coord),
     "Return to the downstairs hallway and unlock the skull door."
   )
+  self.findTheSkullDoor = ConditionalStep
+    :new(self, skullDoorRoute, "Return to the downstairs hallway and unlock the skull door.")
+    :addStep(self.inTheVertUpperHall, self.descendTheHallStairs)
   self.reachOrmodsNotes = RoomRouteStep:new(
     self,
     self.roomNetwork,
