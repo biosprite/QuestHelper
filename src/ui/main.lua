@@ -465,7 +465,13 @@ function UI:selectHelper(helper)
   end
   self._pendingHelper = nil
   self:clearMain()
-  self.overview = OverviewUI.new(self.main, helper, self.onUnloadHelper, function(n) self.onSelectHelper("quest", n) end)
+  self.overview = OverviewUI.new(
+    self.main,
+    helper,
+    self.onUnloadHelper,
+    function(n) self.onSelectHelper("quest", n) end,
+    function() self:setWindowVisible("detail", true) end
+  )
   self.overview.scroll.isVisible = function() return not self.main.hidden end
   Detail:activateHelper(helper)
   self._detailDirty = false

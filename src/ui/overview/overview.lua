@@ -7,6 +7,7 @@ local TitleBar = require("src/ui/overview/nodes/title")
 ---@field helper Helper
 ---@field unloadHelper fun()
 ---@field selectHelper fun(name: string)
+---@field showCurrentStep fun()?
 ---@field titleBar TitleBar
 ---@field scroll table # prettyui.Scrollbar
 ---@field contentRoot ContentRoot
@@ -18,13 +19,15 @@ OverviewUI.__index = OverviewUI
 ---@param helper Helper
 ---@param unloadHelper fun()
 ---@param selectHelper fun(name: string)
+---@param showCurrentStep fun()?
 ---@return OverviewUI
-function OverviewUI.new(root, helper, unloadHelper, selectHelper)
+function OverviewUI.new(root, helper, unloadHelper, selectHelper, showCurrentStep)
   local o = setmetatable({}, OverviewUI)
   o.root = root
   o.helper = helper
   o.unloadHelper = unloadHelper
   o.selectHelper = selectHelper
+  o.showCurrentStep = showCurrentStep
   o._showMeta = helper:isComplete() or not helper:isStarted()
 
   o.titleBar = TitleBar:new(root)
@@ -60,6 +63,7 @@ function OverviewUI:_titleBarData()
     metaExpanded = self._showMeta,
     onBack = function() self.unloadHelper() end,
     onToggleMeta = function() self:_onMetaToggleClicked() end,
+    onShowCurrentStep = self.showCurrentStep,
   }
 end
 

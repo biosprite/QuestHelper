@@ -9,9 +9,11 @@ local SPRITE_SIZE = 16
 ---@field metaExpanded boolean
 ---@field onBack fun()
 ---@field onToggleMeta fun()
+---@field onShowCurrentStep fun()?
 
 ---@class TitleBar: Node
 ---@field private _metaSprite ui.Sprite?
+---@field private _stepButton table?
 local TitleBar = setmetatable({}, Node)
 TitleBar.__index = TitleBar
 
@@ -44,9 +46,20 @@ function TitleBar:build(data)
   meta:Subscribe(ui.Hook.ONMOUSELEAVE, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
   self._metaSprite = meta
 
+  if data.onShowCurrentStep then
+    self._stepButton = prettyui.SpriteButton.new(self.layer, "EYE", data.onShowCurrentStep, {
+      x = -2 * SPRITE_SIZE - 4,
+      y = -SPRITE_SIZE / 2,
+      xAnchor = 1,
+      yAnchor = 0.5,
+      size = SPRITE_SIZE,
+      tooltip = "Show current step",
+    })
+  end
+
   local title = ui.Text.new(self.layer)
   title:SetConfig(Layout.headerTxtCfg)
-  title:SetSize(-2 * (SPRITE_SIZE + 4), Layout.headerTxtHeight, 1)
+  title:SetSize(-(data.onShowCurrentStep and 3 or 2) * (SPRITE_SIZE + 4), Layout.headerTxtHeight, 1)
   title:SetPos(SPRITE_SIZE + 4, -Layout.headerTxtHeight / 2, 0, 0.5)
   title.alignHorizontal = ui.AlignMode.CENTRE
   title.content = data.text:upper():gsub("%s*%(MINIQUEST%)%s*", "")
@@ -59,6 +72,21 @@ function TitleBar:build(data)
   line.colour = Layout.goldAccent
 
   self.height = Style.HEADER_H
+end
+
+---@return nil
+function TitleBar:clear()
+  if self._stepButton then
+    self._stepButton:Destroy()
+    self._stepButton = nil
+  end
+  Node.clear(self)
+end
+
+---@return nil
+function TitleBar:destroy()
+  self:clear()
+  Node.destroy(self)
 end
 
 ---@param expanded boolean
