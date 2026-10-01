@@ -87,6 +87,7 @@ return {
     implementation = "class",
     path = "quests/demon-slayer/demon-slayer",
     configName = "DEMON_SLAYER",
+    complete = true,
   },
   {
     name = "Devious Minds",
@@ -114,6 +115,7 @@ return {
     implementation = "class",
     path = "quests/fight-arena/fight-arena",
     configName = "FIGHT_ARENA",
+    complete = true,
   },
   {
     name = "Fishing Contest",
@@ -303,12 +305,6 @@ return {
     path = "quests/shield-of-arrav/shield-of-arrav",
     configName = "SHIELD_OF_ARRAV",
     complete = true,
-  },
-  {
-    name = "Sliske's Endgame",
-    implementation = "class",
-    path = "quests/sliskes-endgame/sliskes-endgame",
-    configName = "SLISKES_ENDGAME",
   },
   {
     name = "Song from the Depths",

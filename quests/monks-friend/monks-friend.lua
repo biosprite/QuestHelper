@@ -33,7 +33,7 @@ end
 function MonksFriend:setupSteps()
   self.talkToOmad = NpcStep
     :new(self, "Talk to Brother Omad in the monastery south of East Ardougne.", id.NPC.BROTHER_OMAD, wp(2607, 3211, 0))
-    :addDialogStep("Why can't you sleep, what's wrong?", "Yes.")
+    :addDialogStep("Why can't you sleep?")
   self.goUpLadder = LocStep:new(self, "Go back up the ladder.", id.Loc.DI2_LADDER_BASE, wp(2561, 9622, 0), self.childSBlanket)
     :addCoords({ wp(2561, 9622, 0) })
   self.returnToOmadWithBlanket = NpcStep:new(
