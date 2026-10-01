@@ -4,6 +4,7 @@ local Distance = require("src/game/distance")
 local EntitySet = require("src/render/entity_set")
 local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
+local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
@@ -34,6 +35,10 @@ local NO_OPTS = {}
 ---@field protected _entityDestination boolean?
 ---@field protected _forceArrow boolean?
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
+---@field private _roofKeys table<string, boolean>
+---@field private _roofLevel integer?
+---@field private _roofEpoch integer?
+---@field private _roofsEnabled boolean?
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -51,6 +56,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s.tileMarkers = {}
   s.markedTiles = {}
   s.routes = {}
+  s._roofKeys = {}
 
   s._highlightZones = {}
 
@@ -538,6 +544,7 @@ end
 ---The single primary arrow: a live entity marked by a subclass wins, then a
 ---tracked ground item, then the authored coord.
 function DetailedStep:render(overlay)
+  self:_updateRoofRemovals()
   self:_beginFrames()
   self._entityMarked = false
   self._groundItem = nil
@@ -553,6 +560,7 @@ end
 function DetailedStep:clearRender()
   self:_beginFrames()
   self:_endFrames()
+  self:_clearTileRoofs()
 end
 
 ---@param t CoordGrid
@@ -560,8 +568,25 @@ function DetailedStep:getTileKey(t) return formatStr("{}:{}:{}:{}", tostring(sel
 ---@param t Zone
 function DetailedStep:getZoneKey(t) return formatStr("{}:{}:{}:{}:{}:{}", tostring(self), t.level, t.maxX, t.maxZ, t.minX, t.minZ) end
 
-function DetailedStep:startUp()
-  Step.startUp(self)
+---@return nil
+function DetailedStep:_clearTileRoofs()
+  for key in pairs(self._roofKeys) do
+    World.RemoveRoof.Remove(key)
+  end
+  self._roofKeys = {}
+  self._roofsEnabled, self._roofLevel, self._roofEpoch = nil, nil, nil
+end
+
+---@return nil
+function DetailedStep:_updateRoofRemovals()
+  local enabled = Settings.get("removeRoof") == true
+  local player = Player.IsAvailable() and Player.GetEntity() or nil
+  local level = player and player.coordGrid.level
+  if self._roofsEnabled == enabled and self._roofLevel == level and self._roofEpoch == RegionMap.epoch then return end
+
+  self:_clearTileRoofs()
+  self._roofsEnabled, self._roofLevel, self._roofEpoch = enabled, level, RegionMap.epoch
+  if not enabled or level == nil then return end
 
   local tiles = {}
   if self.coord then tiles[#tiles + 1] = self.coord end
@@ -575,37 +600,44 @@ function DetailedStep:startUp()
     tiles[#tiles + 1] = m.coord
   end
 
-  if Settings.get("removeRoof") == true then
-    for _, t in ipairs(tiles) do
-      local c = Coords.resolve(t)
-      if not c then goto continue end
+  for _, t in ipairs(tiles) do
+    local c = Coords.resolve(t)
+    if not c or c.level < level then goto continue end
 
-      local min = CoordGrid.new(c)
-      local max = CoordGrid.new(c)
-      min.x = min.x - REMOVE_ROOF_MARGIN / 2
-      min.z = min.z - REMOVE_ROOF_MARGIN / 2
-      max.x = max.x + REMOVE_ROOF_MARGIN / 2
-      max.z = max.z + REMOVE_ROOF_MARGIN / 2
+    local min = CoordGrid.new(c)
+    local max = CoordGrid.new(c)
+    min.x = min.x - REMOVE_ROOF_MARGIN / 2
+    min.z = min.z - REMOVE_ROOF_MARGIN / 2
+    max.x = max.x + REMOVE_ROOF_MARGIN / 2
+    max.z = max.z + REMOVE_ROOF_MARGIN / 2
 
-      local key = self:getTileKey(c)
+    local key = self:getTileKey(c)
+    if not self._roofKeys[key] then
       World.RemoveRoof.Add(key, min, max)
-
-      ::continue::
+      self._roofKeys[key] = true
     end
+
+    ::continue::
   end
 
   for _, t in ipairs(self._highlightZones or {}) do
-    local c1 = Coords.resolve(Coords.worldPoint(t.minX, t.minZ))
-    if not c1 then goto continue end
+    local c1 = Coords.resolve(Coords.worldPoint(t.minX, t.minZ, t.level))
+    if not c1 or c1.level < level then goto continue end
 
-    local c2 = Coords.resolve(Coords.worldPoint(t.maxX, t.maxZ))
+    local c2 = Coords.resolve(Coords.worldPoint(t.maxX, t.maxZ, t.level))
     if not c2 then goto continue end
 
     local key = self:getZoneKey(t)
     World.RemoveRoof.Add(key, c1, c2)
+    self._roofKeys[key] = true
 
     ::continue::
   end
+end
+
+function DetailedStep:startUp()
+  Step.startUp(self)
+  self:_updateRoofRemovals()
 end
 
 ---Separated such that overriding steps can call it
@@ -618,22 +650,7 @@ function DetailedStep:shutDown()
   self._boxInstances:clear()
   self._zoneEntities:clear()
 
-  -- always remove roofs as it doesn't error and it's possible that the
-  -- setting was toggled on/off during the step
-  for _, t in ipairs(self.tileMarkers or {}) do
-    local c = Coords.resolve(t)
-    if not c then goto continue end
-
-    local key = self:getTileKey(c)
-    World.RemoveRoof.Remove(key)
-
-    ::continue::
-  end
-
-  for _, t in ipairs(self._highlightZones or {}) do
-    local key = self:getZoneKey(t)
-    World.RemoveRoof.Remove(key)
-  end
+  self:_clearTileRoofs()
 end
 
 return DetailedStep

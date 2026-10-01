@@ -14,7 +14,7 @@ local Distance = require("src/game/distance")
 ---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field allowMultipleHighlights boolean
 ---@field private _snapToGrid boolean
----@field private _removeRoofIDs table<integer, boolean> Which NPCs have been tackled this frame for their roof removals
+---@field private _removeRoofIDs table<integer, {key: string, x: integer, z: integer, level: integer, seen: boolean}>
 ---@field private _warned boolean?
 ---@field private _exact boolean? Whether to match the configID or by parent config ID
 local NpcStep = setmetatable({}, { __index = DetailedStep })
@@ -166,27 +166,43 @@ end
 ---@param coord CoordGrid
 ---@private
 function NpcStep:_addRoofRemoval(id, coord)
-  local done = self._removeRoofIDs[id]
-  -- have to check for nil specifically: nil = not existent so we create a new one
-  -- false = last frame we already had it
-  -- true = shouldn't happen but it means we already handled this uid
-  if done == nil then
-    World.RemoveRoof.Add(tostring(id), coord)
-    return
+  local player = Player.IsAvailable() and Player.GetEntity() or nil
+  if not player or coord.level < player.coordGrid.level then return end
+
+  local entry = self._removeRoofIDs[id]
+  if not entry or entry.x ~= coord.x or entry.z ~= coord.z or entry.level ~= coord.level then
+    local key = formatStr("{}:npc:{}", tostring(self), id)
+    World.RemoveRoof.Add(key, coord)
+    entry = { key = key, x = coord.x, z = coord.z, level = coord.level, seen = true }
+    self._removeRoofIDs[id] = entry
   end
-  self._removeRoofIDs[id] = true
+  entry.seen = true
 end
 
 ---@private
-function NpcStep:_clearRoofRemovals()
-  for id, set in pairs(self._removeRoofIDs) do
-    if not set then
-      World.RemoveRoof.Remove(tostring(id))
+---@param all boolean?
+---@return nil
+function NpcStep:_clearRoofRemovals(all)
+  for id, entry in pairs(self._removeRoofIDs) do
+    if all or not entry.seen then
+      World.RemoveRoof.Remove(entry.key)
       self._removeRoofIDs[id] = nil
     else
-      self._removeRoofIDs[id] = false
+      entry.seen = false
     end
   end
+end
+
+---@return nil
+function NpcStep:shutDown()
+  DetailedStep.shutDown(self)
+  self:_clearRoofRemovals(true)
+end
+
+---@return nil
+function NpcStep:clearRender()
+  DetailedStep.clearRender(self)
+  self:_clearRoofRemovals(true)
 end
 
 ---@param overlay Overlay
