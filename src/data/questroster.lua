@@ -56,6 +56,20 @@ return {
     complete = true,
   },
   {
+    name = "Civil War I (miniquest)",
+    implementation = "class",
+    path = "quests/civil-war-i/civil-war-i",
+    configName = "ZAMORAK_CIVIL_WAR_1",
+    complete = true,
+  },
+  {
+    name = "Civil War II (miniquest)",
+    implementation = "class",
+    path = "quests/civil-war-ii/civil-war-ii",
+    configName = "ZAMORAK_CIVIL_WAR_2",
+    complete = true,
+  },
+  {
     name = "Clock Tower",
     implementation = "class",
     path = "quests/clock-tower/clock-tower",
