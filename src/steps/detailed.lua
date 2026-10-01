@@ -35,10 +35,8 @@ local NO_OPTS = {}
 ---@field protected _entityDestination boolean?
 ---@field protected _forceArrow boolean?
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
----@field private _roofKeys table<string, boolean>
----@field private _roofLevel integer?
+---@field private _roofKeys table<string, boolean> Owned requests; true when used this frame.
 ---@field private _roofEpoch integer?
----@field private _roofsEnabled boolean?
 local DetailedStep = setmetatable({}, { __index = Step })
 DetailedStep.__index = DetailedStep
 
@@ -530,6 +528,7 @@ end
 ---@protected
 function DetailedStep:_renderContent(overlay)
   Step._renderContent(self, overlay)
+  self:_updateRoofRemovals()
   self:_renderZones(overlay)
   self:_renderMarkedTiles(overlay)
   self:_renderExtras(overlay)
@@ -544,7 +543,6 @@ end
 ---The single primary arrow: a live entity marked by a subclass wins, then a
 ---tracked ground item, then the authored coord.
 function DetailedStep:render(overlay)
-  self:_updateRoofRemovals()
   self:_beginFrames()
   self._entityMarked = false
   self._groundItem = nil
@@ -565,8 +563,12 @@ end
 
 ---@param t CoordGrid
 function DetailedStep:getTileKey(t) return formatStr("{}:{}:{}:{}", tostring(self), t.level, t.x, t.z) end
----@param t Zone
-function DetailedStep:getZoneKey(t) return formatStr("{}:{}:{}:{}:{}:{}", tostring(self), t.level, t.maxX, t.maxZ, t.minX, t.minZ) end
+---@param min CoordGrid
+---@param max CoordGrid
+---@return string
+function DetailedStep:getZoneKey(min, max)
+  return formatStr("{}:zone:{}:{}:{}:{}:{}:{}", tostring(self), min.level, min.x, min.z, max.level, max.x, max.z)
+end
 
 ---@return nil
 function DetailedStep:_clearTileRoofs()
@@ -574,19 +576,22 @@ function DetailedStep:_clearTileRoofs()
     World.RemoveRoof.Remove(key)
   end
   self._roofKeys = {}
-  self._roofsEnabled, self._roofLevel, self._roofEpoch = nil, nil, nil
+  self._roofEpoch = nil
 end
 
 ---@return nil
 function DetailedStep:_updateRoofRemovals()
   local enabled = Settings.get("removeRoof") == true
   local player = Player.IsAvailable() and Player.GetEntity() or nil
-  local level = player and player.coordGrid.level
-  if self._roofsEnabled == enabled and self._roofLevel == level and self._roofEpoch == RegionMap.epoch then return end
-
-  self:_clearTileRoofs()
-  self._roofsEnabled, self._roofLevel, self._roofEpoch = enabled, level, RegionMap.epoch
-  if not enabled or level == nil then return end
+  if not enabled or not player then
+    self:_clearTileRoofs()
+    return
+  end
+  local level = player.coordGrid.level
+  if self._roofEpoch ~= RegionMap.epoch then
+    self:_clearTileRoofs()
+    self._roofEpoch = RegionMap.epoch
+  end
 
   local tiles = {}
   if self.coord then tiles[#tiles + 1] = self.coord end
@@ -604,18 +609,17 @@ function DetailedStep:_updateRoofRemovals()
     local c = Coords.resolve(t)
     if not c or c.level < level then goto continue end
 
-    local min = CoordGrid.new(c)
-    local max = CoordGrid.new(c)
-    min.x = min.x - REMOVE_ROOF_MARGIN / 2
-    min.z = min.z - REMOVE_ROOF_MARGIN / 2
-    max.x = max.x + REMOVE_ROOF_MARGIN / 2
-    max.z = max.z + REMOVE_ROOF_MARGIN / 2
-
     local key = self:getTileKey(c)
-    if not self._roofKeys[key] then
+    if self._roofKeys[key] == nil then
+      local min = CoordGrid.new(c)
+      local max = CoordGrid.new(c)
+      min.x = min.x - REMOVE_ROOF_MARGIN / 2
+      min.z = min.z - REMOVE_ROOF_MARGIN / 2
+      max.x = max.x + REMOVE_ROOF_MARGIN / 2
+      max.z = max.z + REMOVE_ROOF_MARGIN / 2
       World.RemoveRoof.Add(key, min, max)
-      self._roofKeys[key] = true
     end
+    self._roofKeys[key] = true
 
     ::continue::
   end
@@ -627,11 +631,20 @@ function DetailedStep:_updateRoofRemovals()
     local c2 = Coords.resolve(Coords.worldPoint(t.maxX, t.maxZ, t.level))
     if not c2 then goto continue end
 
-    local key = self:getZoneKey(t)
-    World.RemoveRoof.Add(key, c1, c2)
+    local key = self:getZoneKey(c1, c2)
+    if self._roofKeys[key] == nil then World.RemoveRoof.Add(key, c1, c2) end
     self._roofKeys[key] = true
 
     ::continue::
+  end
+
+  for key, used in pairs(self._roofKeys) do
+    if used then
+      self._roofKeys[key] = false
+    else
+      World.RemoveRoof.Remove(key)
+      self._roofKeys[key] = nil
+    end
   end
 end
 
