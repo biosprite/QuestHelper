@@ -2,6 +2,12 @@
 [changelog]
 header = ""
 body = """
+{% if version %}\
+## {{ version }} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+## Unreleased
+{% endif %}\
+
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
 {% for commit in commits %}
@@ -20,7 +26,7 @@ filter_unconventional = true
 split_commits = false
 protect_breaking_commits = true
 filter_commits = false
-tag_pattern = "v[0-9].*"
+tag_pattern = "[0-9].*"
 sort_commits = "oldest"
 commit_parsers = [
   { message = "(?i)\\[(skip ci|ci skip)\\]", skip = true },
@@ -28,5 +34,8 @@ commit_parsers = [
   { message = "^quest", group = "<!-- 0 -->Quests" },
   { message = "^feat", group = "<!-- 1 -->Features" },
   { message = "^fix", group = "<!-- 2 -->Fixes" },
-  { message = "^(docs|test|ci|build|chore|style|refactor)", skip = true },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = "^docs", group = "<!-- 4 -->Docs" },
+  { message = "^ci", group = "<!-- 5 -->Docs" },
+  { message = "^(test|build|chore|style|refactor)", skip = true }
 ]
