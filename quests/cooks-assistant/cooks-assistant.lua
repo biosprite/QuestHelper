@@ -1,5 +1,7 @@
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
+local DetailedStep = require("src/steps/detailed")
+local DistanceRequirement = require("src/requirements/distance")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
@@ -26,6 +28,7 @@ local MILL_LADDER_TOP = wp(3164, 3307, 2)
 local HOPPER = wp(3166, 3307, 2)
 local HOPPER_CONTROLS = wp(3165, 3305, 2)
 local FLOUR_BIN = wp(3166, 3306, 0)
+local GENERAL_STORE = wp(3212, 3246, 0)
 
 ---@class CooksAssistant: QuestHelper
 local CooksAssistant = QuestHelper:new("Cook's Assistant", "COOKS_ASSISTANT")
@@ -44,6 +47,10 @@ function CooksAssistant:setupRequirements()
   self.bucket = ItemRequirement:new("Bucket", id.Obj.BUCKET_EMPTY):setHighlightInInventory(true)
   self.pot = ItemRequirement:new("Empty pot", id.Obj.POT_EMPTY):setHighlightInInventory(true)
   self.grain = ItemRequirement:new("Grain", id.Obj.GRAIN):setHighlightInInventory(true)
+  self.bucketCoins = ItemRequirement:new("Coins for a bucket", id.Obj.COINS, 2):includeMoneyPouch()
+  self.potCoins = ItemRequirement:new("Coins for a pot", id.Obj.COINS):includeMoneyPouch()
+  self.shopBeforeBucket = DistanceRequirement:nearer("Shop is nearer than the free bucket", GENERAL_STORE, BUCKET)
+  self.shopBeforePot = DistanceRequirement:nearer("Shop is nearer than the free pot", GENERAL_STORE, MILL_POT)
 
   self.eggGiven = VarRequirement:new("COOKQUEST_EGG", 1)
   self.milkGiven = VarRequirement:new("COOKQUEST_MILK", 1)
@@ -60,7 +67,7 @@ function CooksAssistant:setupRequirements()
   self.inMillMiddle = ZoneRequirement:new(self.millMiddle)
   self.inMillTop = ZoneRequirement:new(self.millTop)
 
-  self.itemReqs = { self.egg, self.milk, self.flour }
+  self.itemReqs = { self.milk, self.egg, self.flour }
   self.itemRecs = { self.bucket, self.pot }
 end
 
@@ -82,6 +89,21 @@ function CooksAssistant:setupSteps()
 
   self.pickWheat = LocStep:new(self, "Pick some wheat from the field south of Mill Lane Mill.", id.Loc.FAI_VARROCK_WHEAT, WHEAT)
   self.getPot = ObjStep:new(self, "Pick up the empty pot on the ground floor of Mill Lane Mill.", id.Obj.POT_EMPTY, MILL_POT)
+  local shopkeepers = { id.NPC.GENERALSHOPKEEPER1, id.NPC.GENERALASSISTANT1 }
+  self.buyBucket = NpcStep:new(self, "Buy a bucket for 2 coins from the Lumbridge General Store.", shopkeepers, GENERAL_STORE, self.bucketCoins)
+    :addIcon(id.Obj.BUCKET_EMPTY)
+  self.buyPot = NpcStep:new(self, "Buy a pot for 1 coin from the Lumbridge General Store.", shopkeepers, GENERAL_STORE, self.potCoins)
+    :addIcon(id.Obj.POT_EMPTY)
+  self.withdrawSupplies = DetailedStep:new(self, "Withdraw your banked ingredients and any empty bucket, pot or grain you still need. Use your nearest bank.")
+
+  local bankedSupplies = Logic.OR(
+    Logic.AND(Logic.NOT(self.hasMilk), self.milk:copy():alsoCheckBank()),
+    Logic.AND(Logic.NOT(self.hasEgg), self.egg:copy():alsoCheckBank()),
+    Logic.AND(Logic.NOT(self.hasFlour), self.flour:copy():alsoCheckBank()),
+    Logic.AND(Logic.NOT(self.hasMilk), Logic.NOT(self.bucket), self.bucket:copy():alsoCheckBank()),
+    Logic.AND(Logic.NOT(self.hasFlour), Logic.NOT(self.pot), self.pot:copy():alsoCheckBank()),
+    Logic.AND(Logic.NOT(self.hasFlour), Logic.NOT(self.grainOrHopper), Logic.NOT(self.flourInBin), self.grain:copy():alsoCheckBank())
+  )
 
   self.climbToMiddle = LocStep:new(
     self,
@@ -130,9 +152,12 @@ function CooksAssistant:setupSteps()
 
   self.gatherIngredients = ConditionalStep:new(self, self.pickWheat)
     :addStep(Logic.AND(self.hasEgg, self.hasMilk, self.hasFlour), self.handIn)
-    :addStep(Logic.NOT(self.hasEgg), self.getEgg)
+    :addStep(bankedSupplies, self.withdrawSupplies)
+    :addStep(Logic.AND(Logic.NOT(self.hasMilk), Logic.NOT(self.bucket), self.bucketCoins, self.shopBeforeBucket), self.buyBucket)
+    :addStep(Logic.AND(Logic.NOT(self.hasFlour), Logic.NOT(self.pot), self.potCoins, self.shopBeforePot), self.buyPot)
     :addStep(Logic.AND(Logic.NOT(self.hasMilk), self.bucket), self.milkCow)
     :addStep(Logic.NOT(self.hasMilk), self.getBucket)
+    :addStep(Logic.NOT(self.hasEgg), self.getEgg)
     :addStep(Logic.AND(self.flourInBin, self.inMillTop), self.climbDownFromTop)
     :addStep(Logic.AND(self.flourInBin, self.inMillMiddle), self.climbDownFromMiddle)
     :addStep(Logic.AND(self.flourInBin, self.pot), self.collectFlour)
@@ -161,9 +186,10 @@ function CooksAssistant:getRecommendedItems() return self.itemRecs end
 ---@return Section[]
 function CooksAssistant:getSections()
   return {
-    Section:new("Starting off", { self.startQuest }, {}, {}),
-    Section:new("Egg and milk", { self.getEgg, self.getBucket, self.milkCow }, {}, {}),
+    Section:new("Starting off", { self.startQuest, self.withdrawSupplies }, {}, {}),
+    Section:new("Milk, then egg", { self.buyBucket, self.getBucket, self.milkCow, self.getEgg }, {}, {}),
     Section:new("Flour", {
+      self.buyPot,
       self.pickWheat,
       self.getPot,
       self.climbToMiddle,
