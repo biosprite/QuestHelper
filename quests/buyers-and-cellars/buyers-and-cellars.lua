@@ -144,7 +144,6 @@ function BuyersAndCellars:setupSteps()
     fireCond:addStep(ItemRequirement:new("Complex Key", id.Obj.THIGUI_CHALICE_KEY), openChalice)
 
     local lightFire = DetailedStep:new(self, "Light a fire in front of a window of Urhney's house.", windowCoord, self.logsReq)
-    fireCond:addStep(Logic.AND(self.logsReq, ZoneRequirement:new(Coords.Zone:new(windowCoord))), lightFire)
     self.lightFire = lightFire
 
     local pickpocket = NpcStep:new(self, "RIGHT-CLICK Pickpocket Father Urhney.", urhney)
@@ -155,6 +154,7 @@ function BuyersAndCellars:setupSteps()
       NpcStep:new(self, "Talk to Father Urhney while the fire burns.", urhney):addDialogStep("Nice chalice"):addDialogStep("Fire")
     fireCond:addStep(self.fireBurningReq, talkWhileFire)
     self.talkWhileFire = talkWhileFire
+    fireCond:addStep(Logic.AND(self.logsReq, ZoneRequirement:new(Coords.Zone:new(windowCoord))), lightFire)
 
     local chopLogs = DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13))
     fireCond:addStep(Logic.NOT(self.logsReq), chopLogs)
