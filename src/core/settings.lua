@@ -6,9 +6,10 @@ local values, listeners = {}, {}
 Settings.groups = {
   {
     id = "windows",
-    name = "Helper windows",
-    description = "Choose which windows open automatically when you start a helper.",
+    name = "Starting helpers",
+    description = "Choose when helpers start and which windows open.",
     entries = {
+      { key = "autoStartQuests", name = "Start the helper when accepting a quest", default = true },
       { key = "openOverviewOnStart", name = "Open quest overview when starting a helper", default = true },
       { key = "openCurrentStepOnStart", name = "Open current step when starting a helper", default = true },
     },

@@ -14,6 +14,7 @@ local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
 local Settings = require("src/core/settings")
+local Types = require("src/types")
 
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
@@ -34,6 +35,8 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field private _questInfos table<string, HelperInfo>
 ---@field private _questStateVars table<string, boolean>
 ---@field private _questStatesDirty boolean
+---@field private _questStatesReady boolean
+---@field private _questStateTicks integer
 local Manager = {}
 Manager.__index = Manager
 
@@ -298,15 +301,22 @@ function Manager:refreshQuestStates()
   if not self._questStatesDirty then return end
   self._questStatesDirty = false
 
-  local changed = false
+  local changed, newlyStarted = false, {}
   for name, info in pairs(self._questInfos) do
     local current = QuestHelper.getHelperInfo(name, info.name)
     if current.state ~= info.state then
+      if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and current.state == Types.HelperState.IN_PROGRESS then
+        newlyStarted[#newlyStarted + 1] = info.name
+      end
       info.state = current.state
       changed = true
     end
   end
+  self._questStatesReady = true
   if changed then UI:onQuestStatesChanged() end
+  if Settings.get("autoStartQuests") and #newlyStarted == 1 and not self:isActiveEntry("quest", newlyStarted[1]) then
+    if self:selectByNameAndType("quest", newlyStarted[1]) then UI:onHelperStarted() end
+  end
 end
 
 function Manager:start()
@@ -315,6 +325,7 @@ function Manager:start()
   local infos = {}
   self._questInfos, self._questStateVars = {}, {}
   self._questStatesDirty = false
+  self._questStatesReady, self._questStateTicks = Player.IsAvailable(), 0
   for type, entries in pairs(self.entries) do
     infos[type] = {}
 
@@ -371,6 +382,7 @@ function Manager:start()
       self:startActive()
       if resuming and self.started then UI:selectHelper(self.activeHelper) end
     elseif e.oldState == GameState.GAME then
+      self._questStatesReady = false
       self:stopActive(true)
     end
   end)
@@ -380,6 +392,10 @@ function Manager:start()
   end)
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
+    self._questStateTicks = self._questStateTicks + 1
+    if self._questStateTicks >= 5 then
+      self._questStatesDirty, self._questStateTicks = true, 0
+    end
     self:refreshQuestStates()
     RegionMap.tick()
   end)
