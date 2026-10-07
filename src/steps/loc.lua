@@ -14,6 +14,7 @@ local Shapes = require("src/render/shapes")
 ---@field private _maxRange integer?
 ---@field private _aabb AABB?
 ---@field private _heightOffset integer?
+---@field private _locIcons table<integer, integer|integer[]>?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -51,6 +52,17 @@ end
 ---@return LocStep self
 function LocStep:singleArrow(v)
   self._singleArrow = v ~= false
+  return self
+end
+
+---@param locIds integer|integer[]
+---@param itemIds integer|integer[]
+---@return LocStep
+function LocStep:addLocIcon(locIds, itemIds)
+  self._locIcons = self._locIcons or {}
+  for _, locId in ipairs(type(locIds) == "table" and locIds or { locIds }) do
+    self._locIcons[locId] = itemIds
+  end
   return self
 end
 
@@ -183,7 +195,7 @@ function LocStep:_renderLocs(overlay)
     local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
     self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
     if not self._hideArrow and (not arrowLoc or l == arrowLoc) then
-      overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height })
+      overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height, iconItem = self._locIcons and self._locIcons[l.configID] })
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid

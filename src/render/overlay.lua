@@ -325,20 +325,23 @@ function Overlay:drawObjIconMarker(coord, objId)
   s.hidden = false
 end
 
-function Overlay:drawItemIcon(screen)
+---@param screen {x: number, y: number}
+---@param itemIds integer|integer[]?
+---@return nil
+function Overlay:drawItemIcon(screen, itemIds)
   if not Settings.get("itemIcons") then return end
-  local itemId = self.iconItem
-  if not itemId or not screen then return end
-  local s = self:nextItemIcon()
-  if not s then return end
-
-  -- SetAssociatedObject returns nothing, so there is no result to test here
-  s:SetAssociatedObject(itemId)
-
-  self:drawDisc(screen.x, screen.y, WORLD_ITEM_PX / 2 + WORLD_ITEM_PAD, ICON_BG)
-
-  s:SetPos(screen.x - WORLD_ITEM_PX / 2, screen.y - WORLD_ITEM_PX / 2)
-  s.hidden = false
+  itemIds = itemIds or self.iconItem
+  if not itemIds or not screen then return end
+  itemIds = type(itemIds) == "table" and itemIds or { itemIds }
+  for i, itemId in ipairs(itemIds) do
+    local s = self:nextItemIcon()
+    if not s then return end
+    local x = screen.x + (i - (#itemIds + 1) / 2) * (WORLD_ITEM_PX + WORLD_ITEM_PAD * 2)
+    s:SetAssociatedObject(itemId)
+    self:drawDisc(x, screen.y, WORLD_ITEM_PX / 2 + WORLD_ITEM_PAD, ICON_BG)
+    s:SetPos(x - WORLD_ITEM_PX / 2, screen.y - WORLD_ITEM_PX / 2)
+    s.hidden = false
+  end
 end
 
 ---@param x integer Screen X
@@ -564,7 +567,7 @@ end
 
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
----@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, npcUID: integer?, arrowHeight: number?}?
+---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
@@ -594,9 +597,9 @@ function Overlay:markTarget(coord, opts)
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen and not tooFar and not opts.onlyShowEdge then
     if not native then self:drawArrow(screen) end
-    if self.iconItem then
+    if opts.iconItem or self.iconItem then
       local iconAt = ScreenConvert.CoordFineToScreen(coord, opts.iconHeight or ICON_HEIGHT_FINE) or screen
-      self:drawItemIcon(iconAt)
+      self:drawItemIcon(iconAt, opts.iconItem)
     end
   else
     local ex, ey = Overlay.edgePoint(w / 2, h / 2, screen.x, screen.y, w, h, ARROW_EDGE_MARGIN)
