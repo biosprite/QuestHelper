@@ -134,7 +134,7 @@ function DealingWithScabaras:setupSteps()
       self,
       "Bring a rope, then go into the swamp south-east, go north and climb the fallen pillar, so you can unlock the shortcut.",
       { id.Loc.SCAB_SWAMP_PILLAR_JUMP, id.Loc.SCAB_SWAMP_PILLAR_JUMP_BLANK },
-      C(1, 53, 43, 28, 50)
+      C(0, 53, 43, 28, 50)
     )
       :setVisibleWhen(hasNoShortcut)
       :addRecommended(self.ropeReq)
