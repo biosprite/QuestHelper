@@ -46,7 +46,7 @@ function WaterfallQuest:setupRequirements()
   self.book = ItemRequirement:new("Book on Baxtorian", id.Obj.BAXTORIAN_BOOK_WATERFALL_QUEST):setHighlightInInventory(true)
   self.golriesKey = ItemRequirement:new("A key", id.Obj.GOLRIE_KEY_WATERFALL_QUEST):setHighlightInInventory(true)
   self.pebble = ItemRequirement:new("Glarial's pebble", id.Obj.GLARIALS_PEBBLE_WATERFALL_QUEST):setHighlightInInventory(true)
-  self.amulet = ItemRequirement:new("Glarial's amulet", id.Obj.GLARIALS_AMULET_WATERFALL_QUEST):setHighlightInInventory(true)
+  self.amulet = ItemRequirement:new("Glarial's amulet", id.Obj.GLARIALS_AMULET_WATERFALL_QUEST):includeWorn():setHighlightInInventory(true)
   self.urn = ItemRequirement:new("Glarial's urn", id.Obj.GLARIALS_URN_FULL_WATERFALL_QUEST):setHighlightInInventory(true)
   self.baxtoriansKey = ItemRequirement:new("A key", id.Obj.BAXTORIAN_KEY_WATERFALL_QUEST):setHighlightInInventory(true)
 

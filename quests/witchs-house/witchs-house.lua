@@ -135,7 +135,7 @@ end
 function WitchsHouse:setupRequirements()
   self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
   self.houseKey = ItemRequirement:new("House key", id.Obj.WITCHES_DOORKEY):setHighlightInInventory(true)
-  self.gloves = ItemRequirement:new("Leather gloves", id.Obj.LEATHER_GLOVES):setHighlightInInventory(true)
+  self.gloves = ItemRequirement:new("Leather gloves", id.Obj.LEATHER_GLOVES):includeWorn():setHighlightInInventory(true)
   self.glovesWorn = ItemRequirement:new("Leather gloves", id.Obj.LEATHER_GLOVES):equipped()
   self.magnet = ItemRequirement:new("Magnet", id.Obj.MAGNET):setHighlightInInventory(true)
   self.cheese = ItemRequirement:new("Cheese", id.Obj.CHEESE):setHighlightInInventory(true)
