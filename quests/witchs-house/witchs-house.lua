@@ -232,7 +232,7 @@ function WitchsHouse:setupSteps()
     self,
     LocStep:new(
       self,
-      "Search the fountain for the shed key. Follow the line round the outside of the garden. The red tiles are the gaps between the hedges where Nora can see you: cross each one only while her back is to you. Caught, she throws you out.",
+      "Search the fountain for the shed key. Stay round the outside of the garden. Nora can see you through gaps between the hedges: cross each gap only while her back is to you. If caught, she throws you out.",
       id.Loc.WITCHFOUNTAIN,
       wp(2900, 3369, 0)
     ),
