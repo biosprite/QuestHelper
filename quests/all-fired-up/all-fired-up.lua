@@ -49,22 +49,24 @@ local AllFiredUp = QuestHelper:new("All Fired Up", "ALL_FIRED_UP")
 function AllFiredUp:setupRequirements()
   self.firemakingReq = SkillRequirement:new(SkillType.FIREMAKING, 43, false, "43")
 
-  self.logs = ItemRequirement:category("Logs (any)", id.Category.LOGS, 45):setHighlightInInventory(true)
-    :setTooltip("45 logs in total: two loads of 20 of one kind, then five more to keep the first beacon alight.")
+  self.logs = ItemRequirement:category("Logs (any)", id.Category.LOGS, 45):setHighlightInInventory(true):setObtainableDuringQuest()
+    :setTooltip("45 logs in total, gathered in batches: two loads of 20 of one kind, then five more. Start with a full inventory and cut nearby trees for the rest.")
   self.logs20 = self.logs:quantity(20)
   self.logs5 = self.logs:quantity(5)
 
   self.hatchet = ItemRequirement:new("Hatchet", id.Obj.BRONZE_AXE):addAlternates(id.Obj.IRON_AXE)
+  self.startingLogs = ItemRequirement:category("A full inventory of logs (one kind)", id.Category.LOGS, 28)
+    :setTooltip("Bring as many as you can carry to save time. Gather the remaining logs near the beacons.")
 
   self.itemReqs = { self.logs }
-  self.recommendedReqs = { self.hatchet }
+  self.recommendedReqs = { self.hatchet, self.startingLogs }
 end
 
 function AllFiredUp:setupZones() end
 
 ---@return nil
 function AllFiredUp:setupSteps()
-  self.talkToKing = NpcStep:new(self, "Talk to King Roald in Varrock Palace. You will need 45 logs in total: two loads of 20, then five more.", ROALD, wp(3222, 3471, 0))
+  self.talkToKing = NpcStep:new(self, "Talk to King Roald in Varrock Palace. Bring a full inventory of logs of one kind to save time, then cut nearby trees for the rest. You need 45 logs in total, gathered in batches.", ROALD, wp(3222, 3471, 0))
     :addDialogStep("Greet the king.")
     :addDialogStep("Oh? Tell me more!")
 
@@ -148,7 +150,7 @@ end
 
 function AllFiredUp:getSections()
   return {
-    Section:new("Start the quest", { self.talkToKing, self.talkToBlaze }),
+    Section:new("Start the quest", { self.talkToKing, self.talkToBlaze }, {}, { self.hatchet, self.startingLogs }),
     Section:new("Light the first beacon", { self.collectFirst, self.fillFirst, self.lightFirst, self.blazeAgain }, { self.logs20 }),
     Section:new("Light the second", { self.collectSecond, self.fillSecond, self.lightSecond, self.blazeThird }, { self.logs20 }),
     Section:new("Keep the first alight", { self.addFiveLogs, self.blazeLast }, { self.logs5 }),
