@@ -1,6 +1,7 @@
 local Layout = require("src/ui/layout")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
+local RequirementsData = require("src/ui/overview/requirements_data")
 
 local MARGIN_X = 12
 
@@ -65,7 +66,9 @@ end
 local function requirementText(req)
   local text = req:getDisplayText()
   local quantity = req.getQuantityText and req:getQuantityText()
-  return quantity and formatStr("{} {}", text, quantity) or text
+  if quantity then text = formatStr("{} {}", text, quantity) end
+  local _, label = RequirementsData.bankState(req)
+  return label and text .. " (" .. label .. ")" or text
 end
 
 ---@param reqs Requirement[]
@@ -89,7 +92,7 @@ function DetailUI:buildReqs(reqs, recommended)
 
   for _, req in ipairs(reqs) do
     local met = req:check()
-    local col = Style.metColour(met)
+    local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
     local swatch = ui.Rectangle.new(self.scroll.content)
     swatch.fill = true
     swatch:SetSize(Style.SWATCH, Style.SWATCH)
@@ -140,7 +143,7 @@ function DetailUI:buildReqs(reqs, recommended)
 
   for _, req in ipairs(recommended) do
     local met = req:check()
-    local col = Style.metColour(met)
+    local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
     local swatch = ui.Rectangle.new(self.scroll.content)
     swatch.fill = true
     swatch:SetSize(Style.SWATCH, Style.SWATCH)

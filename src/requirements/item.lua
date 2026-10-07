@@ -20,6 +20,7 @@ local VarRequirement = require("src/requirements/var")
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
 ---@field lastCount integer?
+---@field lastBankCount integer?
 ---@field lastIndeterminate boolean
 ---@field private _dirty boolean?
 ---@field private _noAggregate boolean?
@@ -284,6 +285,7 @@ end
 
 ---@return integer? Count in the last observed bank, or nil when unknown
 function ItemRequirement:bankCount()
+  if self.categoryId then return bankProvider.byCategory(self.categoryId) end
   local total = 0
   for _, objId in ipairs(self.ids) do
     local count = bankProvider.byId(objId)
@@ -389,6 +391,7 @@ end
 function ItemRequirement:indeterminate() return self.lastIndeterminate end
 
 function ItemRequirement:_check()
+  self.lastBankCount = self:bankCount()
   local count = self:totalCount()
   if not count then
     self.lastIndeterminate = true
@@ -404,11 +407,11 @@ end
 ---the setters rewrites the name, amount or ids. The base only compares the answer, so it sees
 ---neither, and _dirty had no reader at all.
 function ItemRequirement:isDirty()
-  local before = self.lastCount
+  local before, bankBefore = self.lastCount, self.lastBankCount
   if self.toolBeltRequirement then self.toolBeltRequirement:isDirty() end
   local dirty = Requirement.isDirty(self)
 
-  if self._dirty or self.lastCount ~= before then dirty = true end
+  if self._dirty or self.lastCount ~= before or self.lastBankCount ~= bankBefore then dirty = true end
   self._dirty = false
   self._dirtyResult = dirty
 

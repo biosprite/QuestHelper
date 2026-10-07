@@ -10,6 +10,19 @@ local RequirementsData = {}
 ---@field met boolean? # true/false if known, nil if unknown/not applicable
 ---@field icon integer?
 ---@field rightAlign string?
+---@field banked boolean?
+
+---@param req Requirement
+---@return boolean
+---@return string?
+function RequirementsData.bankState(req)
+  if not req.bankCount then return false end
+  local bank = req:bankCount()
+  local carried = req:totalCount(false, { bank = false, ground = false })
+  if not bank or bank <= 0 or not carried or carried >= req.qty then return false end
+  local banked = carried + bank >= req.qty
+  return banked, banked and "In bank" or tostring(bank) .. " in bank"
+end
 
 ---@param req Requirement
 ---@return boolean? met
@@ -50,7 +63,9 @@ function RequirementsData.rows(reqs, dim)
     then
       rightAlign = (req--[[@as CombatEncounter]]):getLevel()
     end
-    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon }
+    local banked, label = RequirementsData.bankState(req)
+    if label then rightAlign = rightAlign and rightAlign .. " · " .. label or label end
+    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon, banked = banked }
   end
 
   for _, r in ipairs(reqs or {}) do

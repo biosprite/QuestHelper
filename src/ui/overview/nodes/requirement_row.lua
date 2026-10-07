@@ -13,6 +13,7 @@ local TextLayout = require("src/ui/text_layout")
 ---@field icon integer? Sprite
 ---@field rightAlign string? For items
 ---@field met boolean?
+---@field banked boolean?
 ---@field variant RequirementRowVariant? defaults to "requirement"
 ---@field onSelect fun(data: any)?
 ---@field onSelectData any
@@ -39,7 +40,7 @@ function RequirementRow:build(data)
   elseif variant == "reward" then
     colour, swatchSize = Style.Col.reward, 4
   else
-    colour, swatchSize = Style.metColour(data.met), Style.SWATCH
+    colour, swatchSize = data.banked and Style.NOTE or Style.metColour(data.met), Style.SWATCH
   end
 
   local swatch = ui.Rectangle.new(self.layer)
