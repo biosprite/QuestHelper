@@ -40,10 +40,8 @@ steps:
             -F "filehash=$(md5sum "$ZIP" | cut -d' ' -f1)" \
             --form-string "version=$CI_COMMIT_TAG" \
             --form-string "active=true" \
-            --form-string "platforms[]=source" \
             --form-string "platforms[]=windows" \
             --form-string "platforms[]=linux" \
-            --form-string "platforms[]=android" \
-            --form-string "platforms[]=ios" \
+            --form-string "platforms[]=mac" \
             --form-string "changelog=$(cat changelog.md)" | jq .
         fi
