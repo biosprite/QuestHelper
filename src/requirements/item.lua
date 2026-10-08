@@ -99,6 +99,8 @@ function ItemRequirement:addAlternates(...)
   return self
 end
 
+---@param v boolean?
+---@return ItemRequirement
 function ItemRequirement:includeWorn(v)
   self.checkWorn = (v ~= false)
   return self
@@ -319,7 +321,7 @@ function ItemRequirement:totalCount(includeInventory, sources)
   local ground = sources.ground == nil and groundProvider or sources.ground
   local total, anyKnown = 0, false
   local countInv = includeInventory or not self.equippedOnly
-  local countWorn = self.checkWorn or self.equippedOnly
+  local countWorn = self.checkWorn ~= false or self.equippedOnly
   for _, id in ipairs(self.ids or {}) do
     local c = countInv and inventory.byId(id) or nil
     if c then
