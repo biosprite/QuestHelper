@@ -82,7 +82,7 @@ local SENECIANUS = {
   id.NPC.HOUSE_SENECIANUS_FRIENDLY_NAMED,
   id.NPC.HOUSE_SENECIANUS_FRIENDLY_UNNAMED,
 }
-local FREED_LENIAN = { id.NPC.HOUSE_LENIAN_SENECIANUS, id.NPC.HOUSE_LENIAN_HAPPY }
+local FREED_LENIAN = { id.NPC.HOUSE_LENIAN_SENECIANUS, id.NPC.HOUSE_LENIAN, id.NPC.HOUSE_LENIAN_HAPPY }
 local EYE_GEMS = {
   id.Obj.HOUSE_STATUE_EYE_GEM_1,
   id.Obj.HOUSE_STATUE_EYE_GEM_2,
@@ -93,7 +93,7 @@ local EYE_GEMS = {
   id.Obj.HOUSE_STATUE_EYE_GEM_7,
   id.Obj.HOUSE_STATUE_EYE_GEM_8,
 }
-local EMACIATED_SPIRIT = { id.NPC.HOUSE_LENIAN_SAD }
+local EMACIATED_SPIRIT = { id.NPC.HOUSE_LENIAN, id.NPC.HOUSE_LENIAN_SAD }
 local TEMPORAL_CHEST = {
   id.Loc.HOUSE_LAMP_CRATE_CLOSED,
   id.Loc.HOUSE_LAMP_CRATE_1,
@@ -986,11 +986,12 @@ function BrokenHome:setupSteps()
     LocStep:new(self, "Open the north door and run east away from the monster.", STANDARD_DOOR, wp(2979, 6222, 1), self.breakCurseScroll)
       :addCoords(wp(2979, 6222, 1))
       :setOverlayText("Ready the scroll, run east and use it on the monster as it appears.")
+  -- Marked at the corridor's far end.
   self.useTheScrollOn = NpcStep:new(
     self,
     "Run east along the corridor, then use the Break Curse scroll on the monster as it appears.",
     id.NPC.HOUSE_SENECIANUS_AGGRESSIVE,
-    wp(2987, 6228, 1),
+    wp(2997, 6228, 1),
     self.breakCurseScroll
   ):addIcon(id.Obj.HOUSE_BREAK_CURSE_SCROLL)
   self.talkToTheMonster = NpcStep:new(self, "Talk to the monster and choose an ending for Ormod.", SENECIANUS, wp(2986, 6226, 1))
@@ -1166,7 +1167,7 @@ function BrokenHome:setupSteps()
   self.roomNetwork:connect("southwestHall", "safeRoom", self.southDoorFromHall)
   self.roomNetwork:connect("southwestHall", "ravenKeyRoom", self.westDoorToKeyRoom)
   self.roomNetwork:connect("ravenKeyRoom", "southwestHall", self.eastDoorFromKeyRoom)
-  self.roomNetwork:connect("southwestHall", "mainHall", self.hallToMainEntrance)
+  self.roomNetwork:connect("southwestHall", "mainHall", self.hallToMainEntrance, self.southwestHallUnbolted)
   self.roomNetwork:connect("mainHall", "southwestHall", self.mainEntranceToHall, self.southwestHallUnbolted)
   self.roomNetwork:connect("mainHall", "upperMainHall", self.upMainStairs)
   self.roomNetwork:connect("upperMainHall", "mainHall", self.downMainStairs)
