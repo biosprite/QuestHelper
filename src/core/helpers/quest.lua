@@ -1,5 +1,7 @@
 local Helper = require("src/core/helper")
+local Progress = require("src/core/progress")
 local QuestRequirement = require("src/requirements/quest")
+local SavedRequirement = require("src/requirements/saved")
 local Types = require("src/types")
 local UI = require("src/ui/main")
 
@@ -11,11 +13,14 @@ local UI = require("src/ui/main")
 ---
 ---@field private _currentVarValue integer? The master var value, changed upon Event.VarTransmit
 ---@field protected _varQuestEndState integer
+---@field private _savePoints {value: integer, req: Requirement}[]? Step values for a quest with no var
 ---@field private _running boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
+
+local SAVE_POINT = "step"
 
 ---@param mask integer
 ---@return integer
@@ -67,13 +72,63 @@ function QuestHelper:new(name, configName)
 end
 
 ---@return VarType?
-function QuestHelper:getProgressVar()
-  return self.masterQuestVar and self.masterQuestVar.varPlayer or nil
-end
+function QuestHelper:getProgressVar() return self.masterQuestVar and self.masterQuestVar.varPlayer or nil end
 
 ---@param value integer
 ---@return integer
 function QuestHelper:normalizeProgress(value) return value end
+
+---Evidence the quest has reached one of its step keys, for a quest no var reports on.
+---A value above the last step key reads as complete, as a var past its end state does.
+---@param value integer
+---@param requirement Requirement
+---@return QuestHelper
+function QuestHelper:addSavePoint(value, requirement)
+  self._savePoints = self._savePoints or {}
+  self._savePoints[#self._savePoints + 1] = { value = value, req = requirement }
+  table.sort(self._savePoints, function(a, b) return a.value < b.value end)
+  return self
+end
+
+---Wraps a requirement so it stays met for this quest once met.
+---@param name string Unique within the quest: it is the save's key.
+---@param requirement Requirement
+---@param value any?
+---@return SavedRequirement
+function QuestHelper:remember(name, requirement, value) return SavedRequirement:new(name, requirement, self.questConfigName, value) end
+
+---@return integer
+---@private
+function QuestHelper:savedProgress() return Progress.get(self.questConfigName, SAVE_POINT) or 0 end
+
+---The var is the authority. Reading zero means the quest was reset, and reading past
+---the save means the var now covers that ground on its own.
+---@param value integer
+---@return nil
+---@private
+function QuestHelper:reconcileSave(value)
+  if not self._savePoints then return end
+  local saved = self:savedProgress()
+  if saved == 0 then return end
+  if value == 0 or value >= saved then Progress.forget(self.questConfigName) end
+end
+
+---The furthest save point with its evidence in, written down so a reload keeps it.
+---@return nil
+---@private
+function QuestHelper:readSavePoints()
+  if not self._savePoints then return end
+  local at = self._currentVarValue
+  local reached = math.max(at, self:savedProgress())
+  for _, point in ipairs(self._savePoints) do
+    if point.value > reached and point.req:check() then reached = point.value end
+  end
+  if reached == at then return end
+
+  self._currentVarValue = reached
+  Progress.save(self.questConfigName, SAVE_POINT, reached)
+  self:syncToVar()
+end
 
 ---@return nil
 function QuestHelper:subscribeProgress()
@@ -93,6 +148,7 @@ function QuestHelper:subscribeProgress()
       return
     end
     value = self:normalizeProgress(value)
+    self:reconcileSave(value)
     if value == self._currentVarValue then return end
     self._currentVarValue = value
     self:syncToVar()
@@ -238,6 +294,7 @@ end
 ---A tick for a Quest should only cause the active step to check for updates,
 ---since the automatic var detection checks for top-level changes
 function QuestHelper:tick()
+  self:readSavePoints()
   if self.topStep then self.topStep:refresh() end
 end
 
