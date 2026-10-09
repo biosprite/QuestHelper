@@ -6,12 +6,15 @@ The plugin is still in active development by Zoinkwiz, Techpure and JosTheFarmer
 ## Help and Discussion
 If you've experienced an issue with the Quest Helper, or you have a recommendation how to improve it, please [create an issue](https://codeberg.org/QuestHelper/QuestHelper/issues/new/choose).
 
-If you want to engage in discussions, there's a [Discord Server](https://discord.gg/mXhGD9VqtK) you can join.
-
 ## Using the Quest Helper
 
-1. Upon launch, you'll see a list of all the quests, colour graded similar to the built-in list.
-2. Click a quest to start the guidance, completed quest will show **Quest Complete!**, but the steps can be shown nevertheless.
-3. There are two windows: one with an overview of the quest, one with details about the current step. These can be toggled on/off according to your preference.
-4. The steps will auto-advance according to your progression, and automatically fall back in case you did something wrong.
-5. Depending on specifics, it might not always be possible to give the most accurate guidance. 
+1. Install the Quest Helper (QH), it uses `prettyui` as a dependency
+2. Enable the QH
+3. Go to your Quests tab, you'll find that the quests supported by the QH have an asterisk next to their name; you can also filter out any quest that are not yet implemented.
+4. Right click on a quest and start the helper
+5. By default, two extra windows are shown. You can customize their behaviour in the settings:
+    1. The overview of all the steps, requirements, rewards and more
+    2. Details for the current step
+6. Steps should automatically advance whenever you complete a step.
+7. Enjoy!
+8. If anything is missing, has wrong guidance or doesn't work, it is likely a bug and we'd appreciate it if you report it here.
