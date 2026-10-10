@@ -103,7 +103,6 @@ steps:
           | curl --fail-with-body -sS -X POST -H "$AUTH" -H "Content-Type: application/json" \
               -d @- "$API/releases" \
           | jq -r .id)
-      # Add files to release 
         for f in "$ZIP" dist/SHA256SUMS; do
           curl --fail-with-body -sS -X POST -H "$AUTH" -F "attachment=@$f" \
             "$API/releases/$REL_ID/assets?name=$(basename "$f")" > /dev/null
