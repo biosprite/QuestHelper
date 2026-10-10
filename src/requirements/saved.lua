@@ -1,7 +1,4 @@
 -- Keeps a requirement met after the game stops saying so.
---
--- Searching a window gives one line of chat. It scrolls away and no var
--- records it. The next login asks again. The first pass is saved here.
 
 local Progress = require("src/core/progress")
 local Requirement = require("src/requirements/requirement")
@@ -9,8 +6,9 @@ local Requirement = require("src/requirements/requirement")
 ---@class SavedRequirement: Requirement
 ---@field name string
 ---@field requirement Requirement
----@field value any
+---@field value any The value that is stored in PersistentDB, usually just true
 ---@field quest string?
+---@field private _checked boolean We only have to check it at boot as we update our value on any change anyway
 local SavedRequirement = setmetatable({}, Requirement)
 SavedRequirement.__index = SavedRequirement
 
@@ -19,7 +17,7 @@ SavedRequirement.__index = SavedRequirement
 ---@param name string Unique within the quest: it is the save's key.
 ---@param requirement Requirement
 ---@param quest string? The quest config name the save belongs to.
----@param value any?
+---@param value any? The value to store in the PersistentDB, defaulting to true
 ---@return T
 function SavedRequirement:new(name, requirement, quest, value)
   local r = Requirement.new(self, name)
@@ -27,6 +25,10 @@ function SavedRequirement:new(name, requirement, quest, value)
   r.requirement = requirement
   r.quest = quest
   r.value = value == nil and true or value
+
+  --means this step was already performed
+  if Progress.get(r.quest, r:key()) == r.value then r._checked = true end
+
   return r
 end
 
@@ -37,17 +39,19 @@ function SavedRequirement:key() return "saved:" .. self.name end
 ---@return boolean
 ---@protected
 function SavedRequirement:_check()
-  if Progress.get(self.quest, self:key()) ~= self.value and self.requirement:check() then
+  if self._checked then return true end
+
+  local res = self.requirement:check()
+  if res then
     Progress.save(self.quest, self:key(), self.value)
+    self._checked = true
   end
-  return Progress.get(self.quest, self:key()) == self.value
+
+  return res
 end
 
 ---@return boolean
-function SavedRequirement:isDirty()
-  self.requirement:isDirty()
-  return Requirement.isDirty(self)
-end
+function SavedRequirement:isDirty() return self.requirement:isDirty() end
 
 ---@return nil
 function SavedRequirement:register()

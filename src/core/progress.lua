@@ -1,7 +1,6 @@
 -- Per-character progress for quests with no var to read.
---
--- Some steps are only evidenced by something that passes. A line of dialogue, a cutscene, an item
--- used up. Written down here, the step outlives the evidence, and a reload with it.
+-- In general this should be considered as a last resort to rely on. If a quest is heavily relying on this,
+-- it might be worth asking the developers to expose more Vars we can instead rely on.
 
 local Progress = {}
 
@@ -14,11 +13,7 @@ local store = nil
 
 ---@return table<string, table<string, any>>
 local function load()
-  if store == nil then
-    local data = nil
-    data = PersistentDB:GetStructuredData(SAVE_KEY)
-    store = type(data) == "table" and data or {}
-  end
+  if store == nil then store = PersistentDB:GetStructuredData(SAVE_KEY) or {} end
   return store
 end
 
@@ -26,10 +21,8 @@ local function write() PersistentDB:SetStructuredData(SAVE_KEY, load()) end
 
 ---@return string?
 function Progress.character()
-  local name = nil
-  if Player.IsAvailable() then name = Player.GetEntity().displayName end
-  if type(name) ~= "string" or name == "" then name = PlayerList.Self().displayName end
-  return type(name) == "string" and name ~= "" and name or nil
+  if not Player.IsAvailable() then return nil end
+  return Player.GetEntity().displayName
 end
 
 ---@param quest string?

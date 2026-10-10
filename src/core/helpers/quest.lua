@@ -20,8 +20,6 @@ local UI = require("src/ui/main")
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
-local SAVE_POINT = "step"
-
 ---@param mask integer
 ---@return integer
 local function getShift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
@@ -74,22 +72,6 @@ end
 ---@return VarType?
 function QuestHelper:getProgressVar() return self.masterQuestVar and self.masterQuestVar.varPlayer or nil end
 
----@param value integer
----@return integer
-function QuestHelper:normalizeProgress(value) return value end
-
----Evidence the quest has reached one of its step keys, for a quest no var reports on.
----A value above the last step key reads as complete, as a var past its end state does.
----@param value integer
----@param requirement Requirement
----@return QuestHelper
-function QuestHelper:addSavePoint(value, requirement)
-  self._savePoints = self._savePoints or {}
-  self._savePoints[#self._savePoints + 1] = { value = value, req = requirement }
-  table.sort(self._savePoints, function(a, b) return a.value < b.value end)
-  return self
-end
-
 ---Wraps a requirement so it stays met for this quest once met.
 ---@param name string Unique within the quest: it is the save's key.
 ---@param requirement Requirement
@@ -97,37 +79,11 @@ end
 ---@return SavedRequirement
 function QuestHelper:remember(name, requirement, value) return SavedRequirement:new(name, requirement, self.questConfigName, value) end
 
----@return integer
----@private
-function QuestHelper:savedProgress() return Progress.get(self.questConfigName, SAVE_POINT) or 0 end
-
----The var is the authority. Reading zero means the quest was reset, and reading past
----the save means the var now covers that ground on its own.
+---Necessary to reset the save states when a quest is reset (probably only useful in dev environments)
 ---@param value integer
----@return nil
 ---@private
 function QuestHelper:reconcileSave(value)
-  if not self._savePoints then return end
-  local saved = self:savedProgress()
-  if saved == 0 then return end
-  if value == 0 or value >= saved then Progress.forget(self.questConfigName) end
-end
-
----The furthest save point with its evidence in, written down so a reload keeps it.
----@return nil
----@private
-function QuestHelper:readSavePoints()
-  if not self._savePoints then return end
-  local at = self._currentVarValue
-  local reached = math.max(at, self:savedProgress())
-  for _, point in ipairs(self._savePoints) do
-    if point.value > reached and point.req:check() then reached = point.value end
-  end
-  if reached == at then return end
-
-  self._currentVarValue = reached
-  Progress.save(self.questConfigName, SAVE_POINT, reached)
-  self:syncToVar()
+  if value == 0 then Progress.forget(self.questConfigName) end
 end
 
 ---@return nil
@@ -147,8 +103,9 @@ function QuestHelper:subscribeProgress()
     else
       return
     end
-    value = self:normalizeProgress(value)
+
     self:reconcileSave(value)
+
     if value == self._currentVarValue then return end
     self._currentVarValue = value
     self:syncToVar()
@@ -227,7 +184,7 @@ end
 function QuestHelper:start()
   if self._running then return true end
   local progress = self:getProgressVar()
-  if progress then self._currentVarValue = self:normalizeProgress(progress.value) end
+  if progress then self._currentVarValue = progress.value end
 
   self:initializeRequirements()
   self:setupConfig()
@@ -294,7 +251,6 @@ end
 ---A tick for a Quest should only cause the active step to check for updates,
 ---since the automatic var detection checks for top-level changes
 function QuestHelper:tick()
-  self:readSavePoints()
   if self.topStep then self.topStep:refresh() end
 end
 

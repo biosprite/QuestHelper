@@ -1,5 +1,6 @@
 local AllSkillsAtLeast = require("quests/broken-home/allskills")
 local BacktrackStep = require("quests/broken-home/backtrack")
+local BookPuzzleStep = require("quests/broken-home/book-puzzle-step")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -22,7 +23,6 @@ local StreamPuzzleStep = require("quests/broken-home/stream-puzzle-step")
 local VarRequirement = require("src/requirements/var")
 local WornRequirement = require("src/requirements/worn")
 local ZoneRequirement = require("src/requirements/zone")
-local BookPuzzleStep = require("quests/broken-home/book-puzzle-step")
 
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
@@ -1456,8 +1456,7 @@ function BrokenHome:setupSteps()
     DetailedStep:new(self, "Return to the downstairs hallway and unlock the skull door.", self.openTheSkullDoor.coord),
     "Return to the downstairs hallway and unlock the skull door."
   )
-  self.findTheSkullDoor = ConditionalStep
-    :new(self, skullDoorRoute, "Return to the downstairs hallway and unlock the skull door.")
+  self.findTheSkullDoor = ConditionalStep:new(self, skullDoorRoute, "Return to the downstairs hallway and unlock the skull door.")
     :addStep(self.inTheVertUpperHall, self.descendTheHallStairs)
   self.reachOrmodsNotes = RoomRouteStep:new(
     self,
@@ -2018,7 +2017,7 @@ end
 function BrokenHome:resetForReplay()
   if self.ghostBehindTheDoor then self.ghostBehindTheDoor:reset() end
   local progress = self:getProgressVar()
-  if progress then self._currentVarValue = self:normalizeProgress(progress.value) end
+  if progress then self._currentVarValue = progress.value end
   if self.steps then self:activateTopStep() end
 end
 
