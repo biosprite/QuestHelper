@@ -17,6 +17,8 @@ local UI = require("src/ui/main")
 ---@field private _running boolean
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
+---@field private _totalWeight integer The total 'weight' of all the steps, used for showing percentage completion
+---@field private _cumWeight table<integer, integer> Cumulative weight of all steps before a given key
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
@@ -184,7 +186,9 @@ end
 function QuestHelper:start()
   if self._running then return true end
   local progress = self:getProgressVar()
-  if progress then self._currentVarValue = progress.value end
+  if progress then
+    self._currentVarValue = progress.value--[[@as integer]]
+  end
 
   self:initializeRequirements()
   self:setupConfig()
@@ -207,6 +211,14 @@ function QuestHelper:start()
     self._keyIndex[k] = i
   end
 
+  self._cumWeight = {}
+  local running = 0
+  for _, k in ipairs(self._stepKeys) do
+    self._cumWeight[k] = running
+    running = running + (self.steps[k]:getWeight())
+  end
+  self._totalWeight = running
+
   self._allReqs = nil
   for _, req in ipairs(self:getAllRequirements()) do
     req:register()
@@ -216,6 +228,18 @@ function QuestHelper:start()
   self:subscribeProgress()
   self:activateTopStep()
   return true
+end
+
+function QuestHelper:getPercentComplete()
+  if self:isComplete() then return 100 end
+  if not self._totalWeight or self._totalWeight == 0 then return 0 end
+
+  local v = self._currentVarValue
+  local done = self._cumWeight[v]
+
+  if not done then return 0 end
+
+  return math.floor(done / self._totalWeight * 100)
 end
 
 function QuestHelper:activateTopStep()

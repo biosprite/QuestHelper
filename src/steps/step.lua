@@ -278,6 +278,10 @@ function Step:setMaxRenderDistance(v)
   return self
 end
 
+---Used by the UI to show the percentage of steps
+---@return integer
+function Step:getWeight() return 1 end
+
 ---Whether to show the step's overlay in a cutscene
 ---@generic T: Step
 ---@param self T

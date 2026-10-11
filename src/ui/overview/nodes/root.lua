@@ -76,14 +76,12 @@ function ContentRoot:onStepChanged()
 end
 
 ---@param refreshText boolean?
----@return nil
 function ContentRoot:onRequirementsChanged(refreshText)
   self._metaPanel:onRequirementsChanged()
   if self._body then self._body:onRequirementsChanged(refreshText) end
 end
 
 ---@param scroll table
----@return nil
 function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self.layer.y, self.layer.height) end
 
 return ContentRoot

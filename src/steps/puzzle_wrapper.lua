@@ -19,16 +19,21 @@ local nextID = 0
 function PuzzleWrapperStep:new(helper, solvingStep, hint)
   local s = ConditionalStep.new(self, helper, solvingStep)
   s.solvingStep = solvingStep
-  s.noSolvingStep = type(hint) == "table" and hint or Step:new(helper, hint or self.DEFAULT_TEXT)
+  if type(hint) == "table" then
+    ---@cast hint Step
+    s.noSolvingStep = hint
+  else
+    ---@cast hint string
+    s.noSolvingStep = Step:new(helper, hint or self.DEFAULT_TEXT)
+  end
+
   nextID = nextID + 1
   s._settingsKey = "puzzle-wrapper:" .. nextID
   return s
 end
 
 ---@return Step
-function PuzzleWrapperStep:_activeBranch()
-  return Settings.get("solvePuzzles") and self.solvingStep or self.noSolvingStep
-end
+function PuzzleWrapperStep:_activeBranch() return Settings.get("solvePuzzles") and self.solvingStep or self.noSolvingStep end
 
 ---@return Step
 function PuzzleWrapperStep:getActiveStep() return self:_activeBranch():getActiveStep() end
@@ -54,6 +59,8 @@ function PuzzleWrapperStep:getRequirements() return self:_activeBranch():getRequ
 
 ---@return Requirement[]
 function PuzzleWrapperStep:getRecommended() return self:_activeBranch():getRecommended() end
+
+function PuzzleWrapperStep:getWeight() return self:_activeBranch():getWeight() end
 
 ---@param ... string
 ---@return PuzzleWrapperStep
@@ -93,8 +100,7 @@ end
 
 ---@return boolean
 function PuzzleWrapperStep:isVisible()
-  return Step.isVisible(self) and not (self._hideHintInSidebar and not Settings.get("solvePuzzles"))
-    and self:_activeBranch():isVisible()
+  return Step.isVisible(self) and not (self._hideHintInSidebar and not Settings.get("solvePuzzles")) and self:_activeBranch():isVisible()
 end
 
 ---@return nil

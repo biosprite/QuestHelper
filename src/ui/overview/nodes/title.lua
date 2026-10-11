@@ -1,5 +1,6 @@
 local Layout = require("src/ui/layout")
 local Node = require("src/ui/overview/core/node")
+local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
 
 local SPRITE_SIZE = 16
@@ -12,6 +13,7 @@ local SPRITE_SIZE = 16
 ---@field onShowCurrentStep fun()?
 
 ---@class TitleBar: Node
+---@field percentage ui.Text
 ---@field private _metaSprite ui.Sprite?
 ---@field private _stepButton table?
 local TitleBar = setmetatable({}, Node)
@@ -57,6 +59,13 @@ function TitleBar:build(data)
     })
   end
 
+  local percentage = ui.Text.new(self.layer)
+  percentage:SetConfig(Layout.accentCfg)
+  percentage:SetSize(utils.CalcTextWidth(Layout.txtCfg.font, "000%"), Layout.headerTxtHeight)
+  percentage:SetPos(-4 * SPRITE_SIZE - 4, -Layout.txtHeight / 2, 1, 0.5)
+  percentage.hidden = Settings.get("progress") == false
+  self.percentage = percentage
+
   local title = ui.Text.new(self.layer)
   title:SetConfig(Layout.headerTxtCfg)
   title:SetSize(-(data.onShowCurrentStep and 3 or 2) * (SPRITE_SIZE + 4), Layout.headerTxtHeight, 1)
@@ -81,6 +90,11 @@ function TitleBar:clear()
     self._stepButton = nil
   end
   Node.clear(self)
+end
+
+function TitleBar:updatePercentage(p)
+  self.percentage.content = tostring(p) .. "%"
+  self.percentage.hidden = Settings.get("progress") == false
 end
 
 ---@return nil

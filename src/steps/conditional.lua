@@ -79,6 +79,8 @@ function ConditionalStep:getActiveText()
   return nil
 end
 
+function ConditionalStep:getWeight() return #self.branches end
+
 function ConditionalStep:collectActiveReqs(out)
   local reqs = self._allReqs
   table.move(reqs, 1, #reqs, #out + 1, out)

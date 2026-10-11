@@ -54,4 +54,6 @@ function CompleteBanner:build()
   self.height = y
 end
 
+function CompleteBanner:onRequirementsChanged(_) end
+
 return CompleteBanner

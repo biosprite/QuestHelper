@@ -56,6 +56,8 @@ function Helper:tick() end
 
 function Helper:getAlphabeticName() return self.name end
 
+function Helper:getPercentComplete() return 0 end
+
 ---@return HelperState
 function Helper:getState() return Types.HelperState.UNKNOWN end
 
