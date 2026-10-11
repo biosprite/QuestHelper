@@ -93,7 +93,6 @@ function OverviewUI:onStepChanged()
     self.scroll:SetScrollPosition(position)
   end
 
-  log("HEY")
   self.titleBar:updatePercentage(self.helper:getPercentComplete())
 end
 

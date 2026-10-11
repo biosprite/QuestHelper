@@ -132,30 +132,12 @@ local function setHidden(win, hidden)
   end
 end
 
--- Numeric fallbacks for the top-level interface if the named component isn't resolvable yet.
--- TODO: will this forever be an issue or will we always be able to use id.Component.XYZ?
-local PARENT_INTERFACES = { 1477, 1448, 1432, 1483 }
-
----Return a REGISTERED root layer to parent all our UI under.
 ---@return ui.Layer?
 local function resolveParent()
-  local builtin
-  pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end)
-  if builtin then return builtin end
+  local builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM) --[[@as ui.Layer?]]
+  if not builtin then error("error: could not find plugin UI layer") end
 
-  if not builtin then pcall(function() builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA) end) end
-  if builtin then return builtin end
-
-  if not builtin then
-    for _, iid in ipairs(PARENT_INTERFACES) do
-      local ok, comp = pcall(ui.Interfaces.GetComponent, ui.Interfaces, iid, 0)
-      if ok and comp ~= nil then
-        return comp--[[@as ui.Layer]]
-      end
-    end
-  end
-
-  return nil
+  return builtin
 end
 
 ---@param helpers table<string, HelperInfo[]>
