@@ -20,7 +20,7 @@ local COOK = wp(3209, 3215, 0)
 local EGG = wp(3209, 3283, 0)
 local BUCKET = wp(3225, 3294, 0)
 local DAIRY_COW = wp(3254, 3272, 0)
-local WHEAT = wp(3162, 3296, 0)
+local WHEAT = wp(3162, 3295, 0)
 local MILL_POT = wp(3167, 3309, 0)
 local MILL_LADDER_GROUND = wp(3164, 3307, 0)
 local MILL_LADDER_MIDDLE = wp(3164, 3307, 1)
@@ -56,8 +56,7 @@ function CooksAssistant:setupRequirements()
   self.milkGiven = VarRequirement:new("COOKQUEST_MILK", 1)
   self.flourGiven = VarRequirement:new("COOKQUEST_FLOUR", 1)
   self.flourInBin = VarRequirement:new("MILLCHECK_MULTI", 1)
-  self.hopperFilled =
-    WidgetTextRequirement:new("interface", { id.Interface.INFO_BOX }, { "You put the wheat in the hopper" }, false, true)
+  self.hopperFilled = WidgetTextRequirement:new("interface", { id.Interface.INFO_BOX }, { "You put the wheat in the hopper" }, false, true)
   self.grainOrHopper = Logic.OR(self.grain, self.hopperFilled)
 
   self.hasEgg = Logic.OR(self.egg, self.eggGiven)
@@ -79,22 +78,20 @@ function CooksAssistant:setupSteps()
   self.getEgg = ObjStep:new(self, "Pick up an egg from the farm north of Lumbridge.", id.Obj.EGG, EGG)
 
   self.getBucket = ObjStep:new(self, "Pick up the bucket in the house west of the Lumbridge cow field.", id.Obj.BUCKET_EMPTY, BUCKET)
-  self.milkCow = LocStep:new(
-    self,
-    "Milk a dairy cow in the Lumbridge cow field.",
-    { id.Loc.DAIRY_COW, id.Loc.COOK_DAIRY_COW },
-    DAIRY_COW,
-    self.bucket
-  )
+  self.milkCow =
+    LocStep:new(self, "Milk a dairy cow in the Lumbridge cow field.", { id.Loc.DAIRY_COW, id.Loc.COOK_DAIRY_COW }, DAIRY_COW, self.bucket)
 
   self.pickWheat = LocStep:new(self, "Pick some wheat from the field south of Mill Lane Mill.", id.Loc.FAI_VARROCK_WHEAT, WHEAT)
+    :allowMultipleHighlights(false)
   self.getPot = ObjStep:new(self, "Pick up the empty pot on the ground floor of Mill Lane Mill.", id.Obj.POT_EMPTY, MILL_POT)
   local shopkeepers = { id.NPC.GENERALSHOPKEEPER1, id.NPC.GENERALASSISTANT1 }
-  self.buyBucket = NpcStep:new(self, "Buy a bucket for 2 coins from the Lumbridge General Store.", shopkeepers, GENERAL_STORE, self.bucketCoins)
+  self.buyBucket = NpcStep
+    :new(self, "Buy a bucket for 2 coins from the Lumbridge General Store.", shopkeepers, GENERAL_STORE, self.bucketCoins)
     :addIcon(id.Obj.BUCKET_EMPTY)
   self.buyPot = NpcStep:new(self, "Buy a pot for 1 coin from the Lumbridge General Store.", shopkeepers, GENERAL_STORE, self.potCoins)
     :addIcon(id.Obj.POT_EMPTY)
-  self.withdrawSupplies = DetailedStep:new(self, "Withdraw your banked ingredients and any empty bucket, pot or grain you still need. Use your nearest bank.")
+  self.withdrawSupplies =
+    DetailedStep:new(self, "Withdraw your banked ingredients and any empty bucket, pot or grain you still need. Use your nearest bank.")
 
   local bankedSupplies = Logic.OR(
     Logic.AND(Logic.NOT(self.hasMilk), self.milk:copy():alsoCheckBank()),
@@ -105,40 +102,24 @@ function CooksAssistant:setupSteps()
     Logic.AND(Logic.NOT(self.hasFlour), Logic.NOT(self.grainOrHopper), Logic.NOT(self.flourInBin), self.grain:copy():alsoCheckBank())
   )
 
-  self.climbToMiddle = LocStep:new(
-    self,
-    "Climb up the ladder in Mill Lane Mill.",
-    id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UP,
-    MILL_LADDER_GROUND
-  ):addCoords({ MILL_LADDER_GROUND })
-  self.climbToTop = LocStep:new(
-    self,
-    "Climb up the ladder to the top floor of the mill.",
-    id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UPDOWN,
-    MILL_LADDER_MIDDLE
-  ):addCoords({ MILL_LADDER_MIDDLE }):addDialogStep("Go up the ladder.")
-  self.fillHopper = LocStep:new(
-    self,
-    "Fill the hopper with your grain.",
-    id.Loc.FAI_LUMBRIDGE_WINDMILL_HOPPER_UPDATE,
-    HOPPER,
-    self.grain
-  ):addCoords({ HOPPER })
-  self.operateControls =
-    LocStep:new(self, "Operate the hopper controls.", id.Loc.HOPPERLEVERS1, HOPPER_CONTROLS):addCoords({ HOPPER_CONTROLS })
+  self.climbToMiddle = LocStep
+    :new(self, "Climb up the ladder in Mill Lane Mill.", id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UP, MILL_LADDER_GROUND)
+    :addCoords({ MILL_LADDER_GROUND })
+  self.climbToTop =
+    LocStep:new(self, "Climb up the ladder to the top floor of the mill.", id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UPDOWN, MILL_LADDER_MIDDLE)
+      :addCoords({ MILL_LADDER_MIDDLE })
+      :addDialogStep("Go up the ladder.")
+  self.fillHopper = LocStep:new(self, "Fill the hopper with your grain.", id.Loc.FAI_LUMBRIDGE_WINDMILL_HOPPER_UPDATE, HOPPER, self.grain)
+    :addCoords({ HOPPER })
+  self.operateControls = LocStep:new(self, "Operate the hopper controls.", id.Loc.HOPPERLEVERS1, HOPPER_CONTROLS)
+    :addCoords({ HOPPER_CONTROLS })
 
-  self.climbDownFromTop = LocStep:new(
-    self,
-    "Climb down the ladder.",
-    id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_DOWN,
-    MILL_LADDER_TOP
-  ):addCoords({ MILL_LADDER_TOP })
-  self.climbDownFromMiddle = LocStep:new(
-    self,
-    "Climb down the ladder to the ground floor.",
-    id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UPDOWN,
-    MILL_LADDER_MIDDLE
-  ):addCoords({ MILL_LADDER_MIDDLE }):addDialogStep("Go down the ladder.")
+  self.climbDownFromTop = LocStep:new(self, "Climb down the ladder.", id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_DOWN, MILL_LADDER_TOP)
+    :addCoords({ MILL_LADDER_TOP })
+  self.climbDownFromMiddle =
+    LocStep:new(self, "Climb down the ladder to the ground floor.", id.Loc.FAI_LUMBRIDGE_WINDMILL_LADDER_UPDOWN, MILL_LADDER_MIDDLE)
+      :addCoords({ MILL_LADDER_MIDDLE })
+      :addDialogStep("Go down the ladder.")
   self.collectFlour = LocStep:new(
     self,
     "Take the flour from the flour bin.",
@@ -147,8 +128,8 @@ function CooksAssistant:setupSteps()
     self.pot
   ):addCoords({ FLOUR_BIN })
 
-  self.handIn =
-    NpcStep:new(self, "Bring the ingredients to the Cook in Lumbridge Castle.", id.NPC.COOK, COOK):addRequirements(self.itemReqs)
+  self.handIn = NpcStep:new(self, "Bring the ingredients to the Cook in Lumbridge Castle.", id.NPC.COOK, COOK)
+    :addRequirements(self.itemReqs)
 
   self.gatherIngredients = ConditionalStep:new(self, self.pickWheat)
     :addStep(Logic.AND(self.hasEgg, self.hasMilk, self.hasFlour), self.handIn)

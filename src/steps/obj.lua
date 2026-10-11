@@ -26,7 +26,7 @@ function ObjStep:new(helper, text, objIds, coord, ...)
 
   s._objIds = objIds
   s._maxDistance = 35
-  s._allowMultiple = true
+  s._allowMultiple = false
   s._mappedIds = {}
 
   for _, i in ipairs(objIds) do

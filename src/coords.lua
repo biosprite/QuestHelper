@@ -145,7 +145,13 @@ function Coords.resolveAll(c)
   local key = Coords.isRegionPoint(c) and c or ((c.level or 0) << 28 | c.x << 14 | c.z)
   local all = cache[key]
   if not all then
-    all = Coords.isRegionPoint(c) and c:resolveAll(RegionMap) or RegionMap.resolveAll(c)
+    if Coords.isRegionPoint(c) then
+      ---@cast c RegionRelativePoint
+      all = c:resolveAll(RegionMap)
+    else
+      ---@cast c CoordGrid
+      all = RegionMap.resolveAll(c)
+    end
     cache[key] = all
   end
   return all

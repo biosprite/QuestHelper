@@ -136,6 +136,26 @@ function LocStep:resolve()
   return LocList.Filter(filter)
 end
 
+---Bit better than sorting
+---@param list LocEntity[]
+---@param coord CoordGrid
+local function closestLoc(list, coord)
+  local best, bestI = math.huge, nil
+  for i = 1, #list do
+    local v = list[i]
+    if not v.isValid then goto continue end
+    local dist = Distance.octile(v.coordGrid, coord)
+    if dist < best then
+      best = dist
+      bestI = i
+    end
+
+    ::continue::
+  end
+
+  return list[bestI]
+end
+
 ---@return CoordGrid?
 function LocStep:minimapTarget()
   local locs = self:resolve()
@@ -186,14 +206,29 @@ function LocStep:_renderLocs(overlay)
     end
   end
 
-  for i, l in ipairs(locs) do
+  ---sort so we always chose the closest one to the given coord
+  if not self._allowMultipleHighlights then
+    local coord = self.coord
+    if Coords.isRegionPoint(coord) then coord = Coords.resolve(coord) end
+
+    if not coord then
+      if not Player.IsAvailable() then return end
+      coord = Player.GetEntity().coordGrid
+    end
+    ---@cast coord CoordGrid
+    local best = closestLoc(locs, coord)
+
+    locs = { best }
+  end
+
+  for _, l in ipairs(locs) do
     if not l.isValid then goto continue end
-    if i > 1 and not self._allowMultipleHighlights then return end
 
     self._entityMarked = true
     local at, iconHeight = self:_arrowOver(l)
     local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
     self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
+
     if not self._hideArrow and (not arrowLoc or l == arrowLoc) then
       overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height, iconItem = self._locIcons and self._locIcons[l.configID] })
     end

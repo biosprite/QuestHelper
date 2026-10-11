@@ -20,6 +20,7 @@ local NO_OPTS = {}
 ---@field routes (CoordGrid)[][]?
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
+---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 ---@field protected _highlightZones Zone[] Zones to highlight
 ---@field protected _tileBorderInstances InstanceSet? Tile borders for markers and live entities
 ---@field protected _tileFillInstances InstanceSet? Tile fills for markers and live entities
@@ -29,12 +30,12 @@ local NO_OPTS = {}
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
+---@field protected _groundItemMax integer? The max amount of ground items highlighted, defaults to 1
 ---@field protected _hideArrow boolean?
 ---@field protected _guidanceTarget GuidanceTarget?
 ---@field protected _arrowHeight number?
 ---@field protected _entityDestination boolean?
 ---@field protected _forceArrow boolean?
----@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 ---@field private _roofKeys table<string, boolean> Owned requests; true when used this frame.
 ---@field private _roofEpoch integer?
 local DetailedStep = setmetatable({}, { __index = Step })
@@ -257,20 +258,19 @@ function DetailedStep:groundItemTile(coord)
   end
   if #wanted == 0 then return nil end
 
-  -- Sweep from the player when there is one, the way NpcStep picks its origin. The step's coord is
-  -- where to go; a drop lands where the fight ended, which can be further off it than the radius.
   local origin = coord
   if Player.IsAvailable() then origin = Player.GetEntity().coordGrid end
   if not origin then return nil end
 
-  -- A stack has no configID of its own; the items inside answer HasObjID.
   local range = self._groundItemRange or GROUND_ITEM_RADIUS
   local found = ObjStackList.ByDistance(origin, range)
   if not found then return nil end
 
   local lvl = origin.level or 0
   local best, bestD
-  for _, e in ipairs(found) do
+  for i, e in ipairs(found) do
+    if i > self._groundItemMax or 1 then break end
+
     local c = e.isValid and e.coordGrid or nil
     if c and (c.level or 0) == lvl then
       for _, id in ipairs(wanted) do
@@ -414,7 +414,14 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, co
 
     local sig = formatStr("{}:{}:{}:{}:{}:{}", c.level, c.x, c.y, c.z, t.w, t.l)
 
-    self._tileBorderInstances:update(t.id, sig, function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end, c, col, { lineWidth = 2 })
+    self._tileBorderInstances:update(
+      t.id,
+      sig,
+      function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end,
+      c,
+      col,
+      { lineWidth = 2 }
+    )
     if style ~= "outline" then
       self._tileFillInstances:update(t.id, sig, function() return Shapes.buildTileInstanceShape(c, t.w, t.l) end, c, 0x00000060)
     end
@@ -453,12 +460,19 @@ function DetailedStep:_renderMarkedTiles(overlay)
     local key = formatStr("mark{}:{}", n, tileKey(res))
     local sig = formatStr("{}:{}", key, height)
     self._tileBorderInstances:update(
-      key, sig, function() return Shapes.buildTileInstanceBorder(fine) end,
-      fine, (rgb << 8) | alpha, { lineWidth = opts.lineWidth or 2 }
+      key,
+      sig,
+      function() return Shapes.buildTileInstanceBorder(fine) end,
+      fine,
+      (rgb << 8) | alpha,
+      { lineWidth = opts.lineWidth or 2 }
     )
     self._tileFillInstances:update(
-      key, sig, function() return Shapes.buildTileInstanceShape(fine) end,
-      fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
+      key,
+      sig,
+      function() return Shapes.buildTileInstanceShape(fine) end,
+      fine,
+      ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
     )
 
     if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
