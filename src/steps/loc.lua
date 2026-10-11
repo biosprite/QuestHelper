@@ -199,7 +199,7 @@ function LocStep:_renderLocs(overlay)
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
-    local col = Settings.rgba("targetColour", overlay.boxAlpha * 120 / 255)
+    local col = Settings.rgba("targetColour", overlay.boxAlpha * 100 / 255)
     local style = Settings.get("objectStyle")
     if style == "none" then goto continue end
     if style == "tile" then

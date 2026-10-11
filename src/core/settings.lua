@@ -29,7 +29,7 @@ Settings.groups = {
       { key = "itemIcons", name = "Show item icons above targets", default = true },
       { key = "distance", name = "Show distance to targets", default = true },
       { key = "pulse", name = "Pulse highlights (fade brighter and dimmer)", default = true },
-      { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true}
+      { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true },
     },
   },
   {

@@ -87,7 +87,7 @@ local function objKey(o) return formatStr("{}:{}:{}", o.coordGrid.level, o.coord
 function ObjStep:_renderContent(overlay)
   local objs = overlay.showGroundItems ~= false and self:_findObjs() or {}
   self._groundItem = objs[1]
-  local col = Settings.rgba("groundColour", overlay.boxAlpha * 120 / 255)
+  local col = Settings.rgba("groundColour", overlay.boxAlpha * 100 / 255)
   local style = Settings.get("groundStyle")
   local tiles = {}
 

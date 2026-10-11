@@ -1,7 +1,7 @@
 local Layout = require("src/ui/layout")
+local RequirementsData = require("src/ui/overview/requirements_data")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
-local RequirementsData = require("src/ui/overview/requirements_data")
 
 local MARGIN_X = 12
 
@@ -56,7 +56,7 @@ end
 local function visibleOnly(list)
   local out = {}
   for _, r in ipairs(list or {}) do
-    if not r.shouldDisplay or r:shouldDisplay() then out[#out + 1] = r end
+    if r:shouldDisplay() then out[#out + 1] = r end
   end
   return out
 end
@@ -65,7 +65,8 @@ end
 ---@return string
 local function requirementText(req)
   local text = req:getDisplayText()
-  local quantity = req.getQuantityText and req:getQuantityText()
+  local quantity = (req--[[@as ItemRequirement]]).getQuantityText and (req--[[@as ItemRequirement]]):getQuantityText()
+
   if quantity then text = formatStr("{} {}", text, quantity) end
   local _, label = RequirementsData.bankState(req)
   return label and text .. " (" .. label .. ")" or text
