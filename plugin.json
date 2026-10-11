@@ -4,5 +4,5 @@
     "contactEmailAddress": "help@questhelper.xyz",
     "hasSettingsIcon": true,
     "hasRibbonIcon": true,
-    "requiredDependencies": {"prettyui": "6398181"}
+    "requiredDependencies": {"prettyui": 6398181}
 }
