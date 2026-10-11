@@ -44,4 +44,3 @@ steps:
             --form-string "platforms[]=linux" \
             --form-string "platforms[]=mac" \
             --form-string "changelog=$(cat changelog.md)" | jq .
-        fi
