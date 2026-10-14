@@ -52,7 +52,7 @@ end
 ---@param args table
 ---@return boolean
 function NativeHints:_update(kind, key, signature, args)
-  if not HintList or not HintList["Add" .. kind] or not HintList["Remove" .. kind] then return false end
+  if not HintList["Add" .. kind] or not HintList["Remove" .. kind] then return false end
   self._used[key] = true
   local entry = self._active[key]
   if entry and entry.signature == signature then return entry.accepted end
@@ -71,14 +71,23 @@ local function coordKey(coord) return table.concat({ coord.level, coord.x, coord
 ---@param coord CoordFine
 ---@param npcUID integer?
 ---@param pointer boolean?
----@param height number? Target arrow height above terrain, in fine units
+---@param height number? Target arrow height above terrain, in fine units. I'd say let's only do this if you have the full ingredients
 ---@return boolean
 function NativeHints:arrow(key, coord, npcUID, pointer, height)
-  if not HintList or not HintList.AddArrow or not HintList.RemoveArrow then return false end
+  if not HintList.AddArrow or not HintList.RemoveArrow then return false end
+
   local trackNPC = npcUID and (pointer or height == nil)
   local at = not trackNPC and CoordFine.new(coord.level, coord.x, pointer and 0 or (height or 900), coord.z)
   local args = trackNPC and { npcUID = npcUID } or { coordFine = at }
-  local signature = trackNPC and ("npc:" .. npcUID) or coordKey(at)
+
+  local signature
+  if not trackNPC then
+    ---@cast at CoordFine
+    signature = coordKey(at)
+  else
+    signature = "npc:" .. npcUID
+  end
+
   if pointer then
     local model = id.Model and id.Model.YELLOW_HINT_ARROW_SMALL
     if type(model) ~= "number" or model < 0 then return false end

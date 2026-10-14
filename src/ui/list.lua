@@ -1,6 +1,7 @@
 --- List is the quest list window
 local Filter = require("src/ui/filter")
 local Layout = require("src/ui/layout")
+local OptimalOrder = require("src/data/optimalorder")
 local Style = require("src/ui/style")
 local Types = require("src/types")
 
@@ -27,8 +28,8 @@ local FilterLabel = {
 }
 
 ---@enum SortOption
-local SortOption = { "az", "za", "status" }
-local SortLabel = { az = "A-Z", za = "Z-A", status = "Status" }
+local SortOption = { "az", "za", "status", "optimal" }
+local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optimal" }
 
 ---ListUI is the UI containing the list of quests
 ---@class ListUI
@@ -226,6 +227,7 @@ end
 ---@param sortIdx integer
 local function sortHelpers(helpers, sortIdx)
   local sort = SortOption[sortIdx]
+
   if sort == "az" then
     table.sort(helpers, function(a, b) return a.alphabeticName < b.alphabeticName end)
   elseif sort == "za" then
@@ -235,6 +237,14 @@ local function sortHelpers(helpers, sortIdx)
       local ra, rb = StateRank[a.state], StateRank[b.state]
       if ra ~= rb then return ra < rb end
       return a.alphabeticName < b.alphabeticName
+    end)
+  elseif sort == "optimal" then
+    table.sort(helpers, function(a, b)
+      local ra, rb = OptimalOrder[a.name], OptimalOrder[b.name]
+      if not ra and not rb then return a.alphabeticName < b.alphabeticName end
+      if not ra then return false end
+      if not rb then return true end
+      return ra < rb
     end)
   end
 end
