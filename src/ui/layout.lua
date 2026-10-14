@@ -1,6 +1,4 @@
 local Settings = require("src/core/settings")
-local Types = require("src/types")
-local HelperState = Types.HelperState
 
 local fontSizeMapping = {
   ["13"] = { detail = "13", sub = "15", head = "19", height = 17 },
@@ -14,7 +12,9 @@ local Layout = {
   goldAccent = Vector4.new(0.78, 0.62, 0.25, 1.0),
   ddHeight = 20,
 }
-Layout.onChanges = { function() Layout:start() end }
+
+---@type table<string, fun()>
+local consumers = {}
 
 function Layout:start()
   local fontConfig = fontSizeMapping[Settings.get("fontSize")]
@@ -50,23 +50,18 @@ function Layout:start()
   self.accentCfg = accentCfg
   self.headerTxtCfg = headerTxtCfg
   self.subHeaderTxtCfg = subHeaderTxtCfg
-
-  ---@enum StateColour
-  self.StateColour = {
-    [HelperState.NOT_STARTED] = "FF3535",
-    [HelperState.IN_PROGRESS] = "FFFF00",
-    [HelperState.COMPLETED] = "3BCB3B",
-    [HelperState.UNKNOWN] = "9F9F9F",
-  }
 end
 Layout:start()
 
-function Layout:addOnChange(onChange) self.onChanges[#self.onChanges + 1] = onChange end
+---@param owner string
+---@param fn fun()? nil removes
+function Layout:onChange(owner, fn) consumers[owner] = fn end
 
-Settings.subscribe("fontSize", function()
-  for _, f in ipairs(Layout.onChanges) do
-    f()
+Settings.subscribe("layout", function()
+  Layout:start()
+  for _, fn in pairs(consumers) do
+    fn()
   end
-end)
+end, { "fontSize" })
 
 return Layout

@@ -1,11 +1,25 @@
+local Gear = require("src/core/gear_preferences")
+local GearEditor = require("src/ui/bank_gear_editor")
+local Layout = require("src/ui/layout")
 local NativeFilter = require("src/game/bankfilter/native_filter")
 local Requirements = require("src/game/bankfilter/requirements")
 local Settings = require("src/core/settings")
-local Gear = require("src/core/gear_preferences")
-local GearEditor = require("src/ui/bank_gear_editor")
 
+---@class BankFilter
+---@field started boolean
+---@field enabled boolean
+---@field getHelper fun(): Helper
+---@field selected integer
+---@field wanted table<integer, boolean>
+---@field status string
 local BankFilter = {}
 BankFilter.__index = BankFilter
+
+---@param getHelper fun(): Helper?
+---@return table
+function BankFilter.new(getHelper)
+  return setmetatable({ started = false, enabled = false, getHelper = getHelper, selected = 0, wanted = {}, status = "" }, BankFilter)
+end
 
 local EVENT_ID = "questhelper:bank-filter"
 local MAIN_BANK_TAB = 1
@@ -46,18 +60,35 @@ end
 ---@return table<integer, number>
 local function counts(inventoryName, wanted)
   local result = {}
-  local invType = config.Inv[inventoryName]
+  local invType = config.Inv[inventoryName] --[[@as InvType?]]
   local inventory = invType and Inventory.Find(invType)
   if inventory and inventory.isValid then
-    for objectID in pairs(wanted) do result[objectID] = inventory:GetTotal(objectID) end
+    for objectID in pairs(wanted) do
+      result[objectID] = inventory:GetTotal(objectID)
+    end
   end
   return result
 end
 
----@param getHelper fun(): Helper?
----@return table
-function BankFilter.new(getHelper)
-  return setmetatable({ started = false, enabled = false, getHelper = getHelper, selected = 0, wanted = {}, status = "" }, BankFilter)
+---@return nil
+function BankFilter:start()
+  Settings.subscribe("bank-filter-enable", function() self:_sync() end, { "bankFilterEnabled" })
+  self:_sync()
+end
+
+---@return nil
+function BankFilter:stop()
+  Settings.subscribe("bank-filter-enable", nil)
+  self:_stop()
+end
+
+---@return nil
+function BankFilter:_sync()
+  if Settings.get("bankFilterEnabled") then
+    self:_run()
+  else
+    self:_stop()
+  end
 end
 
 ---@param message string
@@ -73,8 +104,10 @@ end
 
 ---@return boolean
 function BankFilter:_live()
-  return self.interface ~= nil and bankInterface() == self.interface
-    and component("BANK__BANK_INV") == self.slots and component("BANK__ALL") == self.bank
+  return self.interface ~= nil
+    and bankInterface() == self.interface
+    and component("BANK__BANK_INV") == self.slots
+    and component("BANK__ALL") == self.bank
 end
 
 ---@return boolean
@@ -104,7 +137,10 @@ end
 function BankFilter:Restore(message)
   self.enabled, self.pending = false, nil
   self.pendingEditor = nil
-  if self.gearEditor then self.gearEditor:Destroy(); self.gearEditor = nil end
+  if self.gearEditor then
+    self.gearEditor:Destroy()
+    self.gearEditor = nil
+  end
   self.settleTicks, self.slotTicks, self.checkSlots = 0, 0, false
   self:_release()
   if self.toggle then
@@ -119,8 +155,13 @@ end
 function BankFilter:_apply()
   if not self:_live() or not self.slots.visibleGlobal or self.slots.width <= 0 or self.slots.height <= 0 then return end
   local scroll = self.slots.parent or self.slots
-  while scroll and not scroll.scrollable do scroll = scroll.parent end
-  if not scroll then self:_status("No bank scroll container found on this client."); return end
+  while scroll and not scroll.scrollable do
+    scroll = scroll.parent
+  end
+  if not scroll then
+    self:_status("No bank scroll container found on this client.")
+    return
+  end
   local decorations = {}
   for _, name in ipairs(DECORATIONS) do
     local entry = component("BANK__" .. name)
@@ -137,11 +178,20 @@ end
 
 ---@return nil
 function BankFilter:Toggle()
-  if not self.getHelper() then self:_tick(); return end
-  if self.enabled then self:Restore("Normal bank layout restored."); return end
+  if not self.getHelper() then
+    self:_tick()
+    return
+  end
+  if self.enabled then
+    self:Restore("Normal bank layout restored.")
+    return
+  end
   if not self:_updateAvailability() then return end
   self:_updateModel()
-  if not self.helper then self:_status("Start a quest in Quest Helper first."); return end
+  if not self.helper then
+    self:_status("Start a quest in Quest Helper first.")
+    return
+  end
   self.enabled, self.view = true, nativeView()
   self.settleTicks = 5
   self.toggle:SetActive(true)
@@ -171,7 +221,9 @@ function BankFilter:_updateModel()
   })
   if self.model and self.model.signature == model.signature and self.model.title == model.title then return end
   local choices = { tostring(self.selected), model.title }
-  for _, choice in ipairs(model.choices) do choices[#choices + 1] = choice.label end
+  for _, choice in ipairs(model.choices) do
+    choices[#choices + 1] = choice.label
+  end
   local choicesSignature = table.concat(choices, "\n")
   self.model, self.wanted = model, model.wanted
   if self.window then
@@ -184,7 +236,11 @@ function BankFilter:_updateModel()
     end
   end
   if self.enabled then
-    if helper then self:_queueRefresh() else self:Restore("Start a quest in Quest Helper first.") end
+    if helper then
+      self:_queueRefresh()
+    else
+      self:Restore("Start a quest in Quest Helper first.")
+    end
   end
 end
 
@@ -209,25 +265,35 @@ function BankFilter:_attach(interface, bank, slots)
   self.interface, self.slots, self.bank = interface, slots, bank
   local point = bank.xyGlobal
   self.window = prettyui.Window.new(host, {
-    title = "Quest Helper", width = 360, height = 188, minHeight = 108,
+    title = "Quest Helper",
+    width = 360,
+    height = 188,
+    minHeight = 108,
     x = math.max(0, math.min(point.x + bank.width + 8, host.width - 360)),
     y = math.max(0, math.min(point.y, host.height - 188)),
     onClose = function() self:Restore("Normal bank layout restored.") end,
   })
   self.sections = prettyui.ComboBox.new(self.window.content, {
-    x = 8, y = 4, width = 328, entries = {},
+    x = 8,
+    y = 4,
+    width = 328,
+    entries = {},
     onChange = function(_, sectionID)
       if self.updatingChoices then return end
       self.selected = sectionID - 1
       self:_updateModel()
     end,
   })
-  self.toggle = prettyui.SimpleButton.new(self.window.content, "Show quest items", function() self:Toggle() end,
-    { x = 8, y = 40, width = 328 })
+  self.toggle = prettyui.SimpleButton.new(
+    self.window.content,
+    "Show quest items",
+    function() self:Toggle() end,
+    { x = 8, y = 40, width = 328 }
+  )
   self.label = ui.Text.new(self.window.content)
   self.label:SetPos(8, 76)
   self.label:SetSize(328, 58)
-  self.label.font = id.Font.MUSEO_SANS_15PT_REGULAR
+  self.label.font = Layout.txtCfg.font
   self.label.content, self.label.clickthrough = "", true
   self:_status("")
   self:_updateModel()
@@ -242,38 +308,55 @@ function BankFilter:_tick()
     return
   end
   local interface, bank, slots = bankInterface(), component("BANK__ALL"), component("BANK__BANK_INV")
-  if not bank or not slots or not bank.visibleGlobal or not slots.visibleGlobal
-    or bank.width <= 0 or bank.height <= 0 or slots.width <= 0 or slots.height <= 0 then
+
+  if
+    not bank
+    or not slots
+    or not bank.visibleGlobal
+    or not slots.visibleGlobal
+    or bank.width <= 0
+    or bank.height <= 0
+    or slots.width <= 0
+    or slots.height <= 0
+  then
     if self.interface then self:_detach() end
     return
   end
+
   if self.interface ~= interface or self.bank ~= bank or self.slots ~= slots then
     self:_detach()
     self:_attach(interface, bank, slots)
   end
   self.slotTicks = (self.slotTicks or 0) + 1
-  if self.slotTicks >= 5 then self.checkSlots, self.slotTicks = true, 0 end
+  if self.slotTicks >= 5 then
+    self.checkSlots, self.slotTicks = true, 0
+  end
   if (self.settleTicks or 0) > 0 then self.settleTicks = self.settleTicks - 1 end
   self.modelTicks = (self.modelTicks or 0) + 1
   if self.modelTicks >= 10 or self.getHelper() ~= self.helper then self:_updateModel() end
-  if self.enabled and self.view ~= nativeView() then
-    self:Restore("Bank tab or search changed. Show quest items to return.")
-  end
+  if self.enabled and self.view ~= nativeView() then self:Restore("Bank tab or search changed. Show quest items to return.") end
   self:_updateAvailability()
 end
 
 ---@return nil
 function BankFilter:_draw()
   if not self:_live() then return end
-  if not self.bank.visibleGlobal or not self.slots.visibleGlobal
-    or self.bank.width <= 0 or self.bank.height <= 0 or self.slots.width <= 0 or self.slots.height <= 0 then return end
-  if self.enabled and self.view ~= nativeView() then
-    self:Restore("Bank tab or search changed. Show quest items to return.")
+  if
+    not self.bank.visibleGlobal
+    or not self.slots.visibleGlobal
+    or self.bank.width <= 0
+    or self.bank.height <= 0
+    or self.slots.width <= 0
+    or self.slots.height <= 0
+  then
+    return
   end
+  if self.enabled and self.view ~= nativeView() then self:Restore("Bank tab or search changed. Show quest items to return.") end
   self:_updateAvailability()
   if not self.enabled then return end
   if self.gearEditor and (self.gearEditor.closed or self.pendingEditor) then
-    self.gearEditor:Destroy(); self.gearEditor = nil
+    self.gearEditor:Destroy()
+    self.gearEditor = nil
   end
   if self.pendingEditor then
     self.gearEditor = GearEditor.new(self.window.parent, self.window, self.pendingEditor)
@@ -295,9 +378,14 @@ function BankFilter:_onInventory(event)
   if not self.enabled then return end
   if event.inv == nil then return end
   local invID = event.inv.id
-  if invID ~= config.Inv.BANK.id and invID ~= config.Inv.INV.id
+  if
+    invID ~= config.Inv.BANK.id
+    and invID ~= config.Inv.INV.id
     and (not config.Inv.WORN or invID ~= config.Inv.WORN.id)
-    and (not config.Inv.MONEY_POUCH or invID ~= config.Inv.MONEY_POUCH.id) then return end
+    and (not config.Inv.MONEY_POUCH or invID ~= config.Inv.MONEY_POUCH.id)
+  then
+    return
+  end
   self:_queueRefresh()
 end
 
@@ -313,14 +401,15 @@ function BankFilter:_onMenu(event)
 end
 
 ---@return nil
-function BankFilter:start()
+function BankFilter:_run()
   if self.started then return end
   self.started = true
-  Settings.subscribe("bank-filter", function() if self.enabled then self:_queueRefresh() end end)
+
   Gear.subscribe("bank-filter", function()
     if self.enabled then self:_queueRefresh() end
     if self.gearEditor then self.gearEditor.page.rebuild = true end
   end)
+
   Event.Logic.Subscribe(EVENT_ID, function(event)
     local helper = self.getHelper()
     if helper ~= self._observedHelper then
@@ -332,14 +421,14 @@ function BankFilter:start()
     local interval = self.interface and 5 or 50
     if event.logicTick % interval == 0 then self:_tick() end
   end)
+
   Event.InventoryUpdated.Subscribe(EVENT_ID, function(event) self:_onInventory(event) end)
   Event.MiniMenuEntrySelected.Subscribe(EVENT_ID, function(event) self:_onMenu(event) end)
   Event.Draw.Subscribe(EVENT_ID, function() self:_draw() end)
 end
 
 ---@return nil
-function BankFilter:stop()
-  Settings.subscribe("bank-filter", nil)
+function BankFilter:_stop()
   Gear.subscribe("bank-filter", nil)
   if self.started then
     Event.Logic.Unsubscribe(EVENT_ID)

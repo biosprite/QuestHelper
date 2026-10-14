@@ -1,8 +1,9 @@
 local Geometry = require("src/game/questsearch/geometry")
+local Scroll = require("src/game/bankfilter/scroll")
 local Settings = require("src/core/settings")
 local TextLayout = require("src/ui/text_layout")
-local Scroll = require("src/game/bankfilter/scroll")
 
+---@class NativeFilter
 local NativeFilter = {}
 NativeFilter.__index = NativeFilter
 local CELL_WIDTH, CELL_HEIGHT, ICON_INSET = 48, 58, 4
@@ -28,9 +29,7 @@ end
 
 ---@param component ui.Component
 ---@return string
-local function key(component)
-  return component.categoryID .. ":" .. component.dynamicID
-end
+local function key(component) return component.categoryID .. ":" .. component.dynamicID end
 
 ---@param container ui.ComponentCollection
 ---@return table<string, ui.Component>
@@ -93,15 +92,20 @@ function NativeFilter:Apply(wanted, owned, groups, title)
         quantityMode = previous.quantityMode
       end
       entries[#entries + 1] = {
-        key = childKey, component = component, objectID = component.associatedObjectID,
-        categoryID = component.categoryID, dynamicID = component.dynamicID,
-        quantity = component.associatedObjectQuantity, quantityMode = quantityMode,
-        position = Geometry.CopyPosition(unchanged and previous.position or component.position), hidden = nativeHidden,
-        x = x, y = y,
+        key = childKey,
+        component = component,
+        objectID = component.associatedObjectID,
+        categoryID = component.categoryID,
+        dynamicID = component.dynamicID,
+        quantity = component.associatedObjectQuantity,
+        quantityMode = quantityMode,
+        position = Geometry.CopyPosition(unchanged and previous.position or component.position),
+        hidden = nativeHidden,
+        x = x,
+        y = y,
       }
       found[component.associatedObjectID] = true
-      stockByID[component.associatedObjectID] = math.max(stockByID[component.associatedObjectID] or 0,
-        component.associatedObjectQuantity)
+      stockByID[component.associatedObjectID] = math.max(stockByID[component.associatedObjectID] or 0, component.associatedObjectQuantity)
       xs[#xs + 1], ys[#ys + 1] = x, y
       width, height = math.max(width, component.width), math.max(height, component.height)
       firstX, firstY = math.min(firstX or x, x), math.min(firstY or y, y)
@@ -118,12 +122,17 @@ function NativeFilter:Apply(wanted, owned, groups, title)
   firstX, firstY = firstX or 0, firstY or 0
   width, height = math.max(width, 36), math.max(height, 32)
   local dx, dy = spacing(xs, width), spacing(ys, height)
-  if groups then dx, dy = math.max(dx, 40), math.max(dy, 40) end
+  if groups then
+    dx, dy = math.max(dx, 40), math.max(dy, 40)
+  end
   local columns = math.max(1, math.floor((self.container.width - firstX - math.max(width, groups and 40 or 0)) / dx) + 1)
   local scrollX, scrollY = self.scroll.scrollX, self.scroll.scrollY
   if not refreshing or self.scroll.scrollWidth ~= self.originalScroll.width or self.scroll.scrollHeight ~= self.appliedScrollHeight then
     self.originalScroll = {
-      width = self.scroll.scrollWidth, height = self.scroll.scrollHeight, x = scrollX, y = scrollY,
+      width = self.scroll.scrollWidth,
+      height = self.scroll.scrollHeight,
+      x = scrollX,
+      y = scrollY,
     }
   end
   if groups and self.container ~= self.scroll then
@@ -131,7 +140,10 @@ function NativeFilter:Apply(wanted, owned, groups, title)
       self.originalSize = Geometry.CopySize(self.container.size)
       self.originalContainerHeight = self.container.height
     end
-    if not self.originalPosition or not Geometry.SameProperties(self.container.position, self.appliedContainerPosition, Geometry.POSITION_PROPERTIES) then
+    if
+      not self.originalPosition
+      or not Geometry.SameProperties(self.container.position, self.appliedContainerPosition, Geometry.POSITION_PROPERTIES)
+    then
       self.originalPosition = Geometry.CopyPosition(self.container.position)
       self.originalX, self.originalY = self.container.x, self.container.y
     end
@@ -200,8 +212,7 @@ function NativeFilter:Apply(wanted, owned, groups, title)
               chosen.component.hidden, chosen.appliedHidden = false, false
               chosen.appliedQuantityMode = ui.ObjectQuantityDisplayMode.NEVER
               chosen.component.associatedObjectQuantityMode = chosen.appliedQuantityMode
-              chosen.component:SetPos(cellX + ICON_INSET + (40 - chosen.component.width) / 2,
-                cellY + (40 - chosen.component.height) / 2)
+              chosen.component:SetPos(cellX + ICON_INSET + (40 - chosen.component.width) / 2, cellY + (40 - chosen.component.height) / 2)
               chosen.appliedPosition = Geometry.CopyPosition(chosen.component.position)
               placed[chosen.key], self.slotChoices[item.key] = true, chosen.objectID
               self.count = self.count + 1
@@ -211,10 +222,24 @@ function NativeFilter:Apply(wanted, owned, groups, title)
             local unavailable = stock > 0 and representative == nil
             if unavailable then self.unavailableCount = self.unavailableCount + 1 end
             local objectID = chosen and chosen.objectID or (representative and representative.objectID or stockedID or item.objectID)
-            local cell = { key = item.key, name = item.name, x = cellX, y = cellY,
-              carried = item.carried, stock = stock, quantity = item.quantity, met = item.met, recommended = item.recommended,
-              objectID = objectID, native = chosen ~= nil, trackable = item.trackable, unavailable = unavailable,
-              bankReady = item.bankReady == true, toolbelt = item.toolbelt == true, edit = item.edit }
+            local cell = {
+              key = item.key,
+              name = item.name,
+              x = cellX,
+              y = cellY,
+              carried = item.carried,
+              stock = stock,
+              quantity = item.quantity,
+              met = item.met,
+              recommended = item.recommended,
+              objectID = objectID,
+              native = chosen ~= nil,
+              trackable = item.trackable,
+              unavailable = unavailable,
+              bankReady = item.bankReady == true,
+              toolbelt = item.toolbelt == true,
+              edit = item.edit,
+            }
             self.cells[#self.cells + 1] = cell
             local view = self:_cell(item, cellX, cellY, chosen, stock, objectID, unavailable)
             local record = chosen or representative
@@ -246,26 +271,31 @@ function NativeFilter:Apply(wanted, owned, groups, title)
   for _, record in ipairs(entries) do
     if not record.appliedHidden then
       -- The client can report dynamicID as categoryID; verify the lookup against enumeration.
-      if self.container:GetChild(0, record.dynamicID) == record.component then
-        record.lookupCategory = 0
-      end
+      if self.container:GetChild(0, record.dynamicID) == record.component then record.lookupCategory = 0 end
       self.visibleRecords[#self.visibleRecords + 1] = record
     end
   end
   local oldDecorations = {}
-  for _, record in ipairs(self.decorationStates or {}) do oldDecorations[record.component] = record end
+  for _, record in ipairs(self.decorationStates or {}) do
+    oldDecorations[record.component] = record
+  end
   self.decorationStates = {}
   for _, component in ipairs(self.decorations) do
-    self.decorationStates[#self.decorationStates + 1] = oldDecorations[component] or {
-      component = component, hidden = component.hidden,
-      interfaceID = component.interfaceID, staticID = component.staticID,
-    }
+    self.decorationStates[#self.decorationStates + 1] = oldDecorations[component]
+      or {
+        component = component,
+        hidden = component.hidden,
+        interfaceID = component.interfaceID,
+        staticID = component.staticID,
+      }
     component.hidden = true
   end
   self.appliedScrollHeight = math.max(self.scroll.height, contentHeight)
   self.scroll:SetScrollSize(self.originalScroll.width, self.appliedScrollHeight)
-  self.scroll:SetScrollPos(refreshing and scrollX or 0,
-    refreshing and math.min(scrollY, math.max(0, self.appliedScrollHeight - self.scroll.height)) or 0)
+  self.scroll:SetScrollPos(
+    refreshing and scrollX or 0,
+    refreshing and math.min(scrollY, math.max(0, self.appliedScrollHeight - self.scroll.height)) or 0
+  )
   if self.scrollbar then self.scrollbar:Update() end
   if self.unavailableCount > 0 then
     return true, "Some banked items are hidden by this tab or search. Open All items and clear search to withdraw them."
@@ -277,7 +307,9 @@ end
 ---@return nil
 function NativeFilter:_placeholder(view)
   local slot = prettyui.ItemSlot.new(self.container, config.Obj.FromID(view.objectID), {
-    x = view.x + ICON_INSET, y = view.y, clickthrough = false,
+    x = view.x + ICON_INSET,
+    y = view.y,
+    clickthrough = false,
     quantityMode = ui.ObjectQuantityDisplayMode.NEVER,
     quantity = view.quantity,
     tooltip = { text = view.tooltip, maxWidth = 280 },
@@ -309,15 +341,31 @@ end
 ---@param view table
 ---@return nil
 function NativeFilter:_activateCopy(record, view)
-  if not self.active or self.records[record.key] ~= record or record.activeView == view
-    or MiniMenu.IsOpen() or record.component.isClicked then return end
+  if
+    not self.active
+    or self.records[record.key] ~= record
+    or record.activeView == view
+    or MiniMenu.IsOpen()
+    or record.component.isClicked
+  then
+    return
+  end
   local component
   self.container:IterateDynamicComponents(function(child)
-    if child == record.component then component = child; return true end
+    if child == record.component then
+      component = child
+      return true
+    end
     return false
   end)
-  if component ~= record.component or component.associatedObjectID ~= record.objectID
-    or component.associatedObjectQuantity <= 0 or not component.visibleGlobal then return end
+  if
+    component ~= record.component
+    or component.associatedObjectID ~= record.objectID
+    or component.associatedObjectQuantity <= 0
+    or not component.visibleGlobal
+  then
+    return
+  end
   self:_placeCopy(record, view)
 end
 
@@ -346,10 +394,18 @@ end
 
 ---@return nil
 function NativeFilter:_clearView()
-  for _, button in ipairs(self.editButtons or {}) do button:Destroy() end
-  for _, tooltip in ipairs(self.tooltips or {}) do tooltip:Destroy() end
-  for _, slot in ipairs(self.placeholders or {}) do slot:Destroy() end
-  for _, label in ipairs(self.labels or {}) do label:Destroy() end
+  for _, button in ipairs(self.editButtons or {}) do
+    button:Destroy()
+  end
+  for _, tooltip in ipairs(self.tooltips or {}) do
+    tooltip:Destroy()
+  end
+  for _, slot in ipairs(self.placeholders or {}) do
+    slot:Destroy()
+  end
+  for _, label in ipairs(self.labels or {}) do
+    label:Destroy()
+  end
   self.placeholders, self.labels, self.tooltips, self.editButtons = {}, {}, {}, {}
   self.cellViews, self.textViews, self.layoutSignature = {}, {}, nil
 end
@@ -382,8 +438,14 @@ function NativeFilter:_cell(item, x, y, native, stock, objectID, unavailable)
   local count = tostring(item.carried)
   local tooltip = item.name
   if item.trackable then
-    tooltip = tooltip .. "<br>" .. (item.equippedOnly and "Equipped: " or "On you: ") .. count .. " / " .. quantity
-      .. "<br>In bank: " .. stock
+    tooltip = tooltip
+      .. "<br>"
+      .. (item.equippedOnly and "Equipped: " or "On you: ")
+      .. count
+      .. " / "
+      .. quantity
+      .. "<br>In bank: "
+      .. stock
   end
   if item.toolbelt then tooltip = tooltip .. "<br>Available on your toolbelt" end
   if item.bankReady then tooltip = tooltip .. "<br>Ready to withdraw" end
@@ -394,7 +456,10 @@ function NativeFilter:_cell(item, x, y, native, stock, objectID, unavailable)
   local index = #self.cells
   local view = self.cellViews[index]
   local created = view == nil
-  if created then view = { x = x, y = y }; self.cellViews[index] = view end
+  if created then
+    view = { x = x, y = y }
+    self.cellViews[index] = view
+  end
   local oldID, oldQuantity, oldTooltip = view.objectID, view.quantity, view.tooltip
   view.objectID, view.tooltip = objectID, tooltip
   view.quantity = math.max(1, stock > 0 and stock or item.quantity)
@@ -424,18 +489,19 @@ function NativeFilter:_cell(item, x, y, native, stock, objectID, unavailable)
   local outline = view.outline
   if not outline then
     outline = ui.Rectangle.new(self.container)
-    outline:SetPos(x + ICON_INSET, y); outline:SetSize(40, 40)
+    outline:SetPos(x + ICON_INSET, y)
+    outline:SetSize(40, 40)
     outline.fill, outline.outlineThickness, outline.clickthrough = false, 1, true
     view.outline = outline
     self.labels[#self.labels + 1] = outline
   end
-  outline.colour = not item.trackable and Vector4.new(0.7, 0.58, 0.36, 1)
-    or Settings.vector(colour)
+  outline.colour = not item.trackable and Vector4.new(0.7, 0.58, 0.36, 1) or Settings.vector(colour)
   if not item.trackable then return view end
   local badge = view.badge
   if not badge then
     badge = ui.Text.new(self.container)
-    badge:SetPos(x, y + 39); badge:SetSize(CELL_WIDTH, 18)
+    badge:SetPos(x, y + 39)
+    badge:SetSize(CELL_WIDTH, 18)
     badge:AlignTo(ui.AlignMode.CENTRE)
     if self.scrollbar then self.scrollbar:Bind(badge) end
     self.labels[#self.labels + 1] = badge
@@ -445,8 +511,7 @@ function NativeFilter:_cell(item, x, y, native, stock, objectID, unavailable)
   elseif oldTooltip ~= tooltip then
     view.badgeTooltip:SetText(tooltip)
   end
-  badge.font, badge.content, badge.rgba = id.Font.MUSEO_SANS_15PT_REGULAR, tostring(stock) .. "/" .. quantity,
-    Settings.get(colour)
+  badge.font, badge.content, badge.rgba = id.Font.MUSEO_SANS_15PT_REGULAR, tostring(stock) .. "/" .. quantity, Settings.get(colour)
   return view
 end
 
@@ -461,7 +526,8 @@ function NativeFilter:_heading(title, x, y, width)
   local start = utils.CalcTextWidth(id.Font.MUSEO_SANS_15PT_REGULAR, title) + 10
   if start < width - 12 then
     local line = ui.Rectangle.new(self.container)
-    line:SetPos(x + start, y + 11); line:SetSize(width - start, 1)
+    line:SetPos(x + start, y + 11)
+    line:SetSize(width - start, 1)
     line.fill, line.clickthrough = true, true
     line.colour = Vector4.new(0.75, 0.65, 0.45, 0.25)
     self.labels[#self.labels + 1] = line
@@ -480,8 +546,13 @@ function NativeFilter:_editableHeading(row, x, y, width)
   local offset = math.min(width - 20, utils.CalcTextWidth(id.Font.MUSEO_SANS_15PT_REGULAR, row.title) + 8)
   local button = prettyui.SpriteButton.new(self.container, "SETTINGS", function()
     if self.onEditGear then self.onEditGear(row.edit) end
-  end, { x = x + offset, y = y, size = 20, tooltip = "Edit " .. row.edit.title:lower(),
-    _onScrollWheel = self.scrollbar and self.scrollbar.onWheel })
+  end, {
+    x = x + offset,
+    y = y,
+    size = 20,
+    tooltip = "Edit " .. row.edit.title:lower(),
+    _onScrollWheel = self.scrollbar and self.scrollbar.onWheel,
+  })
   self.editButtons[#self.editButtons + 1] = button
   return math.max(height, 20)
 end
@@ -513,7 +584,8 @@ end
 ---@param component ui.Component?
 ---@return boolean
 local function slotChanged(record, component)
-  return component ~= record.component or component.associatedObjectID ~= record.objectID
+  return component ~= record.component
+    or component.associatedObjectID ~= record.objectID
     or component.associatedObjectQuantity ~= record.quantity
     or (record.appliedQuantityMode ~= nil and component.associatedObjectQuantityMode ~= record.appliedQuantityMode)
     or component.hidden ~= record.appliedHidden
@@ -526,15 +598,26 @@ end
 function NativeFilter:HasChanged(full)
   if not self.active then return false end
   if self.scrollbar then self.scrollbar:Sync() end
-  if self.container.width ~= self.containerWidth or self.container.height ~= self.containerHeight
-    or (self.appliedContainerPosition and not Geometry.SameProperties(self.container.position, self.appliedContainerPosition, Geometry.POSITION_PROPERTIES))
+  if
+    self.container.width ~= self.containerWidth
+    or self.container.height ~= self.containerHeight
+    or (self.appliedContainerPosition and not Geometry.SameProperties(
+      self.container.position,
+      self.appliedContainerPosition,
+      Geometry.POSITION_PROPERTIES
+    ))
     or (self.scrollbar and not self.scrollbar.native.hidden)
-    or self.scroll.scrollHeight ~= self.appliedScrollHeight or self.scroll.scrollWidth ~= self.originalScroll.width then
+    or self.scroll.scrollHeight ~= self.appliedScrollHeight
+    or self.scroll.scrollWidth ~= self.originalScroll.width
+  then
     return true
   end
   if full == false then
     for _, record in ipairs(self.visibleRecords) do
-      if record.lookupCategory == nil then full = true; break end
+      if record.lookupCategory == nil then
+        full = true
+        break
+      end
       if slotChanged(record, self.container:GetChild(record.lookupCategory, record.dynamicID)) then return true end
     end
     if not full then return false end
@@ -568,7 +651,9 @@ function NativeFilter:Restore()
     self.container.size = Geometry.CopySize(self.originalSize)
     self.container:UpdateLayout()
   end
-  if self.originalPosition and Geometry.SameProperties(self.container.position, self.appliedContainerPosition, Geometry.POSITION_PROPERTIES) then
+  if
+    self.originalPosition and Geometry.SameProperties(self.container.position, self.appliedContainerPosition, Geometry.POSITION_PROPERTIES)
+  then
     self.container.position = Geometry.CopyPosition(self.originalPosition)
     self.container:UpdateLayout()
   end
@@ -581,8 +666,11 @@ function NativeFilter:Restore()
     local component = ui.Interfaces:GetComponent(record.interfaceID, record.staticID)
     if component == record.component and component.hidden then component.hidden = record.hidden end
   end
-  if self.originalScroll and self.scroll.scrollHeight == self.appliedScrollHeight
-    and self.scroll.scrollWidth == self.originalScroll.width then
+  if
+    self.originalScroll
+    and self.scroll.scrollHeight == self.appliedScrollHeight
+    and self.scroll.scrollWidth == self.originalScroll.width
+  then
     self.scroll:SetScrollSize(self.originalScroll.width, self.originalScroll.height)
     self.scroll:SetScrollPos(self.originalScroll.x, self.originalScroll.y)
   end

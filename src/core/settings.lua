@@ -1,17 +1,29 @@
 ---@class Settings
 local Settings = {}
 local SAVE_KEY = "quest-helper-settings-v1"
-local values, listeners = {}, {}
+local values = {}
+
+---@alias SettingKeys table<string, true> set of setting keys that changed
+
+---@class SettingsListener
+---@field fn fun(changed: SettingKeys)
+---@field keys SettingKeys? only fire if one of these changed
+---@field filter (fun(key: string): boolean)? only fire if this returns true for a changed key
+---(keys and filter both nil = fire on every change)
+
+---@type table<string, SettingsListener> owner name -> listener
+local listeners = {}
 
 Settings.groups = {
   {
     id = "windows",
-    name = "Starting helpers",
+    name = "Windows",
     description = "Choose when helpers start and which windows open.",
     entries = {
       { key = "autoStartQuests", name = "Start the helper when accepting a quest", default = true },
       { key = "openOverviewOnStart", name = "Open quest overview when starting a helper", default = true },
       { key = "openCurrentStepOnStart", name = "Open current step when starting a helper", default = true },
+      { key = "bankFilterEnabled", name = "Enable the quest filter window at the bank", default = true },
     },
   },
   {
@@ -88,9 +100,10 @@ Settings.groups = {
       { key = "inventoryColour", name = "Inventory items", default = 0x00FFFF80, colour = true },
       { key = "dialogueColour", name = "Dialogue choices", default = 0x00FFFFFF, colour = true },
       { key = "widgetColour", name = "Interface actions", default = 0x00FFFFFF, colour = true },
-      { key = "metColour", name = "Requirements met", default = 0x6BD96BFF, colour = true },
-      { key = "unmetColour", name = "Requirements missing", default = 0xF26B6BFF, colour = true },
-      { key = "unknownColour", name = "Other requirements", default = 0xB8BDC7FF, colour = true },
+      { key = "metColour", name = "Requirements met / Quest completed", default = 0x6BD96BFF, colour = true },
+      { key = "unmetColour", name = "Requirements missing / Quest not completed", default = 0xF26B6BFF, colour = true },
+      { key = "inProgressColour", name = "Quest in progress", default = 0xFFFF00FF, colour = true },
+      { key = "unknownColour", name = "Requirements / Quest state unknown", default = 0xB8BDC7FF, colour = true },
       { key = "bankMetColour", name = "Bank requirements met", default = 0x5CB375FF, colour = true },
       { key = "bankReadyColour", name = "Bank items ready to withdraw", default = 0xE3B341FF, colour = true },
       { key = "bankUnmetColour", name = "Bank requirements missing", default = 0xB8574AFF, colour = true },
@@ -130,26 +143,71 @@ local function valid(entry, value)
   return type(value) == "boolean"
 end
 
-local function changed()
-  local pending = {}
-  for key, listener in pairs(listeners) do
-    pending[#pending + 1] = { key, listener }
+---@param key string
+---@return boolean
+function Settings.isColour(key)
+  local entry = definitions[key]
+  return entry ~= nil and entry.colour == true
+end
+
+---One slot per owner (re-subscribing replaces it, nil removes it).
+---@param owner string
+---@param fn fun(changed: SettingKeys)?
+---@param only (string[] | fun(key: string): boolean)? limit to these setting keys, or a predicate
+function Settings.subscribe(owner, fn, only)
+  if not fn then
+    listeners[owner] = nil
+    return
   end
-  for _, entry in ipairs(pending) do
-    if listeners[entry[1]] == entry[2] then entry[2]() end
+  local l = { fn = fn } ---@type SettingsListener
+  if type(only) == "table" then
+    l.keys = {}
+    for _, k in ipairs(only) do
+      l.keys[k] = true
+    end
+  elseif type(only) == "function" then
+    l.filter = only
+  end
+  listeners[owner] = l
+end
+
+---@param l SettingsListener
+---@param changedKeys SettingKeys
+---@return boolean
+local function matches(l, changedKeys)
+  if not l.keys and not l.filter then return true end
+  for k in pairs(changedKeys) do
+    if (l.keys and l.keys[k]) or (l.filter and l.filter(k)) then return true end
+  end
+  return false
+end
+
+---@param changedKeys SettingKeys
+local function notify(changedKeys)
+  if next(changedKeys) == nil then return end
+  -- Snapshot: listeners may (un)subscribe while we iterate.
+  local pending = {}
+  for owner, l in pairs(listeners) do
+    pending[#pending + 1] = { owner, l }
+  end
+  for _, e in ipairs(pending) do
+    local owner, l = e[1], e[2]
+    if listeners[owner] == l and matches(l, changedKeys) then l.fn(changedKeys) end
   end
 end
 
 function Settings.load()
   local saved = PersistentDB:GetStructuredData(SAVE_KEY)
+  local changedKeys = {}
   for key, entry in pairs(definitions) do
-    values[key] = entry.default
+    local old = values[key]
     local value
     if type(saved) == "table" then value = saved[key] end
     if entry.colour and type(value) == "string" and value:match("^%x%x%x%x%x%x%x%x$") then value = tonumber(value, 16) end
-    if valid(entry, value) then values[key] = value end
+    values[key] = valid(entry, value) and value or entry.default
+    if values[key] ~= old then changedKeys[key] = true end
   end
-  changed()
+  notify(changedKeys)
 end
 
 local function save()
@@ -174,28 +232,25 @@ function Settings.set(key, value)
   if values[key] == value then return true end
   values[key] = value
   save()
-  changed()
+  notify({ [key] = true })
   return true
 end
 
 ---@param groupID string? Reset one group, or every setting when omitted
 ---@return nil
 function Settings.reset(groupID)
+  local changedKeys = {}
   for _, group in ipairs(Settings.groups) do
     if not groupID or group.id == groupID then
       for _, entry in ipairs(group.entries) do
+        if values[entry.key] ~= entry.default then changedKeys[entry.key] = true end
         values[entry.key] = entry.default
       end
     end
   end
   save()
-  changed()
+  notify(changedKeys)
 end
-
----@param key string
----@param callback function?
----@return nil
-function Settings.subscribe(key, callback) listeners[key] = callback end
 
 ---@param key string
 ---@param alpha number? Multiplier from 0 to 1

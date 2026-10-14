@@ -1,11 +1,12 @@
 ---@class Types
 local Types = {}
 
+---Named similar to requirements so we can share colours
 ---@enum HelperState
 Types.HelperState = {
-  NOT_STARTED = "not_started",
-  IN_PROGRESS = "in_progress",
-  COMPLETED = "completed",
+  NOT_STARTED = "unmet",
+  IN_PROGRESS = "inprogress",
+  COMPLETED = "met",
   UNKNOWN = "unknown",
 }
 

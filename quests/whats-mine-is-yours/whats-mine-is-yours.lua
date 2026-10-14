@@ -53,8 +53,6 @@ local FAMILY_TALK = {
   "Doric, tell Boric what you hoped sending him away would teach him.",
 }
 
-local NearerTheLadder = DistanceRequirement:nearer("Nearer the Ice Mountain ladder", LADDER, STAIRS)
-
 ---@class WhatsMineIsYours: QuestHelper
 local WhatsMineIsYours = QuestHelper:new("What's Mine is Yours", "WHATS_MINE_IS_YOURS")
 
@@ -83,7 +81,7 @@ function WhatsMineIsYours:setupRequirements()
 
   self.smithing = SkillRequirement:new(SkillType.SMITHING, 5)
 
-  self.nearerTheLadder = NearerTheLadder
+  self.nearerTheLadder = DistanceRequirement:nearer("Nearer the Ice Mountain ladder", LADDER, STAIRS)
   self.inTheDwarvenMine = ZoneRequirement:new(self.dwarvenMine, false, "In the Dwarven Mine")
   self.inRimmingtonMine = ZoneRequirement:new(self.rimmingtonMine, false, "In the Rimmington mine")
   self.inVarrockWestMine = ZoneRequirement:new(self.varrockWestMine, false, "In the Varrock west mine")

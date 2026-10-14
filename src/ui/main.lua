@@ -11,7 +11,7 @@ local SettingsUI = require("src/ui/settings")
 
 local HUB_EVENT = "questhelper:hub"
 local SETTINGS_EVENT = "questhelper:settings-refresh"
-local SETTINGS_CHANGED_EVENT = "questhelper:settings-changed"
+local REFRESH_EVENT = "questhelper:ui-refresh"
 local MOUNT_EVENT = "questhelper:ui-mount"
 local VIS_KEY = "ui-visible"
 local MAIN_POS_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
@@ -79,7 +79,6 @@ local function makeWindow(parent, title, saveKey, default, onClose)
 end
 
 ---@param win table?
----@return nil
 local function saveWindowPos(win)
   if not win or not win.root then return end
   win._lastX, win._lastY = win.root.x, win.root.y
@@ -105,7 +104,6 @@ end
 
 ---@param win table
 ---@param parent ui.Layer
----@return nil
 local function clampWindow(win, parent)
   if not win or not win.root or not parent then return end
   local pw, ph = parent.width or 0, parent.height or 0
@@ -153,8 +151,9 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self.mounted = false
   self._pendingHelper = nil
   self._detailDirty = false
-  Settings.subscribe("ui", function() self:queueSettingsChange() end)
-  Gear.subscribe("ui", function() self:queueSettingsChange() end)
+  Settings.subscribe("ui", function() self:queueRefresh(false) end)
+  Gear.subscribe("ui", function() self:queueRefresh(false) end)
+  Layout:onChange("ui", function() self:queueRefresh(true) end)
   Event.ContentLayerReady.Subscribe(HUB_EVENT, function(event) self:populateHub(event.component) end)
   Event.SettingsLayerReady.Subscribe(HUB_EVENT, function(event) self:populateHubSettings(event.component) end)
 
@@ -215,7 +214,6 @@ function UI:_mount()
   return true
 end
 
----@return nil
 function UI:initSettingsButton()
   local window = self.mainWindow
   self.settingsButton = prettyui.SpriteButton.new(self.parent, "SETTINGS", function()
@@ -238,7 +236,6 @@ function UI:initSettingsButton()
   self:layoutSettingsButton()
 end
 
----@return nil
 function UI:layoutSettingsButton()
   local window, button = self.mainWindow, self.settingsButton.root
   local x = window.root.x + window.closeButton.x - button.width - 6
@@ -250,7 +247,6 @@ function UI:layoutSettingsButton()
 end
 
 ---@param window table
----@return nil
 function UI:watchWindow(window)
   -- PrettyUI synchronises overlays when a drag ends, a window opens or its size changes.
   local anchor = ui.Layer.new(window.root)
@@ -260,7 +256,6 @@ function UI:watchWindow(window)
 end
 
 ---@param window table
----@return nil
 function UI:windowMoved(window)
   clampWindow(window, self.parent)
   persistIfMoved(window)
@@ -268,7 +263,6 @@ function UI:windowMoved(window)
 end
 
 ---@param parent ui.Layer
----@return nil
 function UI:populateHub(parent)
   local actions = {
     { "Show Quest Helper", function() self:setWindowVisible("main", true) end },
@@ -288,7 +282,6 @@ function UI:populateHub(parent)
 end
 
 ---@param parent ui.Layer
----@return nil
 function UI:populateHubSettings(parent)
   if self.hubSettings then self.hubSettings:destroy() end
   if self.hubSettingsRoot then
@@ -305,7 +298,6 @@ function UI:populateHubSettings(parent)
   self:watchSettings()
 end
 
----@return nil
 function UI:watchSettings()
   Event.Logic.Subscribe(SETTINGS_EVENT, function()
     local floating = self.settingsPage and self.mainVisible
@@ -320,22 +312,35 @@ function UI:watchSettings()
   end)
 end
 
----@return nil
 function UI:onSettingsChanged()
-  if self.overview then self.overview:onSettingsChanged() end
+  if self.overview then
+    self.overview:onSettingsChanged()
+  else
+    List:populateHelperList()
+  end
   self:refreshDetail()
 end
 
----@return nil
-function UI:queueSettingsChange()
-  -- Rebuild after the current control callback finishes; coalesce edits within the same tick.
-  Event.Logic.Subscribe(SETTINGS_CHANGED_EVENT, function()
-    Event.Logic.Unsubscribe(SETTINGS_CHANGED_EVENT)
-    self:onSettingsChanged()
+---@param full boolean? true = rebuild everything, false = light settings update
+function UI:queueRefresh(full)
+  self._fullRefresh = self._fullRefresh or full == true
+  if self._refreshQueued then return end
+  self._refreshQueued = true
+
+  Event.Logic.Subscribe(REFRESH_EVENT, function()
+    Event.Logic.Unsubscribe(REFRESH_EVENT)
+    self._refreshQueued = false
+    local isFull = self._fullRefresh
+    self._fullRefresh = false
+    if not self.mounted then return end
+    if isFull then
+      self:refresh()
+    else
+      self:onSettingsChanged()
+    end
   end)
 end
 
----@return nil
 function UI:showSettings()
   if not self.mounted then return end
   if not self.settingsPage then self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end) end
@@ -348,7 +353,6 @@ function UI:showSettings()
   self:watchSettings()
 end
 
----@return nil
 function UI:hideSettings()
   if not self.settingsPage then return end
   self.settingsPage:destroy()
@@ -361,7 +365,6 @@ function UI:hideSettings()
   self.mainWindow:_SyncOverlays(not self.mainVisible)
 end
 
----@return nil
 function UI:clearMain()
   self:hideSettings()
   if self.overview then
@@ -388,7 +391,6 @@ function UI:setWindowVisible(which, visible)
 end
 
 ---Apply auto-open preferences to an explicitly started helper.
----@return nil
 function UI:onHelperStarted()
   local saved = PersistentDB:GetStructuredData(VIS_KEY) or {}
   if self.mainVisible == nil then self.mainVisible = saved.main == true end
@@ -415,7 +417,6 @@ function UI:onWindowClosed(which)
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
----@return nil
 function UI:refreshDetail()
   self._detailDirty = not self.detailVisible
   if self.detailVisible then Detail:refresh() end
@@ -434,7 +435,6 @@ function UI:onRequirementsChanged()
   self:refreshDetail()
 end
 
----@return nil
 function UI:onQuestStatesChanged()
   if self.mounted and not self.overview then List:populateHelperList() end
 end
@@ -460,14 +460,15 @@ function UI:selectHelper(helper)
   if helper:isComplete() then self:setWindowVisible("detail", false) end
 end
 
-function UI:drawList()
+---@param query string?
+function UI:drawList(query)
   if Detail.helper or self._pendingHelper then self:setWindowVisible("detail", false) end
   if not self.mounted then
     self._pendingHelper = nil
     return
   end
   self:clearMain()
-  List:init(self.main, self.helpers, self.onSelectHelper)
+  List:init(self.main, self.helpers, self.onSelectHelper, query)
   Detail:deactivateHelper()
   self._detailDirty = false
 end
@@ -482,7 +483,7 @@ function UI:refresh()
   if helper then
     self:selectHelper(helper)
   else
-    self:drawList()
+    self:drawList(List:getQuery())
   end
 
   if settingsOpen then self:showSettings() end
@@ -491,15 +492,14 @@ function UI:refresh()
   if self.hubSettings then self.hubSettings:build() end
 end
 
-Layout:addOnChange(function() UI:refresh() end)
-
 function UI:destroy()
   Settings.subscribe("ui", nil)
   Gear.subscribe("ui", nil)
+  Layout:onChange("ui", nil)
   if self.main then self:clearMain() end
   Event.Logic.Unsubscribe(MOUNT_EVENT)
   Event.Logic.Unsubscribe(SETTINGS_EVENT)
-  Event.Logic.Unsubscribe(SETTINGS_CHANGED_EVENT)
+  Event.Logic.Unsubscribe(REFRESH_EVENT)
   Event.ContentLayerReady.Unsubscribe(HUB_EVENT)
   Event.SettingsLayerReady.Unsubscribe(HUB_EVENT)
   if self.parent then self.parent:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT) end

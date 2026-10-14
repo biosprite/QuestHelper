@@ -1,6 +1,7 @@
 --- List is the quest list window
 local Filter = require("src/ui/filter")
 local Layout = require("src/ui/layout")
+local Style = require("src/ui/style")
 local Types = require("src/types")
 
 local MARGIN_X = 14
@@ -50,14 +51,15 @@ local ListUI = {}
 ---@param root ui.Layer
 ---@param helpers table<string, HelperInfo[]>
 ---@param onSelectHelper fun(type: string, name: string)
-function ListUI:init(root, helpers, onSelectHelper)
+---@param query string?
+function ListUI:init(root, helpers, onSelectHelper, query)
   self.root = root
   self.helpers = helpers
   self.title = "Quest Helper"
   self.onSelectHelper = onSelectHelper
   self.controls = {}
 
-  self._searchQuery = ""
+  self._searchQuery = query or ""
   self._categoryFilter = PersistentDB:GetString("ui-categoryfilter") or "quest"
   self._sortIdx = PersistentDB:GetInt("ui-list-sort") or 1
   self._filterIdx = PersistentDB:GetInt("ui-list-filter") or 1
@@ -72,6 +74,8 @@ function ListUI:init(root, helpers, onSelectHelper)
 
   self:populateHelperList()
 end
+
+function ListUI:getQuery() return self._searchQuery end
 
 function ListUI:initHeader()
   local header = ui.Text.new(self.root)
@@ -98,6 +102,7 @@ function ListUI:initSearch()
     width = -MARGIN_X,
     widthAnchor = 1.0,
     height = 24,
+    text = self._searchQuery,
     maxLength = 40,
     placeholder = "Search...",
     onChange = function(_, _, new)
@@ -185,10 +190,12 @@ function ListUI:initList()
   end)
 end
 
----@return nil
 function ListUI:destroy()
-  for _, control in ipairs(self.controls or {}) do control:Destroy() end
+  for _, control in ipairs(self.controls or {}) do
+    control:Destroy()
+  end
   self.controls = {}
+  self.list, self.count, self._res = nil, nil, nil
 end
 
 ---@param helpers HelperInfo[]
@@ -206,6 +213,13 @@ local function filterHelpers(helpers, query, filterIdx, hideMini)
   helpers = Filter.byName(helpers, query)
 
   return helpers
+end
+
+---@param v Vector4?
+local function vectorToString(v)
+  if not v then return "FFFFFF" end
+  local function c(n) return math.floor(n * 255 + 0.5) end
+  return string.format("%02x%02x%02x", c(v.x), c(v.y), c(v.z))
 end
 
 ---@param helpers HelperInfo[]
@@ -244,7 +258,7 @@ function ListUI:_populate()
 
   self.list:Clear()
   for i, h in ipairs(res) do
-    self.list:Add("<col=" .. (Layout.StateColour[h.state] or "FFFFFF") .. ">" .. h.name .. "</col>", i)
+    self.list:Add("<col=" .. vectorToString(Style.Col[h.state]) .. ">" .. h.name .. "</col>", i)
   end
   local park = #res + 1
   self.list:Add("", park)

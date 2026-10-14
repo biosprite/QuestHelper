@@ -108,7 +108,7 @@ function PuzzleWrapperStep:startUp()
   ConditionalStep.startUp(self)
   Settings.subscribe(self._settingsKey, function()
     if self:_activeBranch() ~= self._current then self:refresh() end
-  end)
+  end, { "solvePuzzles" })
 end
 
 ---@return nil

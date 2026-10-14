@@ -53,6 +53,7 @@ local function start()
     met = Vector4.new(0.42, 0.85, 0.42, 1.0),
     unmet = Vector4.new(0.95, 0.42, 0.42, 1.0),
     unknown = Vector4.new(0.72, 0.74, 0.78, 1.0),
+    inprogress = Vector4.new(0, 1, 1, 1),
   }
 
   Style.NOTE = Vector4.new(1.0, 1.0, 1.0, 1.0)
@@ -99,15 +100,15 @@ local function start()
 end
 
 start()
-Layout:addOnChange(function() start() end)
 
 ---@return nil
 local function applyColours()
   Style.Col.met = Settings.vector("metColour")
   Style.Col.unmet = Settings.vector("unmetColour")
   Style.Col.unknown = Settings.vector("unknownColour")
+  Style.Col.inprogress = Settings.vector("inProgressColour")
 end
 applyColours()
-Settings.subscribe("style", applyColours)
+Settings.subscribe("style", applyColours, Settings.isColour)
 
 return Style
