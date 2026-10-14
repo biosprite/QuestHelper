@@ -1,4 +1,3 @@
-local Coords = require("src/coords")
 local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
@@ -85,8 +84,6 @@ function Overlay:new()
   o.disabled = false
   o.hints = NativeHints.new()
   o._hintArrowIndex, o._trailIndex = 0, 0
-  -- Highlight kinds, on unless something turns them off. They live here rather than on the step so
-  -- one place answers for the whole overlay, and so a settings panel has somewhere to write to.
   o.showTiles = true
   o.showGroundItems = true
   o._warned = false
@@ -112,16 +109,19 @@ function Overlay.edgePoint(ox, oy, tx, ty, w, h, m)
   local dx, dy = tx - ox, ty - oy
   if (dx == 0 and dy == 0) or w <= 2 * m or h <= 2 * m then return nil end
   local best = math.huge
+
   if dx > 0 then
     best = math.min(best, ((w - m) - ox) / dx)
   elseif dx < 0 then
     best = math.min(best, (m - ox) / dx)
   end
+
   if dy > 0 then
     best = math.min(best, ((h - m) - oy) / dy)
   elseif dy < 0 then
     best = math.min(best, (m - oy) / dy)
   end
+
   if best == math.huge or best < 0 then return nil end
   return ox + dx * best, oy + dy * best
 end
@@ -462,7 +462,10 @@ function Overlay:drawRoute(coords, colour)
       flush()
     else
       local prev = run[#run]
-      if prev and prev.level ~= coord.level then flush(); prev = nil end
+      if prev and prev.level ~= coord.level then
+        flush()
+        prev = nil
+      end
       if not prev or prev.x ~= coord.x or prev.z ~= coord.z then run[#run + 1] = coord end
     end
   end
@@ -575,7 +578,9 @@ function Overlay:markTarget(coord, opts)
 
   local grid = coord:ToCoordGrid()
   self._hintArrowIndex = self._hintArrowIndex + 1
-  local native = Settings.get("arrows") and not opts.onlyShowEdge and self.hints:arrow("target:" .. self._hintArrowIndex, coord, opts.npcUID, false, opts.arrowHeight)
+  local native = Settings.get("arrows")
+    and not opts.onlyShowEdge
+    and self.hints:arrow("target:" .. self._hintArrowIndex, coord, opts.npcUID, false, opts.arrowHeight)
 
   --because screenconvert returns coords on screen even if they're super far away (e.g camera is anbled very flat)
   --we do an additional check for distance
@@ -585,8 +590,10 @@ function Overlay:markTarget(coord, opts)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
 
-  if not screen then
-    local ex, ey, angle = self:farTargetEdge(coord, w, h, ARROW_EDGE_MARGIN)
+  if not screen or tooFar then
+    if not Camera.IsAvailable() then return end
+    local cam, foc = Camera.GetPosition(), Camera.GetFocusPosition()
+    local ex, ey, angle = self:farTargetEdge(coord, w, h, ARROW_EDGE_MARGIN, cam, foc)
     if ex and ey and angle then
       self:drawEdgeArrow(ex, ey, angle)
       self:drawDistanceLabel(ex, ey, grid)
@@ -636,9 +643,7 @@ function Overlay:guideTo(target)
   if not target or not self.origin or not self:ensureLayer() then return end
   local mapCoord = RegionMap.toSource(target.coord)
   if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord) end
-  if Settings.get("pointer") then
-    self.hints:arrow("pointer", target.fine or target.coord:ToCoordFine(true), target.npcUID, true)
-  end
+  if Settings.get("pointer") then self.hints:arrow("pointer", target.fine or target.coord:ToCoordFine(true), target.npcUID, true) end
   if Settings.get("routes") then self._breadcrumbTarget = target end
 end
 
@@ -651,35 +656,41 @@ function Overlay:clearHints() self.hints:clear() end
 ---@param w integer
 ---@param h integer
 ---@param m integer Margin
+---@param cam Vector3 Camera position
+---@param foc Vector3 Camera focus position
 ---@return integer? x
 ---@return integer? y
 ---@return integer? angle Radians
-function Overlay:farTargetEdge(coord, w, h, m)
+function Overlay:farTargetEdge(coord, w, h, m, cam, foc)
   local o = self.origin
   if not o or w <= 0 or h <= 0 then return nil end
 
   local grid = coord:ToCoordGrid()
   local dx, dz = grid.x - o.x, grid.z - o.z
-  local len = math.sqrt(dx * dx + dz * dz)
-  if len < 1 then return nil end
+  if dx * dx + dz * dz < 1 then return nil end
 
-  local po = ScreenConvert.CoordGridToScreen(o, 0)
-  if not po then return nil end
+  local fx, fz = foc.x - cam.x, foc.z - cam.z
+  local horiz = math.sqrt(fx * fx + fz * fz)
+  if horiz < 1e-6 then return nil end
+  fx, fz = fx / horiz, fz / horiz -- camera forward on the ground
 
-  local stepLen = math.min(4, len)
-  local probe = Coords.worldPoint(math.floor(o.x + dx / len * stepLen + 0.5), math.floor(o.z + dz / len * stepLen + 0.5), o.level or 0)
-  local pp = ScreenConvert.CoordGridToScreen(probe, 0)
-  if not pp then return nil end
+  -- right vector (assumes z increases "north"; flip the sign if mirrored)
+  local rx, rz = fz, -fx
 
-  -- probe landed too close to the origin's own pixel, direction is unreliable
-  local sdx, sdy = pp.x - po.x, pp.y - po.y
-  if sdx * sdx + sdy * sdy < 4 * 4 then return nil end
+  local right = dx * rx + dz * rz
+  local fwd = dx * fx + dz * fz
 
-  local angle = Overlay.angleTo(po.x, po.y, pp.x, pp.y)
-  local ex, ey = Overlay.edgePoint(po.x, po.y, pp.x, pp.y, w, h, m)
+  -- foreshortening: top-down camera -> 1, near-horizontal camera -> small
+  local drop = math.abs(cam.y - foc.y) -- vertical axis; adjust if yours differs
+  local sinPitch = drop / math.sqrt(drop * drop + horiz * horiz)
+  sinPitch = math.max(sinPitch, 0.2) -- keep the arrow from collapsing flat
+
+  local sx, sy = right, -fwd * sinPitch -- screen y grows downward
+
+  local cx, cy = w / 2, h / 2
+  local ex, ey = Overlay.edgePoint(cx, cy, cx + sx, cy + sy, w, h, m)
   if not ex then return nil end
-
-  return ex, ey, angle
+  return ex, ey, Overlay.angleTo(cx, cy, cx + sx, cy + sy)
 end
 
 function Overlay:endFrame()

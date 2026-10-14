@@ -1,9 +1,10 @@
+local Settings = require("src/core/settings")
+
 ---@class NativeHints
 ---@field private _prefix string
 ---@field private _active table<string, table>
 ---@field private _used table<string, boolean>
 ---@field private _mapPulseTime number
-local Settings = require("src/core/settings")
 local NativeHints = {}
 NativeHints.__index = NativeHints
 
@@ -100,7 +101,9 @@ function NativeHints:trail(key, coords)
     signature[#signature + 1] = table.concat({ coord.level, coord.x, coord.z }, ":")
   end
   return self:_update("Trail", key, table.concat(signature, ";"), {
-    level = coords[1].level, route = coords, modelID = model,
+    level = coords[1].level,
+    route = coords,
+    modelID = model,
   })
 end
 
@@ -124,9 +127,12 @@ function NativeHints:worldMapTarget(key, coord)
   ---@return boolean
   local function drawPolygon(suffix, points, fill, outline)
     return self:_update("Polygon", key .. suffix, signature .. ":" .. fill, {
-      coordGrid = coord, polygon = points,
-      drawOnWorldMap = true, drawOnMiniMap = false,
-      fillRGBA = fill, outlineRGBA = outline,
+      coordGrid = coord,
+      polygon = points,
+      drawOnWorldMap = true,
+      drawOnMiniMap = false,
+      fillRGBA = fill,
+      outlineRGBA = outline,
     })
   end
 
@@ -150,7 +156,9 @@ end
 
 ---@return nil
 function NativeHints:clear()
-  for key in pairs(self._active) do self:_remove(key) end
+  for key in pairs(self._active) do
+    self:_remove(key)
+  end
   self._used = {}
 end
 
