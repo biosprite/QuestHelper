@@ -1,7 +1,7 @@
 --- Main orchestrates all the UI windows
-
 local Detail = require("src/ui/detail")
 local Gear = require("src/core/gear_preferences")
+local Layout = require("src/ui/layout")
 local List = require("src/ui/list")
 local OverviewUI = require("src/ui/overview/overview")
 local Settings = require("src/core/settings")
@@ -226,6 +226,7 @@ function UI:initSettingsButton()
       self:showSettings()
     end
   end, { size = window.closeButton.width, tooltip = "Quest Helper settings" })
+
   self.settingsIndicator = ui.Rectangle.new(window.root)
   self.settingsIndicator:SetSize(self.settingsButton.root.width, 2)
   self.settingsIndicator.colour = Vector4.new(0.96, 0.82, 0.46, 1)
@@ -233,7 +234,6 @@ function UI:initSettingsButton()
   self.settingsIndicator.clickthrough = true
   self.settingsIndicator.hidden = true
   window.titleText:SetWidth(-80, 1)
-  -- The title drag target lives above the window, so its buttons must also be overlays.
   window:_RegisterOverlay(self.settingsButton.root, nil, function() self:layoutSettingsButton() end)
   self:layoutSettingsButton()
 end
@@ -471,6 +471,27 @@ function UI:drawList()
   Detail:deactivateHelper()
   self._detailDirty = false
 end
+
+---Rebuild all UI content from current state
+function UI:refresh()
+  if not self.mounted then return end
+
+  local settingsOpen = self.settingsPage ~= nil
+  local helper = Detail.helper
+
+  if helper then
+    self:selectHelper(helper)
+  else
+    self:drawList()
+  end
+
+  if settingsOpen then self:showSettings() end
+
+  if self.detailVisible then Detail:refresh() end
+  if self.hubSettings then self.hubSettings:build() end
+end
+
+Layout:addOnChange(function() UI:refresh() end)
 
 function UI:destroy()
   Settings.subscribe("ui", nil)

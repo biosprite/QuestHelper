@@ -2,6 +2,31 @@ local Layout = require("src/ui/layout")
 local Settings = require("src/core/settings")
 local TextLayout = require("src/ui/text_layout")
 
+-- Persist which page we were on
+local PAGE_KEY = "ui-settings-page"
+local GEAR_PAGE = "gear"
+local lastPage ---@type string?
+
+---@return integer
+local function pageIndex()
+  local page = lastPage
+  if not page then
+    local saved = PersistentDB:GetStructuredData(PAGE_KEY)
+    page = saved and saved.page or nil
+  end
+  if page == GEAR_PAGE then return #Settings.groups + 1 end
+  for i, group in ipairs(Settings.groups) do
+    if group.id == page then return i end
+  end
+  return 1
+end
+
+---@param index integer
+local function rememberPage(index)
+  lastPage = index == #Settings.groups + 1 and GEAR_PAGE or Settings.groups[index].id
+  PersistentDB:SetStructuredData(PAGE_KEY, { page = lastPage })
+end
+
 ---@class SettingsUI
 ---@field root ui.Layer
 ---@field onBack fun()?
@@ -16,6 +41,8 @@ SettingsUI.__index = SettingsUI
 ---@param options table
 ---@return table
 local function comboBox(parent, options)
+  options.font = options.font or Layout.txtCfg.font
+
   local entries, selected = options.entries, options.selectedID
   options.entries, options.selectedID = {}, nil
   local control = prettyui.ComboBox.new(parent, options)
@@ -36,7 +63,7 @@ function SettingsUI.new(root, onBack, popupParent, onShowWindow)
     onBack = onBack,
     popupParent = popupParent,
     onShowWindow = onShowWindow,
-    group = 1,
+    group = pageIndex(),
     controls = {},
   }, SettingsUI)
   self:build()
@@ -89,6 +116,7 @@ function SettingsUI:build()
     back:SetSize(60, 30)
     back.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
     back.label = "Back"
+    back.text:SetConfig(Layout.txtCfg)
     back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
   end
   local tabsX = self.onBack and 80 or 12
@@ -107,6 +135,7 @@ function SettingsUI:build()
     selectedID = self.group,
     onChange = function(_, selected)
       self.group = selected
+      rememberPage(selected)
       self.rebuild = true
     end,
   })
@@ -148,6 +177,7 @@ function SettingsUI:build()
       button:SetSize(contentWidth, 30)
       button.stylesheetID, button.label = id.StyleSheet.BUTTON_DEFAULT, window[2]
       button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onShowWindow(window[1]) end)
+      button.text:SetConfig(Layout.txtCfg)
       y = y + 38
     end
   end
@@ -222,6 +252,7 @@ function SettingsUI:build()
       item.label.maxLines = 0
       item.label.alignVertical = ui.AlignMode.TOPLEFT
       item.label:SetSize(-22, height, 1)
+      item.label:SetConfig(Layout.txtCfg)
       item.row:SetSize(0, height, 1)
       control.root:SetSize(contentWidth, height)
       y = y + height + 12
@@ -234,6 +265,7 @@ function SettingsUI:build()
     button:SetSize(contentWidth, 30)
     button.stylesheetID = id.StyleSheet.BUTTON_DEFAULT
     button.label = reset[1]
+    button.text:SetConfig(Layout.txtCfg)
     button:Subscribe(ui.Hook.ONBUTTONPRESSED, function()
       Settings.reset(reset[2])
       self.rebuild = true
@@ -246,7 +278,9 @@ end
 
 ---@return nil
 function SettingsUI:closePopups()
-  for _, picker in ipairs(self.colourPickers) do picker:Close() end
+  for _, picker in ipairs(self.colourPickers) do
+    picker:Close()
+  end
 end
 
 ---@return nil

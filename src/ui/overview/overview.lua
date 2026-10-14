@@ -84,7 +84,6 @@ function OverviewUI:onHelperChanged(helper)
 end
 
 ---Current leaf/step advanced.
----@return nil
 function OverviewUI:onStepChanged()
   local position = self.scroll.scrollY
   if self.contentRoot:onStepChanged() then
@@ -97,14 +96,12 @@ function OverviewUI:onStepChanged()
 end
 
 ---@param refreshText boolean?
----@return nil
 function OverviewUI:onRequirementsChanged(refreshText)
   local position = self.scroll.scrollY
   self.contentRoot:onRequirementsChanged(refreshText)
   self.scroll:SetScrollPosition(position)
 end
 
----@return nil
 function OverviewUI:onSettingsChanged() self:onRequirementsChanged(true) end
 
 function OverviewUI:destroy()

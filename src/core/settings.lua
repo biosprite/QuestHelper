@@ -29,7 +29,20 @@ Settings.groups = {
       { key = "itemIcons", name = "Show item icons above targets", default = true },
       { key = "distance", name = "Show distance to targets", default = true },
       { key = "pulse", name = "Pulse highlights (fade brighter and dimmer)", default = true },
+    },
+  },
+  {
+    id = "ui",
+    name = "UI",
+    description = "Configure UI elements.",
+    entries = {
       { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true },
+      {
+        key = "fontSize",
+        name = "Font Size",
+        default = "13",
+        choices = { { "13", "13" }, { "15", "15" }, { "17", "17" }, { "19", "19" } },
+      },
     },
   },
   {
