@@ -1,7 +1,5 @@
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local DetailedStep = require("src/steps/detailed")
-local DialogRequirement = require("src/requirements/dialog")
 local ItemRequirement = require("src/requirements/item")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
@@ -26,26 +24,15 @@ local COFFIN = {
   id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_CLOSED_NOVAMP,
   id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_OPEN,
 }
-local HARLOW_STAKE = "you're going to need a stake"
-
----@param step table the ConditionalStep to hang them off
----@param q table the quest, for its requirements and steps
-local function addGetReady(step, q)
-  step:addStep(Logic.AND(q.garlic, q.beer, q.talkedToHarlow), q.talkToHarlowAgain)
-  step:addStep(Logic.AND(q.garlic, q.beer), q.talkToHarlow)
-  step:addStep(q.garlic, q.buyBeer)
-  step:addStep(Logic.AND(q.upstairsAtMorgans, q.drawersAreOpen), q.searchTheDrawers)
-  step:addStep(q.upstairsAtMorgans, q.openTheDrawers)
-end
 
 ---@class VampyreSlayer: QuestHelper
 local VampyreSlayer = QuestHelper:new("Vampyre Slayer", "VAMPYRE_SLAYER")
 
 function VampyreSlayer:setupRequirements()
-  self.stakeHammer = ItemRequirement:new("Stake hammer", id.Obj.VAMPIRE_HAMMER):setHighlightInInventory(true)
+  self.stakeHammer = ItemRequirement:new("Stake hammer", id.Obj.VAMPIRE_HAMMER)
   self.beer = ItemRequirement:new("Beer", id.Obj.BEER):setHighlightInInventory(true)
   self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 2)
-  self.stake = ItemRequirement:new("Stake", id.Obj.STAKE):setHighlightInInventory(true)
+  self.stake = ItemRequirement:new("Stake", id.Obj.STAKE)
   self.garlic = ItemRequirement:new("Garlic", id.Obj.GARLIC):setHighlightInInventory(true)
   self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
 
@@ -54,8 +41,8 @@ function VampyreSlayer:setupRequirements()
 
   self.countIsDead = VarRequirement:new("VAMPIRE_KILLED", 1, ">=")
   self.countIsOut = NpcRequirement:new("Count Draynor is out", { id.NPC.VAMPIRE_SLAYER_QIP_COUNT })
-  self.talkedToHarlow = DialogRequirement:new({ HARLOW_STAKE }, true, true)
   self.drawersAreOpen = LocRequirement:new("The drawers are open", { id.Loc.VAMPIRE_SLAYER_QIP_MORGAN_DRAWERS_OPEN }):addRange(10)
+  self.beerGiven = VarRequirement:new("VAMPIRE_BEER_GIVEN", 1, "==")
 
   self.upstairsAtMorgans = ZoneRequirement:new(self.morganLoft, false, "Upstairs at Morgan's")
   self.inTheManor = ZoneRequirement:new(self.draynorManor, false, "In Draynor Manor")
@@ -64,7 +51,7 @@ end
 
 function VampyreSlayer:setupZones()
   self.morganLoft = Zone:new(wp(3096, 3266, 1), wp(3102, 3270, 1))
-  self.draynorManor = Zone:new(wp(3097, 3354, 0), wp(3119, 3373, 0))
+  self.draynorManor = Zone:new(wp(3097, 3354, 0), wp(3124, 3373, 0))
   self.manorBasement = Zone:new(wp(3070, 9760, 0), wp(3090, 9792, 0))
 end
 
@@ -74,31 +61,49 @@ function VampyreSlayer:setupSteps()
     :addDialogStep("Yes.")
 
   self.climbToMorgansLoft =
-    LocStep:new(self, "Climb the stairs in Morgan's house.", id.Loc.BUILD_IMP_DRAYNOR_STAIRS_BOTTOM, wp(3100, 3267, 0))
+    LocStep:new(self, "Climb the stairs in Morgan's house.", id.Loc.BUILD_IMP_DRAYNOR_STAIRS_BOTTOM, wp(3100, 3267, 0)):setMaxRange(2)
   self.openTheDrawers = LocStep:new(self, "Open the drawers.", MORGAN_DRAWERS, wp(3096, 3270, 1))
   self.searchTheDrawers = LocStep:new(self, "Search the drawers for the garlic.", MORGAN_DRAWERS, wp(3096, 3270, 1))
 
-  self.talkToHarlow = NpcStep:new(self, "Talk to Dr Harlow in the Blue Moon Inn in Varrock.", id.NPC.DR_HARLOW, wp(3222, 3399, 0))
+  self.buyBeer =
+    NpcStep
+      :new(self, "Buy a beer from the bartender in the Blue Moon Inn in Varrock.", id.NPC.BLUEMOON_BARTENDER, wp(3226, 3399, 0), self.coins)
+      :addDialogStep("A glass of your finest ale please.")
+
+  self.talkToHarlow = NpcStep:new(self, "Talk to Dr Harlow twice with the beer.", id.NPC.DR_HARLOW, wp(3222, 3399, 0), self.beer)
     :addDialogStep("Are you Dr Harlow, the famous vampyre slayer?")
-  self.buyBeer = NpcStep
-    :new(self, "Buy a beer from the bartender in the Blue Moon Inn.", id.NPC.BLUEMOON_BARTENDER, wp(3226, 3399, 0), self.coins)
-    :addDialogStep("A glass of your finest ale please.")
-  self.talkToHarlowAgain = NpcStep:new(self, "Talk to Dr Harlow again with the beer.", id.NPC.DR_HARLOW, wp(3222, 3399, 0), self.beer)
     :addDialogStep("Yes. Here you go.")
+  self.receiveStake = NpcStep:new(self, "Receive a stake and stake hammer from Dr Harlow.", id.NPC.DR_HARLOW, wp(3222, 3399, 0))
+    :addDialogStep("I've lost some equipment you gave me")
 
   self.getReady = ConditionalStep:new(self, self.climbToMorgansLoft)
-  addGetReady(self.getReady, self)
+  self.getReady:addStep(self.beerGiven, self.receiveStake)
+  self.getReady:addStep(Logic.NAND(self.stake, self.stakeHammer), self.receiveStake)
+  self.getReady:addStep(Logic.AND(self.garlic, self.beer), self.talkToHarlow)
+  self.getReady:addStep(self.garlic, self.buyBeer)
+  self.getReady:addStep(Logic.AND(self.upstairsAtMorgans, self.drawersAreOpen), self.searchTheDrawers)
+  self.getReady:addStep(self.upstairsAtMorgans, self.openTheDrawers)
 
   self.enterDraynorManor = LocStep:new(self, "Enter Draynor Manor.", MANOR_DOORS, wp(3108, 3353, 0))
   self.goDownToBasement = LocStep:new(self, "Go down into the manor's basement.", BASEMENT_STAIRS, wp(3115, 3356, 0))
   self.openCoffin = LocStep:new(self, "Open the coffin and kill Count Draynor.", COFFIN, wp(3080, 9785, 0), self.stakeHammer, self.stake)
     :addRequirements(self.combatGear)
-  self.killDraynor = NpcStep:new(self, "Kill Count Draynor.", id.NPC.VAMPIRE_SLAYER_QIP_COUNT, wp(3081, 9778, 0), self.stake, self.combatGear)
+  self.killDraynor =
+    NpcStep:new(self, "Kill Count Draynor.", id.NPC.VAMPIRE_SLAYER_QIP_COUNT, wp(3081, 9778, 0), self.stake, self.combatGear)
   self.tellMorgan = NpcStep:new(self, "Return to Morgan in Draynor Village to finish the quest.", id.NPC.MORGAN, wp(3098, 3268, 0))
-  self.questComplete = DetailedStep:new(self, "Quest complete!")
+  self.exitBasement = LocStep:new(self, "Exit the basement or lodestone teleport to Draynor.", id.Loc.VAMPIRE_SLAYER_QIP_BASEMENT_STAIRS)
+  self.exitManor =
+    LocStep:new(self, "Exit the manor or lodestone teleport to Draynor", id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_KITCHEN_DOOR_CLOSED)
+  self.tellMorgan:addSubSteps(self.exitBasement, self.exitManor)
 
   self.theCount = ConditionalStep:new(self, self.enterDraynorManor)
+  self.theCount:addStep(Logic.AND(self.countIsDead, self.inTheBasement), self.exitBasement)
+  self.theCount:addStep(Logic.AND(self.countIsDead, self.inTheManor), self.exitManor)
   self.theCount:addStep(self.countIsDead, self.tellMorgan)
+  -- even though we might have var state 2 we still need the stake and hammer
+  -- we consume the stake so ignore this check when the count is out
+  -- when we leave and wanna come back, the vampire is in the coffin without a stake and we must get a new one
+  self.theCount:addStep(Logic.NOR(self.countIsOut, Logic.AND(self.stake, self.stakeHammer, self.garlic)), self.getReady)
   self.theCount:addStep(self.countIsOut, self.killDraynor)
   self.theCount:addStep(self.inTheBasement, self.openCoffin)
   self.theCount:addStep(self.inTheManor, self.goDownToBasement)
@@ -109,7 +114,6 @@ function VampyreSlayer:loadSteps()
   steps[0] = self.talkToMorgan
   steps[1] = self.getReady
   steps[2] = self.theCount
-  steps[3] = self.questComplete
 
   return steps
 end
@@ -126,9 +130,9 @@ function VampyreSlayer:getSections()
       self.climbToMorgansLoft,
       self.openTheDrawers,
       self.searchTheDrawers,
-      self.talkToHarlow,
       self.buyBeer,
-      self.talkToHarlowAgain,
+      self.talkToHarlow,
+      self.receiveStake,
     }, { self.beer }),
     Section:new("Count Draynor", {
       self.enterDraynorManor,
@@ -136,8 +140,7 @@ function VampyreSlayer:getSections()
       self.openCoffin,
       self.killDraynor,
       self.tellMorgan,
-      self.questComplete,
-    }, { self.stakeHammer, self.stake, self.combatGear }),
+    }, { self.stakeHammer, self.stake, self.garlic, self.combatGear }),
   }
 end
 
