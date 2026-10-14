@@ -59,6 +59,7 @@ function DetailedStep:new(helper, text, coord, ...)
 
   s._highlightZones = {}
 
+  s._groundItemMax = 1
   s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- Each step owns distinct shape instances.
   s._tileFillInstances = InstanceSet.new("tilefills_" .. tostring(s))
   s._boxInstances = InstanceSet.new("box_" .. tostring(s))

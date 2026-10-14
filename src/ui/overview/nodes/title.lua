@@ -14,6 +14,7 @@ local SPRITE_SIZE = 16
 
 ---@class TitleBar: Node
 ---@field percentage ui.Text
+---@field private _percentageWidth integer
 ---@field private _metaSprite ui.Sprite?
 ---@field private _stepButton table?
 local TitleBar = setmetatable({}, Node)
@@ -23,6 +24,7 @@ TitleBar.__index = TitleBar
 ---@return TitleBar
 function TitleBar:new(parent)
   local t = Node.new(self, parent)
+  self._percentageWidth = utils.CalcTextWidth(Layout.txtCfg.font, "100%")
   return t
 end
 
@@ -59,10 +61,11 @@ function TitleBar:build(data)
     })
   end
 
+  local percentageX = (self._stepButton and self._stepButton.root.x or meta.x) - self._percentageWidth - 4
   local percentage = ui.Text.new(self.layer)
   percentage:SetConfig(Layout.accentCfg)
-  percentage:SetSize(utils.CalcTextWidth(Layout.txtCfg.font, "000%"), Layout.headerTxtHeight)
-  percentage:SetPos(-4 * SPRITE_SIZE - 4, -Layout.txtHeight / 2, 1, 0.5)
+  percentage:SetSize(self._percentageWidth, Layout.headerTxtHeight)
+  percentage:SetPos(percentageX, -Layout.txtHeight / 2, 0, 0.5)
   percentage.hidden = Settings.get("progress") == false
   self.percentage = percentage
 
