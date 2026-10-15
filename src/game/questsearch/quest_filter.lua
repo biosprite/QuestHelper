@@ -5,6 +5,18 @@ local Constants = require("src/game/questsearch/constants")
 local QuestFilter = {}
 QuestFilter.__index = QuestFilter
 
+---@param content string
+---@return string
+local function unmarkedContent(content)
+  local marker = Constants.HELPER_MARKER
+  local start = 1
+  -- Loops rather than strips once, so rows already stacked by an earlier session recover.
+  while content:sub(start, start + #marker - 1) == marker do
+    start = start + #marker
+  end
+  return content:sub(start)
+end
+
 ---@param value string?
 ---@return string
 local function normalise(value)
@@ -88,7 +100,7 @@ end
 function QuestFilter:_Remember(component, visible)
   local key = componentKey(component)
   local remembered = self.original[key]
-  local content = readContent(component)
+  local content = unmarkedContent(readContent(component))
 
   if remembered == nil or remembered.component ~= component then
     remembered = {
