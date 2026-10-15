@@ -74,9 +74,9 @@ function ChantStep:readThePage()
   self:speak(helper.incantation[self._candle])
 end
 
-function ChantStep:render(overlay)
+function ChantStep:updateDetection()
+  LocStep.updateDetection(self)
   self:readThePage()
-  LocStep.render(self, overlay)
 end
 
 return ChantStep

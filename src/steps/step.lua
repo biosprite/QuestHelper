@@ -356,6 +356,9 @@ function Step:getActiveStep() return self end
 ---@param _ Overlay
 function Step:_renderContent(_) end
 
+---@return nil
+function Step:updateDetection() end
+
 ---TODO: shouldn't we move inv HL and dialog HL here?
 ---@param overlay Overlay
 function Step:render(overlay) self:_renderContent(overlay) end

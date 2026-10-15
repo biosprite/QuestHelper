@@ -12,6 +12,8 @@ local Container = require("src/game/container")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
+local IfaceWalk = require("src/render/ifacewalk")
+local UpdateBudget = require("src/core/update_budget")
 
 local Settings = require("src/core/settings")
 local Types = require("src/types")
@@ -277,6 +279,7 @@ end
 ---@param keepSelection boolean? Preserve the helper while outside the game.
 ---@return nil
 function Manager:stopActive(keepSelection)
+  if self._detectionBudget then self._detectionBudget:reset() end
   self.invhl:hideAll()
   self.widget:resetCache()
   self.overlay:beginFrame(0)
@@ -320,6 +323,7 @@ function Manager:refreshQuestStates()
 end
 
 function Manager:start()
+  self._detectionBudget = UpdateBudget.new()
   self.questSearch:setHelperNames(self:questNames())
   self.questSearch:start()
   local infos = {}
@@ -408,8 +412,19 @@ function Manager:start()
     local event = Event[name]
     if event then event.Subscribe("questhelper:hints", clearWorldHints) end
   end
-  Event.Logic.Subscribe("questhelper:fasttick", function()
+  Event.Logic.Subscribe("questhelper:fasttick", function(e)
+    IfaceWalk.beginTick(e.logicTick)
     if self.activeHelper and self.started then self.activeHelper:tick() end
+    local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
+    if not leaf then self.widget:hideAll(); return end
+    if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
+      leaf:updateDetection()
+      if Settings.get("dialogue") then
+        self.widget:highlightMatching(leaf:openDialogSteps(), 0)
+      else
+        self.widget:hideAll()
+      end
+    end
   end)
 
   -- Cutscenes are not exposed to the plugin API; this client var reads false only while one plays.
@@ -444,7 +459,7 @@ function Manager:start()
     -- only the world comes down: a cutscene can stop on an option box, so its options stay lit
     if inCutscene() and not leaf._allowInCutscene then
       leaf:clearRender()
-      self.widget:highlightMatching(leaf:openDialogSteps(), 0.02)
+      self.widget:animate(0.02)
       self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
       goto endDraw
     end
@@ -452,7 +467,7 @@ function Manager:start()
     self.overlay:setIconItem(leaf.iconItemId)
     self.activeHelper:render(self.overlay)
 
-    self.widget:highlightMatching(leaf:openDialogSteps(), 0.02 or nil)
+    self.widget:animate(0.02)
 
     wanted = InvHighlight.wantedFor(leaf)
     self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
@@ -462,6 +477,7 @@ function Manager:start()
   end
 
   Event.Logic.Subscribe("questhelper:draw", function(e)
+    IfaceWalk.beginTick(e.logicTick)
     local tickrate = Settings.get("tickRate")
 
     self._drawTick = self._drawTick + 1

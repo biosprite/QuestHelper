@@ -33,9 +33,9 @@ function GrimoireStep:readThePage()
   GrimoireStep.readPage(self.helper --[[@as TheDeathOfChivalry]])
 end
 
-function GrimoireStep:render(overlay)
+function GrimoireStep:updateDetection()
+  DetailedStep.updateDetection(self)
   self:readThePage()
-  DetailedStep.render(self, overlay)
 end
 
 return GrimoireStep

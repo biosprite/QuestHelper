@@ -240,14 +240,20 @@ function WidgetHighlight:_scanInterface(ifaceId, texts, out, target)
   end
 end
 
+---@param dt number?
+---@return number
+function WidgetHighlight:_pulseAlpha(dt)
+  self.time = self.time + (dt or 0.016)
+  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.5
+  return 0.22 + 0.30 * p
+end
+
 ---@param pairs_ table[]
 ---@param dt number?
 ---@return integer
 function WidgetHighlight:showOnly(pairs_, dt)
   if self.disabled then return 0 end
-  self.time = self.time + (dt or 0.016)
-  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.5
-  local alpha = 0.22 + 0.30 * p
+  local alpha = self:_pulseAlpha(dt)
 
   local want, shown = {}, 0
   for _, target in ipairs(pairs_ or {}) do
@@ -293,6 +299,23 @@ end
 
 ---@return nil
 function WidgetHighlight:hideAll() self:resetCache() end
+
+---@param dt number
+---@return nil
+function WidgetHighlight:animate(dt)
+  if not Settings.get("dialogue") then self:hideAll(); return end
+  if self.disabled then return end
+  local alpha = self:_pulseAlpha(dt)
+  for key, rec in pairs(self.byKey) do
+    local highlight = findHighlight(rec)
+    if highlight then
+      highlight.colour = Settings.vector("dialogueColour", alpha)
+    else
+      self.byKey[key] = nil
+      self._created = self._created - 1
+    end
+  end
+end
 
 ---@return nil
 function WidgetHighlight:resetCache()
