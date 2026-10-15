@@ -48,7 +48,7 @@ RMOrderStep.__index = RMOrderStep
 function RMOrderStep:new(helper, text, ids, at) return NpcStep.new(self, helper, text, ids, at) end
 
 ---Mark every answer on screen with the order it counts for. Options already carrying a colour tag
----are left alone: the walk runs every frame and would otherwise mark its own marks.
+---are left alone: detection runs repeatedly and would otherwise mark its own marks.
 function RMOrderStep:nameTheOrders()
   IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
     local text = comp.content
@@ -63,9 +63,10 @@ function RMOrderStep:nameTheOrders()
   end)
 end
 
-function RMOrderStep:render(overlay)
+---@return nil
+function RMOrderStep:updateDetection()
+  NpcStep.updateDetection(self)
   self:nameTheOrders()
-  NpcStep.render(self, overlay)
 end
 
 return RMOrderStep

@@ -62,9 +62,10 @@ function RMChartStep:followTheChart()
   end
 end
 
-function RMChartStep:render(overlay)
+---@return nil
+function RMChartStep:updateDetection()
+  LocStep.updateDetection(self)
   self:followTheChart()
-  LocStep.render(self, overlay)
 end
 
 function RMChartStep:getActiveText()

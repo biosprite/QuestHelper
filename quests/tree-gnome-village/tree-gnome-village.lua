@@ -53,11 +53,12 @@ local function writeAnswers(iface, answers)
 end
 
 local function showAnswers(step, iface, answers)
-  local render = step.render
+  local updateDetection = step.updateDetection
   function step:showAnswers() writeAnswers(iface, answers) end
-  function step:render(overlay)
+  ---@return nil
+  function step:updateDetection()
+    updateDetection(self)
     self:showAnswers()
-    render(self, overlay)
   end
   return step
 end
@@ -71,15 +72,16 @@ local function xCoordinate(helper)
 end
 
 local function aimTheBallista(helper, step)
-  local render, activeText = step.render, step.getActiveText
+  local updateDetection, activeText = step.updateDetection, step.getActiveText
   function step:aim()
     local x = xCoordinate(helper)
     self.dialogSteps = { string.format("%04d", x) }
     writeAnswers(id.Interface.CHOICE_V2, { { "x-coordinate", xIs(x) } })
   end
-  function step:render(overlay)
+  ---@return nil
+  function step:updateDetection()
+    updateDetection(self)
     self:aim()
-    render(self, overlay)
   end
   function step:getActiveText() return activeText(self) .. " " .. xIs(xCoordinate(helper)) .. "." end
   return step

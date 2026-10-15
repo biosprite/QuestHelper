@@ -33,8 +33,8 @@ function TribalTotemPuzzleStep:new(helper)
 end
 
 ---@return nil
-function TribalTotemPuzzleStep:refresh()
-  WidgetStep.refresh(self)
+function TribalTotemPuzzleStep:updateDetection()
+  WidgetStep.updateDetection(self)
   local wanted, moves, count = {}, {}, 0
   for i, componentId in ipairs(letters) do
     local component = ui.Interfaces:GetComponent(componentId)
@@ -77,13 +77,7 @@ end
 ---@return nil
 function TribalTotemPuzzleStep:startUp()
   WidgetStep.startUp(self)
-  self:refresh()
-end
-
----@return nil
-function TribalTotemPuzzleStep:_renderContent()
-  self:refresh()
-  WidgetStep._renderContent(self)
+  self:updateDetection()
 end
 
 return TribalTotemPuzzleStep

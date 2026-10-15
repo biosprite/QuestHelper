@@ -96,10 +96,9 @@ function BookPileStep:_clearHighlight()
   self._rect, self._component = nil, nil
 end
 
----@param overlay Overlay
 ---@return nil
-function BookPileStep:_renderContent(overlay)
-  LocStep._renderContent(self, overlay)
+function BookPileStep:updateDetection()
+  LocStep.updateDetection(self)
   local iface = ui.Interfaces:GetInterface(IFACE)
   local host = iface and iface:GetComponent(HOST_STATIC)
   if host ~= self._host then

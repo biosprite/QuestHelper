@@ -66,12 +66,13 @@ function TilePuzzleStep:nextPair()
   return nil
 end
 
-function TilePuzzleStep:render(overlay)
+---@return nil
+function TilePuzzleStep:updateDetection()
+  DetailedStep.updateDetection(self)
   local n, tile = self:nextPair()
   self.pair = n
   self.tileMarkers = n and TILE_PAIRS[n].at or {}
   self.coord = tile or self._wand
-  DetailedStep.render(self, overlay)
 end
 
 function TilePuzzleStep:getActiveText()

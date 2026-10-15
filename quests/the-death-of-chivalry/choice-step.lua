@@ -19,9 +19,10 @@ ChoiceNpcStep.__index = ChoiceNpcStep
 
 function ChoiceNpcStep:offerTheChoice() recolourTheHeader() end
 
-function ChoiceNpcStep:render(overlay)
+---@return nil
+function ChoiceNpcStep:updateDetection()
+  NpcStep.updateDetection(self)
   self:offerTheChoice()
-  NpcStep.render(self, overlay)
 end
 
 ---@class ChoiceLocStep: LocStep
@@ -30,9 +31,10 @@ ChoiceLocStep.__index = ChoiceLocStep
 
 function ChoiceLocStep:offerTheChoice() recolourTheHeader() end
 
-function ChoiceLocStep:render(overlay)
+---@return nil
+function ChoiceLocStep:updateDetection()
+  LocStep.updateDetection(self)
   self:offerTheChoice()
-  LocStep.render(self, overlay)
 end
 
 return { npc = ChoiceNpcStep, loc = ChoiceLocStep }

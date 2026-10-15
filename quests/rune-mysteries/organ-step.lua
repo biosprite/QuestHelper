@@ -72,9 +72,10 @@ end
 ---@return integer?
 function RMOrganStep:keyToOutline() return self._key end
 
-function RMOrganStep:render(overlay)
+---@return nil
+function RMOrganStep:updateDetection()
+  LocStep.updateDetection(self)
   if self:openOrgan() ~= nil then self:outlineComponent(self:keyToOutline()) end
-  LocStep.render(self, overlay)
 end
 
 function RMOrganStep:shutDown()
