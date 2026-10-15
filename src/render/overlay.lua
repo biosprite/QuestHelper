@@ -566,6 +566,7 @@ end
 ---@param coord CoordFine
 ---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
+  if not Settings.showsTargetMarkers() then return end
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
   opts = opts or {}
@@ -646,6 +647,7 @@ end
 ---@param target GuidanceTarget?
 ---@return nil
 function Overlay:guideTo(target)
+  if not Settings.showsNavigation() then return end
   if not target or not self.origin or not self:ensureLayer() then return end
   local mapCoord = RegionMap.toSource(target.coord)
   if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord) end

@@ -190,6 +190,7 @@ end
 ---@param overlay Overlay
 ---@protected
 function LocStep:_renderLocs(overlay)
+  if Settings.get("objectStyle") == "none" and not Settings.anyGuidance() then return end
   local locs = self:resolve()
 
   local arrowLoc

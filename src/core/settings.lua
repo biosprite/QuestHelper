@@ -328,4 +328,19 @@ function Settings.vector(key, alpha)
   return Vector4.new(((colour >> 24) & 255) / 255, ((colour >> 16) & 255) / 255, ((colour >> 8) & 255) / 255, (colour & 255) / 255)
 end
 
+---@return boolean
+function Settings.showsTargetMarkers()
+  return values.arrows or values.itemIcons or values.distance
+end
+
+---@return boolean
+function Settings.showsNavigation()
+  return values.pointer or values.worldMap
+end
+
+---@return boolean
+function Settings.anyGuidance()
+  return Settings.showsTargetMarkers() or Settings.showsNavigation()
+end
+
 return Settings
