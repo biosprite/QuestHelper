@@ -46,7 +46,7 @@ function NativeHints:_remove(key)
   end
 end
 
----@param kind "Arrow"|"Trail"|"Polygon"
+---@param kind "Arrow"|"Polygon"
 ---@param key string
 ---@param signature string
 ---@param args table
@@ -97,23 +97,6 @@ function NativeHints:arrow(key, coord, npcUID, pointer, height)
     args.arrowID = ARROW_ID
   end
   return self:_update("Arrow", key, signature, args)
-end
-
----@param key string
----@param coords CoordGrid[]
----@return boolean
-function NativeHints:trail(key, coords)
-  local model = id.Model and id.Model.YELLOW_HINT_PATH
-  if type(model) ~= "number" or model < 0 or #coords < 2 then return false end
-  local signature = { tostring(model) }
-  for _, coord in ipairs(coords) do
-    signature[#signature + 1] = table.concat({ coord.level, coord.x, coord.z }, ":")
-  end
-  return self:_update("Trail", key, table.concat(signature, ";"), {
-    level = coords[1].level,
-    route = coords,
-    modelID = model,
-  })
 end
 
 ---@param key string
