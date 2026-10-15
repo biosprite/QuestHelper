@@ -5,6 +5,8 @@ local TextLayout = require("src/ui/text_layout")
 -- Persist which page we were on
 local PAGE_KEY = "ui-settings-page"
 local GEAR_PAGE = "gear"
+local ASSISTANCE_PAGE = "assistance"
+local ASSISTANCE_INDEX = 0
 local lastPage ---@type string?
 
 ---@return integer
@@ -14,6 +16,7 @@ local function pageIndex()
     local saved = PersistentDB:GetStructuredData(PAGE_KEY)
     page = saved and saved.page or nil
   end
+  if page == ASSISTANCE_PAGE then return ASSISTANCE_INDEX end
   if page == GEAR_PAGE then return #Settings.groups + 1 end
   for i, group in ipairs(Settings.groups) do
     if group.id == page then return i end
@@ -23,7 +26,11 @@ end
 
 ---@param index integer
 local function rememberPage(index)
-  lastPage = index == #Settings.groups + 1 and GEAR_PAGE or Settings.groups[index].id
+  if index == ASSISTANCE_INDEX then
+    lastPage = ASSISTANCE_PAGE
+  else
+    lastPage = index == #Settings.groups + 1 and GEAR_PAGE or Settings.groups[index].id
+  end
   PersistentDB:SetStructuredData(PAGE_KEY, { page = lastPage })
 end
 
@@ -56,14 +63,16 @@ end
 ---@param onBack fun()?
 ---@param popupParent ui.Layer?
 ---@param onShowWindow fun(which: string)?
+---@param onAssistance fun(level: string)?
 ---@return SettingsUI
-function SettingsUI.new(root, onBack, popupParent, onShowWindow)
+function SettingsUI.new(root, onBack, popupParent, onShowWindow, onAssistance)
   local self = setmetatable({
     root = root,
     onBack = onBack,
     popupParent = popupParent,
     onShowWindow = onShowWindow,
-    group = pageIndex(),
+    group = Settings.needsAssistanceChoice() and ASSISTANCE_INDEX or pageIndex(),
+    onAssistance = onAssistance,
     controls = {},
   }, SettingsUI)
   self:build()
@@ -120,9 +129,9 @@ function SettingsUI:build()
     back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
   end
   local tabsX = self.onBack and 80 or 12
-  local entries = {}
+  local entries = { { id = ASSISTANCE_INDEX, label = "Assistance level" } }
   for i, group in ipairs(Settings.groups) do
-    entries[i] = { id = i, label = group.name }
+    entries[#entries + 1] = { id = i, label = group.name }
   end
 
   entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food" }
@@ -155,6 +164,12 @@ function SettingsUI:build()
     scrollStep = 36,
     contentHeight = math.max(1, self.height - 62) + 1,
   })
+
+  if self.group == ASSISTANCE_INDEX then
+    self:buildAssistance()
+    self.rebuild = false
+    return
+  end
 
   local group = Settings.groups[self.group]
   local contentWidth = self.view.content.width - 24
@@ -277,6 +292,55 @@ function SettingsUI:build()
 end
 
 ---@return nil
+function SettingsUI:buildAssistance()
+  local width = math.max(1, self.view.content.width - 24)
+  local y = 0
+  ---@param content string
+  ---@param colour Vector4
+  ---@return nil
+  local function text(content, colour)
+    y = y + TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, y, width,
+      content, colour, Layout.txtHeight + 3) + 10
+  end
+  local heading = Vector4.new(0.96, 0.82, 0.46, 1)
+  local body = Vector4.new(0.72, 0.76, 0.80, 1)
+  local first = Settings.needsAssistanceChoice()
+  text(first and "Welcome to Quest Helper" or "Choose your assistance level", heading)
+  text("How much help would you like? Choose a starting point, then fine-tune it in settings at any time.", body)
+  local current = Settings.assistanceLevel()
+  if not first then text("Current level: " .. current, body) end
+  ---@param label string
+  ---@param action fun()
+  ---@return nil
+  local function button(label, action)
+    local control = ui.Button.new(self.view.content)
+    control:SetPos(12, y)
+    control:SetSize(width, 32)
+    control.stylesheetID, control.label = id.StyleSheet.BUTTON_DEFAULT, label
+    control:Subscribe(ui.Hook.ONBUTTONPRESSED, action)
+    y = y + 48
+  end
+  for _, level in ipairs(Settings.assistanceLevels) do
+    text(level.name, heading)
+    text(level.description, body)
+    button("Use " .. level.name:lower(), function()
+      Settings.applyAssistanceLevel(level.id)
+      self.pendingAssistance = level.id
+      self.finish = first and self.onBack ~= nil
+      self.rebuild = true
+    end)
+  end
+  if first then
+    button("Keep current settings", function()
+      Settings.keepAssistanceSettings()
+      self.finish = self.onBack ~= nil
+      self.rebuild = true
+    end)
+  end
+  self.view:SetContentHeight(y + 8)
+end
+
+---@return nil
 function SettingsUI:closePopups()
   for _, picker in ipairs(self.colourPickers) do
     picker:Close()
@@ -285,6 +349,12 @@ end
 
 ---@return nil
 function SettingsUI:refresh()
+  if self.pendingAssistance then
+    local level = self.pendingAssistance
+    self.pendingAssistance = nil
+    if self.onAssistance then self.onAssistance(level) end
+  end
+  if self.finish then self.finish = false; self.onBack(); return end
   if self.rebuild or self.width ~= self.root.width or self.height ~= self.root.height then self:build() end
   if self.gearPage then self.gearPage:refresh() end
 end

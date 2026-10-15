@@ -294,10 +294,21 @@ function UI:populateHubSettings(parent)
   self.hubSettingsRoot = root
   self.hubSettings = SettingsUI.new(root, nil, self.parent or resolveParent(), function(which)
     if self:_mount() then self:setWindowVisible(which, true) end
-  end)
+  end, function(level) self:onAssistanceSelected(level) end)
   self:watchSettings()
 end
 
+---@param level string
+---@return nil
+function UI:onAssistanceSelected(level)
+  if level == "minimum" then
+    self:setWindowVisible("detail", false)
+  elseif Detail.helper and not Detail.helper:isComplete() then
+    self:setWindowVisible("detail", true)
+  end
+end
+
+---@return nil
 function UI:watchSettings()
   Event.Logic.Subscribe(SETTINGS_EVENT, function()
     local floating = self.settingsPage and self.mainVisible
@@ -343,7 +354,10 @@ end
 
 function UI:showSettings()
   if not self.mounted then return end
-  if not self.settingsPage then self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end) end
+  if not self.settingsPage then
+    self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end, nil, nil,
+      function(level) self:onAssistanceSelected(level) end)
+  end
   self.main.hidden = true
   self.settingsRoot.hidden = false
   self.settingsIndicator.hidden = false
@@ -458,6 +472,7 @@ function UI:selectHelper(helper)
   Detail:activateHelper(helper)
   self._detailDirty = false
   if helper:isComplete() then self:setWindowVisible("detail", false) end
+  if Settings.needsAssistanceChoice() then self:showSettings() end
 end
 
 ---@param query string?
@@ -471,6 +486,7 @@ function UI:drawList(query)
   List:init(self.main, self.helpers, self.onSelectHelper, query)
   Detail:deactivateHelper()
   self._detailDirty = false
+  if Settings.needsAssistanceChoice() then self:showSettings() end
 end
 
 ---Rebuild all UI content from current state

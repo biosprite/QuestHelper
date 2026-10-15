@@ -13,11 +13,12 @@ If you've experienced an issue with the Quest Helper, or you have a recommendati
 
 1. Install the Quest Helper (QH), it uses `prettyui` as a dependency
 2. Enable the QH
-3. Go to your Quests tab, you'll find that the quests supported by the QH have an asterisk next to their name; you can also filter out any quest that are not yet implemented.
-4. Right click on a quest and start the helper
-5. By default, two extra windows are shown. You can customize their behaviour in the settings:
+3. On first use, choose Full, Medium or Minimum assistance (or keep your current settings). You can change this later under **Settings > Assistance level**, and fine-tune the individual options from there.
+4. Go to your Quests tab, you'll find that the quests supported by the QH have an asterisk next to their name; you can also filter out any quest that are not yet implemented.
+5. Right click on a quest and start the helper
+6. By default, two extra windows are shown. You can customize their behaviour in the settings:
     1. The overview of all the steps, requirements, rewards and more
     2. Details for the current step
-6. Steps should automatically advance whenever you complete a step.
-7. Enjoy!
-8. If anything is missing, has wrong guidance or doesn't work, it is likely a bug and we'd appreciate it if you report it here.
+7. Steps should automatically advance whenever you complete a step.
+8. Enjoy!
+9. If anything is missing, has wrong guidance or doesn't work, it is likely a bug and we'd appreciate it if you report it here.

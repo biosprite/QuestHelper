@@ -2,6 +2,7 @@
 local Settings = {}
 local SAVE_KEY = "quest-helper-settings-v1"
 local values = {}
+local assistanceChosen = false
 
 ---@alias SettingKeys table<string, true> set of setting keys that changed
 
@@ -13,6 +14,26 @@ local values = {}
 
 ---@type table<string, SettingsListener> owner name -> listener
 local listeners = {}
+
+Settings.assistanceLevels = {
+  { id = "full", name = "Full assistance", description = "Step-by-step guidance with target and item highlights, dialogue choices, navigation and puzzle solvers." },
+  { id = "medium", name = "Medium assistance", description = "Current-step instructions, dialogue choices and navigation. Find the targets and solve puzzles yourself." },
+  { id = "minimum", name = "Minimum assistance", description = "Keep the quest overview available to consult. No target highlights, navigation, dialogue hints or puzzle solvers. The current-step window stays closed when starting a helper." },
+}
+
+---@param level string
+---@return table<string, boolean|string>
+local function assistanceValues(level)
+  local full, guided = level == "full", level ~= "minimum"
+  return {
+    openOverviewOnStart = true, openCurrentStepOnStart = guided,
+    dialogue = guided, widgets = full, solvePuzzles = full,
+    arrows = guided, pointer = guided, worldMap = guided, routes = guided,
+    itemIcons = full, distance = guided, tiles = full, removeRoof = guided,
+    npcStyle = full and "filled" or "none", objectStyle = full and "box" or "none",
+    groundStyle = full and "box" or "none", inventoryStyle = full and "filled" or "none",
+  }
+end
 
 Settings.groups = {
   {
@@ -199,6 +220,7 @@ end
 function Settings.load()
   local saved = PersistentDB:GetStructuredData(SAVE_KEY)
   local changedKeys = {}
+  assistanceChosen = type(saved) == "table" and saved.assistanceChosen == true
   for key, entry in pairs(definitions) do
     local old = values[key]
     local value
@@ -211,12 +233,50 @@ function Settings.load()
 end
 
 local function save()
-  local saved = {}
+  local saved = { assistanceChosen = assistanceChosen }
   for key, entry in pairs(definitions) do
     -- Structured numeric values lose low colour bits in the client's storage.
     saved[key] = entry.colour and string.format("%08X", values[key]) or values[key]
   end
   PersistentDB:SetStructuredData(SAVE_KEY, saved)
+end
+
+---@return boolean
+function Settings.needsAssistanceChoice() return not assistanceChosen end
+
+---@return nil
+function Settings.keepAssistanceSettings()
+  assistanceChosen = true
+  save()
+end
+
+---@return string
+function Settings.assistanceLevel()
+  for _, level in ipairs(Settings.assistanceLevels) do
+    local same = true
+    for key, value in pairs(assistanceValues(level.id)) do
+      if values[key] ~= value then same = false; break end
+    end
+    if same then return level.id end
+  end
+  return "custom"
+end
+
+---@param level string
+---@return boolean
+function Settings.applyAssistanceLevel(level)
+  if level ~= "full" and level ~= "medium" and level ~= "minimum" then return false end
+  local changedKeys = {}
+  for key, value in pairs(assistanceValues(level)) do
+    if values[key] ~= value then
+      values[key] = value
+      changedKeys[key] = true
+    end
+  end
+  assistanceChosen = true
+  save()
+  notify(changedKeys)
+  return true
 end
 
 ---@param key string
