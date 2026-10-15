@@ -20,9 +20,6 @@ local Settings = require("src/core/settings")
 ---@field disabled boolean
 ---@field hints NativeHints
 ---@field private _hintArrowIndex integer
----@field private _trailIndex integer
----@field private _hasRoute boolean
----@field private _breadcrumbTarget GuidanceTarget?
 ---@field showTiles boolean Whether tile markers are drawn
 ---@field showGroundItems boolean Whether dropped items are highlighted
 ---
@@ -59,7 +56,6 @@ local WORLD_ITEM_PX = 42
 local CROSS_PX = 14
 local WORLD_ITEM_PAD = 5
 local MAX_ARROW_DISTANCE = 50
-local LOCAL_BREADCRUMB_RANGE = 32
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -83,7 +79,9 @@ function Overlay:new()
   o.iconIndex = 0
   o.disabled = false
   o.hints = NativeHints.new()
-  o._hintArrowIndex, o._trailIndex = 0, 0
+  o._hintArrowIndex = 0
+  -- Highlight kinds, on unless something turns them off. They live here rather than on the step so
+  -- one place answers for the whole overlay, and so a settings panel has somewhere to write to.
   o.showTiles = true
   o.showGroundItems = true
   o._warned = false
@@ -227,9 +225,7 @@ end
 
 function Overlay:beginFrame(dt)
   self.hints:beginFrame(dt)
-  self._hintArrowIndex, self._trailIndex = 0, 0
-  self._hasRoute = false
-  self._breadcrumbTarget = nil
+  self._hintArrowIndex = 0
   self.index = 0
   self.arrowIndex = 0
   self.labelIndex = 0
@@ -447,13 +443,11 @@ function Overlay:drawRoute(coords, colour)
   if not Settings.get("routes") then return end
   if coords == nil or #coords < 2 then return end
   if not self:ensureLayer() then return end
-  self._hasRoute = true
   local run = {}
   ---@return nil
   local function flush()
     if #run >= 2 then
-      self._trailIndex = self._trailIndex + 1
-      if not self.hints:trail("route:" .. self._trailIndex, run) then self:_drawCanvasRoute(run, colour) end
+      self:_drawCanvasRoute(run, colour)
     end
     run = {}
   end
@@ -626,15 +620,27 @@ end
 ---@field sceneLoaded boolean? True for a resolved entity, false for an unresolved entity, nil for a tile
 
 ---@param target GuidanceTarget
----@return boolean
-function Overlay:canDrawBreadcrumb(target)
-  if not self.origin or target.coord.level ~= self.origin.level or target.sceneLoaded == false then return false end
-  if not World.IsAvailable() then return false end
-  if target.sceneLoaded == true then return true end
-  if self.tileDistance(target.coord, self.origin) > LOCAL_BREADCRUMB_RANGE then return false end
-  local c = target.coord
-  local height, available = World.GetGroundHeight(c.level, c.x * 512 + 256, c.z * 512 + 256, HeightOffsetType.NONE)
-  return available == true and height >= 0
+---@return nil
+function Overlay:drawNavigationPointer(target)
+  if not Settings.get("pointer") or not self.origin then return end
+  local origin = self.origin
+  local dx, dz = target.coord.x - origin.x, target.coord.z - origin.z
+  local length = math.sqrt(dx * dx + dz * dz)
+  local at = ScreenConvert.CoordGridToScreen(origin, 0)
+  if not at then return end
+  local angle = 0
+  if length > 0 then
+    local probe = Coords.worldPoint(math.floor(origin.x + dx / length * 4 + 0.5), math.floor(origin.z + dz / length * 4 + 0.5), origin.level)
+    local toward = ScreenConvert.CoordGridToScreen(probe, 0)
+    if not toward then return end
+    angle = Overlay.angleTo(at.x, at.y, toward.x, toward.y)
+  end
+  local arrow = self:nextArrow()
+  if not arrow then return end
+  arrow:SetPos(at.x - ARROW_W / 2, at.y)
+  arrow.rotationRadians = angle
+  arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
+  arrow.hidden = false
 end
 
 ---@param target GuidanceTarget?
@@ -643,8 +649,7 @@ function Overlay:guideTo(target)
   if not target or not self.origin or not self:ensureLayer() then return end
   local mapCoord = RegionMap.toSource(target.coord)
   if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord) end
-  if Settings.get("pointer") then self.hints:arrow("pointer", target.fine or target.coord:ToCoordFine(true), target.npcUID, true) end
-  if Settings.get("routes") then self._breadcrumbTarget = target end
+  self:drawNavigationPointer(target)
 end
 
 ---@return nil
@@ -694,8 +699,6 @@ function Overlay:farTargetEdge(coord, w, h, m, cam, foc)
 end
 
 function Overlay:endFrame()
-  local target = self._breadcrumbTarget
-  if target and not self._hasRoute and self:canDrawBreadcrumb(target) then self:drawRoute({ self.origin, target.coord }) end
   self.hints:endFrame()
   -- Canvas is cleared at beginFrame; do NOT clear here or we'd erase this frame's tile markers.
   -- endFrame only hides pooled sprites (arrows/labels/icons) that weren't used this frame.
