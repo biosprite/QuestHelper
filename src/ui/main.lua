@@ -251,8 +251,21 @@ function UI:watchWindow(window)
   -- PrettyUI synchronises overlays when a drag ends, a window opens or its size changes.
   local anchor = ui.Layer.new(window.root)
   anchor:SetSize(0, 0)
+  window._movementAnchor = anchor
   window:_RegisterOverlay(anchor, function() return false end, function() self:windowMoved(window) end)
   window.root:Subscribe(ui.Hook.ONRESIZE, HUB_EVENT, function() self:windowMoved(window) end)
+end
+
+---@param window table?
+---@return nil
+function UI:unwatchWindow(window)
+  if not window then return end
+  window.root:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT)
+  if window._movementAnchor then
+    window:_UnregisterOverlay(window._movementAnchor)
+    window._movementAnchor:Destroy()
+    window._movementAnchor = nil
+  end
 end
 
 ---@param window table
@@ -521,6 +534,8 @@ function UI:destroy()
   if self.parent then self.parent:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT) end
   saveWindowPos(self.mainWindow)
   saveWindowPos(self.detailWindow)
+  self:unwatchWindow(self.mainWindow)
+  self:unwatchWindow(self.detailWindow)
   if self.hubSettings then
     self.hubSettings:destroy()
     self.hubSettings = nil
