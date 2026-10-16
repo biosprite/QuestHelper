@@ -68,6 +68,7 @@ local function makeWindow(parent, title, saveKey, default, onClose)
     y = y,
     width = w,
     height = h,
+    resizable = true,
     minWidth = default.minWidth or 220,
     minHeight = default.minHeight or 160,
     onClose = onClose,
@@ -368,8 +369,13 @@ end
 function UI:showSettings()
   if not self.mounted then return end
   if not self.settingsPage then
-    self.settingsPage = SettingsUI.new(self.settingsRoot, function() self:hideSettings() end, nil, nil,
-      function(level) self:onAssistanceSelected(level) end)
+    self.settingsPage = SettingsUI.new(
+      self.settingsRoot,
+      function() self:hideSettings() end,
+      nil,
+      nil,
+      function(level) self:onAssistanceSelected(level) end
+    )
   end
   self.main.hidden = true
   self.settingsRoot.hidden = false

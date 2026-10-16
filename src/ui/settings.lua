@@ -41,6 +41,8 @@ end
 ---@field onShowWindow fun(which: string)?
 ---@field group integer
 ---@field controls table
+---@field onAssistance fun(lvl: string)?
+---@field onShowWindow fun(which: string)?
 local SettingsUI = {}
 SettingsUI.__index = SettingsUI
 
@@ -128,23 +130,28 @@ function SettingsUI:build()
     back.text:SetConfig(Layout.txtCfg)
     back:Subscribe(ui.Hook.ONBUTTONPRESSED, function() self.onBack() end)
   end
+
   local tabsX = self.onBack and 80 or 12
-  local entries = { { id = ASSISTANCE_INDEX, label = "Assistance level" } }
+  local entries = { { id = ASSISTANCE_INDEX, label = "Assistance level", order = 1 } }
   for i, group in ipairs(Settings.groups) do
-    entries[#entries + 1] = { id = i, label = group.name }
+    entries[#entries + 1] = { id = i, label = group.name, order = i + 1 }
   end
 
-  entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food" }
-  self.controls[#self.controls + 1] = comboBox(self.root, {
+  entries[#entries + 1] = { id = #Settings.groups + 1, label = "Gear & food", order = #Settings.groups + 2 }
+
+  self.controls[#self.controls + 1] = prettyui.ComboBox.new(self.root, {
     x = tabsX,
     y = 10,
     width = width - tabsX + 12,
     height = 30,
     entries = entries,
+    font = Layout.txtCfg.font,
     selectedID = self.group,
-    onChange = function(_, selected)
-      self.group = selected
-      rememberPage(selected)
+    onChange = function(_, id, _, selected)
+      if selected ~= 1 then return end -- ignore deselects
+      if self.group == id then return end -- prevent useless rebuilds
+      self.group = id
+      rememberPage(id)
       self.rebuild = true
     end,
   })
@@ -230,7 +237,7 @@ function SettingsUI:build()
       self:label(entry.name, 12, y, contentWidth)
       local choices, selected = {}, 1
       for i, choice in ipairs(entry.choices) do
-        choices[i] = { id = i, label = choice[2] }
+        choices[i] = { id = i, label = choice[2], order = i }
         if value == choice[1] then selected = i end
       end
       control = comboBox(self.view.content, {
@@ -299,8 +306,7 @@ function SettingsUI:buildAssistance()
   ---@param colour Vector4
   ---@return nil
   local function text(content, colour)
-    y = y + TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, y, width,
-      content, colour, Layout.txtHeight + 3) + 10
+    y = y + TextLayout.drawWrapped(self.view.content, Layout.txtCfg, 12, y, width, content, colour, Layout.txtHeight + 3) + 10
   end
   local heading = Vector4.new(0.96, 0.82, 0.46, 1)
   local body = Vector4.new(0.72, 0.76, 0.80, 1)
@@ -354,7 +360,11 @@ function SettingsUI:refresh()
     self.pendingAssistance = nil
     if self.onAssistance then self.onAssistance(level) end
   end
-  if self.finish then self.finish = false; self.onBack(); return end
+  if self.finish then
+    self.finish = false
+    self.onBack()
+    return
+  end
   if self.rebuild or self.width ~= self.root.width or self.height ~= self.root.height then self:build() end
   if self.gearPage then self.gearPage:refresh() end
 end

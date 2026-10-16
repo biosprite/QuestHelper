@@ -280,6 +280,7 @@ function WidgetHighlight:highlightMatching(texts, dt)
     self:hideAll()
     return
   end
+
   if self.disabled then return end
   local hasTargets = (#self.optionIds > 0 or #self.interfaceIds > 0)
   local matched = (texts and #texts > 0 and hasTargets) and self:targets(texts) or {}
@@ -303,7 +304,10 @@ function WidgetHighlight:hideAll() self:resetCache() end
 ---@param dt number
 ---@return nil
 function WidgetHighlight:animate(dt)
-  if not Settings.get("dialogue") then self:hideAll(); return end
+  if not Settings.get("dialogue") then
+    self:hideAll()
+    return
+  end
   if self.disabled then return end
   local alpha = self:_pulseAlpha(dt)
   for key, rec in pairs(self.byKey) do

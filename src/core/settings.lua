@@ -16,9 +16,21 @@ local assistanceChosen = false
 local listeners = {}
 
 Settings.assistanceLevels = {
-  { id = "full", name = "Full assistance", description = "Step-by-step guidance with target and item highlights, dialogue choices, navigation and puzzle solvers." },
-  { id = "medium", name = "Medium assistance", description = "Current-step instructions, dialogue choices and navigation. Find the targets and solve puzzles yourself." },
-  { id = "minimum", name = "Minimum assistance", description = "Keep the quest overview available to consult. No target highlights, navigation, dialogue hints or puzzle solvers. The current-step window stays closed when starting a helper." },
+  {
+    id = "full",
+    name = "Full assistance",
+    description = "Step-by-step guidance with target and item highlights, dialogue choices, navigation and puzzle solvers.",
+  },
+  {
+    id = "medium",
+    name = "Medium assistance",
+    description = "Current-step instructions, dialogue choices and navigation. Find the targets and solve puzzles yourself.",
+  },
+  {
+    id = "minimum",
+    name = "Minimum assistance",
+    description = "Keep the quest overview available to consult. No target highlights, navigation, dialogue hints or puzzle solvers. The current-step window stays closed when starting a helper.",
+  },
 }
 
 ---@param level string
@@ -26,12 +38,23 @@ Settings.assistanceLevels = {
 local function assistanceValues(level)
   local full, guided = level == "full", level ~= "minimum"
   return {
-    openOverviewOnStart = true, openCurrentStepOnStart = guided,
-    dialogue = guided, widgets = full, solvePuzzles = full,
-    arrows = guided, pointer = guided, worldMap = guided, routes = guided,
-    itemIcons = full, distance = guided, tiles = full, removeRoof = guided,
-    npcStyle = full and "filled" or "none", objectStyle = full and "box" or "none",
-    groundStyle = full and "box" or "none", inventoryStyle = full and "filled" or "none",
+    openOverviewOnStart = true,
+    openCurrentStepOnStart = guided,
+    dialogue = guided,
+    widgets = full,
+    solvePuzzles = full,
+    arrows = guided,
+    pointer = guided,
+    worldMap = guided,
+    routes = guided,
+    itemIcons = full,
+    distance = guided,
+    tiles = full,
+    removeRoof = guided,
+    npcStyle = full and "filled" or "none",
+    objectStyle = full and "box" or "none",
+    groundStyle = full and "box" or "none",
+    inventoryStyle = full and "filled" or "none",
   }
 end
 
@@ -67,7 +90,7 @@ Settings.groups = {
   {
     id = "ui",
     name = "UI",
-    description = "Configure UI elements.",
+    description = "Configure UI elements. Resizing the windows is possible by dragging the edges, but requires a restart of the plugin afterwards in order to render everything properly.",
     entries = {
       { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true },
       {
@@ -255,7 +278,10 @@ function Settings.assistanceLevel()
   for _, level in ipairs(Settings.assistanceLevels) do
     local same = true
     for key, value in pairs(assistanceValues(level.id)) do
-      if values[key] ~= value then same = false; break end
+      if values[key] ~= value then
+        same = false
+        break
+      end
     end
     if same then return level.id end
   end
@@ -329,18 +355,12 @@ function Settings.vector(key, alpha)
 end
 
 ---@return boolean
-function Settings.showsTargetMarkers()
-  return values.arrows or values.itemIcons or values.distance
-end
+function Settings.showsTargetMarkers() return values.arrows or values.itemIcons or values.distance end
 
 ---@return boolean
-function Settings.showsNavigation()
-  return values.pointer or values.worldMap
-end
+function Settings.showsNavigation() return values.pointer or values.worldMap end
 
 ---@return boolean
-function Settings.anyGuidance()
-  return Settings.showsTargetMarkers() or Settings.showsNavigation()
-end
+function Settings.anyGuidance() return Settings.showsTargetMarkers() or Settings.showsNavigation() end
 
 return Settings
