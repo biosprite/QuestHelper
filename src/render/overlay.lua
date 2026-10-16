@@ -1,3 +1,4 @@
+local Coords = require("src/coords")
 local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
@@ -446,9 +447,7 @@ function Overlay:drawRoute(coords, colour)
   local run = {}
   ---@return nil
   local function flush()
-    if #run >= 2 then
-      self:_drawCanvasRoute(run, colour)
-    end
+    if #run >= 2 then self:_drawCanvasRoute(run, colour) end
     run = {}
   end
   for _, coord in ipairs(coords) do
@@ -631,7 +630,8 @@ function Overlay:drawNavigationPointer(target)
   if not at then return end
   local angle = 0
   if length > 0 then
-    local probe = Coords.worldPoint(math.floor(origin.x + dx / length * 4 + 0.5), math.floor(origin.z + dz / length * 4 + 0.5), origin.level)
+    local probe =
+      Coords.worldPoint(math.floor(origin.x + dx / length * 4 + 0.5), math.floor(origin.z + dz / length * 4 + 0.5), origin.level)
     local toward = ScreenConvert.CoordGridToScreen(probe, 0)
     if not toward then return end
     angle = Overlay.angleTo(at.x, at.y, toward.x, toward.y)
