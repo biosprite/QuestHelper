@@ -1,21 +1,26 @@
-local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
-local DetailedStep = require("src/steps/detailed")
-local DialogRequirement = require("src/requirements/dialog")
-local DistanceRequirement = require("src/requirements/distance")
-local FreeInvSlotReq = require("src/requirements/freeinvslot")
-local ItemRequirement = require("src/requirements/item")
-local LocStep = require("src/steps/loc")
-local Logic = require("src/requirements/logic")
-local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
+local wp = Coords.worldPoint
+local Zone = Coords.Zone
+
+local ConditionalStep = require("src/steps/conditional")
+local DetailedStep = require("src/steps/detailed")
+local LocStep = require("src/steps/loc")
+local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
+
+local DialogRequirement = require("src/requirements/dialog")
+local DistanceRequirement = require("src/requirements/distance")
+local FreeInvSlotReq = require("src/requirements/freeinvslot")
+local GroundItemReq = require("src/requirements/grounditem")
+local ItemRequirement = require("src/requirements/item")
+local Logic = require("src/requirements/logic")
+local NPCRequirement = require("src/requirements/npc")
 local SkillRequirement = require("src/requirements/skill")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
-local wp = Coords.worldPoint
-local Zone = Coords.Zone
 
 local ORES_CHECKED = 10
 local WEAPONS_SHOWN = 15
@@ -68,7 +73,9 @@ function WhatsMineIsYours:setupRequirements()
   self.oreBag = ItemRequirement:new("Ore bag", id.Obj.PNR_CONTAINER):setHighlightInInventory(true)
   self.map = ItemRequirement:new("Mining sites map", id.Obj.PNR_MAP):setHighlightInInventory(true)
   self.copperOre = ItemRequirement:new("High-quality copper ore", id.Obj.PNR_COPPER_ORE):setHighlightInInventory(true)
+  self.copperOnGround = GroundItemReq:new(id.Obj.PNR_COPPER_ORE)
   self.tinOre = ItemRequirement:new("High-quality tin ore", id.Obj.PNR_TIN_ORE):setHighlightInInventory(true)
+  self.tinOnGround = GroundItemReq:new(id.Obj.PNR_TIN_ORE)
   self.bar = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR):setHighlightInInventory(true)
   self.eightBars = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR, 8):setHighlightInInventory(true)
   self.hqSword = ItemRequirement:new("High-quality bronze sword", id.Obj.PNR_BRONZE_SWORD):setHighlightInInventory(true)
@@ -103,6 +110,8 @@ function WhatsMineIsYours:setupRequirements()
   self.itemsHanded = VarRequirement:new("PNR_QUEST", ITEMS_HANDED, ">=")
   self.smithingBegun = Logic.OR(self.platebody, self.chainbody, self.sign)
   self.rockCleared = VarRequirement:new("PNR_ROCK_CLEARED", 1)
+
+  self.livingRockAlive = NPCRequirement:new("Living rock creature", id.NPC.PNR_LIVING_ROCK_CREATURE)
 end
 
 function WhatsMineIsYours:setupSteps()
@@ -118,39 +127,45 @@ function WhatsMineIsYours:setupSteps()
   )
   self.takeTheStairs =
     LocStep:new(self, "Go down the stairs in north-east Falador into the Dwarven Mine.", id.Loc.ICEMT_MINE_STAIRS_TOP, STAIRS)
-  self.mineTheDwarvenMine = LocStep:new(
-    self,
-    "Mine any rock in the Dwarven Mine. A living rock brawler wakes up: kill it and pick up the high-quality ore it drops.",
-    ROCKS,
-    wp(3034, 9813, 0)
-  )
+  self.mineTheDwarvenMine = LocStep:new(self, "Mine any rock in the Dwarven Mine.", ROCKS, wp(3034, 9813, 0))
+  self.killLivingRock = NpcStep:new(self, "Kill the living rock creature.", id.NPC.PNR_LIVING_ROCK_CREATURE)
+  self.pickUpCopper = ObjStep:new(self, "Pick up the high quality copper ore.", id.Obj.PNR_COPPER_ORE)
+
   self.dwarvenMineOre = ConditionalStep:new(self, self.takeTheStairs)
+  self.dwarvenMineOre:addStep(self.copperOnGround, self.pickUpCopper)
+  self.dwarvenMineOre:addStep(self.livingRockAlive, self.killLivingRock)
   self.dwarvenMineOre:addStep(self.inTheDwarvenMine, self.mineTheDwarvenMine)
   self.dwarvenMineOre:addStep(self.nearerTheLadder, self.climbTheLadder)
+
   self.goToRimmington =
-    DetailedStep:new(self, "Go to the Rimmington mine, south-east of the town. A cutscene plays on its edge.", RIMMINGTON)
-  self.mineRimmington =
-    LocStep:new(self, "Mine any rock here. Kill the living rock brawler that wakes up and pick up its ore.", ROCKS, RIMMINGTON)
+    DetailedStep:new(self, "Go to the Rimmington mine, north-east of the town. A cutscene plays on its edge.", RIMMINGTON)
+  self.mineRimmington = LocStep:new(self, "Mine any rock here.", ROCKS, RIMMINGTON)
+
   self.rimmingtonOre = ConditionalStep:new(self, self.goToRimmington)
+  self.killLivingRock2 = self.killLivingRock:copy()
+  self.pickUpTin = ObjStep:new(self, "Pick up the high quality tin ore.", id.Obj.PNR_TIN_ORE)
+  self.rimmingtonOre:addStep(Logic.AND(self.inRimmingtonMine, self.livingRockAlive), self.killLivingRock2)
+  self.rimmingtonOre:addStep(self.tinOnGround, self.pickUpTin)
   self.rimmingtonOre:addStep(self.inRimmingtonMine, self.mineRimmington)
+
   self.goToVarrockWest = DetailedStep:new(self, "Go to the Varrock west mine, south-west of the city.", VARROCK_WEST)
-  self.mineVarrockWest = LocStep:new(
-    self,
-    "Mine any rock here. Kill the living rock brawler that wakes up and pick up its ore, and the broken anvil amulet.",
-    ROCKS,
-    VARROCK_WEST
-  )
+  self.mineVarrockWest = LocStep:new(self, "Mine any rock here.", ROCKS, VARROCK_WEST)
+  self.killLivingRock3 = self.killLivingRock:copy()
+  self.pickUpCopper2 = self.pickUpCopper:copy()
   self.varrockWestOre = ConditionalStep:new(self, self.goToVarrockWest)
+  self.varrockWestOre:addStep(Logic.AND(self.inVarrockWestMine, self.livingRockAlive), self.killLivingRock3)
+  self.varrockWestOre:addStep(self.copperOnGround, self.pickUpCopper2)
   self.varrockWestOre:addStep(self.inVarrockWestMine, self.mineVarrockWest)
+
   self.goToVarrockEast = DetailedStep:new(self, "Go to the Varrock east mine, south-east of the city.", VARROCK_EAST)
-  self.mineVarrockEast = LocStep:new(
-    self,
-    "Mine any rock here. Kill the living rock brawler that wakes up and pick up its ore, and the wizard's diary.",
-    ROCKS,
-    VARROCK_EAST
-  )
+  self.mineVarrockEast = LocStep:new(self, "Mine any rock here.", ROCKS, VARROCK_EAST)
+  self.killLivingRock4 = self.killLivingRock:copy()
+  self.pickUpTin2 = self.pickUpTin:copy()
   self.varrockEastOre = ConditionalStep:new(self, self.goToVarrockEast)
+  self.varrockEastOre:addStep(Logic.AND(self.inVarrockEastMine, self.livingRockAlive), self.killLivingRock4)
+  self.varrockEastOre:addStep(self.tinOnGround, self.pickUpTin2)
   self.varrockEastOre:addStep(self.inVarrockEastMine, self.mineVarrockEast)
+
   self.findTheOres = ConditionalStep:new(self, self.varrockEastOre)
   self.findTheOres:addStep(Logic.NOT(self.dwarvenOreFound), self.dwarvenMineOre)
   self.findTheOres:addStep(Logic.NOT(self.rimmingtonOreFound), self.rimmingtonOre)
@@ -177,7 +192,7 @@ function WhatsMineIsYours:setupSteps()
   self.talkToAksel = NpcStep:new(
     self,
     "Take the weapons to Aksel at the Artisans' Workshop in south-east Falador for finishing.",
-    id.NPC.ARTISAN_AKSEL_TUTORIAL,
+    id.NPC.ARTISAN_AKSEL,
     wp(3037, 3343, 0),
     self.hqSword,
     self.hqDagger
@@ -255,7 +270,8 @@ function WhatsMineIsYours:loadSteps()
   steps[0] = self.talkToDoric
   steps[1] = self.talkToDoric
   steps[4] = self.talkToDoric
-  steps[6] = self.helpDoric
+  steps[5] = self.talkToDoric
+  steps[6] = self.findTheOres
   steps[7] = self.helpDoric
   steps[10] = self.helpDoric
   steps[15] = self.helpDoric
@@ -284,12 +300,20 @@ function WhatsMineIsYours:getSections()
       self.climbTheLadder,
       self.takeTheStairs,
       self.mineTheDwarvenMine,
+      self.killLivingRock,
+      self.pickUpCopper,
       self.goToRimmington,
       self.mineRimmington,
+      self.killLivingRock2,
+      self.pickUpTin,
       self.goToVarrockWest,
       self.mineVarrockWest,
+      self.killLivingRock3,
+      self.pickUpCopper2,
       self.goToVarrockEast,
       self.mineVarrockEast,
+      self.killLivingRock4,
+      self.pickUpTin2,
       self.returnToDoric,
     }),
     Section:new("Doric's order", {
