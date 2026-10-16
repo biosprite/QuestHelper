@@ -639,7 +639,7 @@ function Overlay:drawNavigationPointer(target)
   local dx = target.coord.x * FINE - originFine.x + HALF
   local dz = target.coord.z * FINE - originFine.z + HALF
   local length = math.sqrt(dx * dx + dz * dz)
-  if length <= 0 then return end
+  if length <= 5 * FINE then return end -- don't show it when we get too close
 
   local ux, uz = dx / length, dz / length
   local r = math.min(FINE, length)

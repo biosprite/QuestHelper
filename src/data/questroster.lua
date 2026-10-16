@@ -363,13 +363,13 @@ return {
     name = "Violet is Blue",
     path = "quests/violet-is-blue/violet-is-blue",
     configName = "XMAS18",
-    complete = true,
+    complete = false,
   },
   {
     name = "Violet is Blue Too",
     path = "quests/violet-is-blue-too/violet-is-blue-too",
     configName = "VIB2",
-    complete = true,
+    complete = false,
   },
   {
     name = "Visions of Havenhythe",
@@ -387,7 +387,7 @@ return {
     name = "What's Mine is Yours",
     path = "quests/whats-mine-is-yours/whats-mine-is-yours",
     configName = "WHATS_MINE_IS_YOURS",
-    complete = true,
+    complete = false,
   },
   {
     name = "Witch's Potion",

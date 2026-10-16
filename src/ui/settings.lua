@@ -46,21 +46,6 @@ end
 local SettingsUI = {}
 SettingsUI.__index = SettingsUI
 
----@param parent ui.Layer
----@param options table
----@return table
-local function comboBox(parent, options)
-  options.font = options.font or Layout.txtCfg.font
-
-  local entries, selected = options.entries, options.selectedID
-  options.entries, options.selectedID = {}, nil
-  local control = prettyui.ComboBox.new(parent, options)
-  control._suppressCallbacks = true
-  control:SetEntries(entries, selected)
-  control._suppressCallbacks = false
-  return control
-end
-
 ---@param root ui.Layer
 ---@param onBack fun()?
 ---@param popupParent ui.Layer?
@@ -240,12 +225,13 @@ function SettingsUI:build()
         choices[i] = { id = i, label = choice[2], order = i }
         if value == choice[1] then selected = i end
       end
-      control = comboBox(self.view.content, {
+      control = prettyui.ComboBox.new(self.view.content, {
         x = 12,
         y = y + 26,
         width = contentWidth * 4 / 5,
         height = 30,
         entries = choices,
+        font = Layout.txtCfg.font,
         selectedID = selected,
         onChange = function(_, index) Settings.set(entry.key, entry.choices[index][1]) end,
       })
