@@ -1,7 +1,9 @@
-local Coords = require("src/coords")
 local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
+
+local FINE = 512
+local HALF = FINE / 2
 
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
 ---Additionally, it keeps track of things such as the bouncing of opacities, which can be utilize by other highlights.
@@ -20,14 +22,16 @@ local Settings = require("src/core/settings")
 ---@field itemIconIndex integer
 ---@field disabled boolean
 ---@field hints NativeHints
----@field private _hintArrowIndex integer
 ---@field showTiles boolean Whether tile markers are drawn
 ---@field showGroundItems boolean Whether dropped items are highlighted
+---@field inWorldmap boolean
+---@field private _hintArrowIndex integer
 ---
 ---@field CYAN number[]
 ---@field WARN number[]
 ---
----@field origin any?
+---@field origin CoordGrid?
+---@field originFine CoordFine?
 ---@field iconItem any?
 ---@field time integer?
 ---@field boxAlpha number?
@@ -94,6 +98,12 @@ end
 ---Set the origin of the overlay, usually the player position
 ---@param coord CoordGrid
 function Overlay:setOrigin(coord) self.origin = coord end
+
+---@param coord CoordFine
+function Overlay:setOriginFine(coord) self.originFine = coord end
+
+---@param inWorldMap boolean
+function Overlay:setInWorldmap(inWorldMap) self.inWorldmap = inWorldMap end
 
 ---Find the intersection point where a ray from the origin towards target
 ---exits the viewport
@@ -290,7 +300,7 @@ end
 ---@param coord CoordGrid?
 ---@param spriteId integer
 function Overlay:drawIconMarker(coord, spriteId)
-  if not coord then return end
+  if not coord or self.inWorldmap then return end
   if not self:ensureLayer() then return end
 
   local screen = ScreenConvert.CoordGridToScreen(coord, 100)
@@ -308,7 +318,7 @@ end
 ---@param coord CoordGrid?
 ---@param objId integer
 function Overlay:drawObjIconMarker(coord, objId)
-  if not coord then return end
+  if not coord or self.inWorldmap then return end
   if not self:ensureLayer() then return end
 
   local screen = ScreenConvert.CoordGridToScreen(coord, 100)
@@ -326,7 +336,7 @@ end
 ---@param itemIds integer|integer[]?
 ---@return nil
 function Overlay:drawItemIcon(screen, itemIds)
-  if not Settings.get("itemIcons") then return end
+  if not Settings.get("itemIcons") or self.inWorldmap then return end
   itemIds = itemIds or self.iconItem
   if not itemIds or not screen then return end
   itemIds = type(itemIds) == "table" and itemIds or { itemIds }
@@ -345,7 +355,7 @@ end
 ---@param y integer Screen Y
 ---@param targetCoord CoordGrid
 function Overlay:drawDistanceLabel(x, y, targetCoord)
-  if not Settings.get("distance") then return end
+  if not Settings.get("distance") or self.inWorldmap then return end
   x = x or 0
   y = y or 0
 
@@ -367,7 +377,7 @@ end
 ---@param cy number screen y to center the arrow on
 ---@param angle number rotation in radians
 function Overlay:drawEdgeArrow(cx, cy, angle)
-  if not Settings.get("arrows") then return false end
+  if not Settings.get("arrows") or self.inWorldmap then return false end
   local arrow = self:nextArrow()
   if not arrow then return false end
 
@@ -381,7 +391,7 @@ end
 ---@param screen {x: number, y: number}
 ---@return boolean
 function Overlay:drawArrow(screen)
-  if not Settings.get("arrows") then return false end
+  if not Settings.get("arrows") or self.inWorldmap then return false end
   local arrow = self:nextArrow()
   if not arrow then return false end
 
@@ -441,7 +451,7 @@ end
 ---@param coords (CoordGrid|false)[]?
 ---@param colour number[]? {r,g,b}
 function Overlay:drawRoute(coords, colour)
-  if not Settings.get("routes") then return end
+  if not Settings.get("routes") or self.inWorldmap then return end
   if coords == nil or #coords < 2 then return end
   if not self:ensureLayer() then return end
   local run = {}
@@ -565,7 +575,7 @@ end
 ---@param coord CoordFine
 ---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
-  if not Settings.showsTargetMarkers() then return end
+  if not Settings.showsTargetMarkers() or self.inWorldmap then return end
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
   opts = opts or {}
@@ -620,25 +630,32 @@ end
 ---@field sceneLoaded boolean? True for a resolved entity, false for an unresolved entity, nil for a tile
 
 ---@param target GuidanceTarget
----@return nil
 function Overlay:drawNavigationPointer(target)
-  if not Settings.get("pointer") or not self.origin then return end
-  local origin = self.origin
-  local dx, dz = target.coord.x - origin.x, target.coord.z - origin.z
+  if not Settings.get("pointer") or self.inWorldmap then return end
+
+  local originFine = self.originFine
+  if not originFine then return end
+
+  local dx = target.coord.x * FINE - originFine.x + HALF
+  local dz = target.coord.z * FINE - originFine.z + HALF
   local length = math.sqrt(dx * dx + dz * dz)
-  local at = ScreenConvert.CoordGridToScreen(origin, 0)
-  if not at then return end
-  local angle = 0
-  if length > 0 then
-    local probe =
-      Coords.worldPoint(math.floor(origin.x + dx / length * 4 + 0.5), math.floor(origin.z + dz / length * 4 + 0.5), origin.level)
-    local toward = ScreenConvert.CoordGridToScreen(probe, 0)
-    if not toward then return end
-    angle = Overlay.angleTo(at.x, at.y, toward.x, toward.y)
-  end
+  if length <= 0 then return end
+
+  local ux, uz = dx / length, dz / length
+  local r = math.min(FINE, length)
+
+  local edge = CoordFine.new(originFine.level, originFine.x + ux * r, originFine.z + uz * r)
+  local ahead = CoordFine.new(originFine.level, originFine.x + ux * (r + 2 * FINE), originFine.z + uz * (r + 2 * FINE))
+
+  local edgeScreen = ScreenConvert.CoordFineToScreen(edge, 0)
+  local aheadScreen = ScreenConvert.CoordFineToScreen(ahead, 0)
+  if not edgeScreen or not aheadScreen then return end
+
+  local angle = Overlay.angleTo(edgeScreen.x, edgeScreen.y, aheadScreen.x, aheadScreen.y)
+
   local arrow = self:nextArrow()
   if not arrow then return end
-  arrow:SetPos(at.x - ARROW_W / 2, at.y)
+  arrow:SetPos(edgeScreen.x - ARROW_W / 2, edgeScreen.y - ARROW_H / 2)
   arrow.rotationRadians = angle
   arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
   arrow.hidden = false

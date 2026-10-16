@@ -9,10 +9,10 @@ local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
 local Container = require("src/game/container")
+local IfaceWalk = require("src/render/ifacewalk")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
-local IfaceWalk = require("src/render/ifacewalk")
 local UpdateBudget = require("src/core/update_budget")
 
 local Settings = require("src/core/settings")
@@ -394,6 +394,7 @@ function Manager:start()
   Event.VarTransmit.Subscribe("questhelper:quest-states", function(e)
     if self._questStateVars[e.var.configName] then self._questStatesDirty = true end
   end)
+
   Event.ServerLogic.Subscribe("questhelper:tick", function()
     if not Player.IsAvailable() then return end
     self._questStateTicks = self._questStateTicks + 1
@@ -403,7 +404,7 @@ function Manager:start()
     self:refreshQuestStates()
     RegionMap.tick()
   end)
-  ---@return nil
+
   local function clearWorldHints()
     self.overlay:clearHints()
     RegionMap.invalidate()
@@ -412,11 +413,20 @@ function Manager:start()
     local event = Event[name]
     if event then event.Subscribe("questhelper:hints", clearWorldHints) end
   end
+
+  -- Don't draw arrows or other unintended things on world map
+  Event.VarTransmit.Subscribe("questhelper:check-worldmap", function(e)
+    if e.var.configName == "WORLDMAP_FOCUS" then Overlay:setInWorldmap(e.newValue ~= -1) end
+  end)
+
   Event.Logic.Subscribe("questhelper:fasttick", function(e)
     IfaceWalk.beginTick(e.logicTick)
     if self.activeHelper and self.started then self.activeHelper:tick() end
     local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
-    if not leaf then self.widget:hideAll(); return end
+    if not leaf then
+      self.widget:hideAll()
+      return
+    end
     if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
       leaf:updateDetection()
       if Settings.get("dialogue") then
@@ -435,10 +445,11 @@ function Manager:start()
 
   --TODO: after bug is fixed; replace 0.02 back to e.timeDeltaSecs
   --and the Logic event to Draw event
-  local function drawFrame(e)
+  local function drawFrame(_e)
     self.overlay:beginFrame(0.02)
     local pe = Player.GetEntity()
     self.overlay:setOrigin(pe.coordGrid)
+    self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
 
     local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
 
@@ -522,6 +533,7 @@ function Manager:stop()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.VarTransmit.Unsubscribe("questhelper:quest-states")
+  Event.VarTransmit.Unsubscribe("questhelper:check-worldmap")
   -- both sit on Logic; move the draw one back with the TODO above
   Event.Logic.Unsubscribe("questhelper:fasttick")
   Event.Logic.Unsubscribe("questhelper:draw")
