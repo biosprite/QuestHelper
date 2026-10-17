@@ -1,4 +1,3 @@
-# Starter git-cliff config: conventional commits -> grouped markdown for release notes
 [changelog]
 header = ""
 body = """

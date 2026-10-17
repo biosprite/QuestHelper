@@ -23,11 +23,3 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
---------------------------------------------------------------------------------
-
-NOT ALL FILES IN THIS REPOSITORY ARE UNDER THIS LICENCE.
-
-The quest data under `quests/` has mixed provenance. The 218 quests listed in
-`quests/QUESTBUDDY_SOURCED.txt` derive from RS3QuestBuddy and are licensed
-CC BY-NC-SA 4.0 (non-commercial, share-alike) — see `quests/ATTRIBUTION.md`.
-The BSD licence above does NOT apply to those files.
