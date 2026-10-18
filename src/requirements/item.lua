@@ -3,6 +3,9 @@ local MoneyPouch = require("src/game/moneypouch")
 local Requirement = require("src/requirements/requirement")
 local VarRequirement = require("src/requirements/var")
 
+local QUANTITY_SUFFIXES = { "", "k", "m", "b" } -- first one deliberately empty
+local ABBREVIATE_FROM = 10000
+
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
 ---@field equippedOnly boolean
@@ -438,10 +441,21 @@ function ItemRequirement:totalCountWithBank()
   return count, origCount
 end
 
+---@param n integer
+---@return string
+local function abbreviate(n)
+  local i, last = 1, #QUANTITY_SUFFIXES
+  while n >= ABBREVIATE_FROM and i < last do
+    n = n // 1000
+    i = i + 1
+  end
+  return formatStr("{}{}", n, QUANTITY_SUFFIXES[i])
+end
+
 function ItemRequirement:getQuantityText()
   if self.qty == 1 then return nil end
-  if self.lastCount then return formatStr("[{}/{}]", self.lastCount, self.qty) end
-  return formatStr("[?/{}]", self.qty)
+  if not self.lastCount then return formatStr("[?/{}]", abbreviate(self.qty)) end
+  return formatStr("[{}/{}]", abbreviate(self.lastCount), abbreviate(self.qty))
 end
 
 return ItemRequirement

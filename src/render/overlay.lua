@@ -244,7 +244,7 @@ function Overlay:beginFrame(dt)
   self.iconItem = nil
 
   self.time = (self.time or 0) + dt
-  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.5
+  local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.75
   self.boxAlpha = 0.28 + 0.42 * p
   self.arrowAlpha = 0.40 + 0.60 * p
   self.bobY = math.sin(self.time * 3) * 6

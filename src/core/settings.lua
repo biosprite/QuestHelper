@@ -245,6 +245,7 @@ function Settings.load()
   local changedKeys = {}
   assistanceChosen = type(saved) == "table" and saved.assistanceChosen == true
   for key, entry in pairs(definitions) do
+    log(key)
     local old = values[key]
     local value
     if type(saved) == "table" then value = saved[key] end
