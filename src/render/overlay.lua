@@ -49,7 +49,6 @@ Overlay.CYAN = { 0.0, 1.0, 1.0 }
 Overlay.WARN = { 1.0, 0.55, 0.0 }
 local ICON_BG = Vector4.new(0.78, 0.78, 0.78, 0.85)
 
---TODO: make configurable
 local POOL_SIZE = 16
 local MARKER_PX = 28
 local ARROW_EDGE_MARGIN = 56

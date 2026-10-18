@@ -33,6 +33,10 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field questSearch QuestSearch
 ---@field surveyor any?
 ---@field debug boolean
+---@field inventory Container
+---@field worn Container
+---@field bank Container
+---@field metalBank Container
 ---@field private _drawTick integer
 ---@field private _questInfos table<string, HelperInfo>
 ---@field private _questStateVars table<string, boolean>
@@ -73,47 +77,7 @@ function Manager:new()
 
   m._drawTick = 0
 
-  ItemReq.setInventoryProvider({
-    byId = function(objId) return m.inventory:count(objId) end,
-    byCategory = function(id) return m.inventory:countCategory(id) end,
-  })
-  ItemReq.setWornProvider({
-    byId = function(objId) return m.worn:count(objId) end,
-    byCategory = function(id) return m.worn:countCategory(id) end,
-  })
-
-  -- the bank only answers while it is open
-  local bankSeen = {}
-  ItemReq.setBankProvider({
-    byId = function(objId)
-      local c = m.bank:count(objId)
-      if c ~= nil then bankSeen[objId] = c end
-      return bankSeen[objId]
-    end,
-    byCategory = function(id) return m.bank:countCategory(id) end,
-  })
-  ItemReq.setMetalBankProvider({
-    byId = function(objId) return m.metalBank:count(objId) end,
-    byCategory = function(id) return m.metalBank:countCategory(id) end,
-  })
-
-  FreeInvSlot.setProvider(function() return m.inventory:emptySlots() end)
-
-  ItemReq.setGroundProvider(function(objId, coord)
-    if not coord then return nil end
-
-    local found = ObjStackList.ByConfigID(objId)
-    if not found then return nil end
-
-    local n = 0
-    for _, e in ipairs(found) do
-      if e.isValid then
-        local c = e.coordGrid
-        if c and c.x == coord.x and c.z == coord.z and c.level == coord.level then n = n + 1 end
-      end
-    end
-    return n
-  end)
+  m:_setupProviders()
 
   return m
 end
@@ -199,6 +163,24 @@ function Manager:selectEntry(type, idx)
   return true
 end
 
+function Manager:start()
+  self._detectionBudget = UpdateBudget.new()
+  self.questSearch:setHelperNames(self:questNames())
+  self.questSearch:start()
+
+  -- Add achievement diaries, sagas, ... here
+  local infoMapping = {
+    quest = self._trackQuests,
+  }
+
+  self:_resetQuestStates()
+  self:_startUI(self:_buildInfos(infoMapping))
+
+  self:_restartPreviousActive()
+
+  self:_registerEvents()
+end
+
 ---The list and journal show the config.Quest name, the roster can differ; match either.
 ---@param entry Entry
 ---@param name string
@@ -277,7 +259,6 @@ function Manager:startActive()
 end
 
 ---@param keepSelection boolean? Preserve the helper while outside the game.
----@return nil
 function Manager:stopActive(keepSelection)
   if self._detectionBudget then self._detectionBudget:reset() end
   self.invhl:hideAll()
@@ -299,86 +280,153 @@ function Manager:clearSelection()
   PersistentDB:Delete(SAVE_KEY_TYPE)
 end
 
----@return nil
-function Manager:refreshQuestStates()
-  if not self._questStatesDirty then return end
-  self._questStatesDirty = false
-
-  local changed, newlyStarted = false, {}
-  for name, info in pairs(self._questInfos) do
-    local current = QuestHelper.getHelperInfo(name, info.name)
-    if current.state ~= info.state then
-      if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and current.state == Types.HelperState.IN_PROGRESS then
-        newlyStarted[#newlyStarted + 1] = info.name
-      end
-      info.state = current.state
-      changed = true
-    end
-  end
-  self._questStatesReady = true
-  if changed then UI:onQuestStatesChanged() end
-  if Settings.get("autoStartQuests") and #newlyStarted == 1 and not self:isActiveEntry("quest", newlyStarted[1]) then
-    if self:selectByNameAndType("quest", newlyStarted[1]) then UI:onHelperStarted() end
-  end
-end
-
-function Manager:start()
-  self._detectionBudget = UpdateBudget.new()
-  self.questSearch:setHelperNames(self:questNames())
-  self.questSearch:start()
-  local infos = {}
+---@private
+function Manager:_resetQuestStates()
   self._questInfos, self._questStateVars = {}, {}
   self._questStatesDirty = false
   self._questStatesReady, self._questStateTicks = Player.IsAvailable(), 0
-  for type, entries in pairs(self.entries) do
-    infos[type] = {}
+end
 
-    if type == "quest" then
-      for _, e in
-        ipairs(entries --[[@as Quest[] ]] or {})
-      do
-        local info = QuestHelper.getHelperInfo(e.configName, e.name)
-        table.insert(infos[type], info)
-        if e.configName then self._questInfos[e.configName] = info end
-        local quest = config.Quest[e.configName or ""]
-        for _, progress in ipairs(quest and quest.masterQuestVars or {}) do
-          local v = progress.varPlayer
-          self._questStateVars[v.configName] = true
-          if v.isVarBit and v.baseVar then self._questStateVars[v.baseVar.configName] = true end
-        end
-      end
-      goto continue
-    end
-
-    -- Implement area tasks etc here
-
-    log(formatStr("[manager] could not provide helper info for type {} - will not be available in UI", type))
-
-    ::continue::
+---@param infos table<string, HelperInfo[]>
+---@private
+function Manager:_startUI(infos)
+  local function select(kind, name)
+    if self:selectByNameAndType(kind, name) then UI:onHelperStarted() end
   end
+  local function deactivate() self:clearSelection() end
 
   -- before the UI, so a failure building that doesn't take the menu options down with it
   self.questMenu:start(self.entries, {
-    onSelect = function(type, name)
-      if self:selectByNameAndType(type, name) then UI:onHelperStarted() end
-    end,
-    -- as the UI's own deactivate button does
+    onSelect = select,
     onStop = function()
-      self:clearSelection()
-      UI:drawList()
+      deactivate()
+      UI:drawList() -- the UI's own deactivate button redraws itself; the menu doesn't
     end,
-    isActive = function(type, name) return self:isActiveEntry(type, name) end,
+    isActive = function(kind, name) return self:isActiveEntry(kind, name) end,
   })
 
-  UI:init(infos, function(type, name)
-    if self:selectByNameAndType(type, name) then UI:onHelperStarted() end
-  end, function() self:clearSelection() end)
+  UI:init(infos, select, deactivate)
+end
 
+function Manager:_setupProviders()
+  ItemReq.setInventoryProvider({
+    byId = function(objId) return self.inventory:count(objId) end,
+    byCategory = function(id) return self.inventory:countCategory(id) end,
+  })
+  ItemReq.setWornProvider({
+    byId = function(objId) return self.worn:count(objId) end,
+    byCategory = function(id) return self.worn:countCategory(id) end,
+  })
+
+  -- the bank only answers while it is open
+  local bankSeen = {}
+  ItemReq.setBankProvider({
+    byId = function(objId)
+      local c = self.bank:count(objId)
+      if c ~= nil then bankSeen[objId] = c end
+      return bankSeen[objId]
+    end,
+    byCategory = function(id) return self.bank:countCategory(id) end,
+  })
+  ItemReq.setMetalBankProvider({
+    byId = function(objId) return self.metalBank:count(objId) end,
+    byCategory = function(id) return self.metalBank:countCategory(id) end,
+  })
+
+  FreeInvSlot.setProvider(function() return self.inventory:emptySlots() end)
+
+  ItemReq.setGroundProvider(function(objId, coord)
+    if not coord then return nil end
+
+    local found = ObjStackList.ByConfigID(objId)
+    if not found then return nil end
+
+    local n = 0
+    for _, e in ipairs(found) do
+      if e.isValid then
+        local c = e.coordGrid
+        if c and c.x == coord.x and c.z == coord.z and c.level == coord.level then n = n + 1 end
+      end
+    end
+    return n
+  end)
+end
+
+---Restart the quest that the player was doing last time, if applicable
+---@private
+function Manager:_restartPreviousActive()
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
   if savedName and savedType then self:selectByNameAndType(savedType, savedName) end
+end
 
-  -- QH is only active in the 'Game' state
+---Check which vars we have to check for in a VarTransmit, taking into
+---account var bits
+---@param quest QuestTypeConfig
+---@param out table<string, boolean>
+---@private
+function Manager:_collectStateVars(quest, out)
+  for _, progress in ipairs(quest and quest.masterQuestVars or {}) do
+    local v = progress.varPlayer
+    out[v.configName] = true
+    if v.isVarBit and v.baseVar then out[v.baseVar.configName] = true end
+  end
+end
+
+---Check the progress of the registered quests and collect their vars to be checked for
+---in VarTransmits
+---@param entries Quest[]
+---@return HelperInfo[]
+---@private
+function Manager:_trackQuests(entries)
+  local infos = {}
+  for _, e in ipairs(entries) do
+    local info = QuestHelper.getHelperInfo(e.configName, e.name)
+    infos[#infos + 1] = info
+    if e.configName then
+      self._questInfos[e.configName] = info
+      self:_collectStateVars(config.Quest[e.configName], self._questStateVars)
+    end
+  end
+  return infos
+end
+
+---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
+---@private
+function Manager:_checkRequirementsRefresh()
+  ---@type Requirement[]
+  local reqs = {}
+  local helperReqs = self.activeHelper:getAllRequirements()
+  table.move(helperReqs, 1, #helperReqs, 1, reqs)
+
+  if self.started and self.activeHelper.topStep then self.activeHelper.topStep:collectActiveReqs(reqs) end
+
+  local dirty = false
+  for _, req in ipairs(reqs) do
+    if req:isDirty() then dirty = true end
+  end
+  if dirty then UI:onRequirementsChanged() end
+end
+
+---For each type of helper, build the info to be displayed in the overview page
+---@param infoMapping table<string, fun(self: Manager, entries: Helper[])>
+function Manager:_buildInfos(infoMapping)
+  local infos = {}
+  for kind, entries in pairs(self.entries) do
+    local build = infoMapping[kind]
+    if build then
+      infos[kind] = build(self, entries)
+    else
+      infos[kind] = {}
+      log(formatStr("[manager] could not provide helper info for type {} - will not be available in UI", kind))
+    end
+  end
+  return infos
+end
+
+---Subscribe to generic events that the QH needs
+---This is not a complete list, there are more events that are subscribed to, e.g. in certain Requirements
+function Manager:_registerEvents()
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
     if e.newState == GameState.GAME then
       self._questStatesDirty = true
@@ -401,7 +449,7 @@ function Manager:start()
     if self._questStateTicks >= 5 then
       self._questStatesDirty, self._questStateTicks = true, 0
     end
-    self:refreshQuestStates()
+    self:_refreshQuestStates()
     RegionMap.tick()
   end)
 
@@ -437,56 +485,11 @@ function Manager:start()
     end
   end)
 
-  -- Cutscenes are not exposed to the plugin API; this client var reads false only while one plays.
-  local function inCutscene()
-    local v = var.VarClient["CUTSCENE_SUBTITLE_HIDE"]
-    return v ~= nil and v.value == false
-  end
-
-  --TODO: after bug is fixed; replace 0.02 back to e.timeDeltaSecs
-  --and the Logic event to Draw event
-  local function drawFrame(_e)
-    self.overlay:beginFrame(0.02)
-    local pe = Player.GetEntity()
-    self.overlay:setOrigin(pe.coordGrid)
-    self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
-
-    local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
-
-    local wanted -- needed for goto
-
-    -- reqs can change even though we don't have an active leaf
-    self:checkRequirementsRefresh()
-    if not leaf then
-      self.invhl:hideAll()
-      goto endDraw
-    end
-
-    if leaf ~= self._lastLeaf then
-      self._lastLeaf = leaf
-      UI:onStepChanged()
-    end
-
-    -- only the world comes down: a cutscene can stop on an option box, so its options stay lit
-    if inCutscene() and not leaf._allowInCutscene then
-      leaf:clearRender()
-      self.widget:animate(0.02)
-      self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
-      goto endDraw
-    end
-
-    self.overlay:setIconItem(leaf.iconItemId)
-    self.activeHelper:render(self.overlay)
-
-    self.widget:animate(0.02)
-
-    wanted = InvHighlight.wantedFor(leaf)
-    self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
-
-    ::endDraw::
-    self.overlay:endFrame()
-  end
-
+  --TODO (maybe):  originally this was a `Draw` event, but since we
+  --are doing `ShapeInstance:SetShapeData` regularly, it will prevent
+  --the shape from being drawn that frame. Using Logic works, but
+  --might be less pretty/smooth.
+  --This is also the reason why this is currently split up from the above 'fasttick' event
   Event.Logic.Subscribe("questhelper:draw", function(e)
     IfaceWalk.beginTick(e.logicTick)
     local tickrate = Settings.get("tickRate")
@@ -507,24 +510,73 @@ function Manager:start()
     end
     self._drewLastFrame = true
 
-    drawFrame(e)
+    self:_drawFrame()
   end)
 end
 
----Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
-function Manager:checkRequirementsRefresh()
-  ---@type Requirement[]
-  local reqs = {}
-  local helperReqs = self.activeHelper:getAllRequirements()
-  table.move(helperReqs, 1, #helperReqs, 1, reqs)
+function Manager:_refreshQuestStates()
+  if not self._questStatesDirty then return end
+  self._questStatesDirty = false
 
-  if self.started and self.activeHelper.topStep then self.activeHelper.topStep:collectActiveReqs(reqs) end
-
-  local dirty = false
-  for _, req in ipairs(reqs) do
-    if req:isDirty() then dirty = true end
+  local changed, newlyStarted = false, {}
+  for name, info in pairs(self._questInfos) do
+    local current = QuestHelper.getHelperInfo(name, info.name)
+    if current.state ~= info.state then
+      if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and current.state == Types.HelperState.IN_PROGRESS then
+        newlyStarted[#newlyStarted + 1] = info.name
+      end
+      info.state = current.state
+      changed = true
+    end
   end
-  if dirty then UI:onRequirementsChanged() end
+  self._questStatesReady = true
+  if changed then UI:onQuestStatesChanged() end
+  if Settings.get("autoStartQuests") and #newlyStarted == 1 and not self:isActiveEntry("quest", newlyStarted[1]) then
+    if self:selectByNameAndType("quest", newlyStarted[1]) then UI:onHelperStarted() end
+  end
+end
+
+function Manager:_drawFrame()
+  self.overlay:beginFrame(0.02)
+  local pe = Player.GetEntity()
+  self.overlay:setOrigin(pe.coordGrid)
+  self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
+
+  local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
+
+  local wanted -- needed for goto
+
+  -- reqs can change even though we don't have an active leaf
+  self:_checkRequirementsRefresh()
+  if not leaf then
+    self.invhl:hideAll()
+    goto endDraw
+  end
+
+  if leaf ~= self._lastLeaf then
+    self._lastLeaf = leaf
+    UI:onStepChanged()
+  end
+
+  -- TODO: detecting cutscene is not easy and depends on the quest. Perhaps we need a more
+  -- specific implementation on a per-quest basis?
+  -- if inCutscene() and not leaf._allowInCutscene then
+  --   leaf:clearRender()
+  --   self.widget:animate(0.02)
+  --   self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
+  --   goto endDraw
+  -- end
+
+  self.overlay:setIconItem(leaf.iconItemId)
+  self.activeHelper:render(self.overlay)
+
+  self.widget:animate(0.02)
+
+  wanted = InvHighlight.wantedFor(leaf)
+  self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
+
+  ::endDraw::
+  self.overlay:endFrame()
 end
 
 -- So stopping logic actually matters here on teardown.,
@@ -534,9 +586,8 @@ function Manager:stop()
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.VarTransmit.Unsubscribe("questhelper:quest-states")
   Event.VarTransmit.Unsubscribe("questhelper:check-worldmap")
-  -- both sit on Logic; move the draw one back with the TODO above
   Event.Logic.Unsubscribe("questhelper:fasttick")
-  Event.Logic.Unsubscribe("questhelper:draw")
+  Event.Logic.Unsubscribe("questhelper:draw") -- TODO: In case we move the 'draw' event back to a real Draw event, move this also back
   for _, name in ipairs(HINT_WORLD_EVENTS) do
     if Event[name] then Event[name].Unsubscribe("questhelper:hints") end
   end
