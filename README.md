@@ -7,7 +7,18 @@ This plugin is instended to assist in completing quests and more.
 The plugin is still in active development by Zoinkwiz, Techpure and JosTheFarmer. Not all quests have been implemented yet; to see an overview of the quest implementation status, see [this project](https://codeberg.org/QuestHelper/QuestHelper/projects/63380).
 
 ## Help and Discussion
-If you've experienced an issue with the Quest Helper, or you have a recommendation how to improve it, please [create an issue](https://codeberg.org/QuestHelper/QuestHelper/issues/new/choose).
+If you've experienced an issue with the Quest Helper, or you have a recommendation how to improve it:
+1. Check if the issue is already reported. If it is already known, please add any information to that issue instead of creating a duplicate.
+2. If not existent, [create an issue](https://codeberg.org/QuestHelper/QuestHelper/issues/new/choose).
+
+## Common issues
+
+- **Toggleable settings are not persisted:** fixed in the next version
+- **Resizable windows:** this is already possible by grabbing the **edge** (not the corner). There is no visual feedback on your cursor yet that tells you you're currently 'grabbing' the edge.
+    - See: https://github.com/PrettyRS/prettyui/issues/15
+- **Minimap arrow is yellow:** see https://codeberg.org/QuestHelper/QuestHelper/issues/484
+- **Scroll position is not remembered:** see https://codeberg.org/QuestHelper/QuestHelper/issues/445
+
 
 ## Using the Quest Helper
 
