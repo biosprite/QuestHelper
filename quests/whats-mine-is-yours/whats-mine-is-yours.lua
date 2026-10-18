@@ -10,6 +10,7 @@ local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 local ObjStep = require("src/steps/obj")
+local Step = require("src/steps/step")
 
 local DialogRequirement = require("src/requirements/dialog")
 local DistanceRequirement = require("src/requirements/distance")
@@ -21,13 +22,6 @@ local NPCRequirement = require("src/requirements/npc")
 local SkillRequirement = require("src/requirements/skill")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
-
-local ORES_CHECKED = 10
-local WEAPONS_SHOWN = 15
-local BORIC_HOME = 35
-local MADE_UP = 40
-local PARTNERS = 45
-local ITEMS_HANDED = 50
 
 local DORIC = wp(2959, 3439, 0)
 local LADDER = wp(3019, 3450, 0)
@@ -43,7 +37,7 @@ local ROCKS = {
   id.Loc.MINING_ROCK_TIN_SMALL_BROWN_01,
   id.Loc.MINING_ROCK_TIN_SMALL_BROWN_02,
 }
-local ANVILS = { id.Loc.PNR_ANVIL_MASTER, id.Loc.PNR_ANVIL }
+local ANVIL = id.Loc.PNR_ANVIL_MASTER
 local CAVE_IN = { id.Loc.PNR_CAVE_IN_ROCKS_MULTI, id.Loc.PNR_CAVE_IN_ROCKS_4X2 }
 
 local FAMILY_TALK = {
@@ -66,55 +60,65 @@ function WhatsMineIsYours:setupZones()
   self.rimmingtonMine = Zone:new(wp(2960, 3224, 0), wp(2988, 3246, 0))
   self.varrockWestMine = Zone:new(wp(3168, 3360, 0), wp(3190, 3385, 0))
   self.varrockEastMine = Zone:new(wp(3276, 3354, 0), wp(3297, 3376, 0))
-  self.workshop = Zone:new(wp(1616, 5976, 0), wp(1647, 6003, 0))
+  self.undergroundWorkshop = Zone:new(wp(1556, 5995, 0), wp(1583, 5980, 0))
+  self.workshop = Zone:new(wp(2963, 3434), wp(2952, 3444))
 end
 
 function WhatsMineIsYours:setupRequirements()
-  self.oreBag = ItemRequirement:new("Ore bag", id.Obj.PNR_CONTAINER):setHighlightInInventory(true)
-  self.map = ItemRequirement:new("Mining sites map", id.Obj.PNR_MAP):setHighlightInInventory(true)
-  self.copperOre = ItemRequirement:new("High-quality copper ore", id.Obj.PNR_COPPER_ORE):setHighlightInInventory(true)
+  self.oreBag = ItemRequirement:new("Ore bag", id.Obj.PNR_CONTAINER)
+  self.copperOre = ItemRequirement:new("High-quality copper ore", id.Obj.PNR_COPPER_ORE)
+  self.tinOre = ItemRequirement:new("High-quality tin ore", id.Obj.PNR_TIN_ORE)
+  self.bar = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR)
+  self.eightBars = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR, 8)
+  self.hqSword = ItemRequirement:new("High-quality bronze sword", id.Obj.PNR_BRONZE_SWORD)
+  self.hqDagger = ItemRequirement:new("High-quality bronze dagger", id.Obj.PNR_BRONZE_DAGGER)
+  self.finishedSword = ItemRequirement:new("Finished bronze sword", id.Obj.PNR_BRONZE_SWORD_FINISH)
+  self.finishedDagger = ItemRequirement:new("Finished bronze dagger", id.Obj.PNR_BRONZE_DAGGER_FINISH)
+  self.platebody = ItemRequirement:new("Ornamental platebody", id.Obj.PNR_ARMOUR_1)
+  self.chainbody = ItemRequirement:new("Ornamental chainbody", id.Obj.PNR_ARMOUR_2)
+  self.sign = ItemRequirement:new("Shop sign", id.Obj.PNR_SIGN)
+
   self.copperOnGround = GroundItemReq:new(id.Obj.PNR_COPPER_ORE)
-  self.tinOre = ItemRequirement:new("High-quality tin ore", id.Obj.PNR_TIN_ORE):setHighlightInInventory(true)
   self.tinOnGround = GroundItemReq:new(id.Obj.PNR_TIN_ORE)
-  self.bar = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR):setHighlightInInventory(true)
-  self.eightBars = ItemRequirement:new("High-quality bronze bar", id.Obj.PNR_BRONZE_BAR, 8):setHighlightInInventory(true)
-  self.hqSword = ItemRequirement:new("High-quality bronze sword", id.Obj.PNR_BRONZE_SWORD):setHighlightInInventory(true)
-  self.hqDagger = ItemRequirement:new("High-quality bronze dagger", id.Obj.PNR_BRONZE_DAGGER):setHighlightInInventory(true)
-  self.finishedSword = ItemRequirement:new("Finished bronze sword", id.Obj.PNR_BRONZE_SWORD_FINISH):setHighlightInInventory(true)
-  self.finishedDagger = ItemRequirement:new("Finished bronze dagger", id.Obj.PNR_BRONZE_DAGGER_FINISH):setHighlightInInventory(true)
-  self.platebody = ItemRequirement:new("Ornamental platebody", id.Obj.PNR_ARMOUR_1):setHighlightInInventory(true)
-  self.chainbody = ItemRequirement:new("Ornamental chainbody", id.Obj.PNR_ARMOUR_2):setHighlightInInventory(true)
-  self.sign = ItemRequirement:new("Shop sign", id.Obj.PNR_SIGN):setHighlightInInventory(true)
 
   self.smithing = SkillRequirement:new(SkillType.SMITHING, 5)
 
-  self.nearerTheLadder = DistanceRequirement:nearer("Nearer the Ice Mountain ladder", LADDER, STAIRS)
+  self.nearTheLadder = DistanceRequirement:nearer("Near the Ice Mountain ladder", LADDER, STAIRS)
+
   self.inTheDwarvenMine = ZoneRequirement:new(self.dwarvenMine, false, "In the Dwarven Mine")
   self.inRimmingtonMine = ZoneRequirement:new(self.rimmingtonMine, false, "In the Rimmington mine")
   self.inVarrockWestMine = ZoneRequirement:new(self.varrockWestMine, false, "In the Varrock west mine")
   self.inVarrockEastMine = ZoneRequirement:new(self.varrockEastMine, false, "In the Varrock east mine")
-  self.inTheWorkshop = ZoneRequirement:new(self.workshop, false, "In Doric's underground workshop")
+  self.inTheWorkshop = ZoneRequirement:new(self.workshop, false, "In Doric's workshop")
+  self.inTheUndergroundWorkshop = ZoneRequirement:new(self.undergroundWorkshop, false, "In Doric's underground workshop")
+
   self.dwarvenOreFound = VarRequirement:new("PNR_COLLECTED_ORE1", 1)
   self.varrockWestOreFound = VarRequirement:new("PNR_COLLECTED_ORE2", 1)
   self.varrockEastOreFound = VarRequirement:new("PNR_COLLECTED_ORE3", 1)
   self.rimmingtonOreFound = VarRequirement:new("PNR_COLLECTED_ORE4", 1)
-  self.allOres = Logic.AND(self.dwarvenOreFound, self.rimmingtonOreFound, self.varrockWestOreFound, self.varrockEastOreFound)
-  self.oresChecked = VarRequirement:new("PNR_QUEST", ORES_CHECKED, ">=")
-  self.weaponsShown = VarRequirement:new("PNR_QUEST", WEAPONS_SHOWN, ">=")
-  self.boricHome = VarRequirement:new("PNR_QUEST", BORIC_HOME, ">=")
-  self.madeUp = VarRequirement:new("PNR_QUEST", MADE_UP, ">=")
-  self.partners = VarRequirement:new("PNR_QUEST", PARTNERS, ">=")
-  self.graduationTold = DialogRequirement:new({ "finish with Honours" }, true, true)
-  self.kittensTold = DialogRequirement:new({ "just so cute" }, true, true)
-  self.itemsHeld = Logic.AND(self.platebody, self.chainbody, self.sign)
-  self.itemsHanded = VarRequirement:new("PNR_QUEST", ITEMS_HANDED, ">=")
-  self.smithingBegun = Logic.OR(self.platebody, self.chainbody, self.sign)
   self.rockCleared = VarRequirement:new("PNR_ROCK_CLEARED", 1)
 
+  self.graduationTold = DialogRequirement:new({ "finish with Honours" }, true, true)
+  self.kittensTold = DialogRequirement:new({ "just so cute" }, true, true)
+
   self.livingRockAlive = NPCRequirement:new("Living rock creature", id.NPC.PNR_LIVING_ROCK_CREATURE)
+
+  self.notOreBag = Logic.NOT(self.oreBag)
+  self.allOres = Logic.AND(self.dwarvenOreFound, self.rimmingtonOreFound, self.varrockWestOreFound, self.varrockEastOreFound)
+  self.itemsHeld = Logic.AND(self.platebody, self.chainbody, self.sign)
+  self.itemsHanded = Logic.AND(
+    VarRequirement:new("PNR_ARMOUR_1_MADE", 1),
+    VarRequirement:new("PNR_ARMOUR_2_MADE", 1),
+    VarRequirement:new("PNR_SIGN_MADE", 1)
+  )
+  self.smithingBegun = Logic.OR(self.platebody, self.chainbody, self.sign)
 end
 
 function WhatsMineIsYours:setupSteps()
+  self.getOreBag = Step:new(self, "Grab your ore bag from the bank. If you've lost it, you can reclaim it from Doric.")
+    :setVisibleWhen(self.notOreBag)
+  local function withOreBag(s) return ConditionalStep:gated(self, self.notOreBag, self.getOreBag)(s) end
+
   self.talkToDoric = NpcStep:new(self, "Talk to Doric in his hut north of Falador.", id.NPC.DORIC, DORIC)
     :addDialogStep("Don't worry, I'll help you.")
     :addDialogStep("Accept Quest")
@@ -135,17 +139,21 @@ function WhatsMineIsYours:setupSteps()
   self.dwarvenMineOre:addStep(self.copperOnGround, self.pickUpCopper)
   self.dwarvenMineOre:addStep(self.livingRockAlive, self.killLivingRock)
   self.dwarvenMineOre:addStep(self.inTheDwarvenMine, self.mineTheDwarvenMine)
-  self.dwarvenMineOre:addStep(self.nearerTheLadder, self.climbTheLadder)
+  self.dwarvenMineOre:addStep(self.nearTheLadder, self.climbTheLadder)
 
   self.goToRimmington =
     DetailedStep:new(self, "Go to the Rimmington mine, north-east of the town. A cutscene plays on its edge.", RIMMINGTON)
   self.mineRimmington = LocStep:new(self, "Mine any rock here.", ROCKS, RIMMINGTON)
+  self.goOutDwarvenMine =
+    LocStep:new(self, "Go out of the dwarven mine via the ladder, or by teleporting to Port Sarim.", id.Loc.ESS002_LADDER)
+  self.goToRimmington:addSubSteps(self.goOutDwarvenMine)
 
   self.rimmingtonOre = ConditionalStep:new(self, self.goToRimmington)
   self.killLivingRock2 = self.killLivingRock:copy()
   self.pickUpTin = ObjStep:new(self, "Pick up the high quality tin ore.", id.Obj.PNR_TIN_ORE)
   self.rimmingtonOre:addStep(Logic.AND(self.inRimmingtonMine, self.livingRockAlive), self.killLivingRock2)
   self.rimmingtonOre:addStep(self.tinOnGround, self.pickUpTin)
+  self.rimmingtonOre:addStep(self.inTheDwarvenMine, self.goOutDwarvenMine)
   self.rimmingtonOre:addStep(self.inRimmingtonMine, self.mineRimmington)
 
   self.goToVarrockWest = DetailedStep:new(self, "Go to the Varrock west mine, south-west of the city.", VARROCK_WEST)
@@ -166,13 +174,17 @@ function WhatsMineIsYours:setupSteps()
   self.varrockEastOre:addStep(self.tinOnGround, self.pickUpTin2)
   self.varrockEastOre:addStep(self.inVarrockEastMine, self.mineVarrockEast)
 
-  self.findTheOres = ConditionalStep:new(self, self.varrockEastOre)
-  self.findTheOres:addStep(Logic.NOT(self.dwarvenOreFound), self.dwarvenMineOre)
-  self.findTheOres:addStep(Logic.NOT(self.rimmingtonOreFound), self.rimmingtonOre)
-  self.findTheOres:addStep(Logic.NOT(self.varrockWestOreFound), self.varrockWestOre)
+  self.findTheOres = ConditionalStep:new(self, withOreBag(self.varrockEastOre))
+  self.findTheOres:addStep(Logic.NOT(self.dwarvenOreFound), withOreBag(self.dwarvenMineOre))
+  self.findTheOres:addStep(Logic.NOT(self.rimmingtonOreFound), withOreBag(self.rimmingtonOre))
+  self.findTheOres:addStep(Logic.NOT(self.varrockWestOreFound), withOreBag(self.varrockWestOre))
+
   self.returnToDoric = NpcStep:new(self, "Return to Doric with the four ores. The Falador lodestone is close.", id.NPC.DORIC, DORIC)
+  self.findTheOres:addStep(self.allOres, self.returnToDoric)
 
   self.withdrawTheOres = DetailedStep:new(self, "Withdraw the ores from the ore bag.", DORIC, self.oreBag)
+    :addRequirements(FreeInvSlotReq:new(4))
+    :addDialogStep("Ore")
   self.smeltTheBars = LocStep:new(
     self,
     "Smelt the ores into two high-quality bronze bars at Doric's furnace, in the south-west corner.",
@@ -184,11 +196,12 @@ function WhatsMineIsYours:setupSteps()
   self.smithTheWeapons = LocStep:new(
     self,
     "Smith a high-quality bronze sword and a high-quality bronze dagger on Doric's anvil.",
-    ANVILS,
+    ANVIL,
     wp(2962, 3439, 0),
     self.bar
   )
   self.showDoricTheWeapons = NpcStep:new(self, "Show Doric the weapons.", id.NPC.DORIC, DORIC, self.hqSword, self.hqDagger)
+
   self.talkToAksel = NpcStep:new(
     self,
     "Take the weapons to Aksel at the Artisans' Workshop in south-east Falador for finishing.",
@@ -197,6 +210,15 @@ function WhatsMineIsYours:setupSteps()
     self.hqSword,
     self.hqDagger
   ):addDialogStep("Doric sent me here with these weapons.")
+
+  self.reclaimDoric = NpcStep:new(self, "Go back to Doric to reclaim your lost weapons.", id.NPC.DORIC, DORIC)
+    :addDialogStep("What did you need me to do again")
+
+  self.talkToAkselWithReclaim = ConditionalStep:gated(self, Logic.NAND(self.hqSword, self.hqDagger), self.reclaimDoric)(self.talkToAksel)
+
+  self.reclaimAksel = NpcStep:new(self, "Go back to Aksel to reclaim your lost weapons.", id.NPC.ARTISAN_AKSEL, wp(3037, 3343, 0))
+    :addDialogStep("I lost those weapons")
+
   self.talkToCerlyn = NpcStep:new(
     self,
     "Talk to Squire Cerlyn on the first floor of the White Knights' Castle west tower.",
@@ -205,6 +227,16 @@ function WhatsMineIsYours:setupSteps()
     self.finishedSword,
     self.finishedDagger
   )
+  self.talkToCerlynWithReclaim =
+    ConditionalStep:gated(self, Logic.NAND(self.finishedSword, self.finishedDagger), self.reclaimAksel)(self.talkToCerlyn)
+
+  self.smithSwords = ConditionalStep:new(self, self.withdrawTheOres)
+  self.smithSwords:addStep(Logic.NOT(self.inTheWorkshop), self.returnToDoric)
+  self.smithSwords:addStep(Logic.AND(self.hqSword, self.hqDagger), self.showDoricTheWeapons)
+  self.smithSwords:addStep(self.bar, self.smithTheWeapons)
+  self.smithSwords:addStep(Logic.AND(self.copperOre, self.tinOre), self.smeltTheBars)
+
+  self.watchCutscene = self.talkToCerlyn:copy():setText("Watch the cutscene")
 
   self.reconcile = NpcStep
     :new(
@@ -216,53 +248,46 @@ function WhatsMineIsYours:setupSteps()
     :addDialogStep(table.unpack(FAMILY_TALK))
     :addDialogStepWithExclusion("Boric, tell Doric about your graduation.", self.graduationTold)
     :addDialogStepWithExclusion("Boric, tell Doric what you think about kittens.", self.kittensTold)
+
   self.becomePartners = NpcStep:new(self, "Talk to Doric and become a business partner.", id.NPC.DORIC, DORIC):addDialogStep("I'd love to.")
-  self.getTheBars = NpcStep
-    :new(
-      self,
-      "Bank or drop things until eight backpack spaces are free, then take the eight high-quality bronze bars from Doric. Boric has more if you run short.",
-      id.NPC.DORIC,
-      DORIC,
-      FreeInvSlotReq:new(8),
-      self.eightBars
-    )
-    :addDialogStep("Yes.")
+
+  self.getTheBars = NpcStep:new(
+    self,
+    "Take the high-quality bronze bars. Boric has more if you run short.",
+    id.NPC.PNR_BORIC_SURFACE_MULTI,
+    DORIC,
+    FreeInvSlotReq:new(8)
+  ):addDialogStep("Yes.")
+
   self.smithTheItems = LocStep:new(
     self,
     "Smith the ornamental platebody, the ornamental chainbody and the shop sign on the anvil. Boric has more bars if you need them.",
-    ANVILS,
+    ANVIL,
     wp(2962, 3439, 0),
     self.bar
   )
-  self.climbUpToDoric = LocStep:new(self, "Climb the stairs back up to Doric.", id.Loc.PNR_LADDER_DUMMY, wp(1635, 5988, 0))
+
   self.giveDoricTheItems = NpcStep:new(self, "Give Doric the three items.", id.NPC.DORIC, DORIC, self.platebody, self.chainbody, self.sign)
     :addDialogStep("Yes, I have them here.")
-  self.handOverTheItems = ConditionalStep:new(self, self.giveDoricTheItems)
-  self.handOverTheItems:addStep(self.inTheWorkshop, self.climbUpToDoric)
   self.climbDownToTheWorkshop =
     LocStep:new(self, "Climb down the stairs in the north of Doric's hut.", id.Loc.PNR_DORIC_FORGE_STEPS_CLICKZONE, wp(2958, 3444, 0))
   self.mineTheCaveIn = LocStep:new(self, "Mine the rocks blocking the workshop.", CAVE_IN, wp(1633, 5985, 0))
   self.clearTheWorkshop = ConditionalStep:new(self, self.climbDownToTheWorkshop)
-  self.clearTheWorkshop:addStep(self.inTheWorkshop, self.mineTheCaveIn)
-  self.finishTheQuest = NpcStep:new(self, "Talk to Doric for the opening ceremony.", id.NPC.DORIC, DORIC)
+  self.clearTheWorkshop:addStep(self.inTheUndergroundWorkshop, self.mineTheCaveIn)
+  self.climbUpToDoric = LocStep:new(self, "Climb the stairs back up to Doric.", id.Loc.PNR_LADDER_DUMMY, wp(1635, 5988, 0))
+  self.openingCeremony = NpcStep:new(self, "Talk to Doric for the opening ceremony.", id.NPC.DORIC, DORIC)
+  self.openingCeremony:addSubSteps(self.climbUpToDoric)
 
-  self.helpDoric = ConditionalStep:new(self, self.findTheOres)
-  self.helpDoric:addStep(Logic.AND(self.itemsHanded, self.rockCleared), self.finishTheQuest)
-  self.helpDoric:addStep(self.itemsHanded, self.clearTheWorkshop)
-  self.helpDoric:addStep(Logic.AND(self.partners, self.itemsHeld), self.handOverTheItems)
-  self.helpDoric:addStep(Logic.AND(self.partners, Logic.OR(self.eightBars, self.smithingBegun)), self.smithTheItems)
-  self.helpDoric:addStep(self.partners, self.getTheBars)
-  self.helpDoric:addStep(self.madeUp, self.becomePartners)
-  self.helpDoric:addStep(self.boricHome, self.reconcile)
-  self.helpDoric:addStep(Logic.AND(self.finishedSword, self.finishedDagger), self.talkToCerlyn)
-  self.helpDoric:addStep(self.weaponsShown, self.talkToAksel)
-  self.helpDoric:addStep(Logic.AND(self.hqSword, self.hqDagger), self.showDoricTheWeapons)
-  self.helpDoric:addStep(Logic.AND(self.oresChecked, self.bar), self.smithTheWeapons)
-  self.helpDoric:addStep(Logic.AND(self.copperOre, self.tinOre), self.smeltTheBars)
-  self.helpDoric:addStep(self.oresChecked, self.withdrawTheOres)
-  self.helpDoric:addStep(self.allOres, self.returnToDoric)
+  self.finishTheQuest = ConditionalStep:new(self, self.openingCeremony)
+  self.finishTheQuest:addStep(self.inTheUndergroundWorkshop, self.climbUpToDoric)
 
-  self.questComplete = DetailedStep:new(self, "Quest complete!")
+  self.partnerTasks = ConditionalStep:new(self, self.getTheBars)
+  self.partnerTasks:addStep(Logic.AND(self.itemsHanded, self.rockCleared), self.finishTheQuest)
+  self.partnerTasks:addStep(self.itemsHanded, self.clearTheWorkshop)
+  self.partnerTasks:addStep(self.itemsHeld, self.giveDoricTheItems)
+  self.partnerTasks:addStep(Logic.OR(self.eightBars, self.smithingBegun), self.smithTheItems)
+
+  self.watchFinalCutscene = NpcStep:new(self, "Watch or skip the final cutscene.", id.NPC.DORIC, DORIC)
 end
 
 function WhatsMineIsYours:loadSteps()
@@ -272,17 +297,16 @@ function WhatsMineIsYours:loadSteps()
   steps[4] = self.talkToDoric
   steps[5] = self.talkToDoric
   steps[6] = self.findTheOres
-  steps[7] = self.helpDoric
-  steps[10] = self.helpDoric
-  steps[15] = self.helpDoric
-  steps[20] = self.helpDoric
-  steps[25] = self.helpDoric
-  steps[30] = self.helpDoric
-  steps[35] = self.helpDoric
-  steps[40] = self.helpDoric
-  steps[45] = self.helpDoric
-  steps[50] = self.helpDoric
-  steps[55] = self.questComplete
+  steps[7] = self.returnToDoric
+  steps[10] = self.smithSwords
+  steps[15] = self.talkToAkselWithReclaim
+  steps[20] = self.talkToCerlynWithReclaim
+  steps[25] = self.watchCutscene
+  steps[30] = self.reconcile
+  steps[35] = self.reconcile
+  steps[40] = self.becomePartners
+  steps[45] = self.partnerTasks
+  steps[50] = self.watchFinalCutscene
 
   return steps
 end
@@ -297,6 +321,7 @@ function WhatsMineIsYours:getSections()
   return {
     Section:new("Starting off", { self.talkToDoric }),
     Section:new("The high-quality ores", {
+      self.getOreBag,
       self.climbTheLadder,
       self.takeTheStairs,
       self.mineTheDwarvenMine,
@@ -315,26 +340,27 @@ function WhatsMineIsYours:getSections()
       self.killLivingRock4,
       self.pickUpTin2,
       self.returnToDoric,
-    }),
+    }, { self.oreBag }),
     Section:new("Doric's order", {
       self.withdrawTheOres,
       self.smeltTheBars,
       self.smithTheWeapons,
       self.showDoricTheWeapons,
       self.talkToAksel,
+      self.reclaimAksel,
       self.talkToCerlyn,
-    }),
+      self.watchCutscene,
+    }, { self.oreBag }),
     Section:new("Doric & Son", {
       self.reconcile,
       self.becomePartners,
       self.getTheBars,
       self.smithTheItems,
-      self.climbUpToDoric,
       self.giveDoricTheItems,
       self.climbDownToTheWorkshop,
       self.mineTheCaveIn,
-      self.finishTheQuest,
-      self.questComplete,
+      self.openingCeremony,
+      self.watchFinalCutscene,
     }),
   }
 end

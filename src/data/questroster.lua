@@ -387,7 +387,7 @@ return {
     name = "What's Mine is Yours",
     path = "quests/whats-mine-is-yours/whats-mine-is-yours",
     configName = "WHATS_MINE_IS_YOURS",
-    complete = false,
+    complete = true,
   },
   {
     name = "Witch's Potion",
