@@ -245,12 +245,18 @@ function Settings.load()
   local changedKeys = {}
   assistanceChosen = type(saved) == "table" and saved.assistanceChosen == true
   for key, entry in pairs(definitions) do
-    log(key)
     local old = values[key]
     local value
     if type(saved) == "table" then value = saved[key] end
     if entry.colour and type(value) == "string" and value:match("^%x%x%x%x%x%x%x%x$") then value = tonumber(value, 16) end
-    values[key] = valid(entry, value) and value or entry.default
+
+    -- have to do it with if statement cause the ternary fails with booleans
+    if valid(entry, value) then
+      values[key] = value
+    else
+      values[key] = entry.default
+    end
+
     if values[key] ~= old then changedKeys[key] = true end
   end
   notify(changedKeys)
