@@ -11,6 +11,8 @@ If you've experienced an issue with the Quest Helper, or you have a recommendati
 1. Check if the issue is already reported. If it is already known, please add any information to that issue instead of creating a duplicate.
 2. If not existent, [create an issue](https://codeberg.org/QuestHelper/QuestHelper/issues/new/choose).
 
+For other discussions, we also have a [Discord server](https://discord.gg/ug9WUs45br).
+
 ## Common issues
 
 - **Toggleable settings are not persisted:** fixed in the next version
