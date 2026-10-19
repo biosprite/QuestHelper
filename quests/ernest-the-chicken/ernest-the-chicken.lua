@@ -3,6 +3,7 @@ local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 local ObjStep = require("src/steps/obj")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 
 local Combat = require("src/requirements/combat")
 local Coords = require("src/coords")
@@ -191,15 +192,14 @@ function ErnestTheChicken:setupSteps()
       for _, pl in ipairs(ph.pull) do
         ids[#ids + 1] = leverLoc(pl[1], pl[2])
       end
-      ph.step = LocStep:new(self, ph.text, ids)
+      ph.step = PuzzleWrapperStep:new(self, LocStep:new(self, ph.text, ids)):withNoHelpHiddenInSidebar(true)
     else
-      ph.step = ObjStep:new(self, ph.text, id.Obj.OIL_CAN)
+      ph.step = PuzzleWrapperStep:new(self, ObjStep:new(self, ph.text, id.Obj.OIL_CAN))
     end
     self.puzzleSteps[i] = ph.step
   end
 
   local p = ConditionalStep:new(self, phases[1].step)
-
   for i = #phases, 1, -1 do
     p:addStep(leverState(phases[i].up, phases[i].free), phases[i].step)
   end
@@ -208,7 +208,7 @@ function ErnestTheChicken:setupSteps()
     self,
     self.goUpGroundFloor:copy(),
     "Exit the basement, pull the lever on the eastern wall, go all the way up to and talk to Professor Oddenstein twice."
-  )
+  ):addRequirements({ self.pressureGauge, self.rubberTube, self.oilCan })
   self.endQuest:addStep(self.inPuzzleRoom, LocStep:new(self, "Go out the basement.", id.Loc.DI2_LADDER_BASE))
   self.endQuest:addStep(self.inCandleRoom, LocStep:new(self, "Pull the lever.", id.Loc.HAUNTEDLEVERUP))
   self.endQuest:addStep(self.inManorLvl1, LocStep:new(self, "Go up the ladder.", id.Loc.FAI_DRAYNOR_LADDER_BOTTOM))
@@ -219,9 +219,9 @@ function ErnestTheChicken:setupSteps()
   )
 
   self.doQuest = ConditionalStep:new(self, self.takeFishFood)
-  self.doQuest:addStep(Logic.AND(self.key, self.pressureGauge, self.rubberTube, self.oilCan), self.endQuest)
-  self.doQuest:addStep(Logic.AND(self.key, self.pressureGauge, self.rubberTube, self.inPuzzleRoom), p)
-  self.doQuest:addStep(Logic.AND(self.key, self.pressureGauge, self.rubberTube), self.getOil)
+  self.doQuest:addStep(Logic.AND(self.pressureGauge, self.rubberTube, self.oilCan), self.endQuest)
+  self.doQuest:addStep(Logic.AND(self.pressureGauge, self.rubberTube, self.inPuzzleRoom), p)
+  self.doQuest:addStep(Logic.AND(self.pressureGauge, self.rubberTube), self.getOil)
   self.doQuest:addStep(Logic.AND(self.key, self.pressureGauge), self.getRubber)
   self.doQuest:addStep(self.pressureGauge, self.getKey)
   --TODO: we cannot reliably detect if a player used poison on the fountain
@@ -237,7 +237,6 @@ function ErnestTheChicken:loadSteps()
   steps[0] = self.step0
   steps[1] = self.doQuest
   steps[2] = self.doQuest
-
   return steps
 end
 

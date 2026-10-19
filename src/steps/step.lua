@@ -74,6 +74,8 @@ function Step:_consolidateAllReqs()
   self._allReqs = result
 end
 
+function Step:_activeBranch() return nil end
+
 function Step:refresh() end
 
 ---The single line shown in the current-step panel, nil when the step has no text.
