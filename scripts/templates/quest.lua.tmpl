@@ -4,6 +4,7 @@ local NpcStep = require("src/steps/npc")
 local LocStep = require("src/steps/loc")
 local ObjStep = require("src/steps/obj")
 
+local Combat = require("src/requirements/combat")
 local Coords = require("src/coords")
 local ItemRequirement = require("src/requirements/item")
 local Logic = require("src/requirements/logic")
@@ -23,6 +24,12 @@ local {{ .ClassName }} = QuestHelper:new("{{ .FriendlyName }}", "{{ .ConfigName 
 function {{ .ClassName }}:setupRequirements()
 
   self.itemReqs = { }
+
+  self.skillReqs = {
+  {{- range .Skills }}
+    SkillRequirement:new(SkillType.{{ .Type }}, {{ .Level }}, {{ .Boostable }}),
+  {{- end }}
+  }
 end
 
 function {{ .ClassName }}:setupZones()
@@ -57,15 +64,37 @@ function {{ .ClassName }}:loadSteps()
   return steps
 end
 
+function {{ .ClassName }}:getCombatRequirements()
+  return {
+  {{- range .Combat }}
+    Combat:new({{ printf "%q" .Name }}, id.NPC.{{ .IDConst }}, {{ .Level }}), -- TODO: verify NPC id
+  {{- end }}
+  }
+end
+
 function {{ .ClassName }}:getRequiredItems() return self.itemReqs end
+
+function {{ .ClassName }}:getSkillRequirements() return self.skillReqs end
 
 function {{ .ClassName }}:getSections()
   return {
+  {{- range .Sections }}
+    Section:new({{ printf "%q" . }}, {}),
+  {{- end }}
   }
 end
 
 function {{ .ClassName }}:getRewards()
   return {
+  {{- if .QuestPoints }}
+    Reward:questPoints({{ .QuestPoints }}),
+  {{- end }}
+  {{- range .Experience }}
+    Reward:experience(SkillType.{{ .Type }}, {{ .Amount }}),
+  {{- end }}
+  {{- range .Unlocks }}
+    Reward:new({{ printf "%q" . }}),
+  {{- end }}
   }
 end
 
