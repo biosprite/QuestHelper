@@ -14,13 +14,13 @@ ChatMessageRequirement.__index = ChatMessageRequirement
 ---@param self T
 ---@param substring string | string[]
 ---@param chatTypes any[]?
----@param text string
+---@param text string?
 ---@return T
 function ChatMessageRequirement:new(substring, chatTypes, text)
   local subs = (type(substring) == "table") and substring or { substring }
 
   ---@type ChatMessageRequirement
-  local c = Requirement.new(self, text or substring)
+  local c = Requirement.new(self, text or "Chat requirement")
 
   c.substrings = {}
   for i, s in ipairs(subs) do

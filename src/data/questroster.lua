@@ -108,6 +108,12 @@ return {
     complete = true,
   },
   {
+    name = "Ernest the Chicken",
+    path = "quests/ernest-the-chicken/ernest-the-chicken",
+    configName = "ERNEST_THE_CHICKEN",
+    complete = true,
+  },
+  {
     name = "Fight Arena",
     path = "quests/fight-arena/fight-arena",
     configName = "FIGHT_ARENA",
