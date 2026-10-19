@@ -1,5 +1,4 @@
 local Container = require("src/ui/overview/core/container")
-local Inset = require("src/ui/overview/core/inset")
 local RequirementsData = require("src/ui/overview/requirements_data")
 local SectionNode = require("src/ui/overview/nodes/section_node")
 local Style = require("src/ui/style")
@@ -33,12 +32,13 @@ end
 ---@param leaf Step?
 ---@return integer? currentSectionIdx
 ---@return integer? currentStepIdx # 1-based index into the flattened step sequence across all sections
-local function findCurrent(sections, top, leaf)
+local function findCurrentRaw(sections, top, leaf)
   local active, current = {}, top
   while current and not active[current] do
     active[current] = true
-    current = current._activeBranch and current:_activeBranch() or nil
+    current = current:_activeBranch()
   end
+
   local activeStepNb = 0
   for si, section in ipairs(sections) do
     for _, step in ipairs(section.steps) do
@@ -46,7 +46,8 @@ local function findCurrent(sections, top, leaf)
       if active[step] then return si, activeStepNb end
     end
   end
-  -- exact identity first: shared routing conditionals make several rows RESOLVE
+
+  -- shared routing conditionals make several rows resolve
   -- to the same leaf, so resolution alone would highlight the first of them
   local stepNb = 0
   for si, s in ipairs(sections) do
@@ -56,13 +57,52 @@ local function findCurrent(sections, top, leaf)
     end
   end
   stepNb = 0
+
   for si, s in ipairs(sections) do
     for _, st in pairs(s.steps) do
       stepNb = stepNb + 1
       if stepIsCurrent(st, leaf) then return si, stepNb end
     end
   end
+
   return nil, nil
+end
+
+---@param step Step
+---@return boolean
+local function isShown(step) return step:isVisible() and stepText(step) ~= "" end
+
+---If the current step is hidden in the sidebar (e.g. puzzle phases with solvers off),
+---move the highlight to the nearest visible step
+---@param sections Section[]
+---@param sectionIdx integer?
+---@param stepIdx integer?
+---@return integer? sectionIdx
+---@return integer? stepIdx
+local function snapToVisible(sections, sectionIdx, stepIdx)
+  if not stepIdx then return sectionIdx, stepIdx end
+
+  local flat = {}
+  for si, section in ipairs(sections) do
+    for _, st in ipairs(section.steps) do
+      flat[#flat + 1] = { si, st }
+    end
+  end
+
+  if flat[stepIdx] and isShown(flat[stepIdx][2]) then return sectionIdx, stepIdx end
+
+  for i = stepIdx + 1, #flat do
+    if isShown(flat[i][2]) then return flat[i][1], i end
+  end
+  for i = math.min(stepIdx - 1, #flat), 1, -1 do
+    if isShown(flat[i][2]) then return flat[i][1], i end
+  end
+  return sectionIdx, stepIdx
+end
+
+local function findCurrent(sections, top, leaf)
+  local si, idx = findCurrentRaw(sections, top, leaf)
+  return snapToVisible(sections, si, idx)
 end
 
 ---Builds the SectionNodeData for one section given the already-computed
