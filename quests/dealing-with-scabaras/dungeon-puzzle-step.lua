@@ -90,6 +90,8 @@ end
 ---@field private _needed boolean
 ---@field private _fireWas integer?
 ---@field private _failWas table<string, integer?>
+---@field private _ref string
+---@field private _registrations integer
 local DWSPowerNeededReq = setmetatable({}, Requirement)
 DWSPowerNeededReq.__index = DWSPowerNeededReq
 
@@ -98,13 +100,16 @@ function DWSPowerNeededReq:new()
   local r = Requirement.new(self, "The rooms need powering again")
   r._needed = false
   r._failWas = {}
-  r:register("dws-power-needed")
+  r._ref = "dws-power-needed-" .. tostring(r)
+  r._registrations = 0
   return r
 end
 
----@param refName string
-function DWSPowerNeededReq:register(refName)
-  self._ref = refName
+---@return nil
+function DWSPowerNeededReq:register()
+  Requirement.register(self)
+  self._registrations = self._registrations + 1
+  if self._registrations > 1 then return end
   self._needed = unsolvedFailure()
   self._fireWas = fireStatus()
   for _, f in ipairs(FAILURES) do
@@ -112,11 +117,11 @@ function DWSPowerNeededReq:register(refName)
   end
 
   -- leaving the puzzle spends the power without failing a room, and only says so in chat
-  Event.ChatMessage.Subscribe(refName, function(e)
+  Event.ChatMessage.Subscribe(self._ref, function(e)
     if string.find((e.chatMessage or ""):lower(), "the power dissipated", 1, true) then self._needed = true end
   end)
 
-  Event.Logic.Subscribe(refName, function()
+  Event.Logic.Subscribe(self._ref, function()
     -- a room's first failure is worded differently in chat, so take it from the varbit
     for _, f in ipairs(FAILURES) do
       local now = failStatus(f)
@@ -131,10 +136,14 @@ function DWSPowerNeededReq:register(refName)
   end)
 end
 
+---@return nil
 function DWSPowerNeededReq:unregister()
+  Requirement.unregister(self)
+  if self._registrations == 0 then return end
+  self._registrations = self._registrations - 1
+  if self._registrations > 0 then return end
   Event.ChatMessage.Unsubscribe(self._ref)
   Event.Logic.Unsubscribe(self._ref)
-  Requirement.unregister(self)
 end
 
 ---@return boolean
