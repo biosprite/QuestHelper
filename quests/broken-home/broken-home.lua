@@ -1614,7 +1614,7 @@ function BrokenHome:setupSteps()
     DetailedStep:new(self, "Go through the asylum to collect the dagger key.", self.headToTheSouth.coord),
     "Go through the asylum to collect the dagger key."
   )
-  self.reachTheLastFragment = RoomRouteStep:new(
+  local lastFragmentRoute = RoomRouteStep:new(
     self,
     self.roomNetwork,
     "familyBedroom",
@@ -1622,6 +1622,9 @@ function BrokenHome:setupSteps()
     DetailedStep:new(self, "Return upstairs and use the dagger key to reach the last scroll fragment.", self.searchIngramSRantings.coord),
     "Return upstairs and use the dagger key to reach the last scroll fragment."
   )
+  -- Return through the safe room instead of taking the east-door shortcut.
+  self.reachTheLastFragment = ConditionalStep:new(self, lastFragmentRoute)
+    :addStep(self.inTheSouthHorHall, self.southDoorFromHall)
   self.breakTheCurse = RoomRouteStep:new(
     self,
     self.roomNetwork,
