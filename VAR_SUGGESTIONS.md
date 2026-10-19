@@ -1,0 +1,10 @@
+# Suggestions
+This file contains suggestions to enhance the QH, usually due to missing (client-available) Vars used in quests. 
+
+When certain vars are absent, we have to resort to more instable ways of checking current state, such as reading the chat (but not everyone has the chat visible).
+
+## List
+
+| Quest name | Section | Notes |
+| --- | --- | --- |
+| Ernest the chicken| Putting poisoned fish food in the fountain | There's no var that shows the person did this. The only sign is a chat message (that according to my research also didn't trigger the API ChatMessage event) |
