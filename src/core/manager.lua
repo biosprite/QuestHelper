@@ -223,7 +223,7 @@ function Manager:questNames()
   do
     names[#names + 1] = e.name
 
-    local q = config.Quest[e.configName or ""]
+    local q = config.Quest[e.configName or ""] --[[@as QuestTypeConfig?]]
     if q ~= nil and q.name then names[#names + 1] = q.name end
     if q ~= nil and q.sortName then names[#names + 1] = q.sortName end
   end

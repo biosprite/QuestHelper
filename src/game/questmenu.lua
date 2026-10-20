@@ -47,7 +47,7 @@ function QuestMenu:setEntries(entries)
         -- the journal shows the config.Quest name; selectByNameAndType takes that or the roster one
         local cfg = config.Quest[
           (e --[[@as Quest]]).configName or ""
-        ]
+        ] --[[@as QuestTypeConfig?]]
         local hit = { type = eType, name = (cfg and cfg.name) or e.name }
         local names = { hit.name, e.name }
         if cfg and cfg.sortName then names[#names + 1] = cfg.sortName end
