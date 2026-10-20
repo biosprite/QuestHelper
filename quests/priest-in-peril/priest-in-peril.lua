@@ -94,7 +94,7 @@ function PriestInPeril:setupSteps()
   )
 
   -- retrieving the iron key
-  self.goToTheMausoleum = LocStep:new(self, "Go outside and north to the trapdoor, then climb down.", TRAPDOOR)
+  self.goToTheMausoleum = LocStep:new(self, "Go outside and north, into the mausoleum.", TRAPDOOR)
   self.enterTheMonumentRoom = LocStep:new(self, "Go through the door into the monument room.", UNDERGROUND_DOOR)
   self.studyTheMonuments =
     LocStep:new(self, "Study the monuments, then use the Golden key on the one holding the iron key.", MONUMENTS, nil, self.goldenKey)
