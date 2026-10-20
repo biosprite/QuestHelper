@@ -1,5 +1,10 @@
-local Editor = {}
-Editor.__index = Editor
+---@class BankGearEditor
+---@field window table prettyui window
+---@field page GearUI
+---@field closed boolean
+---@field host ui.Component
+local BankGearEditor = {}
+BankGearEditor.__index = BankGearEditor
 
 ---@param host ui.Component
 ---@param panel table
@@ -19,24 +24,34 @@ end
 ---@param panel table
 ---@param descriptor table
 ---@return table
-function Editor.new(host, panel, descriptor)
-  local self = setmetatable({ host = host }, Editor)
+function BankGearEditor.new(host, panel, descriptor)
+  local self = setmetatable({ host = host }, BankGearEditor)
   local x, y, width, height = bounds(host, panel, descriptor.kind == "food" and 260 or 560)
-  self.window = prettyui.Window.new(host, { title = descriptor.title, x = x, y = y, width = width, height = height,
-    minWidth = 220, minHeight = 140, onClose = function() self.closed = true end })
-  self.page = require("src/ui/gear_settings").new(self.window.content, { style = descriptor.style },
-    { compact = true, kind = descriptor.kind })
+  self.window = prettyui.Window.new(host, {
+    title = descriptor.title,
+    x = x,
+    y = y,
+    width = width,
+    height = height,
+    minWidth = 220,
+    minHeight = 140,
+    onClose = function() self.closed = true end,
+  })
+  self.page = require("src/ui/gear_settings").new(
+    self.window.content,
+    { style = descriptor.style },
+    { compact = true, kind = descriptor.kind }
+  )
   self:refresh(panel)
   return self
 end
 
 ---@param panel table
 ---@return nil
-function Editor:refresh(panel)
+function BankGearEditor:refresh(panel)
   self.page:refresh()
   local frameHeight = self.window.root.height - self.window.content.height
-  local preferredHeight = self.page.state.editing and 560
-    or math.max(140, math.min(560, self.page.view.contentHeight + frameHeight))
+  local preferredHeight = self.page.state.editing and 560 or math.max(140, math.min(560, self.page.view.contentHeight + frameHeight))
   local x, y, width, height = bounds(self.host, panel, preferredHeight)
   local signature = table.concat({ x, y, width, height }, ":")
   if signature ~= self.bounds then
@@ -50,9 +65,9 @@ function Editor:refresh(panel)
 end
 
 ---@return nil
-function Editor:Destroy()
+function BankGearEditor:Destroy()
   self.page:Destroy()
   self.window:Destroy()
 end
 
-return Editor
+return BankGearEditor

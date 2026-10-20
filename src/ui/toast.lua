@@ -1,6 +1,11 @@
 local TextLayout = require("src/ui/text_layout")
+
+---@class Toast
+---@field parent ui.ComponentCollection
+---@field eventID string
 local Toast = {}
 Toast.__index = Toast
+
 local nextID = 0
 local HOLD_SECONDS, FADE_SECONDS = 4, 0.75
 
@@ -49,7 +54,10 @@ function Toast:show(text)
   self:layout()
   Event.Draw.Subscribe(self.eventID, function(event)
     self.elapsed = self.elapsed + event.timeDeltaSecs
-    if self.elapsed >= HOLD_SECONDS + FADE_SECONDS then self:Destroy(); return end
+    if self.elapsed >= HOLD_SECONDS + FADE_SECONDS then
+      self:Destroy()
+      return
+    end
     local alpha = math.min(1, (HOLD_SECONDS + FADE_SECONDS - self.elapsed) / FADE_SECONDS)
     self.background.alpha, self.border.alpha, self.label.alpha = alpha * 0.95, alpha, alpha
   end)

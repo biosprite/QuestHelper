@@ -4,6 +4,15 @@ local Layout = require("src/ui/layout")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 local Toast = require("src/ui/toast")
+
+---@alias GearUIState {scrollPositions: table<string, integer>, showUnknown: boolean, rebuild: boolean, query: string, editing: string, undo: table?, style: string}
+
+---@class GearUI
+---@field toast Toast
+---@field catalogue Catalogue
+---@field state GearUIState
+---@field parent ui.ComponentCollection
+---@field options table
 local GearUI = {}
 GearUI.__index = GearUI
 local GOLD = Style.Col.gearTitle
