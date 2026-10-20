@@ -49,8 +49,10 @@ function QuestMenu:setEntries(entries)
           (e --[[@as Quest]]).configName or ""
         ]
         local hit = { type = eType, name = (cfg and cfg.name) or e.name }
+        local names = { hit.name, e.name }
+        if cfg and cfg.sortName then names[#names + 1] = cfg.sortName end
 
-        for _, name in ipairs({ hit.name, e.name }) do
+        for _, name in ipairs(names) do
           local key = norm(name)
           -- roster order matches the UI list, so the first quest to claim a name keeps it
           if key ~= "" and not self.index[key] then self.index[key] = hit end
