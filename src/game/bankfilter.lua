@@ -178,14 +178,17 @@ end
 
 ---@return nil
 function BankFilter:Toggle()
-  if not self.getHelper() then
+  local helper = self.getHelper()
+  if not helper then
     self:_tick()
     return
   end
+
   if self.enabled then
     self:Restore("Normal bank layout restored.")
     return
   end
+
   if not self:_updateAvailability() then return end
   self:_updateModel()
   if not self.helper then
@@ -211,6 +214,7 @@ function BankFilter:_updateModel()
   local helper = self.getHelper()
   if helper ~= self.helper then self.selected = 0 end
   self.helper = helper
+
   local inventory = Inventory.Find(config.Inv.BANK)
   local bankSlots = inventory and inventory.isValid and inventory:GetSlots() or {}
   local backpack = Inventory.Find(config.Inv.INV)
@@ -235,6 +239,7 @@ function BankFilter:_updateModel()
       self.choicesSignature = choicesSignature
     end
   end
+
   if self.enabled then
     if helper then
       self:_queueRefresh()
@@ -302,7 +307,8 @@ end
 
 ---@return nil
 function BankFilter:_tick()
-  if not self.getHelper() then
+  local helper = self.getHelper()
+  if not helper or helper:isComplete() then
     if self.interface then self:_detach() end
     self.helper, self.selected = nil, 0
     return
