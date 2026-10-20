@@ -78,7 +78,7 @@ function PriestInPeril:setupSteps()
       :addDialogStep("Yes.")
   self.killTheTempleGuardian = NpcStep:new(
     self,
-    "Kill the Temple Guardian (level 30). It is immune to magic so you will need to use either ranged or melee.",
+    "In the mausoleum, Kill Cerberus (level 30).",
     id.NPC.PRIESTPERILGUARDDOG
   )
   self.returnToKingRoald = NpcStep:new(self, "Return to King Roald.", id.NPC.KING_ROALD):addDialogStep("Talk about Priest in Peril.")
