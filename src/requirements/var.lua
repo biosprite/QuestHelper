@@ -113,22 +113,32 @@ function VarRequirement:new(configName, wanted, op, type, text, latch)
     error("[var-requirement]: no proper Type given, requirement won't work")
   end
 
-  local v = typed[configName]
-  if not v then
+  if not r:_resolveVar() then
     -- let's not hard error here as vars might change with updates
-    log(formatStr("[var-requirement]: no var with config {} found, requirement won't work", configName))
-    return r
+    log(formatStr("[var-requirement]: no var with config {} found yet, will resolve on register", configName))
   end
 
-  if v.isVarBit then
-    r.baseVarConfigName = v.baseVar and v.baseVar.configName
-    r.bitMask = v.varBitMask
-    r.bitShift = shift(r.bitMask)
-  end
-
-  r:set(v, v.value)
+  local v = typed[configName]
+  if v then r:set(v, v.value) end
 
   return r
+end
+
+---Read the base var and mask off the var table.
+---@return boolean resolved
+function VarRequirement:_resolveVar()
+  if self._varResolved then return true end
+  local typed = var[self.type]
+  local v = typed and typed[self.configName]
+  if not v then return false end
+
+  self._varResolved = true
+  if v.isVarBit then
+    self.baseVarConfigName = v.baseVar and v.baseVar.configName
+    self.bitMask = v.varBitMask
+    self.bitShift = shift(self.bitMask)
+  end
+  return true
 end
 
 function VarRequirement:latched(configName, wanted, op, type, text) return VarRequirement:new(configName, wanted, op, type, text, true) end
@@ -168,6 +178,7 @@ function VarRequirement:_handleChange(var, newValue)
     return
   end
 
+  if not self:_resolveVar() then return end
   if not self.baseVarConfigName or var.configName ~= self.baseVarConfigName then return end
   -- we have the basevar, just need to translate it to the varbit
 
@@ -201,6 +212,8 @@ function VarRequirement:unregister()
   if not instance then
     log("[VarRequirement] instance returned nil on own unregister")
   else
+    -- nothing registered, so nothing to drop
+    if instance.count == 0 then return end
     instance.count = instance.count - 1
     -- if we still have a count, don't unregister
     if instance.count > 0 then return end
