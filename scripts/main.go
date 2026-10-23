@@ -69,7 +69,7 @@ func main() {
 	name := flag.String("name", "", "quest display name (bare template mode)")
 	configName := flag.String("configName", "", "quest config name (bare template mode)")
 	lookupPath := flag.String("lookup", "", "path to "+lookupFileName+" (default: working dir, then next to the executable)")
-	outFlag := flag.String("out", ".", "output directory")
+	outFlag := flag.String("out", filepath.Join("..", "quests"), "quests output directory (each quest gets its own subdirectory)")
 	wiki := flag.Bool("wiki", false, "fetch the wiki quick guide and pre-fill sections, skill requirements, combat and rewards")
 	wikiOverride := flag.String("wikiURL", "", "quick guide URL to use instead of the one derived from the quest name")
 	flag.Usage = func() {
@@ -115,7 +115,8 @@ func main() {
 			applyWiki(&data, *wikiOverride)
 		}
 
-		outPath := filepath.Join(outDir, slug(data.FriendlyName)+".lua")
+		questName := slug(data.FriendlyName)
+		outPath := filepath.Join(outDir, questName, questName+".lua")
 		if err := writeLua(tmpl, outPath, data); err != nil {
 			fmt.Fprintf(os.Stderr, "write %s: %v\n", outPath, err)
 			os.Exit(1)
@@ -141,7 +142,7 @@ func main() {
 			applyWiki(&data, *wikiOverride)
 		}
 
-		outPath := filepath.Join(outDir, configName+".lua")
+		outPath := filepath.Join(outDir, configName, configName+".lua")
 		if err := writeLua(tmpl, outPath, data); err != nil {
 			fmt.Fprintf(os.Stderr, "write %s: %v\n", outPath, err)
 			os.Exit(1)
@@ -438,6 +439,10 @@ func toClassName(configName string) string {
 }
 
 func writeLua(tmpl *template.Template, path string, data QuestData) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+
 	out, err := os.Create(path)
 	if err != nil {
 		return err
