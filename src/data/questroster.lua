@@ -72,6 +72,12 @@ return {
     complete = true,
   },
   {
+    name = "Creature of Fenkenstrain",
+    path = "quests/creature-of-fenkenstrain/creature-of-fenkenstrain",
+    configName = "CREATURE_OF_FENKENSTRAIN",
+    complete = true,
+  },
+  {
     name = "Dealing with Scabaras",
     path = "quests/dealing-with-scabaras/dealing-with-scabaras",
     configName = "DEALING_WITH_SCABARAS",
