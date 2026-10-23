@@ -62,7 +62,7 @@ function WidgetHighlight:new(opts)
   w.maxScan = opts.maxScan or 800
 
   w.rowMinH = opts.rowMinH or 8
-  w.rowMaxH = opts.rowMaxH or 40
+  w.rowMaxH = opts.rowMaxH or 65
   w.rowMinX = opts.rowMinX or 0
 
   w.byKey = {}

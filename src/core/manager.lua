@@ -62,6 +62,7 @@ function Manager:new()
       id.Interface.CHOICE_V2,
       id.Interface.CHAT_V2_LEFT,
       id.Interface.CHAT_V2_RIGHT,
+      id.Interface.CHAT_V3_CHOICE,
       id.Interface.MODAL_CHOICE,
       id.Interface.HOUSE_KEYHOLE_OVERLAY,
     },
