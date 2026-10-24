@@ -4,6 +4,7 @@ local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
+local Reward = require("src/rewards")
 local Section = require("src/section")
 local VarRequirement = require("src/requirements/var")
 
@@ -162,12 +163,12 @@ end
 
 function Necromancy:getRewards()
   return {
-    "1 Quest Point",
-    "The Necromancy skill",
-    "Death guard",
-    "Skull lantern",
-    "Ectoplasm",
-    "Access to the City of Um",
+    Reward:questPoints(1),
+    Reward:new("The Necromancy skill"),
+    Reward:new("Death guard"),
+    Reward:new("Skull lantern"),
+    Reward:new("Ectoplasm"),
+    Reward:new("Access to the City of Um"),
   }
 end
 return Necromancy
