@@ -39,22 +39,24 @@ local function xIs(n) return "x = " .. n end
 
 local RIDDLES = { { HANDS, xIs(1) }, { HEAD, xIs(2) }, { FEET, xIs(3) }, { LEGS, xIs(4) } }
 
-local function writeAnswers(iface, answers)
-  IfaceWalk.walk(iface, function(comp)
-    local text = comp.content
-    if type(text) ~= "string" then return end
-    for _, pair in ipairs(answers) do
-      local phrase, answer = pair[1], pair[2]
-      if text:lower():find(phrase:lower(), 1, true) and not text:find(ANSWER_COLOUR, 1, true) then
-        pcall(function() comp.content = text .. " <col=" .. ANSWER_COLOUR .. ">" .. answer .. "</col>" end)
+local function writeAnswers(ifaces, answers)
+  for _, iface in ipairs(ifaces) do
+    IfaceWalk.walk(iface, function(comp)
+      local text = comp.content
+      if type(text) ~= "string" then return end
+      for _, pair in ipairs(answers) do
+        local phrase, answer = pair[1], pair[2]
+        if text:lower():find(phrase:lower(), 1, true) and not text:find(ANSWER_COLOUR, 1, true) then
+          pcall(function() comp.content = text .. " <col=" .. ANSWER_COLOUR .. ">" .. answer .. "</col>" end)
+        end
       end
-    end
-  end)
+    end)
+  end
 end
 
-local function showAnswers(step, iface, answers)
+local function showAnswers(step, ifaces, answers)
   local updateDetection = step.updateDetection
-  function step:showAnswers() writeAnswers(iface, answers) end
+  function step:showAnswers() writeAnswers(ifaces, answers) end
   ---@return nil
   function step:updateDetection()
     updateDetection(self)
@@ -76,7 +78,7 @@ local function aimTheBallista(helper, step)
   function step:aim()
     local x = xCoordinate(helper)
     self.dialogSteps = { string.format("%04d", x) }
-    writeAnswers(id.Interface.CHOICE_V2, { { "x-coordinate", xIs(x) } })
+    writeAnswers({ id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE }, { { "x-coordinate", xIs(x) } })
   end
   ---@return nil
   function step:updateDetection()
@@ -227,7 +229,7 @@ function TreeGnomeVillage:setupSteps()
       id.NPC.TRACKER3,
       wp(2497, 3234, 0)
     ),
-    id.Interface.CHAT_V2_LEFT,
+    { id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V3, id.Interface.CHAT_V3_OVERLAY },
     RIDDLES
   )
   self.fireTheBallista = aimTheBallista(

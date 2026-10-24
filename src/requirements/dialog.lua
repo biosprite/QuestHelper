@@ -9,6 +9,8 @@ DialogRequirement.__index = DialogRequirement
 DialogRequirement.DIALOG_IDS = {
   id.Component.CHAT_V2_LEFT__CHAT_TEXT,
   id.Component.CHAT_V2_RIGHT__CHAT_TEXT,
+  id.Component.CHAT_V3__CHAT_TEXT,
+  id.Component.CHAT_V3_OVERLAY__CHAT_TEXT,
 }
 
 DialogRequirement.MESSAGE_IDS = { id.Interface.MESBOX_V2 }

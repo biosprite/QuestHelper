@@ -29,7 +29,13 @@ function SheepShearer:setupRequirements()
   self.items = ItemRequirement:new("Items", { id.Obj.WOOL, id.Obj.BALL_OF_WOOL }, 1)
   self.shears = ItemRequirement:new("Shears", id.Obj.SHEARS, 1):includeToolBelt("TOOLBELT_SHEARS")
   self.rawWool = ItemRequirement:new("Raw wool", id.Obj.WOOL)
-  self.handingIn = WidgetTextRequirement:new("interface", { id.Interface.CHOICE_V2 }, { HAND_IN_DIALOG }, true, false)
+  self.handingIn = WidgetTextRequirement:new(
+    "interface",
+    { id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE },
+    { HAND_IN_DIALOG },
+    true,
+    false
+  )
   self.itemReqs = { self.ballsOfWool20, self.shears }
   self.itemRecs = {}
 end

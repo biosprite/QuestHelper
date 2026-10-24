@@ -38,7 +38,13 @@ function MakingHistory:setupRequirements()
   self.letter = ItemRequirement:new("Letter", id.Obj.MAKINGHISTORY_LETTER2, 1)
   self.spade = ItemRequirement:new("Spade", id.Obj.SPADE, 1)
     :setTooltip("Bring a spade in your backpack; the toolbelt spade cannot be used here.")
-  self.breakfastChoice = WidgetTextRequirement:new("interface", { id.Interface.CHOICE_V2 }, { "Breakfast." }, true, false)
+  self.breakfastChoice = WidgetTextRequirement:new(
+    "interface",
+    { id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE },
+    { "Breakfast." },
+    true,
+    false
+  )
   self.teleportsToArdougne3Trips = Requirement:new("Teleports to Ardougne (3 trips)")
   self.ectophialOrTravelToPortPhasmatys = ItemRequirement:new("Ectophial or travel to Port Phasmatys", id.Obj.ECTOPHIAL, 1)
   self.ringOfDuellingForCastleWars = Requirement:new("Ring of duelling for Castle Wars")

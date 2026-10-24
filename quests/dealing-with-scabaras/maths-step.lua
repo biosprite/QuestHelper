@@ -176,14 +176,16 @@ end
 ---@return string[]
 local function optionTexts()
   local out = {}
-  for _, r in ipairs(rowsOf({ id.Interface.CHOICE_V2 })) do
+  for _, r in ipairs(rowsOf({ id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE })) do
     out[#out + 1] = r.text
   end
   return out
 end
 
 ---@return { comp: any, text: string }[]
-local function chatRows() return rowsOf({ id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT }) end
+local function chatRows()
+  return rowsOf({ id.Interface.CHAT_V2_LEFT, id.Interface.CHAT_V2_RIGHT, id.Interface.CHAT_V3, id.Interface.CHAT_V3_OVERLAY })
+end
 
 ---The "Enter amount:" label, present only while the answer is being typed.
 ---@return any? component

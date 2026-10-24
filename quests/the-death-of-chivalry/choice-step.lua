@@ -3,14 +3,16 @@ local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 -- Replaces the default "Choose an option" header with "your" to specify that it is indeed the players choice.
 local function recolourTheHeader()
-  IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-    local text = comp.content
-    if type(text) ~= "string" then return end
-    local verb, an, option = text:match("^(%a+) (%a+) (%a+)")
-    if an == nil or an:lower() ~= "an" or option:lower() ~= "option" then return end
-    local your = an == "AN" and "YOUR" or an == "An" and "Your" or "your"
-    pcall(function() comp.content = verb .. " <col=990000>" .. your .. "</col>" .. text:sub(#verb + #an + 2) end)
-  end)
+  for _, iface in ipairs({ id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE }) do
+    IfaceWalk.walk(iface, function(comp)
+      local text = comp.content
+      if type(text) ~= "string" then return end
+      local verb, an, option = text:match("^(%a+) (%a+) (%a+)")
+      if an == nil or an:lower() ~= "an" or option:lower() ~= "option" then return end
+      local your = an == "AN" and "YOUR" or an == "An" and "Your" or "your"
+      pcall(function() comp.content = verb .. " <col=990000>" .. your .. "</col>" .. text:sub(#verb + #an + 2) end)
+    end)
+  end
 end
 
 ---@class ChoiceNpcStep: NpcStep

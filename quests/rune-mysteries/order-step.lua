@@ -50,17 +50,19 @@ function RMOrderStep:new(helper, text, ids, at) return NpcStep.new(self, helper,
 ---Mark every answer on screen with the order it counts for. Options already carrying a colour tag
 ---are left alone: detection runs repeatedly and would otherwise mark its own marks.
 function RMOrderStep:nameTheOrders()
-  IfaceWalk.walk(id.Interface.CHOICE_V2, function(comp)
-    local text = comp.content
-    if type(text) ~= "string" or text:find("<col=", 1, true) then return end
-    for _, answer in ipairs(ORDER_ANSWERS) do
-      if text:find(answer[1], 1, true) then
-        local mark = ORDER_MARKS[answer[2]]
-        pcall(function() comp.content = text .. " <col=" .. mark[2] .. ">(" .. mark[1] .. ")</col>" end)
-        return
+  for _, iface in ipairs({ id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE }) do
+    IfaceWalk.walk(iface, function(comp)
+      local text = comp.content
+      if type(text) ~= "string" or text:find("<col=", 1, true) then return end
+      for _, answer in ipairs(ORDER_ANSWERS) do
+        if text:find(answer[1], 1, true) then
+          local mark = ORDER_MARKS[answer[2]]
+          pcall(function() comp.content = text .. " <col=" .. mark[2] .. ">(" .. mark[1] .. ")</col>" end)
+          return
+        end
       end
-    end
-  end)
+    end)
+  end
 end
 
 ---@return nil

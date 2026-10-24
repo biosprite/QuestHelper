@@ -13,7 +13,7 @@ local CANDLE_STANDS = {
 }
 local ORDINALS = { "first", "second", "third" }
 
-local CHOICE = { id.Interface.CHOICE_V2 }
+local CHOICE = { id.Interface.CHOICE_V2, id.Interface.CHAT_V3_CHOICE }
 
 ---A box is up asking for one of the words. The words are on offer in the same box, so an ordinal
 ---on its own would match one of them instead of the title.
