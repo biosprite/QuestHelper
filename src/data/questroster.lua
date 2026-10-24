@@ -108,6 +108,12 @@ return {
     complete = true,
   },
   {
+    name = "Druidic Ritual",
+    path = "quests/druidic-ritual/druidic-ritual",
+    configName = "DRUIDIC_RITUAL",
+    complete = true,
+  },
+  {
     name = "Dwarf Cannon",
     path = "quests/dwarf-cannon/dwarf-cannon",
     configName = "DWARF_CANNON",
