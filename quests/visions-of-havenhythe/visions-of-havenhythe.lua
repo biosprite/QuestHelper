@@ -1,3 +1,4 @@
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -5,7 +6,6 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local Req = require("src/requirements/requirement")
 local Reward = require("src/rewards")
 local Section = require("src/section")
 local SkillRequirement = require("src/requirements/skill")
@@ -171,7 +171,7 @@ end
 
 function VisionsOfHavenhythe:getCombatRequirements()
   return {
-    Req:new("10 juvenile boulder crabs (level 1)"),
+    Combat:new("10 Juvenile boulder crabs", { id.NPC.QUEST_WENDLE_CONNECTIONS_SANDCRAB_MULTI, id.NPC.SANDCRAB_SMALL }, 1),
   }
 end
 

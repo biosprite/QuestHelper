@@ -1,9 +1,9 @@
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
-local Req = require("src/requirements/requirement")
 local Reward = require("src/rewards")
 
 local C = CoordGrid.new
@@ -61,9 +61,9 @@ function DemonSlayer:getRequiredItems() return {} end
 
 function DemonSlayer:getCombatRequirements()
   return {
-    Req:new("10 Skeletons (level 1)"),
-    Req:new("9 Cultists (level 1)"),
-    Req:new("Delrith (level 15, attackable with melee only)"),
+    Combat:new("10 Skeletons", id.NPC.DSLAY_TRIAL_SKELETON, 1),
+    Combat:new("9 Cultists", { id.NPC.DSLAY_CULTIST_1A, id.NPC.DSLAY_CULTIST_1B, id.NPC.DSLAY_CULTIST_1C, id.NPC.DSLAY_CULTIST_1D }, 1),
+    Combat:new("Delrith, attackable with melee only", id.NPC.DSLAY_DELRITH_COMBAT, 15),
   }
 end
 

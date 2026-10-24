@@ -1,3 +1,4 @@
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -9,7 +10,6 @@ local NpcStep = require("src/steps/npc")
 local PassphraseStep = require("quests/stolen-hearts/passphrase")
 local QuestHelper = require("src/core/helpers/quest")
 local RegionRequirement = require("src/requirements/region")
-local Req = require("src/requirements/requirement")
 local Reward = require("src/rewards")
 local ScaleStep = require("quests/stolen-hearts/scale-step")
 local Section = require("src/section")
@@ -290,8 +290,8 @@ end
 
 function StolenHearts:getCombatRequirements()
   return {
-    Req:new("2 Skulls mercenaries (level 2)"),
-    Req:new("Mercenary Joe (level 2)"),
+    Combat:new("2 Skulls mercenaries", { id.NPC.OZAN1_MERC_1_COMBAT, id.NPC.OZAN1_MERC_2_COMBAT }, 2),
+    Combat:new("Mercenary Joe", id.NPC.OZAN1_MERC_LEADER_COMBAT, 2),
   }
 end
 

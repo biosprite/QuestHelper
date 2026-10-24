@@ -1,3 +1,4 @@
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -144,8 +145,7 @@ end
 
 ---@return Requirement[]
 function TheRestlessGhost:getCombatRequirements()
-  return { Requirement:new("A skeleton (level 13) you can run away from") }
+  return { Combat:new("Skeleton warlock, you can run away from it", id.NPC.SKULL_SKELETON, 7) }
 end
-
 
 return TheRestlessGhost

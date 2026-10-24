@@ -1,3 +1,4 @@
+local Combat = require("src/requirements/combat")
 local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
@@ -497,7 +498,13 @@ function MissingPresumedDeath:getRecommendedItems()
   }
 end
 
-function MissingPresumedDeath:getCombatRequirements() return { Requirement:new("11 wights, wight rangers and wight footsoldiers") } end
+function MissingPresumedDeath:getCombatRequirements()
+  return {
+    Combat:new("4 Wights", AMBUSH, 7),
+    Combat:new("5 Wight footsoldiers", FOOTSOLDIER, 7),
+    Combat:new("2 Wight rangers", RANGERS, 7),
+  }
+end
 
 function MissingPresumedDeath:getRewards()
   return {
