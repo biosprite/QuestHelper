@@ -13,6 +13,9 @@ local HUB_EVENT = "questhelper:hub"
 local SETTINGS_EVENT = "questhelper:settings-refresh"
 local REFRESH_EVENT = "questhelper:ui-refresh"
 local MOUNT_EVENT = "questhelper:ui-mount"
+local RELAYOUT_EVENT = "questhelper:ui-relayout"
+-- Event.Logic fires 50x/sec, so pages re-layout and window positions save about 100ms after a drag stops.
+local RELAYOUT_SETTLE_TICKS = 5
 local VIS_KEY = "ui-visible"
 local MAIN_POS_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
 local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
@@ -33,6 +36,8 @@ local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 ---@field private _pendingHelper Helper?
 ---@field private _detailDirty boolean
 ---@field private _mountTries integer
+---@field private _relayoutWait integer?
+---@field private _onRelayoutTick fun()
 local UI = {}
 
 ---@param window table
@@ -92,15 +97,23 @@ local function saveWindowPos(win)
   })
 end
 
----@param win table
----@return boolean?
+---@param win table?
+---@return boolean resized
+local function hasResized(win)
+  if not win or not win.root then return false end
+  return win.root.width ~= win._lastW or win.root.height ~= win._lastH
+end
+
+---@param win table?
+---@return boolean moved
+local function hasMoved(win)
+  if not win or not win.root then return false end
+  return win.root.x ~= win._lastX or win.root.y ~= win._lastY or hasResized(win)
+end
+
+---@param win table?
 local function persistIfMoved(win)
-  if not win or not win.root then return end
-  if win.root.x == win._lastX and win.root.y == win._lastY and win.root.width == win._lastW and win.root.height == win._lastH then
-    return
-  end
-  saveWindowPos(win)
-  return true
+  if hasMoved(win) then saveWindowPos(win) end
 end
 
 ---@param win table
@@ -152,6 +165,7 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self.mounted = false
   self._pendingHelper = nil
   self._detailDirty = false
+  self._onRelayoutTick = function() self:_relayoutTick() end
   Settings.subscribe("ui", function() self:queueRefresh(false) end)
   Gear.subscribe("ui", function() self:queueRefresh(false) end)
   Layout:onChange("ui", function() self:queueRefresh(true) end)
@@ -272,8 +286,39 @@ end
 ---@param window table
 function UI:windowMoved(window)
   clampWindow(window, self.parent)
-  persistIfMoved(window)
+  if hasMoved(window) then self:queueRelayout() end
   if window == self.mainWindow then self:layoutSettingsButton() end
+end
+
+function UI:queueRelayout()
+  local queued = self._relayoutWait ~= nil
+  self._relayoutWait = RELAYOUT_SETTLE_TICKS
+  if not queued then Event.Logic.Subscribe(RELAYOUT_EVENT, self._onRelayoutTick) end
+end
+
+function UI:_relayoutTick()
+  self._relayoutWait = self._relayoutWait - 1
+  if self._relayoutWait > 0 then return end
+  Event.Logic.Unsubscribe(RELAYOUT_EVENT)
+  self._relayoutWait = nil
+  local mainResized, detailResized = hasResized(self.mainWindow), hasResized(self.detailWindow)
+  persistIfMoved(self.mainWindow)
+  persistIfMoved(self.detailWindow)
+  self:relayout(mainResized, detailResized)
+end
+
+---@param mainResized boolean
+---@param detailResized boolean
+function UI:relayout(mainResized, detailResized)
+  -- The settings page refits itself.
+  if mainResized then
+    if self.overview then
+      self.overview:relayout()
+    else
+      List:relayout()
+    end
+  end
+  if detailResized then Detail:relayout() end
 end
 
 ---@param parent ui.Layer
@@ -535,6 +580,8 @@ function UI:destroy()
   Event.Logic.Unsubscribe(MOUNT_EVENT)
   Event.Logic.Unsubscribe(SETTINGS_EVENT)
   Event.Logic.Unsubscribe(REFRESH_EVENT)
+  Event.Logic.Unsubscribe(RELAYOUT_EVENT)
+  self._relayoutWait = nil
   Event.ContentLayerReady.Unsubscribe(HUB_EVENT)
   Event.SettingsLayerReady.Unsubscribe(HUB_EVENT)
   if self.parent then self.parent:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT) end

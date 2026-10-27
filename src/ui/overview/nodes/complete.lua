@@ -1,6 +1,7 @@
 local Layout = require("src/ui/layout")
 local Node = require("src/ui/overview/core/node")
 local Style = require("src/ui/style")
+local TextLayout = require("src/ui/text_layout")
 
 ---Quest complete banner
 
@@ -18,29 +19,32 @@ function CompleteBanner:new(parent, onClick)
 end
 
 function CompleteBanner:build()
-  local innerW = self.layer.width
   local y = 0
 
   local label = ui.Text.new(self.layer)
   label:SetConfig(Layout.txtCfg)
   label:SetPos(0, y)
-  label:SetSize(innerW, Style.LINE_H)
+  label:SetSize(0, Style.LINE_H, 1)
   label:AlignTo(ui.AlignMode.CENTRE)
   label.content = "QUEST COMPLETE!"
   label.colour = Style.Col.title
 
   y = y + Style.LINE_H * 2
 
+  local text = "Click to see the helper regardless."
+  local height = Style.LINE_H * TextLayout.measureWrapped(Layout.txtCfg.font, text, self.layer.width)
+
   local c = ui.Text.new(self.layer)
   c:SetConfig(Layout.txtCfg)
-  c:SetSize(innerW, Style.LINE_H)
+  c:SetSize(0, height, 1)
   c:SetPos(0, y)
   c:AlignTo(ui.AlignMode.CENTRE)
-  c.content = "Click to see the helper regardless."
+  c.maxLines = 0
+  c.content = text
   c:Subscribe(ui.Hook.ONCLICK, self.onClick)
 
   local bg = ui.Rectangle.new(self.layer)
-  bg:SetSize(0, Style.LINE_H, 1)
+  bg:SetSize(0, height, 1)
   bg:SetPos(0, y)
   bg.colour = Vector4.new(1, 1, 1, 0.2)
   bg.fill = true
@@ -49,11 +53,15 @@ function CompleteBanner:build()
   c:Subscribe(ui.Hook.ONMOUSEOVER, function() bg.hidden = false end)
   c:Subscribe(ui.Hook.ONMOUSELEAVE, function() bg.hidden = true end)
 
-  y = y + Style.LINE_H
+  y = y + height
 
   self.height = y
 end
 
-function CompleteBanner:onRequirementsChanged(_) end
+---@param refreshText boolean?
+function CompleteBanner:onRequirementsChanged(refreshText)
+  -- refreshText also marks a width change, which the wrapped text has to follow.
+  if refreshText then self:rebuild() end
+end
 
 return CompleteBanner

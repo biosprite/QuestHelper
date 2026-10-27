@@ -3,11 +3,15 @@ local Filter = require("src/ui/filter")
 local Layout = require("src/ui/layout")
 local OptimalOrder = require("src/data/optimalorder")
 local Style = require("src/ui/style")
+local TextLayout = require("src/ui/text_layout")
 local Types = require("src/types")
 
 local MARGIN_X = 14
 local MARGIN_Y = 5
 local HEADER_OFFSET = 2
+local DROPDOWN_FONT = id.Font.MUSEO_SANS_15PT_REGULAR --[[@as integer]]
+local DROPDOWN_TRIM = MARGIN_X * 3 / 4
+local DROPDOWN_CHROME_W = 40 -- the width a dropdown's side margins and arrow take from its label
 
 local HelperState = Types.HelperState
 ---@enum StateRank
@@ -31,6 +35,18 @@ local FilterLabel = {
 local SortOption = { "az", "za", "status", "optimal" }
 local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optimal" }
 
+---@class ListDropdown
+---@field x number
+---@field xAnchor number?
+---@field y number
+---@field prefix string
+---@field labels string[]
+---@field tooltip string
+---@field field "_filterIdx"|"_sortIdx"
+---@field dbKey string
+---@field combo table? prettyui.ComboBox
+---@field shown string?
+
 ---ListUI is the UI containing the list of quests
 ---@class ListUI
 ---@field root ui.Layer
@@ -47,6 +63,8 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optima
 ---@field private _searchQuery string?
 ---@field private _currY integer Used while building the layer
 ---@field private _orderIdx integer
+---@field private _dropdowns ListDropdown[]
+---@field private _dropdownRoom number?
 local ListUI = {}
 
 ---@param root ui.Layer
@@ -59,6 +77,7 @@ function ListUI:init(root, helpers, onSelectHelper, query)
   self.title = "Quest Helper"
   self.onSelectHelper = onSelectHelper
   self.controls = {}
+  self._dropdownRoom = nil
 
   self._searchQuery = query or ""
   self._categoryFilter = PersistentDB:GetString("ui-categoryfilter") or "quest"
@@ -125,48 +144,36 @@ function ListUI:initCount()
 end
 
 function ListUI:initList()
-  local function makeDropdown(x, xAnchor, width, options, selected, onPick)
-    local entries = {}
-    for i, label in ipairs(options) do
-      entries[i] = { label = label, id = i }
-    end
-    self.controls[#self.controls + 1] = prettyui.ComboBox.new(self.root, {
-      x = x,
-      y = self._currY,
-      xAnchor = xAnchor,
-      width = width,
-      height = Layout.ddHeight,
-      entryHeight = Layout.ddHeight - 2,
-      maxVisibleEntries = #options,
-      entries = entries,
-      selectedID = selected,
-      onChange = function(_, entryID, _, eventType)
-        if eventType == ui.SelectionChangeEvent.SELECTED and options[entryID] then onPick(entryID) end
-      end,
-    })
-  end
-
-  local filterOpts, orderOpts = {}, {}
+  local filterLabels, sortLabels = {}, {}
   for _, f in ipairs(FilterOption) do
-    filterOpts[#filterOpts + 1] = "Filter: " .. FilterLabel[f]
+    filterLabels[#filterLabels + 1] = FilterLabel[f]
   end
   for _, o in ipairs(SortOption) do
-    orderOpts[#orderOpts + 1] = "Sort: " .. SortLabel[o]
+    sortLabels[#sortLabels + 1] = SortLabel[o]
   end
 
-  local dropdownWidth = (self.root.width - MARGIN_X * 2) / 2 - MARGIN_X
-
-  makeDropdown(MARGIN_X / 2, nil, dropdownWidth, filterOpts, self._filterIdx, function(i)
-    self._filterIdx = i
-    PersistentDB:SetInt("ui-list-filter", i)
-    self:populateHelperList()
-  end)
-
-  makeDropdown(-MARGIN_X / 2 - dropdownWidth, 1, dropdownWidth, orderOpts, self._sortIdx, function(i)
-    self._sortIdx = i
-    PersistentDB:SetInt("ui-list-sort", i)
-    self:populateHelperList()
-  end)
+  self._dropdowns = {
+    {
+      x = MARGIN_X / 2,
+      y = self._currY,
+      prefix = "Filter: ",
+      labels = filterLabels,
+      tooltip = "Filter quests",
+      field = "_filterIdx",
+      dbKey = "ui-list-filter",
+    },
+    {
+      x = MARGIN_X / 4,
+      xAnchor = 0.5,
+      y = self._currY,
+      prefix = "Sort: ",
+      labels = sortLabels,
+      tooltip = "Sort quests",
+      field = "_sortIdx",
+      dbKey = "ui-list-sort",
+    },
+  }
+  self:relayout()
   self._currY = self._currY + Layout.ddHeight + MARGIN_Y
 
   local list = ui.List.new(self.root)
@@ -191,11 +198,78 @@ function ListUI:initList()
   end)
 end
 
+---@param prefix string
+---@param labels string[]
+---@param room number
+---@return string[] labels the prefixed labels if they all fit, else the bare ones cut short to fit
+---@return boolean prefixed
+local function fitLabels(prefix, labels, room)
+  local fits = true
+  for _, label in ipairs(labels) do
+    if utils.CalcTextWidth(DROPDOWN_FONT, prefix .. label) > room then
+      fits = false
+      break
+    end
+  end
+  local out = {}
+  for i, label in ipairs(labels) do
+    out[i] = fits and prefix .. label or TextLayout.truncate(DROPDOWN_FONT, label, room)
+  end
+  return out, fits
+end
+
+---@private
+---@param d ListDropdown
+---@param labels string[]
+---@param prefixed boolean the labels name the dropdown, so it needs no tooltip
+---@return table combo prettyui.ComboBox
+function ListUI:newDropdown(d, labels, prefixed)
+  return prettyui.ComboBox.new(self.root, {
+    x = d.x,
+    y = d.y,
+    xAnchor = d.xAnchor,
+    width = -DROPDOWN_TRIM,
+    widthAnchor = 0.5,
+    height = Layout.ddHeight,
+    entryHeight = Layout.ddHeight - 2,
+    maxVisibleEntries = #labels,
+    entries = labels,
+    selectedID = self[d.field],
+    font = DROPDOWN_FONT,
+    tooltip = not prefixed and d.tooltip or nil,
+    onChange = function(_, entryID, _, eventType)
+      if eventType ~= ui.SelectionChangeEvent.SELECTED or not labels[entryID] then return end
+      self[d.field] = entryID
+      PersistentDB:SetInt(d.dbKey, entryID)
+      self:populateHelperList()
+    end,
+  })
+end
+
+function ListUI:relayout()
+  local room = self.root.width / 2 - DROPDOWN_TRIM - DROPDOWN_CHROME_W
+  if room == self._dropdownRoom then return end
+  for _, d in ipairs(self._dropdowns) do
+    local labels, prefixed = fitLabels(d.prefix, d.labels, room)
+    local shown = table.concat(labels, "\n")
+    if shown ~= d.shown then
+      d.shown = shown
+      -- A dropdown already on screen does not redraw when its entries change, so replace it.
+      if d.combo then d.combo:Destroy() end
+      d.combo = self:newDropdown(d, labels, prefixed)
+    end
+  end
+  self._dropdownRoom = room
+end
+
 function ListUI:destroy()
   for _, control in ipairs(self.controls or {}) do
     control:Destroy()
   end
-  self.controls = {}
+  for _, d in ipairs(self._dropdowns or {}) do
+    if d.combo then d.combo:Destroy() end
+  end
+  self.controls, self._dropdowns = {}, {}
   self.list, self.count, self._res = nil, nil, nil
 end
 

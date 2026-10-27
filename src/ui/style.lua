@@ -17,6 +17,7 @@ local function start()
   Style.SECTION_ACCENT_W = 3
   Style.SECTION_H = Style.LINE_H + 3
   Style.BUTTON_H = Style.LINE_H - 6
+  Style.BUTTON_PAD_X = 20
 
   Style.CURR_STEP_PAD = 8
   Style.PAD_X = 8
@@ -109,6 +110,10 @@ local function applyColours()
   Style.Col.inprogress = Settings.vector("inProgressColour")
 end
 applyColours()
+Layout:onChange("style", function()
+  start()
+  applyColours()
+end)
 Settings.subscribe("style", applyColours, Settings.isColour)
 
 return Style

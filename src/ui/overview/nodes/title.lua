@@ -2,6 +2,7 @@ local Layout = require("src/ui/layout")
 local Node = require("src/ui/overview/core/node")
 local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
+local TextLayout = require("src/ui/text_layout")
 
 local SPRITE_SIZE = 16
 
@@ -17,6 +18,8 @@ local SPRITE_SIZE = 16
 ---@field private _percentageWidth integer
 ---@field private _metaSprite ui.Sprite?
 ---@field private _stepButton table?
+---@field private _title ui.Text
+---@field private _titleText string
 local TitleBar = setmetatable({}, Node)
 TitleBar.__index = TitleBar
 
@@ -50,9 +53,11 @@ function TitleBar:build(data)
   meta:Subscribe(ui.Hook.ONMOUSELEAVE, function() meta.spriteID = id.Sprite.AIF_PAGINATION_BUTTONS_4 end)
   self._metaSprite = meta
 
+  local buttonsX = -SPRITE_SIZE
   if data.onShowCurrentStep then
+    buttonsX = -2 * SPRITE_SIZE - 4
     self._stepButton = prettyui.SpriteButton.new(self.layer, "EYE", data.onShowCurrentStep, {
-      x = -2 * SPRITE_SIZE - 4,
+      x = buttonsX,
       y = -SPRITE_SIZE / 2,
       xAnchor = 1,
       yAnchor = 0.5,
@@ -61,11 +66,10 @@ function TitleBar:build(data)
     })
   end
 
-  local percentageX = (self._stepButton and self._stepButton.root.x or meta.x) - self._percentageWidth - 4
   local percentage = ui.Text.new(self.layer)
   percentage:SetConfig(Layout.accentCfg)
   percentage:SetSize(self._percentageWidth, Layout.headerTxtHeight)
-  percentage:SetPos(percentageX, -Layout.txtHeight / 2, 0, 0.5)
+  percentage:SetPos(buttonsX - self._percentageWidth - 4, -Layout.txtHeight / 2, 1, 0.5)
   percentage.hidden = Settings.get("progress") == false
   self.percentage = percentage
 
@@ -74,8 +78,10 @@ function TitleBar:build(data)
   title:SetSize(-(data.onShowCurrentStep and 3 or 2) * (SPRITE_SIZE + 4), Layout.headerTxtHeight, 1)
   title:SetPos(SPRITE_SIZE + 4, -Layout.headerTxtHeight / 2, 0, 0.5)
   title.alignHorizontal = ui.AlignMode.CENTRE
-  title.content = data.text:upper():gsub("%s*%(MINIQUEST%)%s*", "")
   title.clickthrough = true
+  self._title = title
+  self._titleText = data.text:upper():gsub("%s*%(MINIQUEST%)%s*", "")
+  self:fitTitle()
 
   local line = ui.Line.new(self.layer)
   line:SetSize(0, 0, 1)
@@ -95,9 +101,22 @@ function TitleBar:clear()
   Node.clear(self)
 end
 
+function TitleBar:fitTitle()
+  local boxW = self._title.width
+  -- The percentage sits inside the right end of the box, so the centred text gives up that much on each side.
+  local room = self:percentageShown() and boxW - 2 * (self._percentageWidth + 4) or boxW
+  self._title.content = TextLayout.truncate(Layout.headerTxtCfg.font, self._titleText, room)
+end
+
+---@private
+---@return boolean shown the percentage is drawn; it has no text until the first update
+function TitleBar:percentageShown() return not self.percentage.hidden and (self.percentage.content or "") ~= "" end
+
 function TitleBar:updatePercentage(p)
+  local wasShown = self:percentageShown()
   self.percentage.content = tostring(p) .. "%"
   self.percentage.hidden = Settings.get("progress") == false
+  if self:percentageShown() ~= wasShown then self:fitTitle() end
 end
 
 ---@return nil

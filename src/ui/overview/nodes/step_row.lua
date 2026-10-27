@@ -26,11 +26,8 @@ function StepRow:build(data)
   local y = 0
 
   if data.status == Style.StepStatus.CURRENT then
-    local wrapLines = TextLayout.measureWrapped(Layout.txtCfg.font, data.text, innerW)
-    local bgHeight = Style.LINE_H * wrapLines + Style.CURR_STEP_PAD
-
+    -- Created before the text so it sits behind it.
     local bg = ui.Rectangle.new(self.layer)
-    bg:SetSize(innerW, bgHeight)
     bg:SetPos(0, y)
     bg.fill = true
     bg.colour = palette.bg
@@ -45,6 +42,7 @@ function StepRow:build(data)
       palette.text,
       Style.LINE_H
     )
+    bg:SetSize(innerW, textHeight + Style.CURR_STEP_PAD)
     y = y + textHeight + Style.STEP_GAP / 2 + Style.CURR_STEP_PAD
   elseif data.status == Style.StepStatus.DONE then
     local textHeight = TextLayout.drawWrapped(self.layer, Layout.txtCfg, 0, y, innerW, data.text, palette.text, Style.LINE_H)

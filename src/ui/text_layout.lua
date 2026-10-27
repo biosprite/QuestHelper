@@ -32,6 +32,26 @@ function TextLayout.measureWrapped(font, text, availableW)
   return lines, leftover
 end
 
+---Cut text short with a trailing "..." so it fits in availableW
+---@param font integer
+---@param text string
+---@param availableW number
+---@return string
+function TextLayout.truncate(font, text, availableW)
+  if utils.CalcTextWidth(font, text) <= availableW then return text end
+  local function cut(len) return text:sub(1, len):gsub("%s+$", "") .. "..." end
+  local lo, hi = 0, #text - 1
+  while lo < hi do
+    local mid = (lo + hi + 1) // 2
+    if utils.CalcTextWidth(font, cut(mid)) <= availableW then
+      lo = mid
+    else
+      hi = mid - 1
+    end
+  end
+  return cut(lo)
+end
+
 ---Creates a wrapped ui.Text as a child of `parent`, positioned at (x, y).
 ---@param parent ui.ComponentCollection
 ---@param cfg ui.TextDataConfig

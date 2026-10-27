@@ -34,8 +34,22 @@ function DetailUI:deactivateHelper()
 end
 
 function DetailUI:refresh()
+  -- Destroy the view first so the window unregisters its scrollbar overlay.
+  if self.scroll then self.scroll:Destroy() end
   self.root:DeleteAll()
   self:buildBody()
+end
+
+function DetailUI:relayout()
+  if self.root.width == self.scroll.width then
+    self.scroll.root:SetHeight(self.root.height)
+    self.scroll:SetContentHeight(self.y > 0 and self.y or self.root.height)
+    return
+  end
+
+  local position = self.scroll.scrollY
+  self:refresh()
+  self.scroll:SetScrollPosition(position)
 end
 
 ---@private

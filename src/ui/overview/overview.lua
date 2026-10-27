@@ -12,6 +12,7 @@ local TitleBar = require("src/ui/overview/nodes/title")
 ---@field scroll table # prettyui.Scrollbar
 ---@field contentRoot ContentRoot
 ---@field private _showMeta boolean
+---@field private _gutter integer
 local OverviewUI = {}
 OverviewUI.__index = OverviewUI
 
@@ -37,14 +38,18 @@ function OverviewUI.new(root, helper, unloadHelper, selectHelper, showCurrentSte
   o.scroll = prettyui.SimpleView.new(root, {
     x = Style.PAD_X,
     y = Style.HEADER_H + Style.HEADER_MARGIN_Y,
-    width = root.width - Style.PAD_X,
-    height = root.height - Style.HEADER_H - Style.HEADER_MARGIN_Y,
+    width = -Style.PAD_X,
+    widthAnchor = 1,
+    height = -Style.HEADER_H - Style.HEADER_MARGIN_Y,
+    heightAnchor = 1,
     contentHeight = root.height - Style.HEADER_H - Style.HEADER_MARGIN_Y + 1,
     scrollStep = 40,
   })
 
   o.contentRoot = ContentRoot:new(o.scroll.content, selectHelper)
-  -- Keep the scrollbar gutter reserved while sections expand and collapse.
+  -- The scroll view starts 1px taller than its viewport, so the scrollbar is showing here.
+  -- Measure its gutter now and keep it reserved while sections expand and collapse.
+  o._gutter = o.scroll.width - o.scroll.content.width
   o.contentRoot.layer:SetWidth(o.scroll.content.width)
   o.contentRoot.onHeightChanged = function(node) o.scroll:SetContentHeight(node.height) end
 
@@ -102,7 +107,19 @@ function OverviewUI:onRequirementsChanged(refreshText)
   self.scroll:SetScrollPosition(position)
 end
 
-function OverviewUI:onSettingsChanged() self:onRequirementsChanged(true) end
+function OverviewUI:relayout()
+  self.scroll:Refresh()
+  local width = self.scroll.width - self._gutter
+  if width == self.contentRoot.layer.width then return end
+  self.titleBar:fitTitle()
+  self.contentRoot.layer:SetWidth(width)
+  self:onRequirementsChanged(true)
+end
+
+function OverviewUI:onSettingsChanged()
+  self.titleBar:updatePercentage(self.helper:getPercentComplete())
+  self:onRequirementsChanged(true)
+end
 
 function OverviewUI:destroy()
   self.titleBar:destroy()
