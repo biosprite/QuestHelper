@@ -15,7 +15,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field interfaceIds integer[]? In the interface case: every component of these, at any depth
 ---@field onlyVisible boolean True if the req is only met when the component is visible (opposite of 'drawn but hidden')
 ---@field latch boolean Whether the requirement stays met after it's seen once
----@field private _seen boolean
+---@field protected _seen boolean
 local WidgetRequirement = setmetatable({}, Requirement)
 WidgetRequirement.__index = WidgetRequirement
 
@@ -79,6 +79,11 @@ function WidgetRequirement:getComponents()
   end
 
   return comps
+end
+
+function WidgetRequirement:reset()
+  Requirement.reset(self)
+  self._seen = false
 end
 
 function WidgetRequirement:_check()

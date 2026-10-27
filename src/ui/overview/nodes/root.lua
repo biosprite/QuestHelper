@@ -35,25 +35,27 @@ function ContentRoot:setHelper(helper)
 end
 
 ---@private
-function ContentRoot:_rebuildBody()
-  local complete = self._helper:isComplete()
+---@return boolean
+function ContentRoot:_showsBanner() return not self._overrideComplete and self._helper:isComplete() end
 
-  if not self._overrideComplete and complete then
-    if self._body then self:removeChild(self._body) end
+---@private
+function ContentRoot:_rebuildBody()
+  local showBanner = self:_showsBanner()
+
+  if self._body then self:removeChild(self._body) end
+  if showBanner then
+    local helper = self._helper --[[@as Helper]]
+    local label = helper:getReplayAction()
+    local replay = label and { label = label, onClick = function() helper:startReplay() end } or nil
     self._body = CompleteBanner:new(self.layer, function()
       self._overrideComplete = true
-      self._bodyIsComplete = false
       self:_rebuildBody()
-    end)
-    self:addChild(self._body)
-    self._bodyIsComplete = true
-  end
-
-  if not self._bodyIsComplete then
-    if self._body then self:removeChild(self._body) end
+    end, helper:getCompletionNote(), replay)
+  else
     self._body = SectionsList:new(self.layer)
-    self:addChild(self._body)
   end
+  self:addChild(self._body)
+  self._bodyIsComplete = showBanner
 
   self._body:rebuild(self._helper)
   self:restack()
@@ -67,7 +69,7 @@ end
 
 ---@return boolean sectionChanged
 function ContentRoot:onStepChanged()
-  if self._helper:isComplete() then
+  if self:_showsBanner() or self._bodyIsComplete then
     self:_rebuildBody()
     return false
   end

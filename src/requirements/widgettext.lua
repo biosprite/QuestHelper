@@ -27,7 +27,7 @@ function WidgetTextRequirement:new(componentType, ids, substrings, onlyVisible, 
 end
 
 function WidgetTextRequirement:_check()
-  if self.latch and self.seen then return true end
+  if self.latch and self._seen then return true end
 
   local comps = self:getComponents()
 
@@ -41,7 +41,7 @@ function WidgetTextRequirement:_check()
 
     for _, s in ipairs(self.substrings) do
       if norm(txt):find(s:lower(), 1, true) then
-        self.seen = true
+        self._seen = true
         return true
       end
     end

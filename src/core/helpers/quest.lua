@@ -11,7 +11,7 @@ local UI = require("src/ui/main")
 ---@field questConfig QuestTypeConfig?
 ---@field masterQuestVar MasterQuestVarPlayer?
 ---
----@field private _currentVarValue integer? The master var value, changed upon Event.VarTransmit
+---@field protected _currentVarValue integer? The master var value, changed upon Event.VarTransmit
 ---@field protected _varQuestEndState integer
 ---@field private _savePoints {value: integer, req: Requirement}[]? Step values for a quest with no var
 ---@field private _running boolean
@@ -242,27 +242,20 @@ function QuestHelper:getPercentComplete()
   return math.floor(done / self._totalWeight * 100)
 end
 
-function QuestHelper:activateTopStep()
-  if self.topStep then self.topStep:shutDown() end
+---@return Step?
+function QuestHelper:resolveTopStep()
+  if QuestHelper.isComplete(self) then return nil end
 
   local v = self._currentVarValue
+  local step = self.steps[v]
+  if not step then log(formatStr("[quest-helper] invalid top step {}", v)) end
+  return step
+end
 
-  -- the config endState is not a reliable completion value; past the last mapped step counts too
-  if v >= self._varQuestEndState or (self._maxStepValue and v > self._maxStepValue) then
-    self.topStep = nil
-    UI:onStepChanged()
-    return
-  end
-
-  self.topStep = self.steps[v]
-  if not self.topStep then
-    log(formatStr("[quest-helper] invalid top step {}", self._currentVarValue))
-    UI:onStepChanged()
-    return
-  end
-
-  self.topStep:startUp()
-
+function QuestHelper:activateTopStep()
+  if self.topStep then self.topStep:shutDown() end
+  self.topStep = self:resolveTopStep()
+  if self.topStep then self.topStep:startUp() end
   UI:onStepChanged()
 end
 

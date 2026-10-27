@@ -20,6 +20,7 @@ local RoomRouteStep = require("quests/shared/room-route-step")
 local Section = require("src/section")
 local StatuePuzzleStep = require("quests/broken-home/statue-puzzle-step")
 local StreamPuzzleStep = require("quests/broken-home/stream-puzzle-step")
+local UI = require("src/ui/main")
 local VarRequirement = require("src/requirements/var")
 local WornRequirement = require("src/requirements/worn")
 local ZoneRequirement = require("src/requirements/zone")
@@ -113,7 +114,7 @@ local CAULDRON = {
   id.Loc.HOUSE_CONCOCTION_CAULDRON_GREEN,
 }
 
-local WALKTHROUGH_STEP = 5
+local QUEST_COMPLETE = 50
 
 local STATUE_RANGE = 4
 local STATUE_GEM_FLOOR = { id.Loc.HOUSE_STATUE_GEM_FLOOR, id.Loc.HOUSE_STATUE_GEM_FLOOR_VIS }
@@ -136,6 +137,9 @@ local FACELESS_SERVANT = {
 ---@field statueLayout5 StatueLayout
 ---@field statueLayout6 StatueLayout
 ---@field statueLayout7 StatueLayout
+---@field private _runStarted boolean?
+---@field private _runCompleted boolean?
+---@field private _replayRequested boolean?
 local BrokenHome = QuestHelper:new("Broken Home", "BROKEN_HOME")
 
 -- ----------------------------------------------------- requirements
@@ -276,7 +280,11 @@ function BrokenHome:setupRequirements()
   self.cellChestOpened = VarRequirement:new("HOUSE_CRATE_STATE_8", 1, ">=")
   self.familyChestOpened = VarRequirement:new("HOUSE_CRATE_STATE_9", 1, ">=")
   self.kegRoomChestOpened = VarRequirement:new("HOUSE_CRATE_STATE_4", 1, ">=")
-  self.notFirstRun = VarRequirement:new("HOUSE_DND_REPLAY_COMPLETED", 1, ">=")
+  self.notFirstRun = VarRequirement:new("QUEST_HOUSE", QUEST_COMPLETE, ">=")
+  self.runStarted = VarRequirement:new("HOUSE_DND_RUNEDAY", 1, ">=")
+  self.replayFinished = VarRequirement:new("HOUSE_DND_REPLAY_COMPLETED", 1, ">=")
+  self.lampClaimed = VarRequirement:new("HOUSE_DND_REPLAY_CLAIMED", 1, ">=")
+  self.askedMariaForRewards = DialogRequirement:new({ "anything for you" }, false, true)
 
   self.statueRoomGemTaken = VarRequirement:new("HOUSE_OBJECTS_GAMESROOMGEM_TEMP", 1, ">=")
   self.libraryGemsTaken = Logic.AND(self.libraryGem1Taken, self.libraryGem2Taken)
@@ -1005,6 +1013,21 @@ function BrokenHome:setupSteps()
   self.exitTheHouseThrough = LocStep:new(self, "Exit the house through the SOUTH door.", MAIN_HALL_DOOR, wp(2955, 6250, 0))
     :addDialogStep("Yes")
   self.talkToMariaTo = NpcStep:new(self, "Talk to Maria to claim your reward.", MARIA, wp(3360, 3481, 0))
+  self.reenterTheMansion = self.enterTheMansion:copy():setText("Re-enter the mansion to resume from your last save point.")
+  self.claimTheWeeklyLamp =
+    self.talkToMariaTo:copy():setText("Talk to Maria to claim your rewards."):addDialogStep("I'd like to claim a reward.")
+  self.resetTheMansion = self.talkToMariaTo
+    :copy()
+    :setText("Talk to Maria and reset your replay progress to start another run.")
+    :addDialogStep("Reset my replay progress.", "Yes")
+  local firstRun = Logic.NOT(self.notFirstRun)
+  self.speakToMaria:setVisibleWhen(firstRun)
+  self.talkToMariaTo:setVisibleWhen(firstRun)
+  self.reenterTheMansion:setVisibleWhen(
+    Logic.AND(self.notFirstRun, self.runStarted, Logic.NOT(self.replayFinished), Logic.NOT(self.inTheMansion))
+  )
+  self.claimTheWeeklyLamp:setVisibleWhen(self.notFirstRun)
+  self.resetTheMansion:setVisibleWhen(self.notFirstRun)
   self.openWestDoorYou = LocStep:new(self, "Open the west door into the upstairs lobby.", STANDARD_DOOR, wp(2986, 6228, 1))
     :addCoords(wp(2986, 6228, 1))
   self.congratulationsQuestComplete = DetailedStep:new(self, "Congratulations, quest complete!")
@@ -1623,8 +1646,7 @@ function BrokenHome:setupSteps()
     "Return upstairs and use the dagger key to reach the last scroll fragment."
   )
   -- Return through the safe room instead of taking the east-door shortcut.
-  self.reachTheLastFragment = ConditionalStep:new(self, lastFragmentRoute)
-    :addStep(self.inTheSouthHorHall, self.southDoorFromHall)
+  self.reachTheLastFragment = ConditionalStep:new(self, lastFragmentRoute):addStep(self.inTheSouthHorHall, self.southDoorFromHall)
   self.breakTheCurse = RoomRouteStep:new(
     self,
     self.roomNetwork,
@@ -1826,6 +1848,18 @@ function BrokenHome:setupSteps()
   self.leaveTheHouse = ConditionalStep:new(self, self.exitTheHouseThrough)
   self.leaveTheHouse:addStep(Logic.NOT(self.inTheMansion), self.talkToMariaTo)
 
+  self.finishedRunSeen = Logic.ONCEAND(self.replayFinished, Logic.OR(self.inTheMansion, Logic.NOT(self.lampClaimed)))
+  self.rewardsUnclaimed = Logic.AND(self.finishedRunSeen, Logic.NOT(self.askedMariaForRewards))
+
+  local depositFirst = ConditionalStep:gated(self, Logic.NOT(self.readyToEnter), self.depositEverything)
+  self.finishTheReplay = ConditionalStep:new(self, self.resetTheMansion)
+  self.finishTheReplay:addStep(self.inTheMansion, self.exitTheHouseThrough)
+  self.finishTheReplay:addStep(self.rewardsUnclaimed, self.claimTheWeeklyLamp)
+  self.replay = ConditionalStep:new(self, depositFirst(self.enterTheMansion))
+  self.replay:addStep(self.replayFinished, self.finishTheReplay)
+  self.replay:addStep(self.inTheMansion, self.insideTheMansion)
+  self.replay:addStep(self.runStarted, depositFirst(self.reenterTheMansion))
+
   self.getTheLibraryGems = ConditionalStep:new(self, self.reachTheLibrary)
   self.getTheLibraryGems:addStep(self.inTheLibrary, self.sortTheBooks)
 end
@@ -1854,7 +1888,13 @@ function BrokenHome:getGeneralRequirements() return { self.emptyInventory, self.
 function BrokenHome:getSections()
   local s = self
   return {
-    Section:new("Starting the quest", { s.speakToMaria, s.depositEverything, s.enterTheMansion }),
+    Section:new("Starting the quest", {
+      s.speakToMaria,
+      s.resetTheMansion,
+      s.depositEverything,
+      s.enterTheMansion,
+      s.reenterTheMansion,
+    }),
     Section:new("Raven key", {
       s.reachTheRavenKey,
       s.findTheWayBack,
@@ -1973,6 +2013,7 @@ function BrokenHome:getSections()
       s.returnToLenian,
       s.exitTheHouseThrough,
       s.talkToMariaTo,
+      s.claimTheWeeklyLamp,
     }),
   }
 end
@@ -1999,29 +2040,81 @@ end
 
 ---@return boolean
 function BrokenHome:isReplaying()
-  return self._currentVarValue >= self._varQuestEndState and self.inTheMansion ~= nil and self.inTheMansion:check()
+  if self._currentVarValue < QUEST_COMPLETE then return false end
+  if self._replayRequested or self.inTheMansion:check() then return true end
+  if self.replayFinished:check() then return self.rewardsUnclaimed:check() end
+  return self.runStarted:check()
+end
+
+---@return string?
+function BrokenHome:getReplayAction()
+  if self._currentVarValue < QUEST_COMPLETE then return nil end
+  return self.replayFinished:check() and "Start another replay" or "Start a replay"
 end
 
 ---@return nil
-function BrokenHome:activateTopStep()
-  local real = self._currentVarValue
-  if self:isReplaying() then self._currentVarValue = WALKTHROUGH_STEP end
-  QuestHelper.activateTopStep(self)
-  self._currentVarValue = real
+function BrokenHome:startReplay() self._replayRequested = true end
+
+---@return Step?
+function BrokenHome:resolveTopStep()
+  if self:isReplaying() then return self.replay end
+  return QuestHelper.resolveTopStep(self)
+end
+
+---@return nil
+function BrokenHome:tick()
+  if self._currentVarValue < QUEST_COMPLETE then return QuestHelper.tick(self) end
+  local runStarted = self.runStarted.value ~= 0
+  local runCompleted = self.replayFinished:check()
+  if self._runCompleted == false and runCompleted then
+    self._replayRequested = nil
+    self.askedMariaForRewards:reset()
+    self.finishedRunSeen:reset()
+  end
+  if runCompleted then self.finishedRunSeen:check() end
+  self._runCompleted = runCompleted
+  if self._runStarted and not runStarted then
+    self:resetForReplay()
+  elseif self:resolveTopStep() ~= self.topStep then
+    self:activateTopStep()
+    if self.topStep == self.replay then UI:onHelperStarted() end
+  end
+  self._runStarted = runStarted
+  QuestHelper.tick(self)
 end
 
 ---@return boolean
 function BrokenHome:isComplete()
-  if self:isReplaying() then return false end
+  if self.replay and self.topStep == self.replay then return false end
   return QuestHelper.isComplete(self)
+end
+
+---@return string?
+function BrokenHome:getCompletionNote()
+  local lamp = self.lampClaimed:check() and "This week's XP lamp is claimed; it returns on Wednesday."
+    or "Finishing a run earns this week's XP lamp from Maria."
+  if self.replayFinished:check() then return "Replay complete. " .. lamp .. " Another run starts by resetting your progress with Maria." end
+  return "To replay it, empty your inventory and equipment, then enter the mansion beside Maria. " .. lamp
+end
+
+---@return Requirement[]
+function BrokenHome:getWatchedRequirements()
+  return { self.notFirstRun, self.runStarted, self.replayFinished, self.lampClaimed, self.inTheMansion, self.askedMariaForRewards }
+end
+
+---@return nil
+function BrokenHome:stop()
+  self._replayRequested = nil
+  self._runStarted = nil
+  self._runCompleted = nil
+  QuestHelper.stop(self)
 end
 
 ---@return nil
 function BrokenHome:resetForReplay()
-  if self.ghostBehindTheDoor then self.ghostBehindTheDoor:reset() end
-  local progress = self:getProgressVar()
-  if progress then self._currentVarValue = progress.value end
-  if self.steps then self:activateTopStep() end
+  self.ghostBehindTheDoor:reset()
+  self.lenianMentionedTheBrush:reset()
+  self:activateTopStep()
 end
 
 ---@return Reward[]

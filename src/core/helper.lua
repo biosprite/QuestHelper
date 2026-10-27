@@ -41,6 +41,7 @@ function Helper:_consolidateAllReqs()
     self:getRequiredItems(),
     self:getRecommendedItems(),
     self:getRewards(),
+    self:getWatchedRequirements(),
   }) do
     table.move(t, 1, #t, len + 1, result)
     len = len + #t
@@ -75,6 +76,8 @@ function Helper:getRecommendedItems() return {} end
 function Helper:getCombatRequirements() return {} end
 ---@return Reward[]
 function Helper:getRewards() return {} end
+---@return Requirement[]
+function Helper:getWatchedRequirements() return {} end
 
 ---@return Requirement[]
 function Helper:getAllRequirements()
@@ -84,8 +87,14 @@ end
 
 ---@return boolean
 function Helper:isComplete() return false end
+---@return string?
+function Helper:getCompletionNote() return nil end
 ---@return boolean
 function Helper:isStarted() return false end
+
+---@return string?
+function Helper:getReplayAction() return nil end
+function Helper:startReplay() end
 
 function Helper:getCurrentLeaf()
   if not self.topStep then return nil end
