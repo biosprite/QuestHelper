@@ -4,9 +4,11 @@ local Requirement = require("src/requirements/requirement")
 ---@class VarRequirementEntry
 ---@field req VarRequirement
 ---@field count integer
+---@field subscription string?
 
 ---@type table<string, VarRequirementEntry>
 local instanceCache = {}
+local subscriptions = 0
 
 ---@param type string
 ---@param configName string
@@ -199,7 +201,11 @@ function VarRequirement:register()
   end
 
   instance.count = instance.count + 1
-  if instance.count == 1 then Event.VarTransmit.Subscribe(self._key, function(e) self:_handleChange(e.var, e.newValue) end) end
+  if instance.count == 1 then
+    subscriptions = subscriptions + 1
+    instance.subscription = formatStr("{}#{}", self._key, subscriptions)
+    Event.VarTransmit.Subscribe(instance.subscription, function(e) self:_handleChange(e.var, e.newValue) end)
+  end
 
   -- update the value cause it might be stale after being unregistered
   local v = var[self.type] and var[self.type][self.configName]
@@ -217,9 +223,9 @@ function VarRequirement:unregister()
     instance.count = instance.count - 1
     -- if we still have a count, don't unregister
     if instance.count > 0 then return end
+    Event.VarTransmit.Unsubscribe(instance.subscription)
+    instance.subscription = nil
   end
-
-  Event.VarTransmit.Unsubscribe(self._key)
 end
 
 function VarRequirement:_check()
