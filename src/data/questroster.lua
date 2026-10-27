@@ -204,6 +204,12 @@ return {
     complete = true,
   },
   {
+    name = "Myths of the White Lands",
+    path = "quests/myths-of-the-white-lands/myths-of-the-white-lands",
+    configName = "MYTHS_OF_THE_WHITE_LANDS",
+    complete = true,
+  },
+  {
     name = "Necromancy!",
     path = "quests/necromancy/necromancy",
     configName = "QUEST_NECROMANCY_TUTORIAL",
