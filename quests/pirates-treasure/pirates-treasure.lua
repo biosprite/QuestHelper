@@ -30,7 +30,6 @@ local INN_STAIRS = wp(3227, 3393, 0)
 local INN_CHEST = wp(3219, 3396, 1)
 local DIG_SPOT = wp(2999, 3383, 0)
 
-local SAILORS = { id.NPC.CAPTAIN_TOBIAS, id.NPC.CAPTAIN_LORRIS }
 local ZEMBOS = { id.NPC.ZEMBO, id.NPC.MM16_ZAMBO_SHOP }
 local WYDIN_DOORS = { id.Loc.WYDINDOOR, id.Loc.WYDINDOOROPEN }
 local INN_CHESTS = { id.Loc.PIRATECHEST, id.Loc.PIRATECHESTOPEN }
@@ -54,14 +53,13 @@ local INN_UPSTAIRS = Zone:new(wp(3211, 3390, 1), wp(3231, 3402, 1))
 local PiratesTreasure = QuestHelper:new("Pirate's Treasure", "PIRATES_TREASURE")
 
 function PiratesTreasure:setupRequirements()
-  self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 60)
+  self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 60):includeMoneyPouch()
   self.rum = ItemRequirement:new("Karamjan rum", id.Obj.KARAMJA_RUM):setHighlightInInventory(true)
   self.tenBananas = ItemRequirement:new("Bananas", id.Obj.BANANA, 10):setHighlightInInventory(true)
   self.apron = ItemRequirement:new("White apron", id.Obj.WHITE_APRON):setHighlightInInventory(true)
   self.wearingApron = WornRequirement:new("Wearing the white apron", id.Obj.WHITE_APRON)
   self.chestKey = ItemRequirement:new("Chest key", id.Obj.DIGCHESTKEY):setHighlightInInventory(true)
   self.message = ItemRequirement:new("Pirate message", id.Obj.PIRATEMESSAGE):setHighlightInInventory(true)
-  self.casket = ItemRequirement:new("Casket", id.Obj.CASKET):setHighlightInInventory(true)
 
   self.gotTheJob = DialogRequirement:new("fill it up with bananas")
   self.crateShipped = DialogRequirement:new("here's your payment")
@@ -77,8 +75,9 @@ end
 function PiratesTreasure:setupSteps()
   self.talkToFrank = NpcStep:new(self, "Talk to Redbeard Frank on the docks by the Rusty Anchor.", id.NPC.REDBEARD_FRANK, FRANK)
     :addDialogStep("I'm in search of treasure", "Accept Quest")
-  self.sailToKaramja = NpcStep:new(self, "Pay a sailor on the Port Sarim docks 30 coins to sail to Karamja.", SAILORS, BOAT, self.coins)
-    :addDialogStep("Can I journey on this ship?")
+  self.sailToKaramja =
+    NpcStep:new(self, "Pay Captain Tobias on the Port Sarim docks 30 coins to sail to Karamja.", id.NPC.CAPTAIN_TOBIAS, BOAT, self.coins)
+      :addDialogStep("Can I journey on this ship?", "Take me to Karamja")
   self.buyTheRum = NpcStep:new(self, "Buy one Karamjan rum from Zembo in the bar, 30 coins.", ZEMBOS, ZEMBO, self.coins)
   self.pickTheRum = ShopStep:new(self, "Buy the Karamjan rum, between the beer and the wine.", id.Obj.KARAMJA_RUM, ZEMBO, self.coins)
   self.buyTheRum:addSubSteps(self.pickTheRum)
@@ -126,7 +125,6 @@ function PiratesTreasure:setupSteps()
     DIG_SPOT,
     self.message
   )
-  self.openTheCasket = DetailedStep:new(self, "Open the casket to finish the quest.", nil, self.casket)
 end
 
 ---@return ConditionalStep
@@ -153,13 +151,12 @@ function PiratesTreasure:loadSteps()
   local theChest = ConditionalStep:new(self, self.climbToTheChest)
     :addStep(self.message, self.readTheMessage)
     :addStep(self.upstairsAtTheInn, self.openTheChest)
-  local theTreasure = ConditionalStep:new(self, self.digForTheTreasure):addStep(self.casket, self.openTheCasket)
 
   return {
     [0] = self.talkToFrank,
     [1] = theRumRun,
     [2] = theChest,
-    [3] = theTreasure,
+    [3] = self.digForTheTreasure,
   }
 end
 
@@ -201,7 +198,6 @@ function PiratesTreasure:getSections()
       self.openTheChest,
       self.readTheMessage,
       self.digForTheTreasure,
-      self.openTheCasket,
     }),
   }
 end
