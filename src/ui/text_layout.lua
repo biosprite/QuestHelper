@@ -1,13 +1,7 @@
 ---@class TextLayout
 local TextLayout = {}
 
----Measure how much width and lines the text with given font will take
----@param font integer
----@param text string
----@param availableW number
----@return integer lines
----@return number leftover width in pixels of the final line
-function TextLayout.measureWrapped(font, text, availableW)
+local function measureParagraph(font, text, availableW)
   local lines = 1
   local leftover = utils.CalcTextWidth(font, text)
   local remaining = text
@@ -27,6 +21,22 @@ function TextLayout.measureWrapped(font, text, availableW)
     remaining = remaining:sub(last_split + 1)
     leftover = utils.CalcTextWidth(font, remaining)
     lines = lines + 1
+  end
+
+  return lines, leftover
+end
+
+---Measure how much width and lines the text with given font will take
+---@param font integer
+---@param text string
+---@param availableW number
+---@return integer lines
+---@return number leftover width in pixels of the final line
+function TextLayout.measureWrapped(font, text, availableW)
+  local lines, leftover = 0, 0
+  for paragraph in (text .. "<br>"):gmatch("(.-)<br>") do
+    local n, w = measureParagraph(font, paragraph, availableW)
+    lines, leftover = lines + n, w
   end
 
   return lines, leftover
