@@ -24,7 +24,6 @@ function DeviousMinds:setupZones()
   self.entrana = Zone:new(wp(2794, 3327, 0), wp(2878, 3393, 0))
   self.lawAltar = Zone:new(wp(2429, 4801, 0), wp(2480, 4850, 0))
   self.abyss = Zone:new(wp(3005, 4800, 0), wp(3070, 4860, 0))
-  self.entranaBoat = Zone:new(wp(2824, 3328, 1), wp(2841, 3333, 1))
 end
 
 ---@return nil
@@ -58,18 +57,18 @@ function DeviousMinds:setupSteps()
   self.startQuest = NpcStep:new(
     self,
     "Start by talking to the Monk outside the Paterdomus temple, east of Varrock.",
-    id.NPC.DEVIOUS_MONK_HOODED_VISABLE,
+    id.NPC.DEVIOUS_MONK_HOODED,
     wp(3402, 3492, 0)
   ):addDialogStep("Sure thing, what do you need?")
   self.talkToMonk2 = NpcStep:new(
     self,
     "Return to the monk near the Paterdomus temple with the bow-sword.",
-    id.NPC.DEVIOUS_MONK_HOODED_VISABLE,
+    id.NPC.DEVIOUS_MONK_HOODED,
     wp(3402, 3492, 0),
     self.bowSword
   ):addDialogStep("Yep, got it right here for you.")
   self.continueTalkingToMonk =
-    NpcStep:new(self, "Keep talking to the monk to receive the orb.", id.NPC.DEVIOUS_MONK_HOODED_VISABLE, wp(3402, 3492, 0))
+    NpcStep:new(self, "Keep talking to the monk to receive the orb.", id.NPC.DEVIOUS_MONK_HOODED, wp(3402, 3492, 0))
   self.makeBowSword = DetailedStep:new(
     self,
     "Use the bow-string on the Slender blade to make the Bow-sword.",
@@ -79,7 +78,7 @@ function DeviousMinds:setupSteps()
   )
   self.makeBlade = LocStep:new(
     self,
-    "Use the Mithril 2H sword on Doric's Whetstone. (Doric is located north of Falador).",
+    "Use the Mithril 2H sword on Doric's Whetstone north of Falador (Falador Lodestone teleport if unlocked).",
     id.Loc.PNR_WHETSTONE,
     wp(2953, 3443, 0),
     self.mithril2hSword:copy():setHighlightInInventory(true)
@@ -89,13 +88,12 @@ function DeviousMinds:setupSteps()
   self.makeEntireBowSword = ConditionalStep:new(self, self.makeBlade)
     :addStep(self.deviousBowsword:copy():alsoCheckBank(), self.talkToMonk2)
     :addStep(self.deviousSlenderblade:copy():alsoCheckBank(), self.makeBowSword)
-  self.usePouchOnAltar = LocStep:new(
-    self,
-    "Use the illuminated pouch on the Altar in the Entrana Church.",
-    { id.Loc.DEVIOUS_ALTAR, id.Loc.DEVIOUS_ALTAR_DEFAULT, id.Loc.DEVIOUS_ALTAR_POUCH, id.Loc.DEVIOUS_ALTAR_SCORCHED },
-    wp(2853, 3348, 0),
-    self.illuminatedPouch:copy():setHighlightInInventory(true)
-  )
+  self.usePouchOnAltar = LocStep:new(self, "Use the illuminated pouch on the Altar in the Entrana Church.", {
+    id.Loc.DEVIOUS_ALTAR,
+    id.Loc.DEVIOUS_ALTAR_DEFAULT,
+    id.Loc.DEVIOUS_ALTAR_POUCH,
+    id.Loc.DEVIOUS_ALTAR_SCORCHED,
+  }, wp(2853, 3348, 0), self.illuminatedPouch:copy():setHighlightInInventory(true))
     :addCoords({ wp(2853, 3348, 0) })
     :addIcon(id.Obj.DEVIOUS_GLOWINGPOUCH)
   self.leaveLawAltar = LocStep:new(
@@ -117,7 +115,7 @@ function DeviousMinds:setupSteps()
   self.teleToAbyss = NpcStep:new(
     self,
     "Teleport with the Mage of Zamorak north of Edgeville to enter the Abyss. Be ready for aggressive monsters.",
-    id.NPC.RCU_ZAMMY_MAGE_TALK,
+    id.NPC.RCU_ZAMMY_MAGE1,
     wp(3108, 3562, 0),
     self.illuminatedPouch,
     self.bankedAllEquipmentAndWeapons
@@ -126,7 +124,7 @@ function DeviousMinds:setupSteps()
     :new(
       self,
       "Complete Enter the Abyss with the Mage of Zamorak to unlock the strongly recommended Abyss route, or obtain a law altar teleport tablet from minigames.",
-      id.NPC.RCU_ZAMMY_MAGE_TALK,
+      id.NPC.RCU_ZAMMY_MAGE1,
       wp(3108, 3562, 0),
       self.illuminatedPouch,
       self.bankedAllEquipmentAndWeapons
@@ -158,31 +156,23 @@ function DeviousMinds:setupSteps()
   self.gotoDeadMonk = NpcStep:new(
     self,
     "Go back to the monk near Paterdomus temple and search the dead monk's body.",
-    id.NPC.DEVIOUS_MONK_DEAD_VISABLE,
+    id.NPC.DEVIOUS_MONK_DEAD,
     wp(3402, 3492, 0)
   )
-  self.talkToHighPriest = NpcStep:new(
-    self,
-    "Talk to the High Priest in the Entrana Church (Rat Pits Port Sarim Minigame teleport is the closest teleport).",
-    id.NPC.HIGH_PRIEST_OF_ENTRANA,
-    wp(2851, 3349, 0)
-  )
-  self.useGangPlank = LocStep:new(self, "Use the gangplank to disembark the boat.", id.Loc.SHIP_FROM_ENTRANA_OFF, wp(2834, 3333, 1))
-    :addCoords({ wp(2834, 3333, 1) })
+  self.talkToHighPriest =
+    NpcStep:new(self, "Talk to the High Priest in the Entrana Church.", id.NPC.HIGH_PRIEST_OF_ENTRANA, wp(2851, 3349, 0))
   self.talkToEntranaMonk = NpcStep:new(
     self,
-    "Talk to the Monk of Entrana to go to Entrana.",
+    "Talk to the Monk of Entrana at Port Sarim to go to Entrana. (Port Sarim Lodestone)",
     id.NPC.SHIPMONK,
     wp(3045, 3236, 0),
     self.bankedAllEquipmentAndWeapons
   )
-  self.backToEntrana = ConditionalStep:new(self, self.talkToEntranaMonk)
-    :addStep(ZoneRequirement:new(self.entrana), self.talkToHighPriest)
-    :addStep(ZoneRequirement:new(self.entranaBoat), self.useGangPlank)
+  self.backToEntrana = ConditionalStep:new(self, self.talkToEntranaMonk):addStep(ZoneRequirement:new(self.entrana), self.talkToHighPriest)
   self.talkToSirTiffy =
     NpcStep:new(self, "Talk to Sir Tiffy Cashien in Falador park to complete the quest.", id.NPC.RD_TELEPORTER_GUY, wp(2997, 3373, 0))
       :addDialogStep("Devious Minds.")
-  self.talkToHighPriest:addSubSteps(self.useGangPlank, self.talkToEntranaMonk)
+  self.talkToHighPriest:addSubSteps(self.talkToEntranaMonk)
 end
 
 ---@return table<integer, Step>
@@ -233,12 +223,7 @@ function DeviousMinds:getSections()
       self.leaveLawAltar,
       self.usePouchOnAltar,
     }, { self.largeColossalPouchNonDegraded }, {}),
-    Section:new(
-      "Surprise!",
-      { self.gotoDeadMonk, self.talkToHighPriest, self.talkToSirTiffy, self.useGangPlank, self.talkToEntranaMonk },
-      {},
-      {}
-    ),
+    Section:new("Surprise!", { self.gotoDeadMonk, self.talkToEntranaMonk, self.talkToHighPriest, self.talkToSirTiffy }, {}, {}),
   }
 end
 
