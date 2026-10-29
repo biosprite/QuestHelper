@@ -461,4 +461,10 @@ return {
     configName = "TRAIL",
     complete = true,
   },
+  {
+    name = "Hearts of Sanguine",
+    path = "quests/hearts-of-sanguine/hearts-of-sanguine",
+    configName = "QUEST_WENDLE_SANGUINE",
+    complete = true,
+  },
 }
