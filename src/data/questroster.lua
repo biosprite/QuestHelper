@@ -168,6 +168,12 @@ return {
     complete = true,
   },
   {
+    name = "Impressing the Locals",
+    path = "quests/impressing-the-locals/impressing-the-locals",
+    configName = "ELR0",
+    complete = true,
+  },
+  {
     name = "Jungle Potion",
     path = "quests/jungle-potion/jungle-potion",
     configName = "JUNGLE_POTION",
