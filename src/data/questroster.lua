@@ -48,6 +48,12 @@ return {
     complete = true,
   },
   {
+    name = "Chef's Assistant",
+    path = "quests/chefs-assistant/chefs-assistant",
+    configName = "CHEESECAKE",
+    complete = true,
+  },
+  {
     name = "Civil War I (miniquest)",
     path = "quests/civil-war-i/civil-war-i",
     configName = "ZAMORAK_CIVIL_WAR_1",
