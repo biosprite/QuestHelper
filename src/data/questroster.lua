@@ -120,6 +120,12 @@ return {
     complete = true,
   },
   {
+    name = "Duck Quest",
+    path = "quests/duck-quest/duck-quest",
+    configName = "QUEST_DUCK",
+    complete = true,
+  },
+  {
     name = "Dwarf Cannon",
     path = "quests/dwarf-cannon/dwarf-cannon",
     configName = "DWARF_CANNON",
