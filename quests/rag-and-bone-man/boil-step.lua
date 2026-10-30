@@ -40,7 +40,7 @@ function BoilStep:getActiveText()
   local left = BOIL_SECONDS
   if self._lit ~= nil then left = BOIL_SECONDS - (self._now - self._lit) // TICKS_PER_SECOND end
   if left <= 0 then return "The vinegar should have boiled away by now. Hopping worlds forces it." end
-  return string.format("Wait for the vinegar to boil away, about %d seconds. Hopping worlds skips the wait.", left)
+  return formatStr("Wait for the vinegar to boil away, about {} seconds. Hopping worlds skips the wait.", left)
 end
 
 return BoilStep

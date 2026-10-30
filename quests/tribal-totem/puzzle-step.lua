@@ -49,7 +49,7 @@ function TribalTotemPuzzleStep:updateDetection()
         if forward ~= 0 then
           local goRight = forward <= backward
           wanted[#wanted + 1] = goRight and right[i] or left[i]
-          moves[#moves + 1] = string.format("%s: %d %s", target, goRight and forward or backward, goRight and "right" or "left")
+          moves[#moves + 1] = formatStr("{}: {} {}", target, goRight and forward or backward, goRight and "right" or "left")
         end
       end
     end

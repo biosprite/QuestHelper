@@ -300,7 +300,7 @@ function NativeFilter:Apply(wanted, owned, groups, title)
   if self.unavailableCount > 0 then
     return true, "Some banked items are hidden by this tab or search. Open All items and clear search to withdraw them."
   end
-  return true, groups and "" or string.format("Showing %d bank item %s.", self.count, self.count == 1 and "slot" or "slots")
+  return true, groups and "" or formatStr("Showing {} bank item {}.", self.count, self.count == 1 and "slot" or "slots")
 end
 
 ---@param view table

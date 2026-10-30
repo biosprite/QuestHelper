@@ -1,7 +1,7 @@
 local Coords = require("src/coords")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local IfaceWalk = require("src/render/ifacewalk")
 local LocStep = require("src/steps/loc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local Settings = require("src/core/settings")
 
 local wp = Coords.worldPoint
@@ -61,11 +61,11 @@ function BookPileStep:_refresh()
     elseif self._next == nil then
       self._next = target[i]
     end
-    order[#order + 1] = string.format("%d. Book %d%s", i, target[i], correct and " (done)" or "")
+    order[#order + 1] = formatStr("{}. Book {}{}", i, target[i], correct and " (done)" or "")
   end
   if done == SLOTS then self._next = 0 end
   local head = done == SLOTS and "Click Check to finish the book puzzle."
-    or string.format("Sort the books into this order, from bottom to top (%d of %d placed):", done, SLOTS)
+    or formatStr("Sort the books into this order, from bottom to top ({} of {} placed):", done, SLOTS)
   self:setText(head)
   self._lines = { head, table.unpack(order) }
 end
