@@ -258,6 +258,12 @@ return {
     complete = true,
   },
   {
+    name = "One Small Favour",
+    path = "quests/one-small-favour/one-small-favour",
+    configName = "ONE_SMALL_FAVOUR",
+    complete = true,
+  },
+  {
     name = "Pirate's Treasure",
     path = "quests/pirates-treasure/pirates-treasure",
     configName = "PIRATES_TREASURE",
