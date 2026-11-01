@@ -14,9 +14,10 @@ Thanks for trying to help improve the Quest Helper. Below you can find guidance 
 ## Guidelines
 The following elements are checked by the CI and your PR will be ignored until all checks pass.
 
-- `stylua` must have been ran
-- no new warnings or errors are introduced in your changes (based on `lua-language-server` results)
-- all tests pass
+- Run: `stylua .` 
+- All tests pass: `lua tests/run.lua`
+- No new warnings or errors are introduced in your changes (based on `lua-language-server` results)
+  - You can check all warnings/errors using `lua-language-server . --check . --checklevel=Error --configpath=.luarc.json`. However, this will include existing ones. It might be easier to use your IDE and open the files which you changed to ensure no warnings/errors are present.
 - AI is allowed to be used, but all code **must** be understood and manually tested by you. Reviewing PRs takes a lot of time: the code must be reviewed, and the quests must be ran through (multiple) times by our contributors. Please ensure you are confident of your changes before publishing a PR (not applicable to a PR marked as `WIP`).
 
 ## Quickstart
