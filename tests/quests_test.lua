@@ -1,0 +1,34 @@
+-- Tests general issues with quests, such as an incorrect `id` reference
+local test = require("tests/harness")
+
+-- the order QuestHelper:start calls them in
+local SETUP = { "setupZones", "setupRequirements", "setupConditions", "setupConfig", "setupSteps" }
+
+-- QuestHelper fields that are nil for some quests on purpose
+local MAY_BE_NIL = { questConfig = true, questConfigName = true, masterQuestVar = true, topStep = true, steps = true }
+
+---The quest where reading a nil field is an error
+local function strict(q)
+  return setmetatable({}, {
+    __index = function(_, k)
+      local v = q[k]
+      local mayBeNil = type(k) ~= "string" or k:sub(1, 1) == "_" or MAY_BE_NIL[k]
+      if v == nil and not mayBeNil then error(("self.%s is nil: a typo, or not set yet"):format(k), 2) end
+      return v
+    end,
+    __newindex = q,
+  })
+end
+
+for _, quest in ipairs(test.quests()) do
+  test(quest.name, function(t)
+    local q = t:quest(quest.path)
+    local view = strict(q)
+    for _, method in ipairs(SETUP) do
+      if q[method] then t:step(method, q[method], view) end
+    end
+    t:step("loadSteps", q.loadSteps, view)
+  end)
+end
+
+test.run()

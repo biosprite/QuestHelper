@@ -1,0 +1,281 @@
+local core = require("tests/fake/game/core")
+
+local FIELDS = {
+  interfaceID = true,
+  staticID = true,
+  categoryID = true,
+  dynamicID = true,
+  x = true,
+  y = true,
+  width = true,
+  height = true,
+  visible = true,
+  hidden = true,
+  content = true,
+  associatedObjectID = true,
+  fill = true,
+  colour = true,
+  clickthrough = true,
+}
+
+--
+-- a ui.Component
+--
+
+local methods = {}
+local mt = {
+  __index = function(_, k)
+    if methods[k] then return methods[k] end
+    if FIELDS[k] or (type(k) == "string" and k:sub(1, 1) == "_") then return nil end
+    error(("the fake ui.Component has no field %q; add it in tests/fake/game/ui.lua if the game has it"):format(tostring(k)), 2)
+  end,
+}
+
+local function newComponent(fields, calls)
+  local c = setmetatable(fields, mt)
+  c.categoryID, c.dynamicID = fields.categoryID or -1, fields.dynamicID or -1
+  c.visible = fields.visible ~= false
+  c._statics, c._dynamics, c._calls = {}, {}, calls
+  return c
+end
+
+local function remove(list, item)
+  for i, x in ipairs(list) do
+    if x == item then return table.remove(list, i) end
+  end
+end
+
+local function iterate(list, fn)
+  for _, child in ipairs({ table.unpack(list) }) do
+    if not child._dead and fn(child, child.visible ~= false) then return end
+  end
+end
+
+function methods:IterateDynamicComponents(fn) iterate(self._dynamics, fn) end
+function methods:IterateStaticComponents(fn) iterate(self._statics, fn) end
+
+function methods:SetPos(x, y)
+  self._calls.SetPos = self._calls.SetPos + 1
+  self.x, self.y = x, y
+end
+
+function methods:SetSize(w, h)
+  self._calls.SetSize = self._calls.SetSize + 1
+  self.width, self.height = w, h
+end
+
+function methods:MoveToFront()
+  self._calls.MoveToFront = self._calls.MoveToFront + 1
+  if not self._parent then return end
+  remove(self._parent._dynamics, self)
+  table.insert(self._parent._dynamics, self)
+end
+
+function methods:Destroy()
+  if self._dead then return end
+  self._dead = true
+  if self._parent then remove(self._parent._dynamics, self) end
+  for _, child in ipairs({ table.unpack(self._dynamics) }) do
+    child:Destroy()
+  end
+end
+
+local function addChild(parent, child)
+  child._parent = parent
+  table.insert(parent._dynamics, child)
+  parent._next = #parent._dynamics
+end
+
+local function root(c)
+  while c._parent do
+    c = c._parent
+  end
+  return c
+end
+
+local function isShown(c)
+  while c do
+    if c.hidden then return false end
+    c = c._parent
+  end
+  return true
+end
+
+--
+-- the interfaces of one game, as t.ui
+--
+
+---Interfaces the tests open and inspect, as t.ui.
+---@class FakeInterfaces
+---@field calls { SetPos: integer, SetSize: integer, MoveToFront: integer } # client calls made so far
+---@field private _open table<integer, table>
+---@field private _single table<integer, any>
+---@field private _created table[]
+local Interfaces = {}
+Interfaces.__index = Interfaces
+
+--- a dynamic child of parent.
+function Interfaces:_attach(kind, parent, category, dynamic)
+  if getmetatable(parent) ~= mt then return core.lenient() end
+  if parent._dead then return nil end
+  local c = newComponent({
+    interfaceID = parent.interfaceID,
+    staticID = parent.staticID,
+    categoryID = category or 0,
+    dynamicID = dynamic or parent._next or 0,
+    x = 0,
+    y = 0,
+    width = 0,
+    height = 0,
+  }, self.calls)
+  c._kind = kind
+  addChild(parent, c)
+  table.insert(self._created, c)
+  return c
+end
+
+function Interfaces:_getComponent(a, b, category, dynamic)
+  if b == nil then return self._single[a] end
+  local iface = self._open[a]
+  local static = iface and iface._byStatic[b]
+  if not static or category == nil then return static end
+  for _, c in ipairs(static._dynamics) do
+    if c.categoryID == category and c.dynamicID == dynamic then return c end
+  end
+end
+
+function Interfaces:_addDynamics(parent, specs)
+  for i, d in ipairs(specs or {}) do
+    local child = newComponent({
+      interfaceID = parent.interfaceID,
+      staticID = parent.staticID,
+      categoryID = d.categoryID or 0,
+      dynamicID = i - 1,
+      x = d.x or 0,
+      y = d.y or 0,
+      width = d.width or 36,
+      height = d.height or 32,
+      content = d.content,
+      associatedObjectID = d.objectID or -1,
+    }, self.calls)
+    addChild(parent, child)
+    self:_addDynamics(child, d.dynamics)
+  end
+end
+
+---@param ifaceId integer
+---@param statics table[]
+---@return table interface
+function Interfaces:open(ifaceId, statics)
+  local byStatic = {}
+  for _, s in ipairs(statics) do
+    local size = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
+    byStatic[s.staticID] = newComponent(size, self.calls)
+  end
+  for _, s in ipairs(statics) do
+    local c = byStatic[s.staticID]
+    if s.parent then table.insert(byStatic[s.parent]._statics, c) end
+    self:_addDynamics(c, s.dynamics)
+  end
+
+  local iface = { _byStatic = byStatic, GetComponent = function(_, sid) return byStatic[sid] end }
+  self._open[ifaceId] = iface
+  return iface
+end
+
+---@param ifaceId integer
+function Interfaces:close(ifaceId)
+  local iface = self._open[ifaceId]
+  if not iface then return end
+  for _, c in pairs(iface._byStatic) do
+    c:Destroy()
+  end
+  self._open[ifaceId] = nil
+end
+
+---Components the plugin created that still exist.
+---@param kind ("Layer"|"Rectangle")? # all when nil
+---@return integer total, integer visible
+function Interfaces:alive(kind)
+  local total, visible = 0, 0
+  for _, c in ipairs(self._created) do
+    local alive = not c._dead and not root(c)._dead and (kind == nil or c._kind == kind)
+    if alive then total = total + 1 end
+    if alive and isShown(c) then visible = visible + 1 end
+  end
+  return total, visible
+end
+
+---Puts an object in a slot without rebuilding the interface
+---@param ifaceId integer
+---@param slot integer 1-based
+---@param objId integer -1 for empty
+function Interfaces:setSlot(ifaceId, slot, objId)
+  local iface = self._open[ifaceId]
+  local c = iface and iface._byStatic[0]._dynamics[slot]
+  if c then c.associatedObjectID = objId end
+end
+
+---An inventory: one static container whose dynamic children are slots holding object ids.
+---@param ifaceId integer
+---@param slots integer[] object id per slot, -1 for empty
+---@return table interface
+function Interfaces:openInventory(ifaceId, slots)
+  local dynamics = {}
+  for i, objId in ipairs(slots) do
+    dynamics[i] = { objectID = objId, x = ((i - 1) % 4) * 42, y = ((i - 1) // 4) * 36, width = 36, height = 32 }
+  end
+  return self:open(ifaceId, { { staticID = 0, dynamics = dynamics } })
+end
+
+---a static list whose dynamic children are option rows. With nested, each row
+---holds its text in a dynamic child of its own.
+---@param ifaceId integer
+---@param options string[]
+---@param nested boolean?
+---@return table interface
+function Interfaces:openDialogue(ifaceId, options, nested)
+  local dynamics = {}
+  for i, text in ipairs(options) do
+    local row = { content = text, y = i * 24, width = 300, height = 24 }
+    if nested then row = { y = i * 24, width = 300, height = 24, dynamics = { { content = text, width = 300, height = 20 } } } end
+    dynamics[i] = row
+  end
+  return self:open(ifaceId, { { staticID = 0, dynamics = dynamics } })
+end
+
+--
+-- install
+--
+
+local function newUi(state, owners)
+  local alignMode = owners["ui.AlignMode"] and core.enum("ui.AlignMode", owners["ui.AlignMode"]) or core.lenient()
+  local api = {
+    AlignMode = alignMode,
+    Interfaces = core.object("ui.Interfaces", {
+      GetInterface = function(_, ifaceId) return state._open[ifaceId] end,
+      GetComponent = function(_, ...) return state:_getComponent(...) end,
+    }),
+    Layer = core.object("ui.Layer table", { new = function(host) return state:_attach("Layer", host) end }),
+    Rectangle = core.object("ui.Rectangle table", {
+      new = function(parent, category, dynamic) return state:_attach("Rectangle", parent, category, dynamic) end,
+    }),
+  }
+  return setmetatable(api, { __index = function() return core.lenient() end })
+end
+
+return {
+  install = function(game)
+    local state = setmetatable({
+      calls = { SetPos = 0, SetSize = 0, MoveToFront = 0 },
+      _open = {},
+      _single = { [game.id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM] = core.lenient() },
+      _created = {},
+    }, Interfaces)
+
+    game.expose("ui", newUi(state, core.enumNames()))
+    game.expose("prettyui", core.lenient())
+    game.expose("utils", core.object("utils", { CalcTextWidth = function() return 0 end }))
+    game.interfaces = state
+  end,
+}
