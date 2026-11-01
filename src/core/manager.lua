@@ -1,6 +1,7 @@
 -- QuestManager: top-level controller wiring quests to client events.
 local FreeInvSlot = require("src/requirements/freeinvslot")
 local InvHighlight = require("src/render/invhighlight")
+local MakeHighlight = require("src/render/makehighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestMenu = require("src/game/questmenu")
@@ -29,6 +30,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field overlay Overlay
 ---@field widget WidgetHighlight
 ---@field invhl InvHighlight
+---@field makehl MakeHighlight
 ---@field questMenu QuestMenu
 ---@field questSearch QuestSearch
 ---@field surveyor any?
@@ -68,6 +70,7 @@ function Manager:new()
     },
   })
   m.invhl = InvHighlight:new()
+  m.makehl = MakeHighlight:new()
   m.questMenu = QuestMenu:new()
   m.questSearch = QuestSearch.new()
 
@@ -264,6 +267,7 @@ end
 function Manager:stopActive(keepSelection)
   if self._detectionBudget then self._detectionBudget:reset() end
   self.invhl:hideAll()
+  self.makehl:hideAll()
   self.widget:resetCache()
   self.overlay:beginFrame(0)
   self.overlay:endFrame()
@@ -552,6 +556,7 @@ function Manager:_drawFrame()
   self:_checkRequirementsRefresh()
   if not leaf then
     self.invhl:hideAll()
+    self.makehl:hideAll()
     goto endDraw
   end
 
@@ -576,6 +581,7 @@ function Manager:_drawFrame()
 
   wanted = InvHighlight.wantedFor(leaf)
   self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
+  self.makehl:highlight(leaf.products, leaf.products and MakeHighlight.materialsOf(leaf), 0.02)
 
   ::endDraw::
   self.overlay:endFrame()
@@ -598,6 +604,7 @@ function Manager:stop()
   UI:destroy()
   self.overlay:destroy()
   self.invhl:destroy()
+  self.makehl:hideAll()
 end
 
 return Manager

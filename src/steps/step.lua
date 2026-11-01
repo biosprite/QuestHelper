@@ -12,6 +12,7 @@ local Util = require("src/util")
 ---@field dialogSteps string[]
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
+---@field products table<integer, boolean>? what it makes, boxed in the production window
 ---@field private _dialogExclusions table<string, Requirement[]>
 ---@field private _hideConds Requirement[]
 ---@field protected _allReqs Requirement[]
@@ -156,6 +157,21 @@ end
 ---@return Step
 function Step:addAlternateObjects(...)
   self._altObjects = { ... }
+  return self
+end
+
+---Boxes the product, then Make, in production windows
+---@generic T: Step
+---@param self T
+---@param ... integer item ids, any of them will do
+---@return T
+function Step:makes(...)
+  local products = {}
+  for _, oid in ipairs({ ... }) do
+    products[oid] = true
+  end
+  ---@diagnostic disable-next-line:inject-field
+  self.products = products
   return self
 end
 

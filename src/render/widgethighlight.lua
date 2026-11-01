@@ -11,6 +11,7 @@ local Settings = require("src/core/settings")
 ---@field rowMaxH integer
 ---@field rowMinX integer
 ---@field byKey table
+---@field category integer the dynamic category its boxes are made in
 ---@field time integer
 ---@field disabled boolean
 ---@field debugTexts string[]
@@ -66,6 +67,7 @@ function WidgetHighlight:new(opts)
   w.rowMinX = opts.rowMinX or 0
 
   w.byKey = {}
+  w.category = opts.category or HIGHLIGHT_CATEGORY
   w.time = 0
   w.disabled = false
   w._created = 0
@@ -88,7 +90,7 @@ end
 
 ---@param rec table
 ---@return ui.Rectangle?
-local function findHighlight(rec) return ui.Interfaces:GetComponent(rec.interfaceId, rec.staticId, HIGHLIGHT_CATEGORY, rec.dynamicId) end
+local function findHighlight(rec) return ui.Interfaces:GetComponent(rec.interfaceId, rec.staticId, rec.category, rec.dynamicId) end
 
 ---@param key string
 ---@return nil
@@ -125,13 +127,13 @@ function WidgetHighlight:ensureHl(target, key)
       self:warnOnce("highlight-creation cap hit")
       return nil
     end
-    rec = { interfaceId = parent.interfaceID, staticId = parent.staticID, dynamicId = slot }
+    rec = { interfaceId = parent.interfaceID, staticId = parent.staticID, category = self.category, dynamicId = slot }
     self.byKey[key] = rec
     self._created = self._created + 1
   end
   local hl = findHighlight(rec)
   if not hl then
-    hl = ui.Rectangle.new(parent, HIGHLIGHT_CATEGORY, rec.dynamicId)
+    hl = ui.Rectangle.new(parent, self.category, rec.dynamicId)
     if not hl then
       self.byKey[key] = nil
       self._created = self._created - 1
