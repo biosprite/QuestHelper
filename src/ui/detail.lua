@@ -190,6 +190,20 @@ end
 ---@param leaf Step
 ---@private
 function DetailUI:buildText(leaf)
+  local warning = self.helper and self.helper:getWarning()
+  if warning and warning ~= "" then
+    local height = TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      warning,
+      Style.NOTE,
+      Style.LINE_H
+    )
+    self.y = self.y + height + Style.LINE_H
+  end
   local txt = leaf:getActiveText()
   if not txt then
     TextLayout.drawWrapped(

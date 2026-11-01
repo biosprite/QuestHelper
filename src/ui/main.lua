@@ -30,6 +30,7 @@ local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
 ---@field helpers table<string, HelperInfo[]>
 ---@field mainVisible boolean
 ---@field detailVisible boolean
+---@field private _cutsceneHidden boolean?
 ---@field mounted boolean
 ---@field onSelectHelper fun(type: string, name: string)
 ---@field overview OverviewUI?
@@ -135,6 +136,7 @@ end
 -- Hide without going through Window:Close so we don't re-enter onClose.
 local function setHidden(win, hidden)
   if not win or not win.root then return end
+  hidden = hidden or UI._cutsceneHidden
   if hidden then
     win.root.hidden = true
     if win.titleDrag then win.titleDrag.hidden = true end
@@ -142,6 +144,16 @@ local function setHidden(win, hidden)
   else
     win:Show()
   end
+end
+
+-- Temporary suppression must not overwrite the user's saved window visibility.
+---@param hidden boolean
+function UI:setCutsceneHidden(hidden)
+  if self._cutsceneHidden == hidden then return end
+  self._cutsceneHidden = hidden
+  if hidden and self.settingsPage then self.settingsPage:closePopups() end
+  setHidden(self.mainWindow, not self.mainVisible)
+  setHidden(self.detailWindow, not self.detailVisible)
 end
 
 ---@return ui.Layer?
@@ -440,7 +452,7 @@ function UI:hideSettings()
   self.settingsButton:SetTooltip("Quest Helper settings")
   self.main.hidden = false
   self.mainWindow:SetTitle("Quest Helper")
-  self.mainWindow:_SyncOverlays(not self.mainVisible)
+  self.mainWindow:_SyncOverlays(self._cutsceneHidden or not self.mainVisible)
 end
 
 function UI:clearMain()

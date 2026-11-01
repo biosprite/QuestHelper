@@ -10,6 +10,7 @@ local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
 local Container = require("src/game/container")
+local Cutscene = require("src/game/cutscene")
 local IfaceWalk = require("src/render/ifacewalk")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
@@ -45,6 +46,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field private _questStatesDirty boolean
 ---@field private _questStatesReady boolean
 ---@field private _questStateTicks integer
+---@field private _lastWarning string?
 local Manager = {}
 Manager.__index = Manager
 
@@ -475,9 +477,10 @@ function Manager:_registerEvents()
 
   Event.Logic.Subscribe("questhelper:fasttick", function(e)
     IfaceWalk.beginTick(e.logicTick)
+    UI:setCutsceneHidden(Cutscene.isActive())
     if self.activeHelper and self.started then self.activeHelper:tick() end
     local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
-    if not leaf then
+    if not leaf or Cutscene.isActive() then
       self.widget:hideAll()
       return
     end
@@ -498,6 +501,17 @@ function Manager:_registerEvents()
   --This is also the reason why this is currently split up from the above 'fasttick' event
   Event.Logic.Subscribe("questhelper:draw", function(e)
     IfaceWalk.beginTick(e.logicTick)
+    local inCutscene = Cutscene.isActive()
+    if inCutscene then
+      local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
+      if leaf then leaf:clearRender() end
+      self.overlay:beginFrame(0)
+      self.overlay:endFrame()
+      self.overlay:clearHints()
+      self.invhl:hideAll()
+      self.makehl:hideAll()
+      self._drewLastFrame = false
+    end
     local tickrate = Settings.get("tickRate")
 
     self._drawTick = self._drawTick + 1
@@ -512,6 +526,11 @@ function Manager:_registerEvents()
         self.overlay:endFrame()
         self._drewLastFrame = false
       end
+      return
+    end
+    if inCutscene then
+      -- Hidden guidance still needs fresh conditions, including transient and latched quest state.
+      self:_checkRequirementsRefresh()
       return
     end
     self._drewLastFrame = true
@@ -554,6 +573,11 @@ function Manager:_drawFrame()
 
   -- reqs can change even though we don't have an active leaf
   self:_checkRequirementsRefresh()
+  local warning = self.activeHelper:getWarning()
+  if warning ~= self._lastWarning then
+    self._lastWarning = warning
+    UI:refreshDetail()
+  end
   if not leaf then
     self.invhl:hideAll()
     self.makehl:hideAll()
@@ -564,15 +588,6 @@ function Manager:_drawFrame()
     self._lastLeaf = leaf
     UI:onStepChanged()
   end
-
-  -- TODO: detecting cutscene is not easy and depends on the quest. Perhaps we need a more
-  -- specific implementation on a per-quest basis?
-  -- if inCutscene() and not leaf._allowInCutscene then
-  --   leaf:clearRender()
-  --   self.widget:animate(0.02)
-  --   self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, {}, 0.02)
-  --   goto endDraw
-  -- end
 
   self.overlay:setIconItem(leaf.iconItemId)
   self.activeHelper:render(self.overlay)

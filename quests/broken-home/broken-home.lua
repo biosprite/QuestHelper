@@ -474,7 +474,14 @@ function BrokenHome:setupSteps()
     self.nothingEquipped
   ):addCoords(wp(3361, 3479, 0))
   self.enterTheMansion = LocStep
-    :new(self, "Enter the mansion.", MANSION_ENTRANCE, wp(3363, 3470, 0), self.emptyInventory, self.nothingEquipped)
+    :new(
+      self,
+      "Enter the mansion. Watch for smoke under doors: right-click Peek before entering a smoky door. Collect food from chests in safe rooms and eat when injured.",
+      MANSION_ENTRANCE,
+      wp(3363, 3470, 0),
+      self.emptyInventory,
+      self.nothingEquipped
+    )
     :addDialogStep("Enter.")
 
   self.enterTheSafeRoom = LocStep:new(self, "Open the WEST wall's SOUTH door into the safe room.", STANDARD_DOOR, wp(2946, 6261, 0))
@@ -764,7 +771,8 @@ function BrokenHome:setupSteps()
   ):addCoords(wp(2994, 6251, 1))
   self.ascendTheNurseryStairs = LocStep:new(self, "Ascend the stairs.", NURSERY_STAIRS, wp(2947, 6243, 1)):addCoords(wp(2947, 6243, 1))
   self.takeTheTusksKey = LocStep:new(self, "Take the tusks key from the floor.", TUSKS_KEY_FLOOR, wp(2957, 6245, 1))
-  self.talkToTheSpirit = NpcStep:new(self, "Talk to the Emaciated Spirit. He knows where the hairbrush is.", EMACIATED_SPIRIT)
+  self.talkToTheSpirit =
+    NpcStep:new(self, "Talk to the Emaciated Spirit. He knows where the hairbrush is.", EMACIATED_SPIRIT, wp(2958, 6243, 1))
   self.descendFromTheNursery = LocStep:new(self, "Descend the stairs.", NURSERY_DOWN, wp(2955, 6244, 1)):addCoords(wp(2955, 6244, 1))
   self.eastDoorFromTheDollRoom = LocStep:new(self, "Open the EAST door.", STANDARD_DOOR, wp(2949, 6243, 1)):addCoords(wp(2949, 6243, 1))
   self.northDoorToTheTrophyRoom = LocStep:new(self, "Open the NORTH door.", STANDARD_DOOR, wp(2995, 6252, 1)):addCoords(wp(2995, 6252, 1))
@@ -806,8 +814,13 @@ function BrokenHome:setupSteps()
   self.southDoorTowardTheNursery = LocStep:new(self, "Open the SOUTH door.", STANDARD_DOOR, wp(2971, 6250, 1)):addCoords(wp(2971, 6250, 1))
   self.westDoorToTheNursery = LocStep:new(self, "Open the WEST door.", STANDARD_DOOR, wp(2994, 6251, 1)):addCoords(wp(2994, 6251, 1))
   self.ascendToTheSpirit = LocStep:new(self, "Ascend the stairs.", NURSERY_STAIRS, wp(2947, 6243, 1)):addCoords(wp(2947, 6243, 1))
-  self.giveLenianTheBrush =
-    NpcStep:new(self, "Give the Emaciated Spirit the hairbrush and finish the dialogue for the noose key.", EMACIATED_SPIRIT)
+  self.giveLenianTheBrush = NpcStep:new(
+    self,
+    "Give the Emaciated Spirit the hairbrush and finish the dialogue for the noose key.",
+    EMACIATED_SPIRIT,
+    wp(2958, 6243, 1),
+    self.hairbrush
+  )
   self.eastDoorFromLenian = LocStep:new(self, "Open the EAST door.", STANDARD_DOOR, wp(2949, 6243, 1)):addCoords(wp(2949, 6243, 1))
   self.eastDoorToThePurpleHall = LocStep:new(self, "Open the EAST door to the purple area.", STANDARD_DOOR, wp(3005, 6251, 1))
     :addCoords(wp(3005, 6251, 1))
@@ -2019,7 +2032,9 @@ end
 
 ---@return string?
 function BrokenHome:getWarning()
-  if self.ghostBehindTheDoor:check() then return "Smoke under the door: right-click Peek through, then Enter Room." end
+  if self.ghostBehindTheDoor:check() then
+    return "Smoke under a door: right-click Peek through the smoky door, then choose Enter Room. Do not open it directly."
+  end
 
   if self.nooseKeyTaken:check() and not self.nooseKeyUsed:check() and self.inTheCentralHorHall:check() then
     return "BE QUICK. What is in here kills outright."
@@ -2030,9 +2045,13 @@ function BrokenHome:getWarning()
   local onThePurpleRun = self.daggerKeyTaken:check()
     and not self.curseScrollUsed:check()
     and (self.inTheIngramDeskRoom:check() or self.inTheMainEntrance:check())
-  if not onThePurpleRun then return nil end
+  if onThePurpleRun and not self.runIsOn:indeterminate() and not self.runIsOn:check() then
+    return "RUN IS OFF. These rooms take health until you are out of them."
+  end
 
-  if not self.runIsOn:check() then return "RUN IS OFF. These rooms take health until you are out of them." end
+  if self.inTheSafeRoom:check() or self.inSafeRoom2:check() or self.inTheSonShrineRoom:check() or self.inTheSafeTemporalRoom:check() then
+    return "Before leaving this safe room, collect food from its food chest and heal if injured. Watch for smoke under doors; Peek before entering a smoky door."
+  end
 
   return nil
 end
@@ -2098,7 +2117,30 @@ end
 
 ---@return Requirement[]
 function BrokenHome:getWatchedRequirements()
-  return { self.notFirstRun, self.runStarted, self.replayFinished, self.lampClaimed, self.inTheMansion, self.askedMariaForRewards }
+  return {
+    self.notFirstRun,
+    self.runStarted,
+    self.replayFinished,
+    self.lampClaimed,
+    self.inTheMansion,
+    self.askedMariaForRewards,
+    -- Warning conditions must stay subscribed and refresh even outside their route's active step.
+    self.ghostBehindTheDoor,
+    self.monsterIsNear,
+    self.runIsOn,
+    self.nooseKeyTaken,
+    self.nooseKeyUsed,
+    self.inTheCentralHorHall,
+    self.curseScrollMade,
+    self.daggerKeyTaken,
+    self.curseScrollUsed,
+    self.inTheIngramDeskRoom,
+    self.inTheMainEntrance,
+    self.inTheSafeRoom,
+    self.inSafeRoom2,
+    self.inTheSonShrineRoom,
+    self.inTheSafeTemporalRoom,
+  }
 end
 
 ---@return nil

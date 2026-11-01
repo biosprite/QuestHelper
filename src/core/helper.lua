@@ -89,6 +89,8 @@ end
 function Helper:isComplete() return false end
 ---@return string?
 function Helper:getCompletionNote() return nil end
+---@return string?
+function Helper:getWarning() return nil end
 ---@return boolean
 function Helper:isStarted() return false end
 
