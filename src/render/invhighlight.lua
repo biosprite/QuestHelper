@@ -93,8 +93,13 @@ local function hostKey(h) return h.interfaceID .. ":" .. h.staticID .. ":" .. h.
 ---@return table?
 function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
   local host = parent or comp
+
+  if not host.IterateDynamicComponents then return nil end
+  ---@cast host ui.ComponentCollection
+
   local rec = self.byKey[key]
   local hk = hostKey(host)
+  local isNew = false
 
   if rec and rec.hostKey ~= hk then
     if isLive(rec) then rec.layer:Destroy() end
@@ -133,11 +138,19 @@ function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
     }
     self.byKey[key] = rec
     self._created = self._created + 1
+    isNew = true
   end
 
-  rec.layer:SetPos(x or 0, y or 0)
-  rec.layer:SetSize(w or 36, h or 32)
-  rec.layer:MoveToFront()
+  x, y, w, h = x or 0, y or 0, w or 36, h or 32
+  if rec.x ~= x or rec.y ~= y then
+    rec.layer:SetPos(x, y)
+    rec.x, rec.y = x, y
+  end
+  if rec.w ~= w or rec.h ~= h then
+    rec.layer:SetSize(w, h)
+    rec.w, rec.h = w, h
+  end
+  if isNew then rec.layer:MoveToFront() end
   return rec
 end
 
@@ -236,15 +249,19 @@ end
 function InvHighlight.wantedFor(step)
   local wanted = {}
   for _, r in ipairs(step.requirements or {}) do
-    if not r.shouldDisplay or r:shouldDisplay() then
-      local needsEquip = r.equippedOnly and not r:check() and (r:inventoryCount() or 0) > 0
-      if r.highlightInv or needsEquip then
-        for _, oid in ipairs(r.ids) do
-          wanted[oid] = true
-        end
-      end
+    local item = r:shouldDisplay() and r:asItem()
+    if not item then goto continue end
+
+    local needsEquip = item.equippedOnly and not item:check()
+    if not (item.highlightInv or needsEquip) then goto continue end
+    if (item:inventoryCount() or 0) == 0 then goto continue end
+
+    for _, oid in ipairs(item.ids) do
+      wanted[oid] = true
     end
+    ::continue::
   end
+
   if step.iconItemId then wanted[step.iconItemId] = true end
   return wanted
 end

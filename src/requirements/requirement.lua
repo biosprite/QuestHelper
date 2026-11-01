@@ -202,4 +202,7 @@ function Requirement:hideConditioned(...)
   return self
 end
 
+---@return ItemRequirement?
+function Requirement:asItem() return nil end
+
 return Requirement

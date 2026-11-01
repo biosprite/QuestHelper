@@ -6,7 +6,6 @@ local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local DialogRequirement = require("src/requirements/dialog")
 local FreeInventorySlotRequirement = require("src/requirements/freeinvslot")
-local GhostBehindDoor = require("quests/broken-home/ghost")
 local ItemRequirement = require("src/requirements/item")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
@@ -297,7 +296,7 @@ function BrokenHome:setupRequirements()
   self.ashesUsed = VarRequirement:new("HOUSE_OBJECTS_ASHES_TEMP", 2, ">=")
   self.southDoorCleared = VarRequirement:new("HOUSE_DOOR_SOUTH_BASEMENT_HALLWAY_TEMP", 1, ">=")
   self.enteredTheMansion = VarRequirement:new("HOUSE_EVENTS_SEEN_ROWENA_TEMP", 1, ">=")
-  self.ghostBehindTheDoor = GhostBehindDoor:new()
+  self.ghostBehindTheDoor = VarRequirement:new("HOUSE_DOOR_GHOST_BEHIND", 0, ">")
 end
 
 ---@return nil

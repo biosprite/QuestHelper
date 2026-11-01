@@ -8,7 +8,6 @@ local ABBREVIATE_FROM = 10000
 
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
----@field equippedOnly boolean
 ---@field obtainableDuringQuest boolean?
 ---@field qty integer
 ---@field ids integer[]
@@ -457,5 +456,7 @@ function ItemRequirement:getQuantityText()
   if not self.lastCount then return formatStr("[?/{}]", abbreviate(self.qty)) end
   return formatStr("[{}/{}]", abbreviate(self.lastCount), abbreviate(self.qty))
 end
+
+function ItemRequirement:asItem() return self end
 
 return ItemRequirement

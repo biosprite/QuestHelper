@@ -310,10 +310,10 @@ function UndergroundPass:setupRequirements()
   self.energyPotions = Requirement:new("Energy or super energy potions")
   self.coins = ItemRequirement:new("Coins (food costs 75 each)", id.Obj.COINS, 750):includeMoneyPouch()
   self.agilityPotions = ItemRequirement:new("Agility potions", {
-    id.Obj._4DOSEAGILITY,
-    id.Obj._3DOSEAGILITY,
-    id.Obj._2DOSEAGILITY,
-    id.Obj._1DOSEAGILITY,
+    id.Obj._4DOSEAGILITYSTAMINA,
+    id.Obj._3DOSEAGILITYSTAMINA,
+    id.Obj._2DOSEAGILITYSTAMINA,
+    id.Obj._1DOSEAGILITYSTAMINA,
   })
   self.telegrabRunes =
     Logic.AND("Telekinetic Grab runes", ItemRequirement:new("Air rune", id.Obj.AIRRUNE), ItemRequirement:new("Law rune", id.Obj.LAWRUNE))

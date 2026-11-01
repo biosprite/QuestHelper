@@ -1,17 +1,20 @@
 -- Walk the components of a loaded interface.
-local M = {}
+---@class IFaceWalk
+local IFaceWalk = {}
 local tick, snapshots
 local counters = { scans = 0, cacheHits = 0, visits = 0, lookups = 0 }
 
 ---@return table
-function M.stats()
+function IFaceWalk.stats()
   return { scans = counters.scans, cacheHits = counters.cacheHits, visits = counters.visits, lookups = counters.lookups }
 end
 
 ---@param value integer
 ---@return nil
-function M.beginTick(value)
-  if value ~= tick then tick, snapshots = value, {} end
+function IFaceWalk.beginTick(value)
+  if value ~= tick then
+    tick, snapshots = value, {}
+  end
 end
 
 ---@param node ui.Component
@@ -51,13 +54,15 @@ local function recurse(node, visit, depth, budget)
   end
 end
 
-function M.walk(ifaceId, visit, opts)
+function IFaceWalk.walk(ifaceId, visit, opts)
   opts = opts or {}
   local cacheKey = table.concat({ ifaceId, opts.maxComps or 1200, opts.maxDepth or 10, opts.maxStatic or 400 }, ":")
   local cached = snapshots and snapshots[cacheKey]
   if cached then
     counters.cacheHits = counters.cacheHits + 1
-    for _, entry in ipairs(cached.nodes) do visit(table.unpack(entry, 1, 4)) end
+    for _, entry in ipairs(cached.nodes) do
+      visit(table.unpack(entry, 1, 4))
+    end
     return cached.loaded
   end
   local iface = safe(function() return ui.Interfaces:GetInterface(ifaceId) end)
@@ -87,4 +92,4 @@ function M.walk(ifaceId, visit, opts)
   return true
 end
 
-return M
+return IFaceWalk

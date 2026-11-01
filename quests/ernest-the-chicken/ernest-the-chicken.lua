@@ -60,7 +60,7 @@ function ErnestTheChicken:setupSteps()
   self.enterManor = LocStep:new(
     self,
     "Enter the Manor.",
-    { id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_DOOR_CLOSED, id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_DOOR_CLOSED_MIRROR },
+    { id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_DOOR_CLOSED, id.Loc.FAI_DRAYNOR_EXTERIOR_WALL_DOOR_MIRROR_CLOSED },
     C(0, 48, 52, 36, 25)
   ):addDialogStep("Yes")
   self.goUpGroundFloor = LocStep:new(self, "Go up the stairs to the first floor.", id.Loc.FAI_DRAYNOR_GRAND_STAIRS, C(0, 48, 52, 36, 33))
