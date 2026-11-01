@@ -82,14 +82,20 @@ function ScorpionCatcher:setupSteps()
       :new(self, "Speak to Thormac on the top floor of the Sorcerer's Tower south of Seer's Village.", id.NPC.THORMAC, wp(2702, 3405, 3))
       :addDialogStep("What assistance do you need?", "Yes.")
   self.goToTopOfTowerPart1 =
-    LocStep:new(self, "Climb to the top of the Sorcerer's Tower south of Seers' Village.", id.Loc.LADDER, wp(2704, 3403, 1))
+    LocStep:new(self, "Climb the ladder on the first floor to the second floor of the Sorcerer's Tower.", id.Loc.LADDER, wp(2704, 3403, 1))
       :addCoords({ wp(2704, 3403, 1) })
-  self.goToTopOfTowerPart2 =
-    LocStep:new(self, "Climb to the top of the Sorcerer's Tower south of Seers' Village.", id.Loc.LADDER, wp(2699, 3405, 2))
-      :addCoords({ wp(2699, 3405, 2) })
-  self.goToTopOfTowerPart3 =
-    LocStep:new(self, "Climb to the top of the Sorcerer's Tower south of Seers' Village.", id.Loc.LADDER, wp(2701, 3408, 0))
-      :addCoords({ wp(2701, 3408, 0) })
+  self.goToTopOfTowerPart2 = LocStep:new(
+    self,
+    "Climb the ladder on the second floor to Thormac on the top floor of the Sorcerer's Tower.",
+    id.Loc.LADDER,
+    wp(2699, 3405, 2)
+  ):addCoords({ wp(2699, 3405, 2) })
+  self.goToTopOfTowerPart3 = LocStep:new(
+    self,
+    "Climb the ground-floor ladder to the first floor of the Sorcerer's Tower south of Seers' Village.",
+    id.Loc.LADDER,
+    wp(2701, 3408, 0)
+  ):addCoords({ wp(2701, 3408, 0) })
   self.goToTopOfTower = ConditionalStep:new(self, self.goToTopOfTowerPart3)
     :addStep(ZoneRequirement:new(self.sorcerersTower1), self.goToTopOfTowerPart1)
     :addStep(ZoneRequirement:new(self.sorcerersTower2), self.goToTopOfTowerPart2)
