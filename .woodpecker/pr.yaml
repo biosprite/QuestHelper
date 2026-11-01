@@ -13,8 +13,8 @@ clone:
 variables:
   - &lua_changed
     event: pull_request
-    # path:
-    #   include: ["**/*.lua", ".woodpecker/*.yaml", "scripts/ci/**", "tests/fake/vocab/**"]
+    path:
+      include: ["**/*.lua", ".woodpecker/*.yaml", "scripts/ci/**", "tests/fake/vocab/**"]
 
 steps:
   - name: tests
