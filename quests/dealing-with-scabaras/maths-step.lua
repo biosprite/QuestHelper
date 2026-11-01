@@ -58,26 +58,10 @@ end
 function DWSMathsStep.answersFromStats()
   if not Player.IsAvailable() then return nil, nil end
 
-  -- the enum is spelled inconsistently in the docs and health has two names, so try each and
-  -- give up quietly rather than hand GetLevelUncapped a nil
-  local function levelOf(...)
-    for _, name in ipairs({ ... }) do
-      local skill = SkillType[name]
-      if skill ~= nil then
-        local v = Player.GetLevelUncapped(skill)
-        if type(v) == "number" then return v end
-      end
-    end
-    return nil
-  end
-
-  local att = levelOf("ATTACK", "Attack")
-  local str = levelOf("STRENGTH", "Strength")
-  local mag = levelOf("MAGIC", "Magic")
-  local rng = levelOf("RANGED", "Ranged", "RANGE", "Range")
-  local def = levelOf("DEFENCE", "Defence", "DEFENSE", "Defense")
-  local con = levelOf("CONSTITUTION", "Constitution", "HITPOINTS", "Hitpoints")
-  local pray = levelOf("PRAYER", "Prayer")
+  local level = Player.GetLevelUncapped
+  local att, str, mag = level(SkillType.ATTACK), level(SkillType.STRENGTH), level(SkillType.MAGIC)
+  local rng, def, con = level(SkillType.RANGED), level(SkillType.DEFENCE), level(SkillType.HITPOINTS)
+  local pray = level(SkillType.PRAYER)
   if not (att and str and mag and rng and def and con and pray) then return nil end
 
   local melee, magic, ranged = att + str, math.floor(mag * 1.5), math.floor(rng * 2.5)
