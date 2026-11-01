@@ -18,9 +18,11 @@ local vectors = require("tests/fake/game/vectors")
 ---@field trackingId integer
 ---@field displayName string
 
+local LAST_SKILL = 28
+
 local function skill(s, fn)
-  if type(s) == "string" and s:match("^SkillType%.") then return s end
-  error(("Player.%s takes a SkillType, got %s (called with : instead of .?)"):format(fn, tostring(s)), 3)
+  if math.type(s) == "integer" and s >= 0 and s <= LAST_SKILL then return s end
+  error(("Player.%s takes a SkillType (0 to %d), got %s (called with : instead of .?)"):format(fn, LAST_SKILL, tostring(s)), 3)
 end
 
 ---@param state FakePlayer

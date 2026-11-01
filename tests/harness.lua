@@ -1,12 +1,30 @@
--- test("name", function(t) ... end) registers a test, test.run() runs them.
+-- test("name", function(t) ... end) registers a test, test:run() runs them.
 package.path = "./?.lua;" .. package.path
 local Context = require("tests/harness/context")
 local files = require("tests/harness/files")
 local loadVocab = require("tests/fake/vocab")
 local sandbox = require("tests/fake/sandbox")
 
-local tests = {}
-local collecting, prefix = false, nil
+---@class QuestFile
+---@field name string # the folder name
+---@field path string # for require, without .lua
+
+---@class RosterEntry
+---@field name string
+---@field path string
+---@field configName string?
+
+---@class RegisteredTest
+---@field name string
+---@field fn fun(t: TestContext)
+
+---@class Harness
+---@field private _tests RegisteredTest[]
+---@field private _collecting boolean under runAll, files only register their tests
+---@field private _prefix string?
+---@overload fun(name: string, fn: fun(t: TestContext))
+local Harness = {}
+Harness.__index = Harness
 
 local function parseArgs()
   local filters, showLogs = {}, false
@@ -48,8 +66,21 @@ local function printProfile()
   end
 end
 
+local function preloadVocab()
+  for _, name in ipairs(files.list("tests/fake/vocab/")) do
+    local t = name:match("^(.+)%.csv$")
+    if t then loadVocab(t) end
+  end
+end
+
+---@param name string
+---@param fn fun(t: TestContext)
+function Harness:add(name, fn) table.insert(self._tests, { name = self._prefix and (self._prefix .. ": " .. name) or name, fn = fn }) end
+
+---@param test RegisteredTest
+---@param showLogs boolean
 ---@return boolean passed
-local function runOne(test, showLogs)
+function Harness:_runOne(test, showLogs)
   local t = Context.new()
   local ok, err = pcall(test.fn, t)
   if ok and #t.game.forbidden > 0 then
@@ -66,23 +97,17 @@ local function runOne(test, showLogs)
   return ok
 end
 
----Runs the registered tests and exits: 0 all passed, 1 some failed, 2 none matched.
-local function run()
-  if collecting then return end
-
-  --load vocab outside of timed so it doesn't count towards profiled
-  for _, name in ipairs(files.list("tests/fake/vocab/")) do
-    local t = name:match("^(.+)%.csv$")
-    if t then loadVocab(t) end
-  end
-
+---Runs the registered tests and exits 0 all passed, 1 some failed, 2 none matched.
+function Harness:run()
+  if self._collecting then return end
+  preloadVocab()
   local filters, showLogs = parseArgs()
 
   local ran, failed = 0, 0
-  for _, test in ipairs(tests) do
+  for _, test in ipairs(self._tests) do
     if selected(test.name, filters) then
       ran = ran + 1
-      if not runOne(test, showLogs) then failed = failed + 1 end
+      if not self:_runOne(test, showLogs) then failed = failed + 1 end
     end
   end
 
@@ -95,26 +120,22 @@ local function run()
   os.exit(failed == 0 and 0 or 1)
 end
 
----Loads every tests/*_test.lua, then runs all their tests as one suite.
-local function runAll()
-  collecting = true
+---Runs all quests
+function Harness:runAll()
+  self._collecting = true
   for _, name in ipairs(files.list("tests")) do
     if name:match("_test%.lua$") then
-      prefix = name:gsub("_test%.lua$", "")
+      self._prefix = name:gsub("_test%.lua$", "")
       dofile("tests/" .. name)
     end
   end
-  collecting, prefix = false, nil
-  run()
+  self._collecting, self._prefix = false, nil
+  self:run()
 end
-
----@class QuestFile
----@field name string the folder name
----@field path string
 
 ---Every quests/<name>/<name>.lua.
 ---@return QuestFile[]
-local function quests()
+function Harness:quests()
   local found = {}
   for _, name in ipairs(files.list("quests")) do
     local path = ("quests/%s/%s"):format(name, name)
@@ -123,14 +144,9 @@ local function quests()
   return found
 end
 
----@class RosterEntry
----@field name string
----@field path string
----@field configName string?
-
 ---The complete entries of src/data/questroster.lua.
 ---@return RosterEntry[]
-local function roster()
+function Harness:roster()
   local env = sandbox.new()
   local entries = {}
   for _, e in ipairs(sandbox.run(env.require, "src/data/questroster")) do
@@ -139,14 +155,10 @@ local function roster()
   return entries
 end
 
----@class Harness
----@field run fun() # runs this file's tests and exits
----@field runAll fun() # runs every tests/*_test.lua and exits
----@field quests fun(): QuestFile[]
----@field roster fun(): RosterEntry[]
----@overload fun(name: string, fn: fun(t: TestContext))
-local Harness = setmetatable({ run = run, runAll = runAll, quests = quests, roster = roster }, {
-  __call = function(_, name, fn) tests[#tests + 1] = { name = prefix and (prefix .. ": " .. name) or name, fn = fn } end,
+-- one harness for the whole run, callable as test("name", fn)
+local harness = setmetatable({ _tests = {}, _collecting = false }, {
+  __index = Harness,
+  __call = function(self, name, fn) self:add(name, fn) end,
 }) --[[@as Harness]]
 
-return Harness
+return harness

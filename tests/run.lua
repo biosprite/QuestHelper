@@ -2,4 +2,4 @@
 --   lua tests/run.lua            everything
 --   lua tests/run.lua fenk       tests whose name (including the file) contains "fenk"
 package.path = "./?.lua;" .. package.path
-require("tests/harness").runAll()
+require("tests/harness"):runAll()

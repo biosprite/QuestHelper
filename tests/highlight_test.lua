@@ -170,4 +170,4 @@ test("each interface is walked at most once per frame", function(t)
   t:expect(scans <= 2 * 100, ("%d walks in 100 frames of 2 interfaces"):format(scans))
 end)
 
-test.run()
+test:run()

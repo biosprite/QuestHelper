@@ -13,14 +13,6 @@ If you've experienced an issue with the Quest Helper, or you have a recommendati
 
 For other discussions, we also have a [Discord server](https://discord.gg/ug9WUs45br).
 
-## Common issues
-
-- **Toggleable settings are not persisted:** fixed in the next version
-- **Resizable windows:** this is already possible by grabbing the **edge** (not the corner). There is no visual feedback on your cursor yet that tells you you're currently 'grabbing' the edge.
-    - See: https://github.com/PrettyRS/prettyui/issues/15
-- **Minimap arrow is yellow:** see https://codeberg.org/QuestHelper/QuestHelper/issues/484
-- **Scroll position is not remembered:** see https://codeberg.org/QuestHelper/QuestHelper/issues/445
-
 
 ## Using the Quest Helper
 
@@ -33,5 +25,8 @@ For other discussions, we also have a [Discord server](https://discord.gg/ug9WUs
     1. The overview of all the steps, requirements, rewards and more
     2. Details for the current step
 7. Steps should automatically advance whenever you complete a step.
-8. Enjoy!
-9. If anything is missing, has wrong guidance or doesn't work, it is likely a bug and we'd appreciate it if you report it here.
+8. If anything is missing, has wrong guidance or doesn't work, it is likely a bug and we'd appreciate it if you report it here.
+
+## Contributing
+
+Please check out the [CONTRIBUTING.md](./CONTRIBUTING.md)

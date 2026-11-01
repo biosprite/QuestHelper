@@ -1,4 +1,4 @@
--- Tests general issues with quests, such as an incorrect `id` reference
+---Rudimentary test for all quests to ensure they reference existing elements (e.g. id mismatches)
 local test = require("tests/harness")
 
 -- the order QuestHelper:start calls them in
@@ -20,7 +20,7 @@ local function strict(q)
   })
 end
 
-for _, quest in ipairs(test.quests()) do
+for _, quest in ipairs(test:quests()) do
   test(quest.name, function(t)
     local q = t:quest(quest.path)
     local view = strict(q)
@@ -31,4 +31,4 @@ for _, quest in ipairs(test.quests()) do
   end)
 end
 
-test.run()
+test:run()
