@@ -28,6 +28,7 @@ Harness.__index = Harness
 
 local function parseArgs()
   local filters, showLogs = {}, false
+  if type(arg) ~= "table" then arg = { arg } end
   for _, a in ipairs(arg) do
     if a == "--logs" then
       showLogs = true

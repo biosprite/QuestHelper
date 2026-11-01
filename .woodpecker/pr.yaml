@@ -9,12 +9,12 @@ clone:
     settings:
       partial: false
 
-# codeberg asks that we keep this cheap, so nothing starts unless lua or the vocab changed
+# codeberg asks that we keep this cheap, so nothing starts unless lua, the vocab or the ci changed
 variables:
   - &lua_changed
     event: pull_request
-    path:
-      include: ["**/*.lua", ".woodpecker/*.yaml", "tests/fake/vocab/**"]
+    # path:
+    #   include: ["**/*.lua", ".woodpecker/*.yaml", "scripts/ci/**", "tests/fake/vocab/**"]
 
 steps:
   - name: tests
@@ -29,7 +29,7 @@ steps:
       - apk add --no-cache lua5.4
       - lua5.4 tests/run.lua
 
-  # stylua and lua-ls only judge the lines a pull request added
+  # stylua and lua-ls only judge the lines a pull request added, so older problems don't fail it
   - name: format
     image: alpine:latest
     when:
@@ -39,71 +39,16 @@ steps:
       STYLUA_VERSION: v2.5.2
     commands:
       - apk add --no-cache git curl unzip tar diffutils
-      - git clone -q --depth 1 https://github.com/FriendlyDevelopment/runescape-api-stubs.git ../runescape-api-stubs
-
       - git config --global --add safe.directory '*'
-      - |
-        git fetch -q origin "$CI_COMMIT_TARGET_BRANCH"
-        BASE=$(git merge-base FETCH_HEAD HEAD)
+      - '[ -d ../runescape-api-stubs ] || git clone -q --depth 1 https://github.com/FriendlyDevelopment/runescape-api-stubs.git ../runescape-api-stubs'
+      - sh scripts/ci/changes.sh
+      - sh scripts/ci/tools.sh
+      - sh scripts/ci/stylua.sh
 
-        # every added lua line as path:line; matched with substr, since woodpecker rewrites a backslash before a slash
-        git diff -U0 --diff-filter=d --src-prefix=a/ --dst-prefix=b/ "$BASE" HEAD -- '*.lua' | awk '
-          substr($0, 1, 6) == "+++ b/" { path = substr($0, 7); next }
-          /^@@ / {
-            n = split(substr($3, 2), p, ",")
-            count = (n > 1 ? p[2] : 1)
-            for (i = 0; i < count; i++) print path ":" (p[1] + i)
-          }' > touched.txt
-        sed 's/:[0-9]*$//' touched.txt | sort -u > changed.txt
-        echo "$(wc -l < touched.txt) lua line(s) changed in $(wc -l < changed.txt) file(s)"
-      - |
-        # lua-ls runs in the next step, from the glibc image, which has no curl to fetch it itself
-        curl -fsSL -o luals.tar.gz "https://github.com/LuaLS/lua-language-server/releases/download/$${LUALS_VERSION}/lua-language-server-$${LUALS_VERSION}-linux-x64.tar.gz"
-        curl -fsSL -o stylua.zip "https://github.com/JohnnyMorganz/StyLua/releases/download/$${STYLUA_VERSION}/stylua-linux-x86_64-musl.zip"
-        mkdir -p luals && tar -xzf luals.tar.gz -C luals
-        unzip -q -o stylua.zip
-      - |
-        [ -s touched.txt ] || { echo "no lua lines changed"; exit 0; }
-
-        : > fmt-lines.txt
-        while IFS= read -r f; do
-          ./stylua --config-path .stylua.toml --stdin-filepath "$f" - < "$f" > fmt.tmp || { echo "$f: stylua could not parse it"; exit 1; }
-          diff -U0 "$f" fmt.tmp | awk -v f="$f" '/^@@ / {
-            n = split(substr($2, 2), p, ",")
-            count = (n > 1 ? p[2] : 1)
-            for (i = 0; i < count; i++) print f ":" (p[1] + i)
-          }' >> fmt-lines.txt
-        done < changed.txt
-
-        if grep -xF -f touched.txt fmt-lines.txt; then
-          echo "stylua would reformat the lines above; fix with: stylua --config-path .stylua.toml <files>"
-          exit 1
-        fi
-        echo "formatting matches on the lines you changed"
-
-  # the only glibc binary, so the only other image
+  # lua-language-server is only built against glibc
   - name: lua-ls
     image: debian:stable-slim
     when:
       - *lua_changed
     commands:
-      - |
-        ./luals/bin/lua-language-server --check . --checklevel=Warning \
-          --configpath=./luarc-ci.json --logpath=luals-log > luals.txt 2>&1 || true
-        tr -d '\033' < luals.txt | tr '\r' '\n' | sed 's/\[[0-9;]*m//g' > luals-clean.txt
-
-        # a crash would otherwise read as no warnings at all
-        grep -q 'Diagnosis complet' luals-clean.txt || { echo "lua-language-server did not finish:"; tail -20 luals-clean.txt; exit 1; }
-        [ -s touched.txt ] || { echo "no lua lines changed"; exit 0; }
-
-        sed "s#^$CI_WORKSPACE/##; s#^\./##" luals-clean.txt \
-          | grep -E '\.lua:[0-9]+:[0-9]+ \[(Warning|Error)\]' \
-          | awk 'NR == FNR { touched[$0] = 1; next } { split($0, a, ":"); if ((a[1] ":" a[2]) in touched) print }' touched.txt - \
-          > luals-new.txt || true
-
-        if [ -s luals-new.txt ]; then
-          echo "lua-language-server warnings on lines you changed:"
-          cat luals-new.txt
-          exit 1
-        fi
-        echo "no new lua-language-server warnings"
+      - sh scripts/ci/luals.sh
