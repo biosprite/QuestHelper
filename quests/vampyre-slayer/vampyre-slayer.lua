@@ -76,13 +76,12 @@ function VampyreSlayer:setupSteps()
   self.receiveStake = NpcStep:new(self, "Receive a stake and stake hammer from Dr Harlow.", id.NPC.DR_HARLOW, wp(3222, 3399, 0))
     :addDialogStep("I've lost some equipment you gave me")
 
-  self.getReady = ConditionalStep:new(self, self.climbToMorgansLoft)
-  self.getReady:addStep(self.beerGiven, self.receiveStake)
-  self.getReady:addStep(Logic.NAND(self.stake, self.stakeHammer), self.receiveStake)
-  self.getReady:addStep(Logic.AND(self.garlic, self.beer), self.talkToHarlow)
-  self.getReady:addStep(self.garlic, self.buyBeer)
-  self.getReady:addStep(Logic.AND(self.upstairsAtMorgans, self.drawersAreOpen), self.searchTheDrawers)
-  self.getReady:addStep(self.upstairsAtMorgans, self.openTheDrawers)
+  self.getReady = ConditionalStep:new(self, self.receiveStake)
+  self.getReady:addStep(Logic.AND(Logic.NOT(self.garlic), self.upstairsAtMorgans, self.drawersAreOpen), self.searchTheDrawers)
+  self.getReady:addStep(Logic.AND(Logic.NOT(self.garlic), self.upstairsAtMorgans), self.openTheDrawers)
+  self.getReady:addStep(Logic.NOT(self.garlic), self.climbToMorgansLoft)
+  self.getReady:addStep(Logic.AND(Logic.NOT(self.beerGiven), Logic.NOT(self.beer)), self.buyBeer)
+  self.getReady:addStep(Logic.NOT(self.beerGiven), self.talkToHarlow)
 
   self.enterDraynorManor = LocStep:new(self, "Enter Draynor Manor.", MANOR_DOORS, wp(3108, 3353, 0))
   self.goDownToBasement = LocStep:new(self, "Go down into the manor's basement.", BASEMENT_STAIRS, wp(3115, 3356, 0))
@@ -103,8 +102,9 @@ function VampyreSlayer:setupSteps()
   -- even though we might have var state 2 we still need the stake and hammer
   -- we consume the stake so ignore this check when the count is out
   -- when we leave and wanna come back, the vampire is in the coffin without a stake and we must get a new one
-  self.theCount:addStep(Logic.NOR(self.countIsOut, Logic.AND(self.stake, self.stakeHammer, self.garlic)), self.getReady)
-  self.theCount:addStep(self.countIsOut, self.killDraynor)
+  local fightingCount = Logic.AND(self.inTheBasement, self.countIsOut)
+  self.theCount:addStep(Logic.NOR(fightingCount, Logic.AND(self.stake, self.stakeHammer, self.garlic)), self.getReady)
+  self.theCount:addStep(fightingCount, self.killDraynor)
   self.theCount:addStep(self.inTheBasement, self.openCoffin)
   self.theCount:addStep(self.inTheManor, self.goDownToBasement)
 end
