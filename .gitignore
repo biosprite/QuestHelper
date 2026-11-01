@@ -3,6 +3,8 @@
 Thumbs.db
 *.swp
 
-__pycache__/
-
 /output/
+
+# Luals thingies
+luals-log
+luals.txt

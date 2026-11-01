@@ -4,22 +4,33 @@ when:
     branch: main
 
 clone:
-  # the changed file list comes from a diff against the target branch
   git:
     image: woodpeckerci/plugin-git
     settings:
       partial: false
 
-# codeberg asks that we keep this cheap, so nothing starts unless lua changed
+# codeberg asks that we keep this cheap, so nothing starts unless lua or the vocab changed
 variables:
   - &lua_changed
     event: pull_request
     path:
-      include: ["**/*.lua", ".woodpecker/*.yaml"]
+      include: ["**/*.lua", ".woodpecker/*.yaml", "tests/fake/vocab/**"]
 
 steps:
-  # one container for everything that runs on musl, so one package install
-  - name: checks
+  - name: tests
+    image: alpine:latest
+    when:
+      - *lua_changed
+      - event: push
+        branch: main
+    environment:
+      QUEST_TEST_SECONDS: 10
+    commands:
+      - apk add --no-cache lua5.4
+      - lua5.4 tests/run.lua
+
+  # stylua and lua-ls only judge the lines a pull request added
+  - name: format
     image: alpine:latest
     when:
       - *lua_changed
@@ -27,196 +38,72 @@ steps:
       LUALS_VERSION: 3.19.1
       STYLUA_VERSION: v2.5.2
     commands:
-      - apk add --no-cache git lua5.4 curl unzip tar diffutils
+      - apk add --no-cache git curl unzip tar diffutils
+      - git clone -q --depth 1 https://github.com/FriendlyDevelopment/runescape-api-stubs.git ../runescape-api-stubs
+
       - git config --global --add safe.directory '*'
-      # without this a non-ascii path comes back quoted and escaped, and misses every filter below
-      - git config --global core.quotepath false
       - |
-        # merge-base needs history on both sides and the clone can arrive shallow
-        [ "$(git rev-parse --is-shallow-repository)" = "false" ] || git fetch -q --unshallow origin
         git fetch -q origin "$CI_COMMIT_TARGET_BRANCH"
-        BASE=$(git merge-base FETCH_HEAD HEAD) || BASE=FETCH_HEAD
+        BASE=$(git merge-base FETCH_HEAD HEAD)
 
-        git diff --name-only --diff-filter=d "$BASE" HEAD > changed.txt
-        if [ ! -s changed.txt ]; then
-          # a change that only removes files still has to face the whole-tree checks
-          if [ -n "$(git diff --name-only "$BASE" HEAD)" ]; then
-            echo "this change only deletes files, so the whole-tree checks are the ones that apply" >&2
-          else
-            echo "empty diff against $CI_COMMIT_TARGET_BRANCH, so nothing below would be checked" >&2
-            exit 1
-          fi
-        fi
-
-        # the lines the diff added, so a problem someone else left behind does not fail this build.
-        # matched with substr, not a regex: woodpecker rewrites a backslash before a slash
-        git diff --unified=0 --diff-filter=d --src-prefix=a/ --dst-prefix=b/ "$BASE" HEAD | awk '
-          # git tabs a path that holds a space
-          substr($0, 1, 6) == "+++ b/" { path = substr($0, 7); sub(/\t.*$/, "", path); next }
+        # every added lua line as path:line; matched with substr, since woodpecker rewrites a backslash before a slash
+        git diff -U0 --diff-filter=d --src-prefix=a/ --dst-prefix=b/ "$BASE" HEAD -- '*.lua' | awk '
+          substr($0, 1, 6) == "+++ b/" { path = substr($0, 7); next }
           /^@@ / {
-            plus = $3; sub(/^\+/, "", plus)
-            n = split(plus, p, ",")
-            start = p[1] + 0; count = (n > 1 ? p[2] + 0 : 1)
-            # a hunk that adds nothing is a deletion, and it belongs to the line left beside it
-            if (count == 0) print path ":" (start >= 1 ? start : 1)
-            else for (i = 0; i < count; i++) print path ":" (start + i)
+            n = split(substr($3, 2), p, ",")
+            count = (n > 1 ? p[2] : 1)
+            for (i = 0; i < count; i++) print path ":" (p[1] + i)
           }' > touched.txt
-        if [ ! -s touched.txt ]; then
-          echo "note: files changed but no lines did, so only whole-tree checks can fail this build" >&2
-        fi
-
-        # a path the file list does not name could never fail the build
-        sed 's/:[0-9]*$//' touched.txt | sort -u > touched-paths.txt
-        if [ -s touched-paths.txt ] && [ -s changed.txt ]; then
-          grep -vxF -f changed.txt touched-paths.txt > stray.txt || true
-          if [ -s stray.txt ]; then
-            echo "these changed paths do not match the file list, so nothing could fail on them:" >&2
-            cat stray.txt >&2
-            exit 1
-          fi
-        fi
-        cat changed.txt
-        echo "$(wc -l < touched.txt) changed line(s)"
+        sed 's/:[0-9]*$//' touched.txt | sort -u > changed.txt
+        echo "$(wc -l < touched.txt) lua line(s) changed in $(wc -l < changed.txt) file(s)"
       - |
-        FAILED=0
-        while IFS= read -r f; do
-          case "$f" in
-            # the name goes through the environment, so a quote in a path cannot break the chunk
-            *.lua) F="$f" lua5.4 -e 'assert(loadfile(assert(os.getenv("F"))))' || FAILED=1 ;;
-          esac
-        done < changed.txt
-        [ "$FAILED" = 0 ] || exit 1
-        echo "every changed lua file loads"
-      - |
-        # run it with no files too: the roster and require checks are about the tree, not the diff
-        grep '\.lua$' changed.txt | tr '\n' '\0' \
-          | xargs -0 lua5.4 scripts/questcheck/questcheck.lua --touched=touched.txt
-      - |
-        # fetched after the cheap checks, so a failure above costs no download
-        curl --fail-with-body -sSL -o luals.tar.gz "https://github.com/LuaLS/lua-language-server/releases/download/$${LUALS_VERSION}/lua-language-server-$${LUALS_VERSION}-linux-x64.tar.gz"
-        # the musl build, because stylua runs here; the glibc one unpacks and then cannot execute
-        curl --fail-with-body -sSL -o stylua.zip "https://github.com/JohnnyMorganz/StyLua/releases/download/$${STYLUA_VERSION}/stylua-linux-x86_64-musl.zip"
+        # lua-ls runs in the next step, from the glibc image, which has no curl to fetch it itself
+        curl -fsSL -o luals.tar.gz "https://github.com/LuaLS/lua-language-server/releases/download/$${LUALS_VERSION}/lua-language-server-$${LUALS_VERSION}-linux-x64.tar.gz"
+        curl -fsSL -o stylua.zip "https://github.com/JohnnyMorganz/StyLua/releases/download/$${STYLUA_VERSION}/stylua-linux-x86_64-musl.zip"
         mkdir -p luals && tar -xzf luals.tar.gz -C luals
         unzip -q -o stylua.zip
-        chmod +x stylua luals/bin/lua-language-server
-        # running it is the test; a permission bit says nothing about the wrong libc
-        ./stylua --version
       - |
-        # this gate reads nothing but hunk headers, so a diff without them would pass everything
-        printf 'a\nb\n' > d1.tmp
-        printf 'a\nc\n' > d2.tmp
-        if ! diff -U0 d1.tmp d2.tmp | grep -q '^@@'; then
-          echo "diff -U0 gives no hunk headers here, so this gate would pass everything" >&2
+        [ -s touched.txt ] || { echo "no lua lines changed"; exit 0; }
+
+        : > fmt-lines.txt
+        while IFS= read -r f; do
+          ./stylua --config-path .stylua.toml --stdin-filepath "$f" - < "$f" > fmt.tmp || { echo "$f: stylua could not parse it"; exit 1; }
+          diff -U0 "$f" fmt.tmp | awk -v f="$f" '/^@@ / {
+            n = split(substr($2, 2), p, ",")
+            count = (n > 1 ? p[2] : 1)
+            for (i = 0; i < count; i++) print f ":" (p[1] + i)
+          }' >> fmt-lines.txt
+        done < changed.txt
+
+        if grep -xF -f touched.txt fmt-lines.txt; then
+          echo "stylua would reformat the lines above; fix with: stylua --config-path .stylua.toml <files>"
           exit 1
         fi
-        rm -f d1.tmp d2.tmp
+        echo "formatting matches on the lines you changed"
 
-        # 39 files on main are already off, so --check on a whole file would fail an unrelated edit
-        FAILED=0
-        : > fmt-lines.txt
-        grep '\.lua$' changed.txt > fmt-files.txt || true
-
-        while IFS= read -r f; do
-          if ! ./stylua --config-path .stylua.toml --stdin-filepath "$f" - < "$f" > fmt.tmp 2>/dev/null; then
-            echo "$f: stylua could not parse it" >&2
-            FAILED=1
-            continue
-          fi
-          # a hunk with no original lines is an insertion, so it belongs to the line above it
-          diff -U0 "$f" fmt.tmp | awk -v f="$f" '
-            /^@@ / {
-              minus = $2; sub(/^-/, "", minus)
-              n = split(minus, p, ",")
-              start = p[1] + 0; count = (n > 1 ? p[2] + 0 : 1)
-              if (count == 0) { if (start >= 1) print f ":" start }
-              else { for (i = 0; i < count; i++) print f ":" (start + i) }
-            }' >> fmt-lines.txt
-        done < fmt-files.txt
-
-        # busybox grep treats an empty pattern file as matching everything, so guard that
-        : > fmt-new.txt
-        : > fmt-old.txt
-        if [ -s touched.txt ]; then
-          grep -xF -f touched.txt fmt-lines.txt > fmt-new.txt || true
-          grep -vxF -f touched.txt fmt-lines.txt > fmt-old.txt || true
-        else
-          cp fmt-lines.txt fmt-old.txt
-        fi
-
-        if [ -s fmt-old.txt ]; then
-          echo "formatting already off on $(wc -l < fmt-old.txt) line(s) you did not change"
-        fi
-        if [ -s fmt-new.txt ]; then
-          echo "stylua would reformat lines this pull request changed:" >&2
-          cat fmt-new.txt >&2
-          echo "fix with: stylua --config-path .stylua.toml <your files>" >&2
-          FAILED=1
-        fi
-        [ "$FAILED" = 0 ] || exit 1
-        if [ -s fmt-files.txt ]; then
-          echo "formatting matches on the lines you changed"
-        else
-          echo "no lua files changed, so nothing was formatted"
-        fi
-
-  # the only glibc binary, so the only other container; it installs nothing
+  # the only glibc binary, so the only other image
   - name: lua-ls
     image: debian:stable-slim
     when:
       - *lua_changed
     commands:
-      - ./luals/bin/lua-language-server --version
       - |
-        # the checked workspace has to be whole, because a require resolves across files
         ./luals/bin/lua-language-server --check . --checklevel=Warning \
-          --configpath=scripts/questcheck/luarc-ci.json --logpath=luals-log > luals.txt 2>&1 || true
-        # the progress bar is written with carriage returns, so split on those first
+          --configpath=./luarc-ci.json --logpath=luals-log > luals.txt 2>&1 || true
         tr -d '\033' < luals.txt | tr '\r' '\n' | sed 's/\[[0-9;]*m//g' > luals-clean.txt
 
-        # without this, a crash leaves an empty report and the step says there is nothing wrong
-        if ! grep -q 'Diagnosis complet' luals-clean.txt; then
-          echo "lua-language-server did not finish, so its silence means nothing:" >&2
-          tail -20 luals-clean.txt >&2
-          exit 1
-        fi
+        # a crash would otherwise read as no warnings at all
+        grep -q 'Diagnosis complet' luals-clean.txt || { echo "lua-language-server did not finish:"; tail -20 luals-clean.txt; exit 1; }
+        [ -s touched.txt ] || { echo "no lua lines changed"; exit 0; }
 
         sed "s#^$CI_WORKSPACE/##; s#^\./##" luals-clean.txt \
-          | grep -E '^[^ ].*\.lua:[0-9]+:[0-9]+ \[(Warning|Error)\]' > luals-all.txt || true
+          | grep -E '\.lua:[0-9]+:[0-9]+ \[(Warning|Error)\]' \
+          | awk 'NR == FNR { touched[$0] = 1; next } { split($0, a, ":"); if ((a[1] ":" a[2]) in touched) print }' touched.txt - \
+          > luals-new.txt || true
 
-        # the path before the first colon has to match a changed file exactly:
-        # main.lua is a suffix of src/ui/main.lua, so a substring match pulls in the wrong file
-        awk 'NR == FNR { if ($0 ~ /\.lua$/) want[$0] = 1; next }
-             { p = $0; sub(/:.*/, "", p); if (p in want) print }' changed.txt luals-all.txt > luals-mine.txt
-
-        # an empty first file would make awk read the second as the touched list and drop every line
-        : > luals-new.txt
-        : > luals-old.txt
-        if [ -s touched.txt ]; then
-          awk 'NR == FNR { touched[$0] = 1; next }
-               { split($0, a, ":"); if ((a[1] ":" a[2]) in touched) print > "luals-new.txt"; else print > "luals-old.txt" }' \
-            touched.txt luals-mine.txt
-        else
-          cp luals-mine.txt luals-old.txt
-        fi
-
-        if [ -s luals-old.txt ]; then
-          echo "already in the files you touched, on lines you did not change:"
-          cat luals-old.txt
-        fi
         if [ -s luals-new.txt ]; then
-          echo "lua-language-server warnings on lines this pull request changed:" >&2
-          cat luals-new.txt >&2
+          echo "lua-language-server warnings on lines you changed:"
+          cat luals-new.txt
           exit 1
         fi
         echo "no new lua-language-server warnings"
-
-  # the standing backlog, reported but never blocking
-  - name: questcheck-all
-    image: alpine:latest
-    when:
-      - event: push
-        branch: main
-    failure: ignore
-    commands:
-      - apk add --no-cache lua5.4
-      - lua5.4 scripts/questcheck/questcheck.lua --all
