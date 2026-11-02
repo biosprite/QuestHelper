@@ -1,24 +1,28 @@
 local Geometry = {}
 
 Geometry.POSITION_PROPERTIES = {
-  "x", "y", "xParentPc", "yParentPc", "xSelfPc", "ySelfPc",
+  "x",
+  "y",
+  "xParentPc",
+  "yParentPc",
+  "xSelfPc",
+  "ySelfPc",
 }
 
 Geometry.SIZE_PROPERTIES = {
-  "width", "height", "widthParentPc", "heightParentPc",
+  "width",
+  "height",
+  "widthParentPc",
+  "heightParentPc",
 }
 
 ---@param position ui.Pos
 ---@return ui.Pos
-function Geometry.CopyPosition(position)
-  return ui.Pos.new(position)
-end
+function Geometry.CopyPosition(position) return ui.Pos.new(position) end
 
 ---@param size ui.Size
 ---@return ui.Size
-function Geometry.CopySize(size)
-  return ui.Size.new(size)
-end
+function Geometry.CopySize(size) return ui.Size.new(size) end
 
 ---@param position ui.Pos
 ---@param yOffset number
@@ -44,13 +48,9 @@ end
 ---@param properties string[]
 ---@return nil
 function Geometry.RefreshBaseline(current, baseline, applied, properties)
-  if applied == nil then
-    return
-  end
+  if applied == nil then return end
   for _, property in ipairs(properties) do
-    if current[property] ~= applied[property] then
-      baseline[property] = current[property]
-    end
+    if current[property] ~= applied[property] then baseline[property] = current[property] end
   end
 end
 
@@ -59,13 +59,9 @@ end
 ---@param properties string[]
 ---@return boolean
 function Geometry.SameProperties(left, right, properties)
-  if left == nil or right == nil then
-    return false
-  end
+  if left == nil or right == nil then return false end
   for _, property in ipairs(properties) do
-    if left[property] ~= right[property] then
-      return false
-    end
+    if left[property] ~= right[property] then return false end
   end
   return true
 end

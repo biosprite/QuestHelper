@@ -1,5 +1,5 @@
-local Gear = require("src/core/gear_preferences")
 local BankSlotIcons = require("src/requirements/bank_slot_icons")
+local Gear = require("src/core/gear_preferences")
 ---@class Preferred
 local Preferred = {}
 local cache = setmetatable({}, { __mode = "k" })
@@ -70,9 +70,7 @@ end
 
 ---@param slot string
 ---@return boolean
-local function isWeaponSlot(slot)
-  return slot == "mainhand" or slot == "offhand" or slot == "ammo"
-end
+local function isWeaponSlot(slot) return slot == "mainhand" or slot == "offhand" or slot == "ammo" end
 
 ---@param req table
 ---@return table?
@@ -118,9 +116,7 @@ local function resolve(req)
     local profile = Gear.getProfile(group.style)
     for _, slot in ipairs(Gear.slots) do
       local objectID = profile[slot.key]
-      if objectID and (kind ~= "armour" or not isWeaponSlot(slot.key)) then
-        addItem(group, objectID, 1, true)
-      end
+      if objectID and (kind ~= "armour" or not isWeaponSlot(slot.key)) then addItem(group, objectID, 1, true) end
     end
     if #group.items == 0 then complete = false end
   end

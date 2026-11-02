@@ -37,8 +37,7 @@ function JunglePotion:setupRequirements()
     { id.Obj._4DOSEANTIPOISON, id.Obj._3DOSEANTIPOISON, id.Obj._2DOSEANTIPOISON, id.Obj._1DOSEANTIPOISON },
     1
   )
-  self.teleportToKaramjaGloryHouseTeleport =
-    Requirement:new("Teleport to Karamja (Glory/house teleport)")
+  self.teleportToKaramjaGloryHouseTeleport = Requirement:new("Teleport to Karamja (Glory/house teleport)")
   self.itemReqs = {}
   self.itemRecs = { self.food, self.antipoison, self.teleportToKaramjaGloryHouseTeleport }
 end

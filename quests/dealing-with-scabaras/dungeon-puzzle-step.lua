@@ -3,9 +3,9 @@ local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local MysteriousPuzzleStep = require("quests/dealing-with-scabaras/mysterious-puzzle-step")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local NPCRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local Requirement = require("src/requirements/requirement")
 local Step = require("src/steps/step")
 local VarRequirement = require("src/requirements/var")
@@ -210,8 +210,11 @@ function DWSPuzzleStep:new(helper, notDungeonReq, logsReq)
 
   cond:addStep(shouldTalkGolem, setupGolem)
 
-  local doThieving = PuzzleWrapperStep:new(helper, MysteriousPuzzleStep:new(helper, thievingZone),
-    "Enter the room with the mysterious device and find triplets of runes. Click the three gears on the right to get more tries.")
+  local doThieving = PuzzleWrapperStep:new(
+    helper,
+    MysteriousPuzzleStep:new(helper, thievingZone),
+    "Enter the room with the mysterious device and find triplets of runes. Click the three gears on the right to get more tries."
+  )
   self.doThieving = doThieving
 
   local enterCombat = DetailedStep:new(helper, "Enter the scarab room and defeat the giant scarab."):addHighlightZones(combatZone)

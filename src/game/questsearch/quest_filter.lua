@@ -30,24 +30,19 @@ end
 
 ---@param component ui.Component
 ---@return string
-local function readContent(component)
-  return component.type == ui.ComponentType.LABEL and (component.content or "") or ""
-end
+local function readContent(component) return component.type == ui.ComponentType.LABEL and (component.content or "") or "" end
 
 ---@param component ui.Component
 ---@return string
 local function componentKey(component)
-  return tostring(component.staticID) .. ":" .. tostring(component.categoryID)
-    .. ":" .. tostring(component.dynamicID)
+  return tostring(component.staticID) .. ":" .. tostring(component.categoryID) .. ":" .. tostring(component.dynamicID)
 end
 
 ---@param component ui.Component
 ---@param content string
 ---@return boolean
 local function isQuestRow(component, content)
-  return content ~= ""
-    and component.type == ui.ComponentType.LABEL
-    and component.height == Constants.ROW_HEIGHT
+  return content ~= "" and component.type == ui.ComponentType.LABEL and component.height == Constants.ROW_HEIGHT
 end
 
 ---@param names string[]
@@ -90,9 +85,7 @@ end
 
 ---Whether rows are being hidden, by search text or by the quest helper filter.
 ---@return boolean
-function QuestFilter:_Filtering()
-  return self.query ~= "" or self.helperOnly
-end
+function QuestFilter:_Filtering() return self.query ~= "" or self.helperOnly end
 
 ---@param component ui.Component
 ---@param visible boolean
@@ -121,34 +114,23 @@ function QuestFilter:_Remember(component, visible)
   end
 
   local nativeVisible = visible == true
-  if remembered.appliedHidden ~= nil
-    and component.hidden == remembered.appliedHidden
-  then
+  if remembered.appliedHidden ~= nil and component.hidden == remembered.appliedHidden then
     local appliedHidden = component.hidden
     component.hidden = remembered.hidden
     nativeVisible = component.visible == true
     component.hidden = appliedHidden
   end
 
-  local positionChanged = remembered.appliedX == nil
-    or component.x ~= remembered.appliedX
-    or component.y ~= remembered.appliedY
+  local positionChanged = remembered.appliedX == nil or component.x ~= remembered.appliedX or component.y ~= remembered.appliedY
   if positionChanged then
     remembered.x = component.x
     remembered.y = component.y
   end
 
-  local hiddenChanged = remembered.appliedHidden == nil
-    or component.hidden ~= remembered.appliedHidden
-  if hiddenChanged then
-    remembered.hidden = component.hidden == true
-  end
+  local hiddenChanged = remembered.appliedHidden == nil or component.hidden ~= remembered.appliedHidden
+  if hiddenChanged then remembered.hidden = component.hidden == true end
 
-  if positionChanged or hiddenChanged
-    or nativeVisible ~= remembered.nativeVisible
-  then
-    remembered.nativeVisible = nativeVisible
-  end
+  if positionChanged or hiddenChanged or nativeVisible ~= remembered.nativeVisible then remembered.nativeVisible = nativeVisible end
 
   if content ~= remembered.content and content ~= remembered.appliedContent then
     remembered.content = content
@@ -163,9 +145,7 @@ end
 ---@return number?
 function QuestFilter:_Collect()
   local quests = self.components:Get("QUESTS")
-  if quests == nil then
-    return nil, {}, nil
-  end
+  if quests == nil then return nil, {}, nil end
 
   local entries, current = {}, {}
   local firstY = nil
@@ -178,23 +158,20 @@ function QuestFilter:_Collect()
     current[componentKey(component)] = remembered
     local questRow = dynamic and isQuestRow(component, remembered.content)
     entries[#entries + 1] = {
-      component = component, remembered = remembered, isQuestRow = questRow,
+      component = component,
+      remembered = remembered,
+      isQuestRow = questRow,
       isHelper = questRow and self.helpers[remembered.searchText] == true,
       searchText = questRow and remembered.searchText or "",
     }
-    if remembered.nativeVisible and remembered.y >= 0
-      and (firstY == nil or remembered.y < firstY) then
-      firstY = remembered.y
-    end
+    if remembered.nativeVisible and remembered.y >= 0 and (firstY == nil or remembered.y < firstY) then firstY = remembered.y end
     return false
   end
   quests:IterateStaticComponents(function(component, visible) return collect(component, visible, false) end)
   quests:IterateDynamicComponents(function(component, visible) return collect(component, visible, true) end)
   self.original = current
 
-  table.sort(entries, function(left, right)
-    return left.remembered.y < right.remembered.y
-  end)
+  table.sort(entries, function(left, right) return left.remembered.y < right.remembered.y end)
   return quests, entries, firstY or 0
 end
 
@@ -254,29 +231,14 @@ function QuestFilter:_UpdateScroll(quests, visibleCount, firstY)
       appliedHeight = nil,
     }
   else
-    if self.contentScroll.appliedWidth == nil
-      or width ~= self.contentScroll.appliedWidth
-    then
-      self.contentScroll.width = width
-    end
-    if self.contentScroll.appliedHeight == nil
-      or height ~= self.contentScroll.appliedHeight
-    then
-      self.contentScroll.height = height
-    end
+    if self.contentScroll.appliedWidth == nil or width ~= self.contentScroll.appliedWidth then self.contentScroll.width = width end
+    if self.contentScroll.appliedHeight == nil or height ~= self.contentScroll.appliedHeight then self.contentScroll.height = height end
   end
 
   local desiredHeight = self.contentScroll.height
-  if self:_Filtering() then
-    desiredHeight = math.max(
-      quests.height,
-      firstY + visibleCount * Constants.ROW_SPACING
-    )
-  end
+  if self:_Filtering() then desiredHeight = math.max(quests.height, firstY + visibleCount * Constants.ROW_SPACING) end
 
-  if width ~= self.contentScroll.width or height ~= desiredHeight then
-    quests:SetScrollSize(self.contentScroll.width, desiredHeight)
-  end
+  if width ~= self.contentScroll.width or height ~= desiredHeight then quests:SetScrollSize(self.contentScroll.width, desiredHeight) end
   if self.scrollResetPending then quests:SetScrollPos(0, 0) end
   self.contentScroll.appliedWidth = self.contentScroll.width
   self.contentScroll.appliedHeight = desiredHeight
@@ -287,9 +249,7 @@ end
 ---@return nil
 function QuestFilter:_UpdateStatus(visibleCount)
   local status = self.components:Get("LABEL_STATUS")
-  if status == nil then
-    return
-  end
+  if status == nil then return end
 
   local current = readContent(status)
   if self.status == nil then
@@ -303,8 +263,7 @@ function QuestFilter:_UpdateStatus(visibleCount)
     desired = self.hint
   elseif self:_Filtering() then
     local suffix = visibleCount == 1 and "result" or "results"
-    desired = self.query ~= ""
-      and formatStr("Showing {} search {}", visibleCount, suffix)
+    desired = self.query ~= "" and formatStr("Showing {} search {}", visibleCount, suffix)
       or formatStr("Showing {} quest helper {}", visibleCount, suffix)
   end
   if current ~= desired then status.content = desired end
@@ -335,7 +294,11 @@ function QuestFilter:Apply()
     if entry.isQuestRow then self:_SetMarker(entry, entry.isHelper) end
 
     if not filtering then
-      if restoring then self:_SetState(entry, false, remembered.y) else self:_Observe(entry) end
+      if restoring then
+        self:_SetState(entry, false, remembered.y)
+      else
+        self:_Observe(entry)
+      end
     elseif matches then
       local y = firstY + visibleCount * Constants.ROW_SPACING
       visibleCount = visibleCount + 1
@@ -357,9 +320,7 @@ end
 ---@return boolean
 function QuestFilter:SetQuery(value)
   local query = normalise(value)
-  if query == self.query then
-    return false
-  end
+  if query == self.query then return false end
   self.query = query
   self.scrollResetPending = true
   self.dirty = true
@@ -390,9 +351,7 @@ end
 
 ---Always true: the helper marks have to be rewritten whenever the game rebuilds a row.
 ---@return boolean
-function QuestFilter:NeedsUpdate()
-  return true
-end
+function QuestFilter:NeedsUpdate() return true end
 
 ---@return nil
 function QuestFilter:Restore()
@@ -403,14 +362,10 @@ function QuestFilter:Restore()
     self:_SetState(entry, false, entry.remembered.y)
   end
 
-  if quests ~= nil and self.contentScroll ~= nil then
-    quests:SetScrollSize(self.contentScroll.width, self.contentScroll.height)
-  end
+  if quests ~= nil and self.contentScroll ~= nil then quests:SetScrollSize(self.contentScroll.width, self.contentScroll.height) end
 
   local status = self.components:Get("LABEL_STATUS")
-  if status ~= nil and self.status ~= nil then
-    status.content = self.status
-  end
+  if status ~= nil and self.status ~= nil then status.content = self.status end
   self.original, self.contentScroll, self.status, self.appliedStatus = {}, nil, nil, nil
 end
 

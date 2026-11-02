@@ -86,8 +86,6 @@ function CivilWarII:getSections()
 end
 
 ---@return Reward[]
-function CivilWarII:getRewards()
-  return { Reward:item("Small XP lamp", 1), Reward:new("Infernal Puzzle Box tier 4 upgrade") }
-end
+function CivilWarII:getRewards() return { Reward:item("Small XP lamp", 1), Reward:new("Infernal Puzzle Box tier 4 upgrade") } end
 
 return CivilWarII

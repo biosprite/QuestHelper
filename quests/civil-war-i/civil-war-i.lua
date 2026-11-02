@@ -50,18 +50,13 @@ function CivilWarI:setupSteps()
     { id.NPC.ADRASTEIA_THRONE_ROOM_MULTI, id.NPC.ADRASTEIA },
     wp(2981, 3343, 2)
   )
-  self.climbCastleLadder = LocStep:new(
-    self,
-    "Go to Falador Castle and climb up the ladder in the east wing.",
-    id.Loc.FAI_FALADOR_CASTLE_LADDER_UP,
-    wp(2994, 3341, 0)
-  ):addCoords({ wp(2994, 3341, 0) })
-  self.climbCastleStairs = LocStep:new(
-    self,
-    "Climb up the staircase to the throne room.",
-    id.Loc.FAI_FALADOR_CASTLE_STAIRS,
-    wp(2984, 3337, 1)
-  ):addCoords({ wp(2984, 3337, 1) })
+  self.climbCastleLadder =
+    LocStep
+      :new(self, "Go to Falador Castle and climb up the ladder in the east wing.", id.Loc.FAI_FALADOR_CASTLE_LADDER_UP, wp(2994, 3341, 0))
+      :addCoords({ wp(2994, 3341, 0) })
+  self.climbCastleStairs = LocStep
+    :new(self, "Climb up the staircase to the throne room.", id.Loc.FAI_FALADOR_CASTLE_STAIRS, wp(2984, 3337, 1))
+    :addCoords({ wp(2984, 3337, 1) })
   self.goToAdrasteia = ConditionalStep:new(self, self.climbCastleLadder)
     :addStep(self.inCastleSecond, self.talkToAdrasteia)
     :addStep(self.inCastleFirst, self.climbCastleStairs)
@@ -90,12 +85,8 @@ function CivilWarI:setupSteps()
 
   self.watchRecording = Step:new(self, "Watch the recording.")
 
-  self.finishWithAnne = NpcStep:new(
-    self,
-    "Talk to Anne Dimitri to finish the miniquest.",
-    id.NPC.QUEST_DAUGHTER_TRINDINE_DISGUISE_WILDERNESS_MULTI,
-    ANNE
-  )
+  self.finishWithAnne =
+    NpcStep:new(self, "Talk to Anne Dimitri to finish the miniquest.", id.NPC.QUEST_DAUGHTER_TRINDINE_DISGUISE_WILDERNESS_MULTI, ANNE)
 end
 
 ---@return table<integer, Step>
@@ -126,20 +117,13 @@ function CivilWarI:getRequiredItems() return self.itemReqs end
 ---@return Section[]
 function CivilWarI:getSections()
   return {
-    Section:new(
-      "Anne's letter",
-      { self.climbCastleLadder, self.climbCastleStairs, self.talkToAdrasteia, self.talkToAnne },
-      {},
-      {}
-    ),
+    Section:new("Anne's letter", { self.climbCastleLadder, self.climbCastleStairs, self.talkToAdrasteia, self.talkToAnne }, {}, {}),
     Section:new("Gross Misconduct", { self.killDemons, self.returnToAnne }, { self.freeSlot }, {}),
     Section:new("The recording", { self.watchRecording, self.finishWithAnne }, {}, {}),
   }
 end
 
 ---@return Reward[]
-function CivilWarI:getRewards()
-  return { Reward:item("Small XP lamp", 1), Reward:new("Infernal Puzzle Box tier 3 upgrade") }
-end
+function CivilWarI:getRewards() return { Reward:item("Small XP lamp", 1), Reward:new("Infernal Puzzle Box tier 3 upgrade") } end
 
 return CivilWarI

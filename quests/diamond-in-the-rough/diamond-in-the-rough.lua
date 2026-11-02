@@ -249,11 +249,13 @@ function DiamondInTheRough:setupSteps()
       :addDialogStep("Yes")
 
   do
-    local fight = NpcStep:new(
-      self,
-      "Defeat Apep and Heru Move away when Apep spins up his Whirling Dervish attack or you'll be stunned; damage against them is capped at 50 per hit.",
-      { id.NPC.OZAN2_APEP_COMBAT, id.NPC.OZAN2_HERU_SPECIAL }
-    ):addRequirements(self.combatGear)
+    local fight = NpcStep
+      :new(
+        self,
+        "Defeat Apep and Heru Move away when Apep spins up his Whirling Dervish attack or you'll be stunned; damage against them is capped at 50 per hit.",
+        { id.NPC.OZAN2_APEP_COMBAT, id.NPC.OZAN2_HERU_SPECIAL }
+      )
+      :addRequirements(self.combatGear)
     self.step100 = ConditionalStep:new(
       self,
       DetailedStep:new(self, "Return to the stone head south-west of the Shantay Pass to defeat Apep and Heru.", C(0, 50, 48, 5, 8)),

@@ -15,9 +15,7 @@ end
 ---@return ui.Component?
 function Components:Get(componentName)
   local combinedID = id.Component[self.interfaceName .. "__" .. componentName]
-  if combinedID == nil then
-    return nil
-  end
+  if combinedID == nil then return nil end
   return ui.Interfaces:GetComponent(combinedID)
 end
 

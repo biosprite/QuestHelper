@@ -2,9 +2,9 @@ local ConditionalStep = require("src/steps/conditional")
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
+local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
-local Logic = require("src/requirements/logic")
 local VarRequirement = require("src/requirements/var")
 
 local wp = Coords.worldPoint
@@ -20,11 +20,14 @@ function StreamPuzzleStep:new(helper)
   helper.pushedStreamA = VarRequirement:new("HOUSE_PUZZLES_STREAM_A", 1)
   helper.pushedStreamB = VarRequirement:new("HOUSE_PUZZLES_STREAM_D", 1)
   helper.pushedStreamC = VarRequirement:new("HOUSE_PUZZLES_STREAM_E", 1)
-  helper.pushStreamStatueA = NpcStep:new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6204, 1))
+  helper.pushStreamStatueA = NpcStep
+    :new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6204, 1))
     :addCoords(wp(2953, 6204, 1))
-  helper.pushStreamStatueB = NpcStep:new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6200, 1))
+  helper.pushStreamStatueB = NpcStep
+    :new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6200, 1))
     :addCoords(wp(2953, 6200, 1))
-  helper.pushStreamStatueC = NpcStep:new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6198, 1))
+  helper.pushStreamStatueC = NpcStep
+    :new(helper, "Push the statue onto its pressure plate.", id.NPC.HOUSE_BASEMENT3_STATUE, wp(2953, 6198, 1))
     :addCoords(wp(2953, 6198, 1))
   helper.standOnTheMiddlePlate = LocStep:new(helper, "Stand on the MIDDLE yellow pressure plate.", MIDDLE_PLATE, wp(2954, 6202, 1))
     :addCoords(wp(2954, 6202, 1))

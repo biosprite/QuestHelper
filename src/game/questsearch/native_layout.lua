@@ -18,9 +18,7 @@ local function capture(components, targets)
   local snapshot = {}
   for name, target in pairs(targets) do
     local component = components:Get(target.componentName)
-    if component == nil then
-      return nil
-    end
+    if component == nil then return nil end
     snapshot[name] = {
       position = Geometry.CopyPosition(component.position),
       size = Geometry.CopySize(component.size),
@@ -56,14 +54,10 @@ function NativeLayout.new(components)
       widthOffset = -BUTTON_STRIP,
     },
   }
-  if components.embedded then
-    targets.topLine = { componentName = "TOP_LINE", positionOffset = Constants.SEARCH_GAP, searchOnly = true }
-  end
+  if components.embedded then targets.topLine = { componentName = "TOP_LINE", positionOffset = Constants.SEARCH_GAP, searchOnly = true } end
   local snapshot = capture(components, targets)
   local filterButton = components:Get("CONTROLS_FILTERS_BUTTON")
-  if snapshot == nil or filterButton == nil then
-    return nil
-  end
+  if snapshot == nil or filterButton == nil then return nil end
   alignSorting(snapshot.sorting, filterButton)
   return setmetatable({ snapshot = snapshot, targets = targets, components = components, expanded = false }, NativeLayout)
 end

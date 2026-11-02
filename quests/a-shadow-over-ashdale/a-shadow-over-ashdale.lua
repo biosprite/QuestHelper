@@ -23,7 +23,8 @@ local AShadowOverAshdale = QuestHelper:new("A Shadow over Ashdale", "ASH1")
 
 ---@return nil
 function AShadowOverAshdale:setupRequirements()
-  self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
+  self.combatGear = Requirement:new("Combat gear")
+    :setGearPreference("combat")
     :setTooltip("A Ranged or Magic weapon lets you fight Agoroth from a distance.")
   self.food = Requirement:new("Food"):setGearPreference("food")
   self.itemReqs = { self.combatGear }
@@ -46,7 +47,8 @@ function AShadowOverAshdale:setupSteps()
     :addDialogStep("Ask about A Shadow over Ashdale.")
 
   self.stepTravel = NpcStep:new(self, "Bring combat equipment and food, then ask Gudrik to take you to Ashdale.", gudrik, gudrikCoord)
-    :addRequirements(self.combatGear):addRecommended(self.food)
+    :addRequirements(self.combatGear)
+    :addRecommended(self.food)
     :addDialogStep("Can you take me to the island of Ashdale?")
     :addDialogStep("Ashdale by night")
 
@@ -226,17 +228,20 @@ function AShadowOverAshdale:setupSteps()
     "Run west past the scouts - you don't need to fight them - and board the ship at the west end of the cavern, ready for a fight."
   ):addStep(ZoneRequirement:new(self.dungeon), self.stepBoardShip)
 
-  self.stepBoss = NpcStep:new(
-    self,
-    "Kill the four tentacles, then Agoroth himself. Keep moving to avoid the water jets, and use Ranged or Magic from a distance if you can.",
-    {
-      id.NPC.ASH1_BOSS_TENTACLE_LEFT_A,
-      id.NPC.ASH1_BOSS_TENTACLE_LEFT_B,
-      id.NPC.ASH1_BOSS_TENTACLE_RIGHT_A,
-      id.NPC.ASH1_BOSS_TENTACLE_RIGHT_B,
-      id.NPC.ASH1_BOSS_FINAL,
-    }
-  ):addRequirements(self.combatGear):addRecommended(self.food)
+  self.stepBoss = NpcStep
+    :new(
+      self,
+      "Kill the four tentacles, then Agoroth himself. Keep moving to avoid the water jets, and use Ranged or Magic from a distance if you can.",
+      {
+        id.NPC.ASH1_BOSS_TENTACLE_LEFT_A,
+        id.NPC.ASH1_BOSS_TENTACLE_LEFT_B,
+        id.NPC.ASH1_BOSS_TENTACLE_RIGHT_A,
+        id.NPC.ASH1_BOSS_TENTACLE_RIGHT_B,
+        id.NPC.ASH1_BOSS_FINAL,
+      }
+    )
+    :addRequirements(self.combatGear)
+    :addRecommended(self.food)
 
   self.condBoss = ConditionalStep
     :new(self, self.condRoute, "Kill the four tentacles, then Agoroth himself. Keep moving to avoid the water jets.")

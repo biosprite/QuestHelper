@@ -366,5 +366,4 @@ function AFairyTaleIGrowingPains:getRecommendedItems()
   }
 end
 
-
 return AFairyTaleIGrowingPains

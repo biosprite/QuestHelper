@@ -29,9 +29,7 @@ end
 function VarCountRequirement:count() return self.var and self.var.value or 0 end
 
 ---@return string
-function VarCountRequirement:getQuantityText()
-  return formatStr("[{}/{}]", math.min(self:count(), self.needed), self.needed)
-end
+function VarCountRequirement:getQuantityText() return formatStr("[{}/{}]", math.min(self:count(), self.needed), self.needed) end
 
 function VarCountRequirement:indeterminate() return self.var == nil end
 

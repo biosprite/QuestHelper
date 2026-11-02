@@ -1,6 +1,6 @@
 -- How far the player is from a point, and which of two points is closer.
-local RegionMap = require("src/game/regionmap")
 local Distance = require("src/game/distance")
+local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
 ---@class DistanceRequirement: Requirement

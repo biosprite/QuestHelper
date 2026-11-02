@@ -176,7 +176,9 @@ end
 ---@protected
 function ShopStep:_renderContent(overlay)
   if not Settings.get("widgets") then
-    for i = 1, self._count do self:_destroy(i) end
+    for i = 1, self._count do
+      self:_destroy(i)
+    end
     self._statics, self._count, self._sinceWalk = {}, 0, nil
     DetailedStep._renderContent(self, overlay)
     return

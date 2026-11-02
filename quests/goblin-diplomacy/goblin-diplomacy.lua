@@ -67,14 +67,11 @@ function GoblinDiplomacy:setupSteps()
 
     for i = 1, 3 do
       searchedReqs[#searchedReqs + 1] = VarRequirement:new(formatStr("GOBDIP_CRATE{}_SEARCHED", i), 0)
-      boxSteps[#boxSteps + 1] =
-        LocStep:new(self, crateTexts[i], id.Loc["GOBLIN_OUTPOST_LARGE_CRATE_ARMOUR" .. i], coords[i])
+      boxSteps[#boxSteps + 1] = LocStep:new(self, crateTexts[i], id.Loc["GOBLIN_OUTPOST_LARGE_CRATE_ARMOUR" .. i], coords[i])
     end
 
-    local default = Step:new(
-      self,
-      "Get more goblin mail. You have searched all three crates, so obtain more by killing goblins or buying it."
-    )
+    local default =
+      Step:new(self, "Get more goblin mail. You have searched all three crates, so obtain more by killing goblins or buying it.")
     local cond = ConditionalStep:new(self, default)
     local needGateArmour = Logic.AND(searchedReqs[3], Logic.OR(Logic.NOT(self.multipleGoblinMail), Logic.NOT(self.goblinMail)))
     cond:addStep(Logic.AND(onGate, needGateArmour), boxSteps[3])
@@ -92,8 +89,7 @@ function GoblinDiplomacy:setupSteps()
     local blueArmour = DetailedStep:new(self, "Use blue dye on one goblin mail."):addRequirements({ self.goblinMail, self.blueDye })
     self.dyeBlue = blueArmour
     self.getBlueDye = Step:new(self, "Get blue dye to colour one goblin mail.", self.blueDye)
-    self.prepareBlueMail = ConditionalStep:new(self, self.getBlueDye, "Use blue dye on one goblin mail.")
-      :addStep(self.blueDye, blueArmour)
+    self.prepareBlueMail = ConditionalStep:new(self, self.getBlueDye, "Use blue dye on one goblin mail."):addStep(self.blueDye, blueArmour)
     cond:addStep(Logic.AND(self.goblinMail, Logic.NOT(self.blueMail)), self.prepareBlueMail)
 
     local orangeArmour = DetailedStep:new(self, "Use orange dye on one goblin mail."):addRequirements({ self.goblinMail, self.orangeDye })

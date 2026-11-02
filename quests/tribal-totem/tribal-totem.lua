@@ -85,8 +85,11 @@ function TribalTotem:setupSteps()
     LocStep
       :new(self, "Open the western door and set its combination to KURT using the highlighted arrows.", id.Loc.COMBODOOR, wp(2633, 3322, 0))
       :addCoords({ wp(2633, 3322, 0) })
-  self.enterPassword = PuzzleWrapperStep:new(self, self.enterPassword,
-    self.enterPassword:copy():setText("Open the western door and work out its combination."))
+  self.enterPassword = PuzzleWrapperStep:new(
+    self,
+    self.enterPassword,
+    self.enterPassword:copy():setText("Open the western door and work out its combination.")
+  )
   self.solvePassword = PuzzleWrapperStep:new(self, PuzzleStep:new(self), "Solve the combination lock on the door.")
   self.stage4 = ConditionalStep:new(self, self.talkToCromperty)
     :addStep(self.tribalTotem:copy():alsoCheckBank(), self.talkToKangaiMauAgain)

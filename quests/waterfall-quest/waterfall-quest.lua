@@ -172,13 +172,15 @@ function WaterfallQuest:setupSteps()
   self.getThePebble:addStep(self.inTheGnomeDungeon, self.searchTheGnomeCrate)
   self.getThePebble:addStep(self.inTheMaze, self.enterTheGnomeDungeon)
 
-  self.usePebbleOnTheTombstone = LocStep:new(
-    self,
-    "Bank everything but the pebble and some food, the tomb allows no weapons, armour or runes. Use Glarial's pebble on Glarial's tombstone south-east of the falls.",
-    id.Loc.GLARIALS_TOMBSTONE_WATERFALL_QUEST,
-    wp(2558, 3444, 0),
-    self.pebble
-  ):addIcon(id.Obj.GLARIALS_PEBBLE_WATERFALL_QUEST)
+  self.usePebbleOnTheTombstone = LocStep
+    :new(
+      self,
+      "Bank everything but the pebble and some food, the tomb allows no weapons, armour or runes. Use Glarial's pebble on Glarial's tombstone south-east of the falls.",
+      id.Loc.GLARIALS_TOMBSTONE_WATERFALL_QUEST,
+      wp(2558, 3444, 0),
+      self.pebble
+    )
+    :addIcon(id.Obj.GLARIALS_PEBBLE_WATERFALL_QUEST)
   self.searchGlarialsChest =
     LocStep:new(self, "Search the chest in the west room for Glarial's amulet.", id.Loc.DI2_CHESTCLOSED_DARK, wp(2530, 9844, 0))
   self.searchGlarialsTomb = LocStep:new(
@@ -202,13 +204,10 @@ function WaterfallQuest:setupSteps()
     wp(2512, 3468, 0),
     self.rope
   ):addIcon(id.Obj.ROPE)
-  self.useRopeOnTheTree = LocStep:new(
-    self,
-    "Use your rope on the dead tree. Do not climb it.",
-    id.Loc.OVERHANGING_TREE1_WATERFALL_QUEST,
-    wp(2512, 3465, 0),
-    self.rope
-  ):addIcon(id.Obj.ROPE)
+  self.useRopeOnTheTree =
+    LocStep
+      :new(self, "Use your rope on the dead tree. Do not climb it.", id.Loc.OVERHANGING_TREE1_WATERFALL_QUEST, wp(2512, 3465, 0), self.rope)
+      :addIcon(id.Obj.ROPE)
   self.enterTheFalls = LocStep:new(
     self,
     "With Glarial's amulet worn or in your backpack, enter the door on the ledge.",
@@ -229,16 +228,18 @@ function WaterfallQuest:setupSteps()
     wp(2566, 9901, 0),
     self.baxtoriansKey
   ):addIcon(id.Obj.BAXTORIAN_KEY_WATERFALL_QUEST)
-  self.useRunesThenTheAmulet = LocStep:new(
-    self,
-    "Use an air, a water and an earth rune on each of the six pillars, then Glarial's amulet on the Statue of Glarial, the western statue. The amulet before all eighteen runes floods the room.",
-    PILLARS_AND_STATUE,
-    wp(2565, 9911, 0),
-    self.airRunes,
-    self.waterRunes,
-    self.earthRunes,
-    self.amulet
-  ):addLocIcon(id.Loc.STONEPILLAR_SMALL_WATERFALL_QUEST, { id.Obj.AIRRUNE, id.Obj.WATERRUNE, id.Obj.EARTHRUNE })
+  self.useRunesThenTheAmulet = LocStep
+    :new(
+      self,
+      "Use an air, a water and an earth rune on each of the six pillars, then Glarial's amulet on the Statue of Glarial, the western statue. The amulet before all eighteen runes floods the room.",
+      PILLARS_AND_STATUE,
+      wp(2565, 9911, 0),
+      self.airRunes,
+      self.waterRunes,
+      self.earthRunes,
+      self.amulet
+    )
+    :addLocIcon(id.Loc.STONEPILLAR_SMALL_WATERFALL_QUEST, { id.Obj.AIRRUNE, id.Obj.WATERRUNE, id.Obj.EARTHRUNE })
     :addLocIcon({ id.Loc.STATUE_QUEEN_WATERFALL_QUEST, id.Loc.STATUE_QUEEN_WATERFALL_QUEST_THERE }, id.Obj.GLARIALS_AMULET_WATERFALL_QUEST)
   self.useUrnOnTheChalice = LocStep:new(
     self,

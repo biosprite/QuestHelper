@@ -22,7 +22,8 @@ function WitchsPotion:setupRequirements()
   self.eyeOfNewt = ItemRequirement:new("Eye of newt", id.Obj.EYE_OF_NEWT, 1)
   self.burntMeat = ItemRequirement:new("Burnt meat", id.Obj.BURNT_MEAT, 1)
   self.ratSTail = ItemRequirement:new("Rat's tail", id.Obj.RATS_TAIL, 1)
-    :setObtainableDuringQuest():setTooltip("Kill a rat in the house west of Hetty after starting the quest, then pick up its tail.")
+    :setObtainableDuringQuest()
+    :setTooltip("Kill a rat in the house west of Hetty after starting the quest, then pick up its tail.")
   self.ratsTail = self.ratSTail
   self.itemReqs = { self.onion, self.burntMeat, self.eyeOfNewt, self.ratSTail }
   self.itemRecs = {}

@@ -9,8 +9,14 @@ function Scroll.new(viewport)
   if not parent then return nil end
   local native
   parent:IterateStaticComponents(function(child)
-    if child ~= viewport and child.x == viewport.x + viewport.width and child.y == viewport.y
-      and child.height == viewport.height and child.width > 0 and child.width < viewport.width then
+    if
+      child ~= viewport
+      and child.x == viewport.x + viewport.width
+      and child.y == viewport.y
+      and child.height == viewport.height
+      and child.width > 0
+      and child.width < viewport.width
+    then
       native = child
       return true
     end
@@ -19,7 +25,10 @@ function Scroll.new(viewport)
   if not native then return nil end
   local self = setmetatable({ viewport = viewport, native = native, hidden = native.hidden }, Scroll)
   self.view = prettyui.SimpleView.new(parent, {
-    x = native.x, y = native.y, width = native.width, height = viewport.height,
+    x = native.x,
+    y = native.y,
+    width = native.width,
+    height = viewport.height,
     contentHeight = viewport.scrollHeight,
   })
   self.view.onLayout = function(view) viewport:SetScrollPos(viewport.scrollX, view.scrollY) end
@@ -33,15 +42,11 @@ end
 
 ---@param component ui.Component
 ---@return nil
-function Scroll:Bind(component)
-  component:Subscribe(ui.Hook.ONSCROLLWHEEL, HOOK_ID, self.onWheel)
-end
+function Scroll:Bind(component) component:Subscribe(ui.Hook.ONSCROLLWHEEL, HOOK_ID, self.onWheel) end
 
 ---@param component ui.Component
 ---@return nil
-function Scroll:Unbind(component)
-  component:Unsubscribe(ui.Hook.ONSCROLLWHEEL, HOOK_ID)
-end
+function Scroll:Unbind(component) component:Unsubscribe(ui.Hook.ONSCROLLWHEEL, HOOK_ID) end
 
 ---@return nil
 function Scroll:Update()

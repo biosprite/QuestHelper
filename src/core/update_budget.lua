@@ -5,9 +5,7 @@ Budget.__index = Budget
 Budget.INTERFACE_TICKS = 5
 
 ---@return Budget
-function Budget.new()
-  return setmetatable({ jobs = {} }, Budget)
-end
+function Budget.new() return setmetatable({ jobs = {} }, Budget) end
 
 ---@param key string
 ---@param tick integer
@@ -22,8 +20,6 @@ function Budget:due(key, tick, interval, identity)
 end
 
 ---@return nil
-function Budget:reset()
-  self.jobs = {}
-end
+function Budget:reset() self.jobs = {} end
 
 return Budget

@@ -178,12 +178,9 @@ function RuneMysteries:setupSteps()
     :addDialogStep("What can I do to help?")
     :addDialogStep("Accept Quest")
 
-  self.pickUpMindspike = LocStep:new(
-    self,
-    "Pick up the Tower mindspike Borann dropped beside the beam.",
-    id.Loc.ARIANE1_MINDSPIKE_MULTI,
-    MINDSPIKE
-  ):addDialogStep("Okay, I'll deal with this!")
+  self.pickUpMindspike =
+    LocStep:new(self, "Pick up the Tower mindspike Borann dropped beside the beam.", id.Loc.ARIANE1_MINDSPIKE_MULTI, MINDSPIKE)
+      :addDialogStep("Okay, I'll deal with this!")
   self.equipMindspike = DetailedStep:new(self, "Equip the Tower mindspike from your backpack.", MINDSPIKE, self.equippedMindspike)
   self.lureTheVortex = NpcStep
     :new(
@@ -404,19 +401,16 @@ function RuneMysteries:getSections()
       self.descendTheBeam,
       self.talkToArianeAgain,
     }),
-    Section:new(
-      "The hidden key",
-      {
-        self.ascendToEllaron,
-        self.askEllaronAboutTheRuins,
-        self.descendForTheBooks,
-        self.searchTheBookcase,
-        self.readWaterBook,
-        self.readHarmonyBook,
-        self.playTheOrgan,
-        self.talkToArianeWithTheKey,
-      }
-    ),
+    Section:new("The hidden key", {
+      self.ascendToEllaron,
+      self.askEllaronAboutTheRuins,
+      self.descendForTheBooks,
+      self.searchTheBookcase,
+      self.readWaterBook,
+      self.readHarmonyBook,
+      self.playTheOrgan,
+      self.talkToArianeWithTheKey,
+    }),
     Section:new("Descent", {
       self.enterTheSeashoreDoor,
       self.talkToArianeInTheShrine,

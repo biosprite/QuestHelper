@@ -76,11 +76,7 @@ function PriestInPeril:setupSteps()
       :addDialogStep("Knock at the door.")
       :addDialogStep("Roald sent me to check on Drezel.")
       :addDialogStep("Yes.")
-  self.killTheTempleGuardian = NpcStep:new(
-    self,
-    "In the mausoleum, Kill Cerberus (level 30).",
-    id.NPC.PRIESTPERILGUARDDOG
-  )
+  self.killTheTempleGuardian = NpcStep:new(self, "In the mausoleum, Kill Cerberus (level 30).", id.NPC.PRIESTPERILGUARDDOG)
   self.returnToKingRoald = NpcStep:new(self, "Return to King Roald.", id.NPC.KING_ROALD):addDialogStep("Talk about Priest in Peril.")
 
   -- getting the golden key

@@ -1,9 +1,9 @@
 -- NpcStep: highlight an NPC to talk to / interact with.
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local Distance = require("src/game/distance")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
-local Distance = require("src/game/distance")
 
 ---@class NpcStep: DetailedStep
 ---@field npcIds integer[]

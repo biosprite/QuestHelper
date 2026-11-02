@@ -1,5 +1,5 @@
-local Preferred = require("src/requirements/preferred")
 local ItemRequirement = require("src/requirements/item")
+local Preferred = require("src/requirements/preferred")
 local Requirements = {}
 
 ---@param req table
@@ -39,9 +39,7 @@ local function provider(slots)
   for _, slot in ipairs(slots or {}) do
     if slot.obj and slot.obj.id >= 0 then
       ids[slot.obj.id] = (ids[slot.obj.id] or 0) + (slot.count or 0)
-      if slot.obj.category then
-        categories[slot.obj.category] = (categories[slot.obj.category] or 0) + (slot.count or 0)
-      end
+      if slot.obj.category then categories[slot.obj.category] = (categories[slot.obj.category] or 0) + (slot.count or 0) end
     end
   end
   return {
@@ -66,7 +64,9 @@ local function collect(req, bankSlots, wanted)
     end
   end
   if req.logic == "AND" or req.logic == "OR" then
-    for _, part in ipairs(req.parts or {}) do collect(part, bankSlots, wanted) end
+    for _, part in ipairs(req.parts or {}) do
+      collect(part, bankSlots, wanted)
+    end
   end
 end
 
@@ -77,13 +77,17 @@ end
 local function available(req, bankSlots, holdings)
   if req.considerForFilter == false or (req.shouldDisplay and not req:shouldDisplay()) then return false end
   if req.logic == "OR" then
-    for _, part in ipairs(req.parts or {}) do if available(part, bankSlots, holdings) then return true end end
+    for _, part in ipairs(req.parts or {}) do
+      if available(part, bankSlots, holdings) then return true end
+    end
     return false
   end
   local count, quantity, trackable = carried(req, holdings)
   local wanted = {}
   collect(req, bankSlots, wanted)
-  for objectID in pairs(wanted) do count = count + (holdings.bankCounts[objectID] or 0) end
+  for objectID in pairs(wanted) do
+    count = count + (holdings.bankCounts[objectID] or 0)
+  end
   return trackable and count >= math.max(1, quantity)
 end
 
@@ -113,7 +117,9 @@ end
 local function items(req, bankSlots, recommended, result, holdings)
   if req.considerForFilter == false or (req.shouldDisplay and not req:shouldDisplay()) then return end
   if req.logic == "AND" then
-    for _, part in ipairs(req.parts or {}) do items(part, bankSlots, recommended, result, holdings) end
+    for _, part in ipairs(req.parts or {}) do
+      items(part, bankSlots, recommended, result, holdings)
+    end
     return
   end
   if req.logic and req.logic ~= "OR" then return end
@@ -122,20 +128,35 @@ local function items(req, bankSlots, recommended, result, holdings)
   local wanted, declared, ids = {}, {}, {}
   collect(req, bankSlots, wanted)
   collect(req, {}, declared)
-  for objectID in pairs(declared) do ids[#ids + 1] = objectID end
+  for objectID in pairs(declared) do
+    ids[#ids + 1] = objectID
+  end
   table.sort(ids)
   local objectID = displayID(req) or ids[1]
   if not objectID then return end
   local name = req.getDisplayText and req:getDisplayText() or req.text or "Quest item"
   local met = trackable and count >= math.max(1, quantity)
   result[#result + 1] = {
-    key = table.concat(ids, ",") .. ":" .. tostring(req.categoryId or "") .. ":" .. tostring(objectID)
+    key = table.concat(ids, ",")
+      .. ":"
+      .. tostring(req.categoryId or "")
+      .. ":"
+      .. tostring(objectID)
       .. (#ids == 0 and not req.categoryId and (":" .. name) or "")
-      .. ":" .. tostring(req.equippedOnly == true),
-    objectID = objectID, wanted = wanted, quantity = quantity, recommended = recommended, name = name,
-    carried = count, trackable = trackable, equippedOnly = req.equippedOnly == true,
+      .. ":"
+      .. tostring(req.equippedOnly == true),
+    objectID = objectID,
+    wanted = wanted,
+    quantity = quantity,
+    recommended = recommended,
+    name = name,
+    carried = count,
+    trackable = trackable,
+    equippedOnly = req.equippedOnly == true,
     detail = req.tooltip or req.note,
-    met = met, toolbelt = toolbelt, bankReady = not met and available(req, bankSlots, holdings),
+    met = met,
+    toolbelt = toolbelt,
+    bankReady = not met and available(req, bankSlots, holdings),
   }
 end
 
@@ -155,20 +176,37 @@ local function group(title, required, recommended, bankSlots, holdings)
     local function append(req)
       if req.considerForFilter ~= false and (not req.shouldDisplay or req:shouldDisplay()) then
         if req.logic == "AND" then
-          for _, part in ipairs(req.parts or {}) do append(part) end
+          for _, part in ipairs(req.parts or {}) do
+            append(part)
+          end
           return
         end
         local preferred = Preferred.bankGroups(req)
         if preferred then
           for _, descriptor in ipairs(preferred) do
-            local row = { key = descriptor.key, title = (index == 2 and "Recommended " or "") ..
-              (index == 2 and descriptor.title:gsub("^%u", string.lower) or descriptor.title),
-              edit = { kind = descriptor.kind, style = descriptor.style, title = descriptor.title }, items = {} }
-            for _, part in ipairs(descriptor.items) do items(part, bankSlots, index == 2, row.items, holdings) end
+            local row = {
+              key = descriptor.key,
+              title = (index == 2 and "Recommended " or "")
+                .. (index == 2 and descriptor.title:gsub("^%u", string.lower) or descriptor.title),
+              edit = { kind = descriptor.kind, style = descriptor.style, title = descriptor.title },
+              items = {},
+            }
+            for _, part in ipairs(descriptor.items) do
+              items(part, bankSlots, index == 2, row.items, holdings)
+            end
             if #row.items == 0 and descriptor.icon then
-              row.items[1] = { key = descriptor.key .. ":setup", objectID = descriptor.icon, wanted = {},
-                name = descriptor.title, quantity = 1, carried = 0, trackable = false, recommended = index == 2,
-                met = false, edit = row.edit }
+              row.items[1] = {
+                key = descriptor.key .. ":setup",
+                objectID = descriptor.icon,
+                wanted = {},
+                name = descriptor.title,
+                quantity = 1,
+                carried = 0,
+                trackable = false,
+                recommended = index == 2,
+                met = false,
+                edit = row.edit,
+              }
             end
             preferredRows[#preferredRows + 1] = row
           end
@@ -177,15 +215,23 @@ local function group(title, required, recommended, bankSlots, holdings)
         end
       end
     end
-    for _, req in ipairs(list) do append(req) end
+    for _, req in ipairs(list) do
+      append(req)
+    end
     if #ordinary.items > 0 then result.rows[#result.rows + 1] = ordinary end
-    for _, row in ipairs(preferredRows) do result.rows[#result.rows + 1] = row end
+    for _, row in ipairs(preferredRows) do
+      result.rows[#result.rows + 1] = row
+    end
   end
   for _, row in ipairs(result.rows) do
-    for _, item in ipairs(row.items) do result.items[#result.items + 1] = item end
+    for _, item in ipairs(row.items) do
+      result.items[#result.items + 1] = item
+    end
   end
   for _, item in ipairs(result.items) do
-    for objectID in pairs(item.wanted) do result.wanted[objectID] = true end
+    for objectID in pairs(item.wanted) do
+      result.wanted[objectID] = true
+    end
   end
   return result
 end
@@ -197,8 +243,11 @@ end
 ---@return table
 function Requirements.Build(helper, bankSlots, selected, holdings)
   holdings = holdings or {}
-  holdings = { sources = { inventory = provider(holdings.inventory), worn = provider(holdings.equipment),
-    bank = false, ground = false }, bankCounts = {}, carried = {} }
+  holdings = {
+    sources = { inventory = provider(holdings.inventory), worn = provider(holdings.equipment), bank = false, ground = false },
+    bankCounts = {},
+    carried = {},
+  }
   for _, slot in ipairs(bankSlots) do
     if slot.obj then holdings.bankCounts[slot.obj.id] = (holdings.bankCounts[slot.obj.id] or 0) + (slot.count or 0) end
   end
@@ -208,9 +257,15 @@ function Requirements.Build(helper, bankSlots, selected, holdings)
   for _, section in ipairs(helper:getSections()) do
     local entry = group(section.header, section.requirements, section.recommended, bankSlots, holdings)
     sections[#sections + 1] = entry
-    for objectID in pairs(entry.wanted) do uses[objectID] = true end
-    for _, item in ipairs(entry.items) do itemUses[item.key] = true end
-    for _, row in ipairs(entry.rows) do if row.key then rowUses[row.key] = true end end
+    for objectID in pairs(entry.wanted) do
+      uses[objectID] = true
+    end
+    for _, item in ipairs(entry.items) do
+      itemUses[item.key] = true
+    end
+    for _, row in ipairs(entry.rows) do
+      if row.key then rowUses[row.key] = true end
+    end
   end
   model.choices[1] = { id = 1, label = "All quest sections" }
   for index, section in ipairs(sections) do
@@ -219,7 +274,9 @@ function Requirements.Build(helper, bankSlots, selected, holdings)
   if selected and selected > 0 and sections[selected] then
     model.groups = { sections[selected] }
   else
-    for _, section in ipairs(sections) do model.groups[#model.groups + 1] = section end
+    for _, section in ipairs(sections) do
+      model.groups[#model.groups + 1] = section
+    end
     local required = helper.getItemRequirements and helper:getItemRequirements() or helper:getRequiredItems()
     local recommended = helper.getItemRecommended and helper:getItemRecommended() or helper:getRecommendedItems()
     local general = group("Other quest supplies", required, recommended, bankSlots, holdings)
@@ -229,11 +286,15 @@ function Requirements.Build(helper, bankSlots, selected, holdings)
       local retained = {}
       for _, item in ipairs(row.items) do
         local covered = next(item.wanted) ~= nil
-        for objectID in pairs(item.wanted) do if not uses[objectID] then covered = false end end
+        for objectID in pairs(item.wanted) do
+          if not uses[objectID] then covered = false end
+        end
         if (row.key and not rowUses[row.key]) or (not row.key and not itemUses[item.key] and not covered) then
           retained[#retained + 1] = item
           remaining[#remaining + 1] = item
-          for objectID in pairs(item.wanted) do general.wanted[objectID] = true end
+          for objectID in pairs(item.wanted) do
+            general.wanted[objectID] = true
+          end
         end
       end
       row.items = retained
@@ -245,11 +306,27 @@ function Requirements.Build(helper, bankSlots, selected, holdings)
   local signature = { model.title, tostring(selected or 0) }
   for _, entry in ipairs(model.groups) do
     signature[#signature + 1] = entry.title
-    for _, row in ipairs(entry.rows) do signature[#signature + 1] = (row.key or "") .. ":" .. (row.title or "") end
+    for _, row in ipairs(entry.rows) do
+      signature[#signature + 1] = (row.key or "") .. ":" .. (row.title or "")
+    end
     for _, item in ipairs(entry.items) do
-      signature[#signature + 1] = item.key .. ":" .. item.name .. ":" .. item.quantity .. ":" .. tostring(item.recommended)
-        .. ":" .. item.carried .. ":" .. tostring(item.met) .. ":" .. tostring(item.bankReady)
-        .. ":" .. tostring(item.toolbelt) .. ":" .. (item.detail or "")
+      signature[#signature + 1] = item.key
+        .. ":"
+        .. item.name
+        .. ":"
+        .. item.quantity
+        .. ":"
+        .. tostring(item.recommended)
+        .. ":"
+        .. item.carried
+        .. ":"
+        .. tostring(item.met)
+        .. ":"
+        .. tostring(item.bankReady)
+        .. ":"
+        .. tostring(item.toolbelt)
+        .. ":"
+        .. (item.detail or "")
     end
     local ids = {}
     for objectID in pairs(entry.wanted) do

@@ -11,9 +11,7 @@ local RoomNetwork = {}
 RoomNetwork.__index = RoomNetwork
 
 ---@return RoomNetwork
-function RoomNetwork:new()
-  return setmetatable({ rooms = {}, edges = {}, requirements = {} }, self)
-end
+function RoomNetwork:new() return setmetatable({ rooms = {}, edges = {}, requirements = {} }, self) end
 
 ---@param key string
 ---@param location Requirement

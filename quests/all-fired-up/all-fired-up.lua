@@ -49,8 +49,10 @@ local AllFiredUp = QuestHelper:new("All Fired Up", "ALL_FIRED_UP")
 function AllFiredUp:setupRequirements()
   self.firemakingReq = SkillRequirement:new(SkillType.FIREMAKING, 43, false, "43")
 
-  self.logs = ItemRequirement:category("Logs (any)", id.Category.LOGS, 45):setHighlightInInventory(true):setObtainableDuringQuest()
-    :setTooltip("45 logs in total, gathered in batches: two loads of 20 of one kind, then five more. Start with a full inventory and cut nearby trees for the rest.")
+  self.logs =
+    ItemRequirement:category("Logs (any)", id.Category.LOGS, 45):setHighlightInInventory(true):setObtainableDuringQuest():setTooltip(
+      "45 logs in total, gathered in batches: two loads of 20 of one kind, then five more. Start with a full inventory and cut nearby trees for the rest."
+    )
   self.logs20 = self.logs:quantity(20)
   self.logs5 = self.logs:quantity(5)
 
@@ -66,7 +68,13 @@ function AllFiredUp:setupZones() end
 
 ---@return nil
 function AllFiredUp:setupSteps()
-  self.talkToKing = NpcStep:new(self, "Talk to King Roald in Varrock Palace. Bring a full inventory of logs of one kind to save time, then cut nearby trees for the rest. You need 45 logs in total, gathered in batches.", ROALD, wp(3222, 3471, 0))
+  self.talkToKing = NpcStep
+    :new(
+      self,
+      "Talk to King Roald in Varrock Palace. Bring a full inventory of logs of one kind to save time, then cut nearby trees for the rest. You need 45 logs in total, gathered in batches.",
+      ROALD,
+      wp(3222, 3471, 0)
+    )
     :addDialogStep("Greet the king.")
     :addDialogStep("Oh? Tell me more!")
 
@@ -76,9 +84,8 @@ function AllFiredUp:setupSteps()
   self.collectFirst = DetailedStep:new(self, "Collect 20 logs of one kind for the first beacon.", first, self.logs20)
 
   --Fill first/light first
-  self.fillFirst = LocStep:new(self, "Add the twenty logs to the beacon.", FIRST_BEACON.unlit, first)
-    :addRequirements(self.logs20)
-    :addDialogStep("Yes.")
+  self.fillFirst =
+    LocStep:new(self, "Add the twenty logs to the beacon.", FIRST_BEACON.unlit, first):addRequirements(self.logs20):addDialogStep("Yes.")
   self.lightFirst = LocStep:new(self, "Light the beacon.", FIRST_BEACON.logs, first)
 
   self.blazeAgain = NpcStep:new(self, "Talk to Blaze Sharpeye again.", BLAZE, wp(3394, 3468, 0)):addDialogStep("Okay.")

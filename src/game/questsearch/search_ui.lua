@@ -68,18 +68,30 @@ function SearchUI.new(layout, filter)
   }, SearchUI)
 
   self.searchControl = self:_AddButton(
-    controls, filterButton, filterIcon, id.Sprite.TRH_ICON_SEARCH_QUERY_0, SEARCH_HINT,
+    controls,
+    filterButton,
+    filterIcon,
+    id.Sprite.TRH_ICON_SEARCH_QUERY_0,
+    SEARCH_HINT,
     function() self:SetExpanded(not self.expanded) end
   )
   self.helperControl = self:_AddButton(
-    controls, filterButton, filterIcon, helperIcon(false), HELPER_HINT,
+    controls,
+    filterButton,
+    filterIcon,
+    helperIcon(false),
+    HELPER_HINT,
     function() self:SetHelperOnly(not self.helperOnly) end
   )
 
   self.field = prettyui.TextField.new(host, {
-    x = 4, y = Constants.SEARCH_Y,
-    width = layout:GetSearchWidth(), height = Constants.SEARCH_HEIGHT,
-    placeholder = "Search quests", inputMode = ui.InputFieldKeyHandlingMode.DEFAULT, disabled = true,
+    x = 4,
+    y = Constants.SEARCH_Y,
+    width = layout:GetSearchWidth(),
+    height = Constants.SEARCH_HEIGHT,
+    placeholder = "Search quests",
+    inputMode = ui.InputFieldKeyHandlingMode.DEFAULT,
+    disabled = true,
     onChange = function(_, _, value) filter:SetQuery(value) end,
   })
   self:Update()
@@ -111,9 +123,7 @@ end
 
 ---@return nil
 function SearchUI:Update()
-  if self.field == nil or self.field.root == nil then
-    return
-  end
+  if self.field == nil or self.field.root == nil then return end
 
   for index, control in ipairs(self.buttons) do
     local buttonPosition = self.layout:GetButtonPosition(index)
@@ -142,7 +152,9 @@ end
 
 ---@return nil
 function SearchUI:Destroy()
-  for _, control in ipairs(self.buttons) do control.layer:Destroy() end
+  for _, control in ipairs(self.buttons) do
+    control.layer:Destroy()
+  end
   self.buttons, self.searchControl, self.helperControl = {}, nil, nil
   if self.field ~= nil then
     self.field:Destroy()

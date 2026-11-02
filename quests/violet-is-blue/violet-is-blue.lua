@@ -8,7 +8,6 @@ local DialogRequirement = require("src/requirements/dialog")
 local FindProp = require("quests/violet-is-blue/find-prop")
 local GatherStep = require("quests/violet-is-blue/gather-step")
 local IceMaze = require("quests/violet-is-blue/ice-maze")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local ItemRequirement = require("src/requirements/item")
 local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
@@ -16,6 +15,7 @@ local Logic = require("src/requirements/logic")
 local MatchFace = require("quests/violet-is-blue/match-face")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
@@ -281,10 +281,11 @@ function VioletIsBlue:setupSteps()
   self.reachIntoTheWater = LocStep:new(self, "Reach into the icy water on the east shore for a barrel.", ICY_WATER, wp(5222, 9557, 0))
   self.putVioletInTheBarrel =
     NpcStep:new(self, "Speak to Violet so she climbs into the barrel.", VIOLET_OUTSIDE, wp(5215, 9562, 0), self.haveTheBarrel)
-  self.pushVioletThroughTheMaze =
-    PuzzleWrapperStep:new(self,
-      IceMaze:new(self, "Click the marked tile, pushing Violet ahead of you. Right-click her barrel to reset the puzzle if you get stuck."),
-      "Help Violet across the ice maze. Right-click her barrel to reset the puzzle if you get stuck.")
+  self.pushVioletThroughTheMaze = PuzzleWrapperStep:new(
+    self,
+    IceMaze:new(self, "Click the marked tile, pushing Violet ahead of you. Right-click her barrel to reset the puzzle if you get stuck."),
+    "Help Violet across the ice maze. Right-click her barrel to reset the puzzle if you get stuck."
+  )
   self.talkToVioletAcrossTheIce = NpcStep:new(self, "Speak to Violet. She will ask for a sled.", VIOLET_ACROSS, wp(4890, 9612, 0))
 
   local iceSpot = wp(4902, 9626, 0)

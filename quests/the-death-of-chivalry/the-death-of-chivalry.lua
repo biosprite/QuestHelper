@@ -11,12 +11,12 @@ local Logic = require("src/requirements/logic")
 local NearestCoffinStep = require("quests/the-death-of-chivalry/nearest-coffin-step")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local QuestHelper = require("src/core/helpers/quest")
 local Requirement = require("src/requirements/requirement")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
 local TilePuzzleStep = require("quests/the-death-of-chivalry/tile-puzzle-step")
-local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local VarRequirement = require("src/requirements/var")
 local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
@@ -357,8 +357,8 @@ function TheDeathOfChivalry:setupSteps()
     :addDialogStep("I fight to protect the innocent.")
     :addDialogStep("I'm ready.")
   self.approachTheWand = LocStep:new(self, "Go south to the wand and try to take it.", WANDS, WAND)
-  self.matchTheTiles = PuzzleWrapperStep:new(self, TilePuzzleStep:new(self, WAND),
-    "Match the eight pairs of tiles round the wand to lower the barrier.")
+  self.matchTheTiles =
+    PuzzleWrapperStep:new(self, TilePuzzleStep:new(self, WAND), "Match the eight pairs of tiles round the wand to lower the barrier.")
   self.takeTheWand = LocStep:new(self, "Try to take the wand, then offer your own blood to the ward.", WANDS, WAND)
     :addDialogStep("I shall sacrifice my own blood.")
     :addDialogStep("Yes.")
@@ -515,7 +515,11 @@ function TheDeathOfChivalry:getSections()
       self.inspectTheBones,
       self.openTheCryptPortcullis,
     }, { self.combatGear }),
-    Section:new("Fern and the wand", { self.enterTheWardRoom, self.fightFern, self.approachTheWand, self.matchTheTiles, self.takeTheWand }, { self.combatGear }),
+    Section:new(
+      "Fern and the wand",
+      { self.enterTheWardRoom, self.fightFern, self.approachTheWand, self.matchTheTiles, self.takeTheWand },
+      { self.combatGear }
+    ),
     Section:new(
       "The death of Sir Owen",
       { self.watchDawnTakeTheWand, self.confrontDawn, self.fightTheZombies, self.searchSirOwen, self.openTheArenaPortcullis },
