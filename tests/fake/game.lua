@@ -20,6 +20,7 @@ local MODULES = {
   "lists",
   "ui",
   "clock",
+  "inventory",
   "shapes",
 }
 
