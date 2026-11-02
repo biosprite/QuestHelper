@@ -223,7 +223,7 @@ end
 function ObservatoryQuest:getRewards()
   return {
     Rewards:questPoints(2),
-    Rewards:experience(SkillType.CRAFTING, 2250),
+    Rewards:item("2,250 Crafting XP lamp", 1, id.Obj.OBSERVATORY_REWARD_CRAFTING_LAMP),
     Rewards:item("Uncut sapphire", 1, id.Obj.UNCUT_SAPPHIRE),
     Rewards:new("A second reward that depends on the constellation you were shown"),
     Rewards:new("5 Kudos from Historian Minas at the Varrock Museum"),

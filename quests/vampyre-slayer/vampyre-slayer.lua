@@ -147,7 +147,11 @@ end
 function VampyreSlayer:getRewards()
   return {
     Rewards:questPoints(3),
-    Rewards:experience(SkillType.ATTACK, 4825),
+    Rewards:item(
+      "4,825 combat XP lamp (Attack, Strength, Defence, Constitution, Ranged, Magic or Necromancy; level 10 required)",
+      1,
+      id.Obj.VAMPYRE_SLAYER_REWARD_ATTACK_LAMP
+    ),
   }
 end
 

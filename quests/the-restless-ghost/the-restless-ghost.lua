@@ -130,7 +130,8 @@ end
 function TheRestlessGhost:getRewards()
   return {
     Reward:questPoints(1),
-    Reward:experience(SkillType.PRAYER, 1125),
+    Reward:item("125 Prayer XP lamp", 1, id.Obj.RESTLESS_GHOST_REWARD_PRAYER_LAMP),
+    Reward:item("Ancient bones (200 Prayer XP each)", 5, id.Obj.RESTLESS_BONES),
     Reward:item("Ghostspeak amulet", 1, id.Obj.AMULET_OF_GHOSTSPEAK),
   }
 end

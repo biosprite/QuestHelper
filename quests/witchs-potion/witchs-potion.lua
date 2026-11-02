@@ -91,6 +91,6 @@ function WitchsPotion:getSections()
 end
 
 ---@return Reward[]
-function WitchsPotion:getRewards() return { Reward:questPoints(1), Reward:experience(SkillType.MAGIC, 325) } end
+function WitchsPotion:getRewards() return { Reward:experience(SkillType.MAGIC, 325) } end
 
 return WitchsPotion

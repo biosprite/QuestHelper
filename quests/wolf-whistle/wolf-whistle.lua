@@ -146,7 +146,7 @@ end
 function WolfWhistle:getRewards()
   return {
     Rewards:questPoints(1),
-    Rewards:experience(SkillType.SUMMONING, 276),
+    Rewards:item("276 Summoning XP lamp", 1, id.Obj.WOLF_REWARD_SUMMONING_LAMP),
     Rewards:item("Gold Charm", 275, 12158),
   }
 end

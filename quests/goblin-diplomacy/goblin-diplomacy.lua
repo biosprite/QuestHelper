@@ -158,7 +158,7 @@ end
 function GoblinDiplomacy:getRewards()
   return {
     Reward:questPoints(5),
-    Reward:experience(SkillType.CRAFTING, 200),
+    Reward:item("200 Crafting XP lamp", 1, id.Obj.GOBLIN_DIPLOMACY_REWARD_CRAFTING_LAMP),
     Reward:item("Gold bar", 1, id.Obj.GOLD_BAR),
   }
 end

@@ -295,8 +295,8 @@ end
 function ASoulsBane:getRewards()
   return {
     Reward:questPoints(1),
-    Reward:experience(SkillType.DEFENCE, 500),
-    Reward:experience(SkillType.HITPOINTS, 500),
+    Reward:item("500 Defence XP lamp", 1, id.Obj.SOULS_BANE_REWARD_DEFENCE_LAMP),
+    Reward:item("500 Constitution XP lamp", 1, id.Obj.SOULS_BANE_REWARD_CONSTITUTION_LAMP),
     Reward:item("Coins", 500, id.Obj.COINS),
     Reward:new("Access to the Dungeon of Tolna"),
   }

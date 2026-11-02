@@ -353,7 +353,7 @@ function DiamondInTheRough:getRewards()
     Reward:questPoints(1),
     Reward:experience(SkillType.AGILITY, 250),
     Reward:experience(SkillType.THIEVING, 250),
-    Reward:experience(SkillType.HITPOINTS, 250),
+    Reward:item("250 Constitution XP lamp", 1, id.Obj.OZAN2_HP_LAMP),
     Reward:item("250 combat XP lamp"),
     Reward:new("Access to the Kalphite Nursery"),
   }

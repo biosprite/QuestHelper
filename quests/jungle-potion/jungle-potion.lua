@@ -190,6 +190,8 @@ function JunglePotion:getSections()
 end
 
 ---@return Reward[]
-function JunglePotion:getRewards() return { Reward:questPoints(1), Reward:experience(SkillType.HERBLORE, 775) } end
+function JunglePotion:getRewards()
+  return { Reward:questPoints(1), Reward:item("775 Herblore XP lamp", 1, id.Obj.JUNGLEPOTION_REWARD_HERBLORE_LAMP) }
+end
 
 return JunglePotion

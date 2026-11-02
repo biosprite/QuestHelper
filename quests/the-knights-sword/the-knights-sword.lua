@@ -170,7 +170,7 @@ end
 function TheKnightsSword:getRewards()
   return {
     Rewards:questPoints(1),
-    Rewards:experience(SkillType.SMITHING, 12725),
+    Rewards:item("12,725 Smithing XP lamp", 1, id.Obj.KNIGHTS_SWORD_REWARD_SMITHING_LAMP),
     Rewards:new("The ability to smelt blurite ore and smith blurite bars"),
   }
 end

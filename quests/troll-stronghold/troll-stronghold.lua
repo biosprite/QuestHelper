@@ -381,8 +381,7 @@ end
 function TrollStronghold:getRewards()
   return {
     Reward:questPoints(1),
-    Reward:item("Law Talisman", 1, id.Obj.LAW_TALISMAN),
-    Reward:new("Ability to make Law Runes"),
+    Reward:item("Mysterious lamp (10,000 XP in a skill of level 30 or above)", 2, id.Obj.LAW_REWARD_LAMP),
     Reward:new("Access to Trollheim and the Troll Stronghold"),
     Reward:new("Access to the God Wars Dungeon"),
   }

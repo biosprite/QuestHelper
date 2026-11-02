@@ -298,9 +298,9 @@ end
 function StolenHearts:getRewards()
   return {
     Reward:questPoints(3),
-    Reward:experience(SkillType.HITPOINTS, 250),
-    Reward:experience(SkillType.AGILITY, 250),
-    Reward:experience(SkillType.THIEVING, 250),
+    Reward:item("250 Constitution XP lamp", 1, id.Obj.OZAN1_HP_LAMP),
+    Reward:item("250 Agility XP lamp (members only)", 1, id.Obj.OZAN1_MEMBER_REWARD_LAMP_AGILITY),
+    Reward:item("250 Thieving XP lamp (members only)", 1, id.Obj.OZAN1_MEMBER_REWARD_LAMP_THIEVING),
     Reward:new("250 XP lamp for any combat skill (except summoning)."),
   }
 end

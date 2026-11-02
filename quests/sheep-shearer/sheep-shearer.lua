@@ -129,9 +129,7 @@ function SheepShearer:getSections()
 end
 
 ---@return Reward[]
-function SheepShearer:getRewards()
-  return { Reward:questPoints(1), Reward:experience(SkillType.CRAFTING, 150), Reward:item("Coins", 60, id.Obj.COINS) }
-end
+function SheepShearer:getRewards() return { Reward:experience(SkillType.CRAFTING, 300), Reward:item("Coins", 60, id.Obj.COINS) } end
 
 ---@return nil
 function SheepShearer:updateWoolNeeded()
