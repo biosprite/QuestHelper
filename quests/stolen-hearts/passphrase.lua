@@ -1,6 +1,8 @@
 local Step = require("src/steps/step")
+local VarRequirement = require("src/requirements/var")
 
 ---@class StolenHeartsPassphraseStep: Step
+---@field passphrase VarRequirement
 local StolenHeartsPassphraseStep = setmetatable({}, Step)
 StolenHeartsPassphraseStep.__index = StolenHeartsPassphraseStep
 
@@ -14,40 +16,22 @@ local mapping = {
 ---@param helper Helper
 function StolenHeartsPassphraseStep:new(helper)
   local s = Step.new(self, helper, "Watch the cutscene and tell Osman the passphrase (?)")
-
-  local v = var.VarPlayer.OZAN1_LEELA_PASSPHRASE
-  if v and v.value then
-    local t = mapping[v.value]
-    if t then
-      s:_setPhrase(t)
-      return s
-    end
-  end
-
-  -- not found (yet)
-  Event.VarTransmit.Subscribe("ozan1-passphrase", function(e)
-    if e.var.configName == "OZAN1_LEELA_PASSPHRASE" and mapping[e.newValue] then
-      s:_setPhrase(mapping[e.newValue])
-      Event.VarTransmit.Unsubscribe("ozan1-passphrase")
-    elseif e.var.configName == "OZAN_PERM_VARP1" then
-      v = var.VarPlayer.OZAN1_LEELA_PASSPHRASE
-      if v and v.value and mapping[v.value] then
-        s:_setPhrase(mapping[v.value])
-        Event.VarTransmit.Unsubscribe("ozan1-passphrase")
-      end
-    end
-  end)
-
+  s.passphrase = VarRequirement:new("OZAN1_LEELA_PASSPHRASE")
   return s
 end
 
-function StolenHeartsPassphraseStep:_setPhrase(t)
-  self:setText(formatStr("Tell Osman the passphrase '{}'", t))
-  self:addDialogStep(t)
+function StolenHeartsPassphraseStep:startUp()
+  self.passphrase:register()
+  local phrase = mapping[self.passphrase.value]
+  if phrase then
+    self:setText(formatStr("Tell Osman the passphrase '{}'", phrase))
+    self:setDialogSteps({ phrase })
+  end
+  Step.startUp(self)
 end
 
 function StolenHeartsPassphraseStep:shutDown()
-  Event.VarTransmit.Unsubscribe("ozan1-passphrase")
+  self.passphrase:unregister()
   Step.shutDown(self)
 end
 
