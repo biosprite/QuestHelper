@@ -6,7 +6,7 @@ Delete any section that doesn't apply (e.g. "New quest" for a bug fix).
 
 ## Summary
 
-<!-- What does this PR do and why? Write this yourself, in your own words. 2-5 sentences is fine. -->
+<!-- What does this PR do and why? Write this yourself, in your own words. -->
 
 ## Type of change
 
@@ -25,12 +25,13 @@ By submitting, I confirm that:
 
 - [ ] I have read every line of this diff and can explain what each part does
 - [ ] Any AI-generated code was reviewed, tested in-game, and corrected by me
-- [ ] This PR description was written by me and is accurate (not generated filler)
+- [ ] This PR description was written by me personally (not by a bot)
 
 ## General checklist (all PRs)
 
 - [ ] `stylua` has been run on all changed files
 - [ ] `lua-lsp` shows **no new** warnings or errors compared to the base branch
+- [ ] `lua tests/run.lua`: all tests pass
 
 ## New quest checklist
 
@@ -38,7 +39,6 @@ By submitting, I confirm that:
 
 - [ ] **Fresh-state reset:** I reset **all** related variables (if applicable), not just the master quest var. This ensures you tested just as a fresh account would.
 - [ ] **Full run-through:** I ran the **entire** quest from start to finish to ensure no obvious issues are present.
-- [ ] Quest requirements / prerequisites are correct and verified
 
 **Vars I used to reset state:**
 
