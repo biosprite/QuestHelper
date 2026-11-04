@@ -27,6 +27,7 @@ end
 ---| "<"
 ---| "=="
 ---| "~="
+---| "&"
 
 ---@class VarRequirement: Requirement
 ---@field wanted integer | string?
@@ -60,6 +61,8 @@ local function compare(actual, expected, op)
     return actual < expected
   elseif op == "~=" then
     return actual ~= expected
+  elseif op == "&" then
+    return type(actual) == "number" and (actual & expected) ~= 0
   else
     return actual == expected
   end

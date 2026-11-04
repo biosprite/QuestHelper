@@ -9,4 +9,8 @@ function Cutscene.isActive()
   return packed ~= nil and type(packed.value) == "number" and (packed.value & 1) ~= 0
 end
 
+---@param leaf Step?
+---@return boolean
+function Cutscene.hides(leaf) return Cutscene.isActive() and not (leaf and leaf:allowsInCutscene()) end
+
 return Cutscene

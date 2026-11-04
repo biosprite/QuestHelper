@@ -310,6 +310,9 @@ function Step:setAllowInCutscene(v)
   return self
 end
 
+---@return boolean
+function Step:allowsInCutscene() return self._allowInCutscene == true end
+
 ---Add an icon to show wherever the overlay will draw
 ---@generic T: Step
 ---@param self T

@@ -477,9 +477,9 @@ function Manager:_registerEvents()
 
   Event.Logic.Subscribe("questhelper:fasttick", function(e)
     IfaceWalk.beginTick(e.logicTick)
-    UI:setCutsceneHidden(Cutscene.isActive())
     if self.activeHelper and self.started then self.activeHelper:tick() end
-    local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
+    local leaf = self:_currentLeaf()
+    UI:setCutsceneHidden(Cutscene.hides(leaf))
     if not leaf then
       self.widget:hideAll()
       return
@@ -502,9 +502,9 @@ function Manager:_registerEvents()
   --This is also the reason why this is currently split up from the above 'fasttick' event
   Event.Logic.Subscribe("questhelper:draw", function(e)
     IfaceWalk.beginTick(e.logicTick)
-    local inCutscene = Cutscene.isActive()
+    local leaf = Cutscene.isActive() and self:_currentLeaf() or nil
+    local inCutscene = Cutscene.hides(leaf)
     if inCutscene then
-      local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
       if leaf then leaf:clearRender() end
       self.overlay:beginFrame(0)
       self.overlay:endFrame()
@@ -562,13 +562,16 @@ function Manager:_refreshQuestStates()
   end
 end
 
+---@return Step?
+function Manager:_currentLeaf() return self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil end
+
 function Manager:_drawFrame()
   self.overlay:beginFrame(0.02)
   local pe = Player.GetEntity()
   self.overlay:setOrigin(pe.coordGrid)
   self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
 
-  local leaf = self.started and self.activeHelper:getCurrentLeaf() or nil
+  local leaf = self:_currentLeaf()
 
   local wanted -- needed for goto
 

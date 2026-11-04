@@ -411,7 +411,7 @@ return {
     name = "Violet is Blue Too",
     path = "quests/violet-is-blue-too/violet-is-blue-too",
     configName = "VIB2",
-    complete = false,
+    complete = true,
   },
   {
     name = "Visions of Havenhythe",

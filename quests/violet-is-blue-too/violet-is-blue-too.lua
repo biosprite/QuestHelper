@@ -9,8 +9,7 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
-local NpcStepByName = require("quests/violet-is-blue-too/npc-step-by-name")
-local PickAssistant = require("quests/violet-is-blue-too/pick-assistant")
+local PortalGate = require("quests/violet-is-blue-too/portal-gate")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
@@ -29,7 +28,12 @@ local YARD_IMPS = { id.NPC.VIB2_SNOW_IMP_1, id.NPC.VIB2_SNOW_IMP_2 }
 local BRAD = id.NPC.VIB2_YETI_TOWN_FIXUP_HUB_NPC_1
 local SUSI = id.NPC.VIB2_YETI_TOWN_FIXUP_HUB_NPC_2
 local TIMOTHY = id.NPC.VIB2_YETI_TOWN_FIXUP_HUB_NPC_3
-local THE_ASSISTANTS = { BRAD, SUSI, TIMOTHY }
+local TASK_BRAD = 2
+local TASK_SUSI = 4
+local TASK_TIMOTHY = 8
+---@param task integer
+local function taskCompleted(task) return VarRequirement:new("VIB2_YETI_TOWN_TASKS_COMPLETED", task, "&") end
+local ASK_TO_HELP = "How can we help out?"
 local TAYLOR = id.NPC.VIB2_SNOW_IMP_CHRISTMAS_TREE_FARM
 local HAL = { id.NPC.VIB2_YETI_TOWN_SNOW_IMPLING_TALKOP, id.NPC.VIB2_YETI_TOWN_SNOW_IMPLING }
 
@@ -50,14 +54,14 @@ local CLAUS_FIRST_NAMES = {
   "MORRIS",
   "MAGNUS",
 }
-local THE_CLAUS_IMP = { id.NPC.VIB2_SNOW_IMP_CLAUS }
+local FREED_IMP = id.NPC.VIB2_SNOW_IMP_GRAND_DESIGNER_MULTI
+local THE_CLAUS_IMP = { FREED_IMP, id.NPC.VIB2_SNOW_IMP_CLAUS }
 for _, first in ipairs(CLAUS_FIRST_NAMES) do
   THE_CLAUS_IMP[#THE_CLAUS_IMP + 1] = id.NPC["VIB2_" .. first .. "_CLAUS"]
 end
 
 local PORTAL = id.Loc.XMAS18_QUEST_LAND_OF_SNOW_ENTRANCE
 local HOUSE_DOOR = id.Loc.XMAS18_QUEST_YETI_HOME_DOOR
-local YARD_GATE = id.Loc.XMAS18_QUEST_YETI_HOME_GATE
 local CHEST = { id.Loc.VIB2_HOUSE_CHEST_SEARCHABLE_MULTI, id.Loc.VIB2_HOUSE_CHEST_SEARCHABLE }
 local RUG = { id.Loc.VIB2_HOUSE_CARPET_SEARCHABLE_MULTI, id.Loc.VIB2_HOUSE_CARPET_SEARCHABLE }
 local FIREPLACE = { id.Loc.VIB2_HOUSE_FIREPLACE_SEARCHABLE_MULTI, id.Loc.VIB2_HOUSE_FIREPLACE_SEARCHABLE }
@@ -135,40 +139,29 @@ function VioletIsBlueToo:setupRequirements()
   self.atPostysSpot = ZoneRequirement:new(self.postysSpot, false, "At Posty's letters")
   self.onTheHill = ZoneRequirement:new(self.theHill, false, "On the hill below Violet's house")
   self.haveLetters = ItemRequirement:new("Letters from Violet", id.Obj.VIB2_QUEST_LETTER_BUNDLE)
-  self.reachedTheHouse = VarRequirement:new("VIB2_QUEST_MAIN", 15, ">=")
-  self.lettersReceived = Logic.OR(self.haveLetters, self.reachedTheHouse)
 
   self.inTheFrontYard = ZoneRequirement:new(self.frontYard, false, "In the yetis' front yard")
-  self.knocked = VarRequirement:new("VIB2_QUEST_MAIN", 20, ">=")
-  self.yetisGreeted = VarRequirement:new("VIB2_QUEST_MAIN", 25, ">=")
 
-  self.cluesBegun = VarRequirement:new("VIB2_QUEST_MAIN", 30, ">=")
   self.rugIsNext = VarRequirement:new("VIB2_CLUE_GAME_PROGRESS", 1, ">=")
   self.fireplaceIsNext = VarRequirement:new("VIB2_CLUE_GAME_PROGRESS", 2, ">=")
   self.barrelIsNext = VarRequirement:new("VIB2_CLUE_GAME_PROGRESS", 3, ">=")
-  self.cluesSolved = VarRequirement:new("VIB2_QUEST_MAIN", 35, ">=")
   self.impsAreOut = NpcRequirement:new("Snow imps are about", YARD_IMPS)
-  self.impsSpoken = VarRequirement:new("VIB2_QUEST_MAIN", 40, ">=")
 
-  self.reachedTheFarm = VarRequirement:new("VIB2_QUEST_MAIN", 45, ">=")
-  self.atTheFarm = ZoneRequirement:new(self.abandonedFarm, false, "At the abandoned farm")
   self.chestIsOpen = LocRequirement:new("The chest is open", { id.Loc.VIB2_VIOLETS_QUEST_TREASURE_CHEST_OPEN })
-
-  self.inYetiTown = VarRequirement:new("VIB2_QUEST_MAIN", 60, ">=")
+  self.impIsOut = NpcRequirement:new("The imp is out", { FREED_IMP })
+  self.impFreed = Logic.ONCEOR(self.chestIsOpen, self.impIsOut)
 
   self.bradAsked = VarRequirement:new("VIB2_YETI_TOWN_BRAD_SPOKEN_TO", 1, ">=")
-  self.bradSpokenTwice = VarRequirement:new("VIB2_YETI_TOWN_BRAD_SPOKEN_TO", 2, ">=")
   self.bradThanked = DialogRequirement:new({ "help out the other assistants", "not exactly being a looker" }, true, true)
-  self.bradDone = Logic.OR(self.bradSpokenTwice, self.bradThanked)
+  self.bradDone = Logic.OR(taskCompleted(TASK_BRAD), self.bradThanked)
   self.taylorAsked = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_TAYLOR_SPOKEN_TO", 1, ">=")
   self.treeObtained = VarRequirement:new("VIB2_YETI_TOWN_UGLY_TREE_OBTAINED", 1, ">=")
   self.onTheTree = Logic.AND(self.bradAsked, Logic.NOT(self.bradDone))
 
   self.susiAsked = VarRequirement:new("VIB2_YETI_TOWN_SUSI_SPOKEN_TO", 1, ">=")
   self.susiSentUsDecorating = VarRequirement:new("VIB2_YETI_TOWN_SUSI_SPOKEN_TO", 2, ">=")
-  self.susiSpokenThrice = VarRequirement:new("VIB2_YETI_TOWN_SUSI_SPOKEN_TO", 3, ">=")
   self.susiThanked = DialogRequirement:new({ "helped out all of us" }, true, true)
-  self.susiDone = Logic.OR(self.susiSpokenThrice, self.susiThanked)
+  self.susiDone = Logic.OR(taskCompleted(TASK_SUSI), self.susiThanked)
   self.allCollected = VarRequirement:new("VIB2_YETI_TOWN_ALL_DECORATIONS_COLLECTED", 1, ">=")
   self.decoratingFlag = VarRequirement:new("VIB2_YETI_TOWN_DECORATING", 1, ">=")
   self.decorating = Logic.OR(self.decoratingFlag, self.susiSentUsDecorating)
@@ -176,7 +169,6 @@ function VioletIsBlueToo:setupRequirements()
   self.onTheDecorations = Logic.AND(self.susiAsked, Logic.NOT(self.susiDone))
 
   self.postyIsAbout = NpcRequirement:new("Posty is in town", { POSTY_IN_TOWN })
-  self.timothyThanked = VarRequirement:new("VIB2_YETI_TOWN_TIMOTHY_SPOKEN_TO", 2, ">=")
   self.postyHasAsked = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 1, ">=")
   self.elizabethTold = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 2, ">=")
   self.peterTold = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 3, ">=")
@@ -184,9 +176,9 @@ function VioletIsBlueToo:setupRequirements()
   self.nealTold = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 5, ">=")
   self.listInHand = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 6, ">=")
   self.listReturned = VarRequirement:new("VIB2_YETI_TOWN_FIXUP_SANTA_LIST_CLUE_PROGRESS", 7, ">=")
-  self.timothyDone = Logic.OR(self.timothyThanked, self.listReturned)
+  self.timothyDone = Logic.OR(taskCompleted(TASK_TIMOTHY), self.listReturned)
   self.onTheList = Logic.AND(self.postyHasAsked, Logic.NOT(self.timothyDone))
-  self.postyIsShouting = Logic.AND(self.inYetiTown, self.postyIsAbout, Logic.NOT(self.postyHasAsked), Logic.NOT(self.timothyDone))
+  self.postyIsShouting = Logic.AND(self.postyIsAbout, Logic.NOR(self.postyHasAsked, self.timothyDone))
 
   self.allTasksDone = Logic.AND(self.bradDone, self.susiDone, self.timothyDone)
 
@@ -204,7 +196,6 @@ function VioletIsBlueToo:setupZones()
   self.postysSpot = Zone:new(wp(4828, 9600, 0), wp(4835, 9612, 0))
   self.theHill = Zone:new(wp(4822, 9593, 0), wp(4835, 9683, 0))
   self.frontYard = Zone:new(wp(5141, 9610, 0), wp(5165, 9632, 0))
-  self.abandonedFarm = Zone:new(wp(5011, 9925, 0), wp(5038, 9960, 0))
   self.northYard = Zone:new(wp(5142, 9935, 0), wp(5167, 9951, 0))
   self.northHouse = Zone:new(wp(5140, 9952, 0), wp(5157, 9972, 0))
 end
@@ -219,48 +210,47 @@ function VioletIsBlueToo:setupSteps()
   self.goUpTheHill = DetailedStep:new(self, "Head north up the hill to Violet's house.", wp(4832, 9655, 0))
 
   self.knockOnTheDoor = LocStep:new(self, "Knock on the door.", HOUSE_DOOR, wp(5154, 9632, 0))
-  self.talkToTheYetis = NpcStepByName:new(self, "Talk to Betty or Trevor.", THE_YETIS, wp(5153, 9639, 0))
+  self.talkToTheYetis = NpcStep:new(self, "Talk to Betty or Trevor.", THE_YETIS, wp(5153, 9639, 0))
   self.talkToVioletInHerRoom = NpcStep:new(self, "Talk to Violet in her room, north-west of Betty and Trevor.", VIOLET, wp(5143, 9646, 0))
   self.searchTheChest = LocStep:new(self, "Search the chest on the east side of the main room.", CHEST, wp(5155, 9637, 0))
   self.searchTheRug = LocStep:new(self, "Search the rug in Violet's room.", RUG, wp(5144, 9643, 0))
   self.searchTheFireplace = LocStep:new(self, "Search the fireplace on the west side of the main room.", FIREPLACE, wp(5141, 9631, 0))
   self.searchTheFishBarrel = LocStep:new(self, "Search the barrel of fish under the stairs.", FISH_BARREL, wp(5145, 9639, 0))
     :addDialogStep("What should we do?")
-  self.followVioletOut = LocStep:new(self, "Follow Violet out into the yard.", HOUSE_DOOR, wp(5154, 9632, 0))
-    :addDialogStep("What should we do?")
-  self.talkToVioletInTheYard = NpcStep:new(self, "Talk to Violet in the yard and keep your eyes shut.", VIOLET, wp(5153, 9623, 0))
+  self.talkToVioletInTheYard = NpcStep:new(self, "Talk to Violet in the yard and keep your eyes closed.", VIOLET, wp(5153, 9623, 0))
+    :addDialogStep("eyes closed")
+    :setAllowInCutscene()
   self.talkToASnowImp = NpcStep:new(self, "Talk to either snow imp.", YARD_IMPS, wp(5153, 9617, 0))
-  local yardGate = wp(5153, 9614, 0)
+  local pastTheGate = wp(5153, 9609, 0)
   self.walkToTheGate =
-    LocStep:new(self, "Leave through the gate at the bottom of the yard; you will arrive at the abandoned farm.", YARD_GATE, yardGate)
-      :addTileMarkers(yardGate)
+    DetailedStep:new(self, "Walk out through the gate at the bottom of the yard; you will arrive at the abandoned farm.", pastTheGate)
+      :addTileMarkers(pastTheGate)
 
   self.openTheChest = LocStep:new(self, "Open the chest by the farmhouse door.", FARM_CHEST, wp(5024, 9937, 0))
-  self.talkToTheFreedImp = NpcStepByName:new(self, "Talk to the snow imp you let out.", THE_CLAUS_IMP, wp(5020, 9937, 0))
+  self.talkToTheFreedImp = NpcStep:new(self, "Talk to the snow imp you let out.", THE_CLAUS_IMP, wp(5020, 9937, 0))
     :addDialogStep("At least you got out before Christmas.")
+    :setAllowInCutscene()
 
-  self.pickAnAssistant =
-    PickAssistant
-      :new(self, "Talk to one of the assistants around the tree: Brad, Susi or Timothy. Any order.", THE_ASSISTANTS, wp(5024, 9832, 0))
-      :offering(BRAD, self.bradDone)
-      :offering(SUSI, self.susiDone)
-      :offering(TIMOTHY, self.timothyDone)
-      :addDialogStep("How can we help out?")
+  local bradSpot = wp(5028, 9836, 0)
+  local susiSpot = wp(5028, 9828, 0)
+  self.talkToBrad = NpcStep:new(self, "Talk to Assistant Brad, north-east of the tree.", BRAD, bradSpot):addDialogStep(ASK_TO_HELP)
+  self.talkToSusi = NpcStep:new(self, "Talk to Assistant Susi, south-east of the tree.", SUSI, susiSpot):addDialogStep(ASK_TO_HELP)
+  self.talkToTimothy = NpcStep:new(self, "Talk to Assistant Timothy by the tree.", TIMOTHY, wp(5024, 9832, 0)):addDialogStep(ASK_TO_HELP)
 
   self.talkToTaylor =
     NpcStep:new(self, "Cross the bridge north of town and head west to the tree farm. Talk to Taylor.", TAYLOR, wp(4989, 9870, 0))
   self.pickTheWonkyTree = LocStep:new(self, "Inspect the wonky tree on the west side of the farm.", WONKY_TREE, wp(4974, 9872, 0))
-  self.returnToBrad = NpcStep:new(self, "Go back to Brad in the town centre.", BRAD, wp(5028, 9836, 0))
+  self.returnToBrad = NpcStep:new(self, "Go back to Brad in the town centre.", BRAD, bradSpot)
 
   self.knockOnDoors = TownStep:new(self, "Knock on the doors around town for decorations.", KNOCKABLE_DOORS, wp(5027, 9832, 0))
     :wanting(DOORS, DOOR_UNKNOCKED, "houses")
   self.knockOnDoors:setMaxDistance(60)
-  self.talkToSusiAgain = NpcStep:new(self, "Take the decorations back to Susi.", SUSI, wp(5028, 9828, 0))
+  self.talkToSusiAgain = NpcStep:new(self, "Take the decorations back to Susi.", SUSI, susiSpot)
   self.decorateTheTown = TownStep:new(self, "Decorate the bare lampposts and doors around town.", BARE_SPOTS, wp(5027, 9832, 0))
     :wanting(LAMPPOSTS, LAMPPOST_BARE, "lampposts")
     :wanting(DOORS, DOOR_BARE, "houses")
   self.decorateTheTown:setMaxDistance(60)
-  self.talkToSusiToFinish = NpcStep:new(self, "Tell Susi the town is decorated.", SUSI, wp(5028, 9828, 0))
+  self.talkToSusiToFinish = NpcStep:new(self, "Tell Susi the town is decorated.", SUSI, susiSpot)
 
   self.talkToPostyInTown = NpcStep:new(self, "Talk to Posty, who comes running in shouting for help.", POSTY_IN_TOWN, wp(5023, 9838, 0))
   self.talkToElizabeth = NpcStep:new(self, "Talk to Elizabeth, west of the tree.", id.NPC.VIB2_YETI_TOWN_LIST_NPC_1, wp(5009, 9836, 0))
@@ -273,9 +263,9 @@ function VioletIsBlueToo:setupSteps()
     :addTileMarkers(listSpot)
   self.returnTheList = NpcStep:new(self, "Take the list back to Posty, north of the tree.", POSTY_IN_TOWN, wp(5023, 9838, 0))
 
-  self.talkToTheImp = NpcStepByName:new(self, "Talk to the snow imp you freed, north of the tree.", THE_CLAUS_IMP, wp(5024, 9837, 0))
+  self.talkToTheImp = NpcStep:new(self, "Talk to the snow imp you freed, north of the tree.", THE_CLAUS_IMP, wp(5024, 9837, 0))
   self.talkToHal =
-    NpcStepByName:new(self, "Talk to Hal the snow impling, south-west of the tree. He climbs into your backpack.", HAL, wp(5017, 9828, 0))
+    NpcStep:new(self, "Talk to Hal the snow impling, south-west of the tree. He climbs into your backpack.", HAL, wp(5017, 9828, 0))
   local launchSpot = wp(5024, 9811, 0)
   self.launchTheImpling = LaunchStep:new(
     self,
@@ -284,62 +274,75 @@ function VioletIsBlueToo:setupSteps()
     self.haveImpling
   ):addTileMarkers(launchSpot)
   self.admireTheTree = LocStep:new(self, "Admire the tree.", TOWN_TREE, wp(5023, 9831, 0))
-  self.talkToTheImpToLeave = NpcStepByName:new(self, "Talk to the snow imp or Violet to head home.", THE_CLAUS_IMP, wp(5024, 9836, 0))
+  self.talkToTheImpToLeave = NpcStep:new(self, "Talk to the snow imp or Violet to head home.", THE_CLAUS_IMP, wp(5024, 9836, 0))
 
   self.talkToVioletAtHome = NpcStep:new(self, "Talk to Violet outside her house.", VIOLET, wp(5153, 9951, 0))
   self.knockAtHome = LocStep:new(self, "Knock on the door.", VIOLETS_DOOR, wp(5154, 9952, 0))
-  self.talkToBettyAndTrevor = NpcStepByName:new(self, "Talk to Betty or Trevor.", THE_YETIS, wp(5150, 9959, 0))
+  self.talkToBettyAndTrevor = NpcStep:new(self, "Talk to Betty or Trevor.", THE_YETIS, wp(5150, 9959, 0))
 
   self.questComplete = DetailedStep:new(self, "Quest complete!")
 
-  self.theQuest = ConditionalStep:new(self, self.enterThePortal)
-  self.theQuest:addStep(self.inTheNorthHouse, self.talkToBettyAndTrevor)
-  self.theQuest:addStep(Logic.AND(self.inTheNorthYard, self.violetIsFollowing), self.knockAtHome)
-  self.theQuest:addStep(self.inTheNorthYard, self.talkToVioletAtHome)
-  self.theQuest:addStep(Logic.AND(self.treeIsDone, self.treeWasAdmired), self.talkToTheImpToLeave)
-  self.theQuest:addStep(self.treeIsDone, self.admireTheTree)
-  self.theQuest:addStep(self.haveImpling, self.launchTheImpling)
-  self.theQuest:addStep(self.treeDecorateBegun, self.talkToHal)
-  self.theQuest:addStep(self.allTasksDone, self.talkToTheImp)
-  self.theQuest:addStep(Logic.AND(self.onTheTree, self.treeObtained), self.returnToBrad)
-  self.theQuest:addStep(Logic.AND(self.onTheTree, self.taylorAsked), self.pickTheWonkyTree)
-  self.theQuest:addStep(self.onTheTree, self.talkToTaylor)
-  self.theQuest:addStep(Logic.AND(self.onTheDecorations, self.allPutUp), self.talkToSusiToFinish)
-  self.theQuest:addStep(Logic.AND(self.onTheDecorations, self.decorating), self.decorateTheTown)
-  self.theQuest:addStep(Logic.AND(self.onTheDecorations, self.allCollected), self.talkToSusiAgain)
-  self.theQuest:addStep(self.onTheDecorations, self.knockOnDoors)
-  self.theQuest:addStep(Logic.AND(self.onTheList, self.listInHand), self.returnTheList)
-  self.theQuest:addStep(Logic.AND(self.onTheList, self.nealTold), self.takeTheList)
-  self.theQuest:addStep(Logic.AND(self.onTheList, self.mozzieTold), self.talkToNeal)
-  self.theQuest:addStep(Logic.AND(self.onTheList, self.peterTold), self.talkToMozzie)
-  self.theQuest:addStep(Logic.AND(self.onTheList, self.elizabethTold), self.talkToPeter)
-  self.theQuest:addStep(self.onTheList, self.talkToElizabeth)
-  self.theQuest:addStep(self.postyIsShouting, self.talkToPostyInTown)
-  self.theQuest:addStep(self.inYetiTown, self.pickAnAssistant)
-  self.theQuest:addStep(Logic.AND(self.atTheFarm, self.chestIsOpen), self.talkToTheFreedImp)
-  self.theQuest:addStep(self.atTheFarm, self.openTheChest)
-  self.theQuest:addStep(Logic.AND(self.impsSpoken, Logic.NOT(self.reachedTheFarm)), self.walkToTheGate)
-  self.theQuest:addStep(Logic.AND(self.cluesSolved, self.impsAreOut), self.talkToASnowImp)
-  self.theQuest:addStep(Logic.AND(self.cluesSolved, self.inTheFrontYard), self.talkToVioletInTheYard)
-  self.theQuest:addStep(self.cluesSolved, self.followVioletOut)
-  self.theQuest:addStep(Logic.AND(self.cluesBegun, self.barrelIsNext), self.searchTheFishBarrel)
-  self.theQuest:addStep(Logic.AND(self.cluesBegun, self.fireplaceIsNext), self.searchTheFireplace)
-  self.theQuest:addStep(Logic.AND(self.cluesBegun, self.rugIsNext), self.searchTheRug)
-  self.theQuest:addStep(self.cluesBegun, self.searchTheChest)
-  self.theQuest:addStep(self.yetisGreeted, self.talkToVioletInHerRoom)
-  self.theQuest:addStep(self.knocked, self.talkToTheYetis)
-  self.theQuest:addStep(self.inTheFrontYard, self.knockOnTheDoor)
-  self.theQuest:addStep(Logic.AND(self.lettersReceived, self.onTheHill), self.goUpTheHill)
-  self.theQuest:addStep(self.atPostysSpot, self.talkToPosty)
+  self.toTheHouse = ConditionalStep:new(self, self.enterThePortal)
+    :addStep(self.inTheFrontYard, self.knockOnTheDoor)
+    :addStep(Logic.AND(self.haveLetters, self.onTheHill), self.goUpTheHill)
+    :addStep(self.atPostysSpot, self.talkToPosty)
+
+  self.theClues = ConditionalStep:new(self, self.searchTheChest)
+    :addStep(self.barrelIsNext, self.searchTheFishBarrel)
+    :addStep(self.fireplaceIsNext, self.searchTheFireplace)
+    :addStep(self.rugIsNext, self.searchTheRug)
+
+  self.intoTheYard = ConditionalStep:new(self, self.talkToVioletInTheYard):addStep(self.impsAreOut, self.talkToASnowImp)
+
+  self.theFarm = ConditionalStep:new(self, self.openTheChest):addStep(self.impFreed, self.talkToTheFreedImp)
+
+  self.yetiTown = ConditionalStep:new(self, self.talkToTimothy)
+    :addStep(self.inTheNorthHouse, self.talkToBettyAndTrevor)
+    :addStep(Logic.AND(self.inTheNorthYard, self.violetIsFollowing), self.knockAtHome)
+    :addStep(self.inTheNorthYard, self.talkToVioletAtHome)
+    :addStep(Logic.AND(self.treeIsDone, self.treeWasAdmired), self.talkToTheImpToLeave)
+    :addStep(self.treeIsDone, self.admireTheTree)
+    :addStep(self.haveImpling, self.launchTheImpling)
+    :addStep(self.treeDecorateBegun, self.talkToHal)
+    :addStep(self.allTasksDone, self.talkToTheImp)
+    :addStep(Logic.AND(self.onTheTree, self.treeObtained), self.returnToBrad)
+    :addStep(Logic.AND(self.onTheTree, self.taylorAsked), self.pickTheWonkyTree)
+    :addStep(self.onTheTree, self.talkToTaylor)
+    :addStep(Logic.AND(self.onTheDecorations, self.allPutUp), self.talkToSusiToFinish)
+    :addStep(Logic.AND(self.onTheDecorations, self.decorating), self.decorateTheTown)
+    :addStep(Logic.AND(self.onTheDecorations, self.allCollected), self.talkToSusiAgain)
+    :addStep(self.onTheDecorations, self.knockOnDoors)
+    :addStep(Logic.AND(self.onTheList, self.listInHand), self.returnTheList)
+    :addStep(Logic.AND(self.onTheList, self.nealTold), self.takeTheList)
+    :addStep(Logic.AND(self.onTheList, self.mozzieTold), self.talkToNeal)
+    :addStep(Logic.AND(self.onTheList, self.peterTold), self.talkToMozzie)
+    :addStep(Logic.AND(self.onTheList, self.elizabethTold), self.talkToPeter)
+    :addStep(self.onTheList, self.talkToElizabeth)
+    :addStep(self.postyIsShouting, self.talkToPostyInTown)
+    :addStep(Logic.NOR(self.bradAsked, self.bradDone), self.talkToBrad)
+    :addStep(Logic.NOR(self.susiAsked, self.susiDone), self.talkToSusi)
 end
 
 function VioletIsBlueToo:loadSteps()
-  -- Very Functional when other vars are used.
   local steps = {}
-  steps[0] = self.talkToPostiePete
-  for v = 1, 99 do
-    steps[v] = self.theQuest
+  local backThroughThePortal = self.enterThePortal:copy()
+  local function stage(from, to, step)
+    local gated = PortalGate:new(self, step):through(backThroughThePortal, to - from + 1)
+    for v = from, to do
+      steps[v] = gated
+    end
   end
+
+  steps[0] = self.talkToPostiePete
+  stage(1, 14, self.toTheHouse)
+  stage(15, 19, self.knockOnTheDoor)
+  stage(20, 24, self.talkToTheYetis)
+  stage(25, 29, self.talkToVioletInHerRoom)
+  stage(30, 34, self.theClues)
+  stage(35, 39, self.intoTheYard)
+  stage(40, 44, self.walkToTheGate)
+  stage(45, 59, self.theFarm)
+  stage(60, 99, self.yetiTown)
   steps[100] = self.questComplete
 
   return steps
@@ -360,21 +363,21 @@ function VioletIsBlueToo:getSections()
       self.searchTheRug,
       self.searchTheFireplace,
       self.searchTheFishBarrel,
-      self.followVioletOut,
       self.talkToVioletInTheYard,
       self.talkToASnowImp,
       self.walkToTheGate,
     }),
     Section:new("The abandoned farm", { self.openTheChest, self.talkToTheFreedImp }),
-    Section:new("Yeti town", { self.pickAnAssistant }),
-    Section:new("Brad and the tree", { self.talkToTaylor, self.pickTheWonkyTree, self.returnToBrad }),
+    Section:new("Brad and the tree", { self.talkToBrad, self.talkToTaylor, self.pickTheWonkyTree, self.returnToBrad }),
     Section:new("Susi and the decorations", {
+      self.talkToSusi,
       self.knockOnDoors,
       self.talkToSusiAgain,
       self.decorateTheTown,
       self.talkToSusiToFinish,
     }),
     Section:new("Santa's list", {
+      self.talkToTimothy,
       self.talkToPostyInTown,
       self.talkToElizabeth,
       self.talkToPeter,
