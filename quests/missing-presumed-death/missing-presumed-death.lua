@@ -37,7 +37,7 @@ local GODS_AT = wp(3787, 4530, 1)
 
 -- Samwell only lit once named as SCARED, so every multi names its appearances beside the parent.
 local SAMWELL = { id.NPC.SLISKE1_SURVIVOR_SCARED, id.NPC.SLISKE1_SURVIVOR_NORMAL, id.NPC.SLISKE1_SURVIVOR }
-local ODD_OLD_MAN = { id.NPC.RAG2_ODD_OLD_MAN }
+local ODD_OLD_MAN = { id.NPC.RAG2_ODD_OLD_MAN_MULTI }
 local BLAZE = { id.NPC.FIREDUP_TENDER1_CHILD_PRE, id.NPC.FIREDUP_TENDER1_CHILD_POST, id.NPC.FIREDUP_TENDER1 }
 local VALINA = id.NPC.ARIANE1_DOOR_WIZARD
 local ICTHLARIN = {
