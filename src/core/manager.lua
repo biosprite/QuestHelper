@@ -480,10 +480,11 @@ function Manager:_registerEvents()
     UI:setCutsceneHidden(Cutscene.isActive())
     if self.activeHelper and self.started then self.activeHelper:tick() end
     local leaf = self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil
-    if not leaf or Cutscene.isActive() then
+    if not leaf then
       self.widget:hideAll()
       return
     end
+
     if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
       leaf:updateDetection()
       if Settings.get("dialogue") then
