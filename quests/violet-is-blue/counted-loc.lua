@@ -1,5 +1,5 @@
 local LocStep = require("src/steps/loc")
-local withCount = require("quests/violet-is-blue/with-count")
+local WithCount = require("quests/violet-is-blue/with-count")
 
 ---A loc step that shows how far along a counted job is. The last one can read differently: the
 ---golem that gets a name, the tree that finishes the row.
@@ -28,10 +28,9 @@ end
 
 function CountedLoc:getActiveText()
   local base = LocStep.getActiveText(self)
-  local v = var.VarPlayer[self.countVar]
-  local onTheLast = v ~= nil and type(v.value) == "number" and v.value == self.countTarget - 1
+  local onTheLast = WithCount.value(self.countVar) == self.countTarget - 1
   if onTheLast and self._finalText ~= nil then base = self._finalText end
-  return withCount(base, self.countVar, self.countTarget)
+  return WithCount.append(base, self.countVar, self.countTarget)
 end
 
 return CountedLoc

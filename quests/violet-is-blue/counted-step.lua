@@ -1,5 +1,5 @@
 local NpcStep = require("src/steps/npc")
-local withCount = require("quests/violet-is-blue/with-count")
+local WithCount = require("quests/violet-is-blue/with-count")
 
 ---An npc step that shows how far along a counted job is.
 ---@class CountedStep: NpcStep
@@ -17,6 +17,6 @@ function CountedStep:counting(varName, target)
   return self
 end
 
-function CountedStep:getActiveText() return withCount(NpcStep.getActiveText(self), self.countVar, self.countTarget) end
+function CountedStep:getActiveText() return WithCount.append(NpcStep.getActiveText(self), self.countVar, self.countTarget) end
 
 return CountedStep

@@ -29,10 +29,10 @@ local Zone = Coords.Zone
 
 local VIOLET_START = { id.NPC.XMAS18_QUEST_VIOLET_START_MULTI, id.NPC.XMAS18_QUEST_VIOLET_START }
 local THE_YETIS = { id.NPC.XMAS18_QUEST_YETI_FATHER_HOME, id.NPC.XMAS18_QUEST_YETI_FATHER, id.NPC.XMAS18_QUEST_YETI_MOTHER_HOME }
+local TREVOR_OUTSIDE = { id.NPC.XMAS18_QUEST_YETI_FATHER_CHALLENGES, id.NPC.XMAS18_QUEST_YETI_FATHER }
 
 local FROZEN_BUCKET = { id.Loc.XMAS18_QUEST_FROZEN_BUCKET_MULTI, id.Loc.XMAS18_QUEST_FROZEN_BUCKET }
 local MAPLE_TREE = { id.Loc.XMAS18_QUEST_MAPLETREE_UNTAPPED, id.Loc.XMAS18_QUEST_MAPLETREE, id.Loc.XMAS18_QUEST_MAPLETREE_STICKY }
-local LEANING_TREE = { id.Loc.XMAS18_QUEST_STUMP, id.Loc.XMAS18_QUEST_STUMP_STICKY }
 local CRATE = { id.Loc.XMAS18_QUEST_DISTURBED_SNOW }
 local ICY_WATER = { id.Loc.XMAS18_QUEST_ICY_WATER_MULTI, id.Loc.XMAS18_QUEST_ICY_WATER }
 
@@ -61,6 +61,7 @@ local JARS = {
   id.Obj.XMAS18_QUEST_FIREFLY_JAR_FULL,
 }
 local VIOLET_OUTSIDE = {
+  id.NPC.XMAS18_QUEST_VIOLET_SNOWMAN,
   id.NPC.XMAS18_QUEST_VIOLET_STAGE_ONE,
   id.NPC.XMAS18_QUEST_VIOLET_STAGE_THREE,
   id.NPC.XMAS18_QUEST_VIOLET_HUB,
@@ -168,7 +169,6 @@ function VioletIsBlue:setupRequirements()
   self.inTheMainRoom = Logic.AND(self.insideTheHouse, ZoneRequirement:new(self.yetisMainRoom, false, "In the yetis' main room"))
   self.inTheFrontYard = ZoneRequirement:new(self.frontYard, false, "In the yetis' front yard")
   self.inTheClearing = ZoneRequirement:new(self.adventureTime, false, "In the clearing past the house")
-  self.onThePathNorth = ZoneRequirement:new(self.leaningTreeZone, false, "On the path north")
 end
 
 function VioletIsBlue:setupZones()
@@ -178,7 +178,6 @@ function VioletIsBlue:setupZones()
   self.VioletsRoom = Zone:new(wp(5140, 9640, 0), wp(5150, 9650, 0))
   self.frontYard = Zone:new(wp(5142, 9615, 0), wp(5167, 9632, 0))
   self.adventureTime = Zone:new(wp(5200, 9610, 0), wp(5222, 9633, 0))
-  self.leaningTreeZone = Zone:new(wp(5212, 9632, 0), wp(5220, 9724, 0))
   self.buildASnowman = Zone:new(wp(5198, 9536, 0), wp(5220, 9559, 0))
   self.iceMazeZone = Zone:new(wp(5207, 9558, 0), wp(5225, 9592, 0))
   self.sledZone = Zone:new(wp(4872, 9567, 0), wp(4914, 9642, 0))
@@ -190,13 +189,13 @@ function VioletIsBlue:setupSteps()
     :addDialogStep("Accept Quest")
   self.enterThePortal = LocStep:new(self, "Enter the Land of Snow portal.", id.Loc.XMAS18_QUEST_LAND_OF_SNOW_ENTRANCE, wp(2854, 3462, 0))
 
-  self.runNorthToViolet = DetailedStep:new(self, "Run north towards Violet, and a cutscene will play.")
   self.dodgeTheSnowballs = NpcStep:new(
     self,
     "Dodge the snowballs and run up the hill, sticking to the far west or east side. Take enough hits and the game will offer to make it easier.",
     id.NPC.XMAS18_QUEST_SNOWBALL_LARGE
   )
-  self.talkToVioletOnTheHill = NpcStep:new(self, "Talk to Violet.", id.NPC.XMAS18_QUEST_VIOLET_STAGE_ONE)
+  self.talkToVioletOnTheHill =
+    NpcStep:new(self, "Talk to Violet.", { id.NPC.XMAS18_QUEST_CATCH_VIOLET, id.NPC.XMAS18_QUEST_VIOLET_STAGE_ONE }, wp(4832, 9659, 0))
   self.knockOnTheDoor = LocStep:new(self, "Knock on the door. (Chat 3-1)", id.Loc.XMAS18_QUEST_YETI_HOME_DOOR, wp(5153, 9632, 0))
     :addDialogStep("Break the door down.")
     :addDialogStep("To go on an adventure.")
@@ -237,16 +236,14 @@ function VioletIsBlue:setupSteps()
   )
 
   self.askTrevorForAJar =
-    NpcStep
-      :new(self, "Ask Trevor if he has anything useful. He will hand you an empty jar.", id.NPC.XMAS18_QUEST_YETI_FATHER, wp(5220, 9625, 0))
+    NpcStep:new(self, "Ask Trevor if he has anything useful. He will hand you an empty jar.", TREVOR_OUTSIDE, wp(5221, 9625, 0))
       :addDialogStep("Do you have anything useful?")
   self.shakeTheBush = LocStep:new(self, "Shake a bush to bring out more fireflies.", id.Loc.XMAS18_QUEST_FIREFLY_BUSH, wp(5218, 9614, 0))
   self.catchTheFireflies = CountedStep:new(self, "Catch the fireflies.", id.NPC.XMAS18_QUEST_FIREFLY, wp(5219, 9617, 0))
     :counting("XMAS18_QUEST_FIREFLIES_CAUGHT", FIREFLIES_WANTED)
   self.giveTheFireflyToViolet = NpcStep:new(self, "Take the firefly back to Violet.", VIOLET_OUTSIDE, wp(5218, 9624, 0), self.haveFirefly)
-  self.headUpThePath = DetailedStep:new(self, "Head north up the path towards the dark area.", wp(5212, 9632, 0))
-    :addTileMarkers(wp(5212, 9632, 0))
-  self.syrupTheTrees = LocStep:new(self, "Check each leaning tree to cover it in syrup.", LEANING_TREE, wp(5213, 9638, 0), self.haveSyrup)
+  self.syrupTheTrees =
+    LocStep:new(self, "Check each leaning tree to cover it in syrup.", id.Loc.XMAS18_QUEST_STUMP, wp(5213, 9638, 0), self.haveSyrup)
   self.tellVioletThePlan =
     NpcStep:new(self, "Speak to Violet to let the fireflies out as you run the path.", VIOLET_OUTSIDE, wp(5218, 9624, 0))
 
@@ -273,7 +270,7 @@ function VioletIsBlue:setupSteps()
   self.pruneTheTrees = GatherStep:new(self, "Prune a tree to the west for branches.", id.Loc.XMAS18_QUEST_SNOWMAN_TREE, wp(5204, 9538, 0))
     :gathering(self.haveAllBranches)
   self.buildTheSnowman = BuildSnowman:new(self, "Build one of the melted snowmen.", SNOWMEN, wp(5212, 9547, 0))
-  self.talkToVioletToRoar = CountedStep:new(self, "Speak to Violet so she roars at the snowman.", VIOLET_OUTSIDE, wp(5212, 9550, 0))
+  self.talkToVioletToRoar = CountedStep:new(self, "Speak to Violet so she roars at the snowman.", VIOLET_OUTSIDE, wp(5214, 9543, 0))
     :counting("XMAS18_QUEST_SNOWFALLS", SNOWFALLS_WANTED)
 
   self.followVioletAcrossTheIce = DetailedStep:new(self, "Follow Violet north across the thickened ice.")
@@ -349,8 +346,7 @@ function VioletIsBlue:setupSteps()
   self.theQuest:addStep(Logic.AND(self.golemsAreOut, self.plannedTheThrow), self.throwTheHeads)
   self.theQuest:addStep(self.golemsAreOut, self.takeIcySnow)
   self.theQuest:addStep(self.treesAreLit, self.tellVioletThePlan)
-  self.theQuest:addStep(Logic.AND(self.lightingStarted, self.onThePathNorth), self.syrupTheTrees)
-  self.theQuest:addStep(self.lightingStarted, self.headUpThePath)
+  self.theQuest:addStep(self.lightingStarted, self.syrupTheTrees)
   self.theQuest:addStep(Logic.AND(self.ateTheFirefly, self.firefliesAreOut), self.catchTheFireflies)
   self.theQuest:addStep(self.ateTheFirefly, self.shakeTheBush)
   self.theQuest:addStep(self.haveFirefly, self.giveTheFireflyToViolet)
@@ -391,7 +387,7 @@ function VioletIsBlue:getGeneralRequirements() return {} end
 
 function VioletIsBlue:getSections()
   return {
-    Section:new("Into the Land of Snow", { self.talkToViolet, self.enterThePortal, self.runNorthToViolet, self.dodgeTheSnowballs }),
+    Section:new("Into the Land of Snow", { self.talkToViolet, self.enterThePortal, self.dodgeTheSnowballs }),
     Section:new("The yetis' house", {
       self.talkToVioletOnTheHill,
       self.knockOnTheDoor,
@@ -414,7 +410,6 @@ function VioletIsBlue:getSections()
       self.shakeTheBush,
       self.catchTheFireflies,
       self.giveTheFireflyToViolet,
-      self.headUpThePath,
       self.syrupTheTrees,
       self.tellVioletThePlan,
     }),

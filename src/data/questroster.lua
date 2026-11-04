@@ -411,7 +411,7 @@ return {
     name = "Violet is Blue",
     path = "quests/violet-is-blue/violet-is-blue",
     configName = "XMAS18",
-    complete = false,
+    complete = true,
   },
   {
     name = "Violet is Blue Too",
