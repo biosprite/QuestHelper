@@ -216,6 +216,12 @@ return {
     complete = true,
   },
   {
+    name = "Mourning's End Part II",
+    path = "quests/mournings-end-part-ii/mournings-end-part-ii",
+    configName = "MOURNINGS_END_PART_2",
+    complete = true,
+  },
+  {
     name = "Murder Mystery",
     path = "quests/murder-mystery/murder-mystery",
     configName = "MURDER_MYSTERY",

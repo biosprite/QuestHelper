@@ -83,7 +83,7 @@ function QuestHelper:remember(name, requirement, value) return SavedRequirement:
 
 ---Necessary to reset the save states when a quest is reset (probably only useful in dev environments)
 ---@param value integer
----@private
+---@protected
 function QuestHelper:reconcileSave(value)
   if value == 0 then Progress.forget(self.questConfigName) end
 end

@@ -69,6 +69,7 @@ function Manager:new()
       id.Interface.CHAT_V3_CHOICE,
       id.Interface.MODAL_CHOICE,
       id.Interface.HOUSE_KEYHOLE_OVERLAY,
+      id.Interface.LIGHTTEMPLE_PILLER,
     },
   })
   m.invhl = InvHighlight:new()
