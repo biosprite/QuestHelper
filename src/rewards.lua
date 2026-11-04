@@ -42,9 +42,10 @@ end
 
 ---@param skill SkillType
 ---@param xp integer
+---@param lamp boolean? Whether the XP is received in a lamp or not
 ---@return Reward
-function Reward:experience(skill, xp)
-  local r = self:new(xp .. " XP", "EXPERIENCE")
+function Reward:experience(skill, xp, lamp)
+  local r = self:new(xp .. (lamp and " XP Lamp" or " XP"), "EXPERIENCE")
   r.skillType = skill
   r.xp = xp
   return r
