@@ -134,13 +134,20 @@ function Harness:runAll()
   self:run()
 end
 
----Every quests/<name>/<name>.lua.
+---Every quests/<folder>/<name>.lua.
 ---@return QuestFile[]
 function Harness:quests()
   local found = {}
-  for _, name in ipairs(files.list("quests")) do
-    local path = ("quests/%s/%s"):format(name, name)
-    if files.exists(path .. ".lua") then found[#found + 1] = { name = name, path = path } end
+  for _, folder in ipairs(files.list("quests")) do
+    for _, file in ipairs(files.list("quests/" .. folder)) do
+      local base = file:match("^(.+)%.lua$")
+      if base then
+        found[#found + 1] = {
+          name = base == folder and folder or (folder .. "/" .. base),
+          path = ("quests/%s/%s"):format(folder, base),
+        }
+      end
+    end
   end
   return found
 end

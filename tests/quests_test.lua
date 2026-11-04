@@ -23,11 +23,13 @@ end
 for _, quest in ipairs(test:quests()) do
   test(quest.name, function(t)
     local q = t:quest(quest.path)
+    if type(q) ~= "table" then return end -- helper modules have to be skipped (e.g. a function)
+
     local view = strict(q)
     for _, method in ipairs(SETUP) do
       if q[method] then t:step(method, q[method], view) end
     end
-    t:step("loadSteps", q.loadSteps, view)
+    if q.loadSteps then t:step("loadSteps", q.loadSteps, view) end
   end)
 end
 
