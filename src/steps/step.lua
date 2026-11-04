@@ -10,6 +10,7 @@ local Util = require("src/util")
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
+---@field dialogInterfaceIds integer[] Additional interfaces to scan while this is the active leaf
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
 ---@field products table<integer, boolean>? what it makes, boxed in the production window
@@ -38,6 +39,7 @@ function Step:new(helper, text, ...)
   s.requirements = { ... }
   s.recommended = {}
   s.dialogSteps = {}
+  s.dialogInterfaceIds = {}
   s.substeps = {}
   s._highlightZones = {}
   s._dialogExclusions = {}
@@ -110,6 +112,20 @@ end
 ---@param s string[]
 function Step:setDialogSteps(s)
   self.dialogSteps = s
+  return self
+end
+
+---Scan these interfaces alongside the standard dialogue interfaces while this leaf is active.
+---Use with addDialogStep for text choices in quest-specific interfaces.
+---@generic T: Step
+---@param self T
+---@param ... integer
+---@return T
+function Step:addDialogInterfaces(...)
+  local step = self --[[@as Step]]
+  for _, interfaceId in ipairs({ ... }) do
+    step.dialogInterfaceIds[#step.dialogInterfaceIds + 1] = interfaceId
+  end
   return self
 end
 

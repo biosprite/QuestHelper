@@ -167,8 +167,9 @@ function WidgetHighlight.acceptButton(texts)
 end
 
 ---@param texts string[]
+---@param extraInterfaceIds integer[]? Interfaces for this scan only; shared defaults are unchanged
 ---@return table[]
-function WidgetHighlight:targets(texts)
+function WidgetHighlight:targets(texts, extraInterfaceIds)
   local out = {}
   local button = WidgetHighlight.acceptButton(texts)
   if button then self:_scanInterface(button.interfaceID, texts, out, button) end
@@ -179,8 +180,14 @@ function WidgetHighlight:targets(texts)
     end
     return out
   end
-  for _, ifaceId in ipairs(self.interfaceIds) do
-    self:_scanInterface(ifaceId, texts, out)
+  local scanned = {}
+  for _, ids in ipairs({ self.interfaceIds, extraInterfaceIds or {} }) do
+    for _, ifaceId in ipairs(ids) do
+      if not scanned[ifaceId] then
+        scanned[ifaceId] = true
+        self:_scanInterface(ifaceId, texts, out)
+      end
+    end
   end
   return out
 end
@@ -277,15 +284,18 @@ function WidgetHighlight:showOnly(pairs_, dt)
   return shown
 end
 
-function WidgetHighlight:highlightMatching(texts, dt)
+---@param texts string[]?
+---@param dt number?
+---@param extraInterfaceIds integer[]?
+function WidgetHighlight:highlightMatching(texts, dt, extraInterfaceIds)
   if not Settings.get("dialogue") then
     self:hideAll()
     return
   end
 
   if self.disabled then return end
-  local hasTargets = (#self.optionIds > 0 or #self.interfaceIds > 0)
-  local matched = (texts and #texts > 0 and hasTargets) and self:targets(texts) or {}
+  local hasTargets = (#self.optionIds > 0 or #self.interfaceIds > 0 or (extraInterfaceIds and #extraInterfaceIds > 0))
+  local matched = (texts and #texts > 0 and hasTargets) and self:targets(texts, extraInterfaceIds) or {}
 
   if #matched == 0 then self:resetCache() end
   local shown = self:showOnly(matched, dt)

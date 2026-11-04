@@ -76,6 +76,13 @@ function PuzzleWrapperStep:setDialogSteps(choices)
   return self
 end
 
+---@param ... integer
+---@return PuzzleWrapperStep
+function PuzzleWrapperStep:addDialogInterfaces(...)
+  self.solvingStep:addDialogInterfaces(...)
+  return self
+end
+
 ---@param choice string
 ---@param ... Requirement
 ---@return PuzzleWrapperStep

@@ -68,8 +68,6 @@ function Manager:new()
       id.Interface.CHAT_V2_RIGHT,
       id.Interface.CHAT_V3_CHOICE,
       id.Interface.MODAL_CHOICE,
-      id.Interface.HOUSE_KEYHOLE_OVERLAY,
-      id.Interface.LIGHTTEMPLE_PILLER,
     },
   })
   m.invhl = InvHighlight:new()
@@ -489,7 +487,7 @@ function Manager:_registerEvents()
     if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
       leaf:updateDetection()
       if Settings.get("dialogue") then
-        self.widget:highlightMatching(leaf:openDialogSteps(), 0)
+        self.widget:highlightMatching(leaf:openDialogSteps(), 0, leaf.dialogInterfaceIds)
       else
         self.widget:hideAll()
       end
