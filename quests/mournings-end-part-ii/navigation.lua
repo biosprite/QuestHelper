@@ -7,11 +7,27 @@ local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local PuzzleLogic = require("quests/mournings-end-part-ii/puzzle-logic")
-local Requirement = require("src/requirements/requirement")
 local RoomNetwork = require("quests/shared/room-network")
 local RoomRouteStep = require("quests/shared/room-route-step")
 local Step = require("src/steps/step")
 local WidgetTextRequirement = require("src/requirements/widgettext")
+
+---@class ME2Pillar
+---@field id integer   Object id of the pillar
+---@field loc CoordGrid
+
+---@class ME2PuzzleStep
+---@field puzzle integer         Puzzle number (1-7)
+---@field step integer           Index of the step within the puzzle
+---@field type string            Key into PuzzleLogic.puzzleItems ("mirror", "yellow crystal", ...)
+---@field pillar ME2Pillar
+---@field position string        Human-readable pillar location
+---@field rotate string          Human-readable rotation guidance (may be "")
+---@field nearPillar Requirement Player is within 2 tiles of the pillar
+---@field hasReqObject Requirement Pillar holds the required item (or puzzle complete)
+---@field complete Requirement   Step is fully done (item placed + configured, or puzzle complete)
+
+---@alias ME2PillarAction "add"|"rotate"|"remove"
 
 local Navigation = {}
 local wp = Coords.worldPoint
@@ -24,44 +40,72 @@ local function mournerOutfitStep(self)
   return step
 end
 
--- pillarStep allows pillar interaction steps to be created more easily.
-local function pillarStep(self, puzzleStep, action)
-  local definition = PuzzleLogic.puzzleItems[puzzleStep.type]
-  local step = LocStep:new(self, "", puzzleStep.pillar.id, puzzleStep.pillar.loc)
-  local text = "Pillar " .. puzzleStep.step .. ": "
-
-  if action == "rotate" then
-    text = text .. "Rotate the mirror in " .. puzzleStep.position .. " " .. puzzleStep.rotate
-
-    step:addDialogStepWithExclusion("Rotate", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
-  elseif action == "add" then
-    puzzleStep.hasReqObject = Logic.OR(puzzleStep.hasReqObject, puzzleStep.complete)
-    local itemText = puzzleStep.type == "mirror" and "a hand mirror" or "the " .. definition.name:lower()
-
-    if puzzleStep.type == "mirror" then
-      -- A single entry remains active until both placement AND rotation are correct.
-      text = text .. "Use " .. itemText .. " on " .. puzzleStep.position .. " and rotate it " .. puzzleStep.rotate
-      step:addDialogStepWithExclusion(
-        "Rotate",
-        Logic.OR(Logic.NOT(puzzleStep.nearPillar), Logic.NOT(puzzleStep.hasReqObject), puzzleStep.complete)
-      )
-      step:addDialogStepWithExclusion("Take the crystal", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
-    else
-      text = text .. "Use " .. itemText .. " on " .. puzzleStep.position .. "."
-      step:addDialogStepWithExclusion("Take the mirror", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
-    end
-    step:addRequirements(self[definition.requirement]:copy():setHighlightInInventory(true))
-  elseif action == "remove" then
-    local itemText = puzzleStep.type == "mirror" and "a hand mirror" or "the " .. definition.name:lower()
-    text = text .. "Remove " .. itemText .. " from " .. puzzleStep.position .. "."
-    step:addDialogStepWithExclusion("Take", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
-  end
-  step:setText(text)
+-- Applies the settings shared by every pillar step.
+---@param step LocStep
+---@return LocStep
+local function applyPillarDefaults(step)
   step:setHeightOffset(10)
   step:allowMultipleHighlights(false)
   step:setMaxDistance(60)
-
+  step:addDialogInterfaces(id.Interface.LIGHTTEMPLE_PILLER)
   return step
+end
+
+-- pillarStep allows pillar interaction steps to be created more easily.
+-- For mirrors, "add" returns a ConditionalStep: placing phase (inventory highlight + icon)
+-- until the mirror is on the pillar, then a rotating phase (no icon).
+---@param self MourningsEndPartII
+---@param puzzleStep ME2PuzzleStep
+---@param action ME2PillarAction
+---@return LocStep|ConditionalStep
+local function pillarStep(self, puzzleStep, action)
+  ---@type ME2PuzzleRequirement
+  local definition = PuzzleLogic.puzzleItems[puzzleStep.type]
+  local prefix = "Pillar " .. puzzleStep.step .. ": "
+
+  ---@param text string
+  ---@return LocStep
+  local function newPillarStep(text) return LocStep:new(self, text, puzzleStep.pillar.id, puzzleStep.pillar.loc) end
+
+  local itemText = puzzleStep.type == "mirror" and "a hand mirror" or "the " .. definition.name:lower()
+
+  if action == "rotate" then
+    local step = newPillarStep(prefix .. "Rotate the mirror in " .. puzzleStep.position .. " " .. puzzleStep.rotate)
+    step:addDialogStepWithExclusion("Rotate", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
+    return applyPillarDefaults(step)
+  end
+
+  if action == "remove" then
+    local step = newPillarStep(prefix .. "Remove " .. itemText .. " from " .. puzzleStep.position .. ".")
+    step:addDialogStepWithExclusion("Take", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
+    return applyPillarDefaults(step)
+  end
+
+  -- action == "add"
+  if puzzleStep.type == "mirror" then
+    -- Phase 1: place the mirror
+    local placeStep = newPillarStep(prefix .. "Use " .. itemText .. " on " .. puzzleStep.position .. ".")
+    placeStep:addDialogStepWithExclusion("Take the crystal", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
+    placeStep:addRequirements(self[definition.requirement]:copy():setHighlightInInventory(true))
+    placeStep:addIcon(definition.id)
+
+    -- Phase 2: the mirror is on the pillar
+    local rotateStep = newPillarStep(prefix .. "Rotate the mirror in " .. puzzleStep.position .. " " .. puzzleStep.rotate)
+    rotateStep:addDialogStepWithExclusion("Rotate", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
+
+    applyPillarDefaults(placeStep)
+    applyPillarDefaults(rotateStep)
+
+    -- hasReqObject = "mirror is on this pillar (or puzzle complete)"
+    return ConditionalStep:new(self, placeStep):addStep(puzzleStep.hasReqObject, rotateStep)
+  end
+
+  -- Crystals: placement only
+  local step = newPillarStep(prefix .. "Use " .. itemText .. " on " .. puzzleStep.position .. ".")
+  step:addDialogStepWithExclusion("Take the mirror", Logic.OR(Logic.NOT(puzzleStep.nearPillar), puzzleStep.complete))
+  step:addRequirements(self[definition.requirement]:copy():setHighlightInInventory(true))
+  step:addIcon(definition.id)
+  return applyPillarDefaults(step)
 end
 
 function Navigation.setup(quest)

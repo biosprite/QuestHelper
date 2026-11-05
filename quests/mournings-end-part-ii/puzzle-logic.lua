@@ -8,7 +8,14 @@ local VarRequirement = require("src/requirements/var")
 
 local PuzzleLogic = {}
 
+---@class ME2PuzzleRequirement
+---@field name string
+---@field id integer
+---@field collectorVar string
+---@field requirement string
+
 -- All items used in puzzles and associated data.
+---@type table<string, ME2PuzzleRequirement>
 PuzzleLogic.puzzleItems = {
   ["mirror"] = {
     name = "Hand mirror",
