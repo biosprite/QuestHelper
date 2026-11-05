@@ -114,6 +114,36 @@ return {
     complete = true,
   },
   {
+    name = "Dimension of Disaster: Coin of the Realm",
+    path = "quests/dimension-of-disaster/coin-of-the-realm",
+    configName = "Q200_INTRO",
+    complete = true,
+  },
+  {
+    name = "Dimension of Disaster: Curse of Arrav",
+    path = "quests/dimension-of-disaster/curse-of-arrav",
+    configName = "Q200_COA",
+    complete = true,
+  },
+  {
+    name = "Dimension of Disaster: Defender of Varrock",
+    path = "quests/dimension-of-disaster/defender-of-varrock",
+    configName = "Q200_DOV",
+    complete = true,
+  },
+  {
+    name = "Dimension of Disaster: Demon Slayer",
+    path = "quests/dimension-of-disaster/demon-slayer",
+    configName = "Q200_DS",
+    complete = true,
+  },
+  {
+    name = "Dimension of Disaster: Shield of Arrav",
+    path = "quests/dimension-of-disaster/shield-of-arrav",
+    configName = "Q200_SOA",
+    complete = true,
+  },
+  {
     name = "Druidic Ritual",
     path = "quests/druidic-ritual/druidic-ritual",
     configName = "DRUIDIC_RITUAL",
