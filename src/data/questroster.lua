@@ -509,4 +509,10 @@ return {
     configName = "QUEST_WENDLE_SANGUINE",
     complete = true,
   },
+  {
+    name = "Secrets of Amberfell",
+    path = "quests/secrets-of-amberfell/secrets-of-amberfell",
+    configName = "QUEST_WENDLE_SECRETS",
+    complete = true,
+  },
 }
