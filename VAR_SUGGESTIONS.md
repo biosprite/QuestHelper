@@ -10,3 +10,4 @@ When certain vars are absent, we have to resort to more instable ways of checkin
 | Ernest the chicken| Putting poisoned fish food in the fountain | There's no var that shows the person did this. The only sign is a chat message (that according to my research also didn't trigger the API ChatMessage event) |
 | Mournings End Part 2 | Death Altar Task List only reveals 21 of 50 items needed to the client | Would be nice if we could get all 50 so they can be tracked |
 | One Piercing Note | Investigating the death of Anna only reveals chat messages | If a player logs out and back in we cannot tell where they been. |
+| Once Upon a Time in Gielinor | Fix Memories | See if there are server side vars that can be exposed for easier access to reset states for memories we only get chat cues from closure |
