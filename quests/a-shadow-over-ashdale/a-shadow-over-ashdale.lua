@@ -8,6 +8,8 @@ local LocRequirement = require("src/requirements/loc")
 local LocStep = require("src/steps/loc")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
+local ObjStep = require("src/steps/obj")
+local PuzzleWrapperStep = require("src/steps/puzzle_wrapper")
 local QuestHelper = require("src/core/helpers/quest")
 local Requirement = require("src/requirements/requirement")
 local Reward = require("src/rewards")
@@ -136,22 +138,22 @@ function AShadowOverAshdale:setupSteps()
       )
       :addStep(
         ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER),
-        DetailedStep:new(self, "Pick up the valve inner wheel.", C(0, 60, 105, 52, 32))
+        ObjStep:new(self, "Pick up the valve inner wheel.", id.Obj.ASH1_WHEEL_INNER, C(0, 60, 105, 52, 32))
           :addRequirements(ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER))
       )
       :addStep(
         ItemRequirement:new("Valve inner wheel", id.Obj.ASH1_WHEEL_INNER),
-        DetailedStep:new(self, "Pick up the valve outer wheel.", C(0, 60, 105, 52, 41))
+        ObjStep:new(self, "Pick up the valve outer wheel.", id.Obj.ASH1_WHEEL_OUTER, C(0, 60, 105, 52, 41))
           :addRequirements(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
       )
       :addStep(
         VarRequirement:new("ASH1_PIPE_REPAIRED", 0, "==", "VarPlayer"),
-        DetailedStep:new(self, "Pick up the tin of pitch.", C(0, 60, 105, 52, 25))
+        ObjStep:new(self, "Pick up the tin of pitch.", id.Obj.ASH1_PIPE, C(0, 60, 105, 52, 31))
           :addRequirements(ItemRequirement:new("Pitch", id.Obj.ASH1_PIPE))
       )
       :addStep(
         VarRequirement:new("ASH1_VALVE3_REPAIRED", 0, "==", "VarPlayer"),
-        DetailedStep:new(self, "Pick up the valve outer wheel.", C(0, 60, 105, 52, 41))
+        ObjStep:new(self, "Pick up the valve outer wheel.", id.Obj.ASH1_WHEEL_OUTER, C(0, 60, 105, 52, 41))
           :addRequirements(ItemRequirement:new("Valve outer wheel", id.Obj.ASH1_WHEEL_OUTER))
       )
       :addStep(
@@ -175,11 +177,19 @@ function AShadowOverAshdale:setupSteps()
         LocStep:new(self, "Turn the fifth valve.", id.Loc.ASH1_WATERPUZZLE_VALVE5, C(0, 60, 105, 47, 33))
       )
 
-    self.stepPuzzle = ConditionalStep:new(
+    local puzzleHint = "Solve the water puzzle to open the door."
+
+    self.stepPuzzle = PuzzleWrapperStep:new(
       self,
-      self.condRoute,
-      "Pick up the valve wheels and pitch, repair the pipe and socket, then turn the valves to move the water along and open the door."
-    ):addStep(ZoneRequirement:new(self.dungeon), self.condValves)
+      ConditionalStep
+        :new(
+          self,
+          self.condRoute,
+          "Pick up the valve wheels and pitch, repair the pipe and socket, then turn the valves to move the water along and open the door."
+        )
+        :addStep(ZoneRequirement:new(self.dungeon), self.condValves),
+      ConditionalStep:new(self, self.condRoute, puzzleHint):addStep(ZoneRequirement:new(self.dungeon), DetailedStep:new(self, puzzleHint))
+    )
   end
 
   self.stepThroughDoor = DetailedStep:new(self, "Go through the opened door.", C(0, 60, 105, 55, 36))
