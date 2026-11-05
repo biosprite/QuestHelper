@@ -366,6 +366,12 @@ return {
     complete = true,
   },
   {
+    name = "Soul Searching",
+    path = "quests/soul-searching/soul-searching",
+    configName = "QUEST_REBIRTH_SANCTUM",
+    complete = true,
+  },
+  {
     name = "Stolen Hearts",
     path = "quests/stolen-hearts/stolen-hearts",
     configName = "OZAN1",
