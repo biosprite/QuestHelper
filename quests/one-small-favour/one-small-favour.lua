@@ -375,7 +375,7 @@ function OneSmallFavour:setupSteps()
   )
 
   -- Ham Hideout
-  self.enterHamHideout = LocStep:new(
+  self.enterHamHideout = LocStep:parent(
     self,
     "Go to the H.A.M. Hideout (north-west of Lumbridge Castle). Pick the lock on the trapdoor and climb down.",
     id.Loc.HAM_MULTI_TRAPDOOR,
@@ -1326,7 +1326,7 @@ function OneSmallFavour:setupSteps()
   )
 
   -- Return to Johanhus
-  self.returnToHamHideout = LocStep:new(
+  self.returnToHamHideout = LocStep:parent(
     self,
     "Go to the H.A.M. Hideout north-west of Lumbridge Castle. Pick the lock on the trapdoor and climb down.",
     id.Loc.HAM_MULTI_TRAPDOOR,

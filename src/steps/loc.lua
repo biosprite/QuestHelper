@@ -13,6 +13,7 @@ local Shapes = require("src/render/shapes")
 ---@field private _maxDistance integer
 ---@field private _maxRange integer?
 ---@field private _aabb AABB?
+---@field private _isParent boolean?
 ---@field private _heightOffset integer?
 ---@field private _locIcons table<integer, integer|integer[]>?
 local LocStep = setmetatable({}, DetailedStep)
@@ -38,6 +39,12 @@ function LocStep:new(helper, text, locIds, coord, ...)
     s.locIdMap[loc] = true
   end
 
+  return s
+end
+
+function LocStep:parent(helper, text, locIds, coord, ...)
+  local s = LocStep:new(helper, text, locIds, coord, ...)
+  s._isParent = true
   return s
 end
 
@@ -107,14 +114,17 @@ function LocStep:_onCoords(ec)
   return false
 end
 
----TODO: ultimately we always want to filter by distance but atm this doesn't work with regions
 ---@protected
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
   local filter = {
+    ---@param locEntity LocEntity
     func = function(locEntity)
       if locEntity.isHidden then return false end
-      if not self.locIdMap[locEntity.configID] then return false end
+      local id = locEntity.configID
+      if self._isParent then id = locEntity.parentConfigID end
+
+      if not self.locIdMap[id] then return false end
       if self.coords then return self:_onCoords(locEntity.coordGrid) end
       return true
     end,
@@ -123,7 +133,6 @@ function LocStep:resolve()
   -- coord's floor, otherwise the player's.
   filter.sameLevel = true
 
-  -- if not RegionMap.isRegion() then
   if self.coord and self._maxRange then
     filter.range = self._maxRange
     filter.coordGrid = Coords.resolve(self.coord)
@@ -131,7 +140,6 @@ function LocStep:resolve()
     filter.range = self._maxDistance
     filter.coordGrid = Player.GetEntity().coordGrid
   end
-  -- end
 
   return LocList.Filter(filter)
 end
