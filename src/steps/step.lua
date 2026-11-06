@@ -193,8 +193,10 @@ function Step:addRequirements(req)
 end
 
 ---Add objects that should also be highlighted
+---@generic T: self
+---@param self T
 ---@param ... unknown
----@return Step
+---@return T
 function Step:addAlternateObjects(...)
   self._altObjects = { ... }
   return self
@@ -215,17 +217,11 @@ function Step:makes(...)
   return self
 end
 
----Add a suggested teleport location
----@param ... unknown
----@return Step
-function Step:addTeleport(...)
-  self._teleports = { ... }
-  return self
-end
-
 ---Add a pathguide, showing lines where to walk in game
+---@generic T: Step
+---@param self T
 ---@param ... CoordGrid
----@return Step
+---@return T
 function Step:setLinePoints(...)
   self._linePoints = { ... }
   return self
@@ -242,8 +238,10 @@ function Step:setOverlayText(s)
 end
 
 ---Add recommended requirements
+---@generic T: Step
+---@param self T
 ---@param ... Requirement
----@return Step
+---@return T
 function Step:addRecommended(...)
   for _, r in ipairs({ ... }) do
     self.recommended[#self.recommended + 1] = r
@@ -253,7 +251,9 @@ function Step:addRecommended(...)
 end
 
 ---Return an exact copy of this step, allowing adjustements without affecting the original
----@return Step
+---@generic T: Step
+---@param self T
+---@return T
 function Step:copy()
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do
@@ -373,16 +373,20 @@ function Step:setText(text)
 end
 
 ---Add a new line to the step text
+---@generic T: Step
+---@param self T
 ---@param line string
----@return Step
+---@return T
 function Step:addText(line)
   self.text[#self.text + 1] = line
   return self
 end
 
 ---Show this step's overview row only while the requirement passes
+---@generic T: Step
+---@param self T
 ---@param req Requirement
----@return Step
+---@return T
 function Step:setVisibleWhen(req)
   self.visibleWhen = req
   return self
