@@ -16,6 +16,7 @@ local FIELDS = {
   fill = true,
   colour = true,
   clickthrough = true,
+  parent = true,
 }
 
 --
@@ -82,6 +83,7 @@ end
 
 local function addChild(parent, child)
   child._parent = parent
+  child.parent = parent
   table.insert(parent._dynamics, child)
   parent._next = #parent._dynamics
 end
@@ -174,7 +176,10 @@ function Interfaces:open(ifaceId, statics)
   end
   for _, s in ipairs(statics) do
     local c = byStatic[s.staticID]
-    if s.parent then table.insert(byStatic[s.parent]._statics, c) end
+    if s.parent then
+      table.insert(byStatic[s.parent]._statics, c)
+      c.parent = byStatic[s.parent]
+    end
     self:_addDynamics(c, s.dynamics)
   end
 

@@ -1,31 +1,36 @@
--- Interface (widget) highlighter — e.g. the correct dialogue option.
+-- Interface (widget) highlighter, e.g. the correct dialogue option.
 local IfaceWalk = require("src/render/ifacewalk")
 local Settings = require("src/core/settings")
 
----@class  WidgetHighlight
----@field matchesAny fun(c: string, t: string[]): boolean
----@field optionIds integer[]
+---@class WidgetHighlightTarget
+---@field comp ui.Component the component to highlight
+---@field parent ui.Component the component the highlight rectangle is created in
+---@field key string
+---@field x integer
+---@field y integer
+---@field w integer
+---@field h integer
+
+---@alias HLRec { interfaceID: integer, dynamicID: integer, categoryID: integer, staticID: integer}
+
+---@class WidgetHighlight
 ---@field interfaceIds integer[]
+---@field componentIds table<integer, integer[]> Mapping of interfaceID to componentIDs
 ---@field maxScan integer
 ---@field rowMinH integer
 ---@field rowMaxH integer
 ---@field rowMinX integer
----@field byKey table
+---@field byKey table<string, HLRec>
 ---@field category integer the dynamic category its boxes are made in
----@field time integer
----@field disabled boolean
----@field debugTexts string[]
----@field private _created integer
----@field private _diag boolean
----@field private _diagN integer
+---@field time number
 ---@field private _warned boolean
----@field private _lastComp any
----@field private _lastSig string
+---@field private _acceptButton boolean
 local WidgetHighlight = {}
 WidgetHighlight.__index = WidgetHighlight
 
 local CREATE_CAP = 64
 local HIGHLIGHT_CATEGORY = 224
+local ACCEPT_BUTTON = 409
 
 local function norm(s)
   -- strip RS3 formatting tags (<col=..>, <p=N>, <br>, ...) before comparing
@@ -33,7 +38,7 @@ local function norm(s)
   return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
 end
 
----@param content string
+---@param content string?
 ---@param texts string[]
 ---@return boolean
 function WidgetHighlight.matchesAny(content, texts)
@@ -51,46 +56,64 @@ function WidgetHighlight.matchesAny(content, texts)
   return false
 end
 
+---@class WidgetHighlightOpts
+---@field interfaceIds integer[] | nil If given, will walk these interfaces for all their components and highlight the matching rows. This is expensive; prefer componentIds when the ids are known in advance
+---@field componentIds table<integer, integer[]> | nil Mapping of interfaceID -> componentID[]. These are looked up directly and walked in case they are a collection.
+---@field category integer? If given, will make the highlights in said category
+---@field acceptButton boolean? Whether to check the acceptButton
+
 ---@generic T
 ---@param self T
----@param opts any
+---@param opts WidgetHighlightOpts
 ---@return T
 function WidgetHighlight:new(opts)
   opts = opts or {}
   local w = setmetatable({}, WidgetHighlight)
-  w.optionIds = opts.optionIds or {}
-  w.interfaceIds = opts.interfaceIds or (opts.interfaceId and { opts.interfaceId }) or {}
-  w.maxScan = opts.maxScan or 800
+  w.interfaceIds = opts.interfaceIds or {}
+  w.componentIds = opts.componentIds or {}
 
-  w.rowMinH = opts.rowMinH or 8
-  w.rowMaxH = opts.rowMaxH or 65
-  w.rowMinX = opts.rowMinX or 0
+  w.maxScan = 800
+
+  w.rowMinH = 8
+  w.rowMaxH = 65
+  w.rowMinX = 0
 
   w.byKey = {}
   w.category = opts.category or HIGHLIGHT_CATEGORY
   w.time = 0
-  w.disabled = false
-  w._created = 0
-  w._diag = false
+
   w._warned = false
+  w._acceptButton = opts.acceptButton or false
 
   return w
 end
 
-function WidgetHighlight:setOptionIds(ids) self.optionIds = ids or {} end
-function WidgetHighlight:setInterfaceIds(ids) self.interfaceIds = ids or {} end
-function WidgetHighlight:setInterfaceId(id) self.interfaceIds = id and { id } or {} end
-
 function WidgetHighlight:warnOnce(msg)
   if not self._warned and log then
     self._warned = true
-    log("[widgethl] disabled: " .. tostring(msg))
+    log("[widgethl] " .. tostring(msg))
   end
 end
 
----@param rec table
+---@param comp ui.Component?
+---@return boolean
+local function isVisible(comp)
+  while comp do
+    if comp.visible == false or comp.hidden == true then return false end
+    comp = comp.parent
+  end
+  return true
+end
+
+---@param comp ui.Component
+---@return string
+local function keyOf(comp) return table.concat({ comp.interfaceID, comp.staticID or -1, comp.categoryID or -1, comp.dynamicID or -1 }, ":") end
+
+---@param rec HLRec
 ---@return ui.Rectangle?
-local function findHighlight(rec) return ui.Interfaces:GetComponent(rec.interfaceId, rec.staticId, rec.category, rec.dynamicId) end
+local function findHighlight(rec)
+  return ui.Interfaces:GetComponent(rec.interfaceID, rec.staticID, rec.categoryID, rec.dynamicID) --[[@as ui.Rectangle?]]
+end
 
 ---@param key string
 ---@return nil
@@ -100,24 +123,30 @@ function WidgetHighlight:remove(key)
   local hl = findHighlight(rec)
   if hl then hl:Destroy() end
   self.byKey[key] = nil
-  self._created = self._created - 1
 end
 
----@param target table
+---@param target WidgetHighlightTarget
 ---@param key string
 ---@return ui.Rectangle?
 function WidgetHighlight:ensureHl(target, key)
   local parent = target.parent
   if not parent then return nil end
+
+  --TODO: is this always the case? In my eyes a parent MUST be a collection, but the RS docs state 'ui.Component'
+  ---@cast parent ui.ComponentCollection
+
+  ---@type HLRec?
   local rec = self.byKey[key]
-  if rec and (rec.interfaceId ~= parent.interfaceID or rec.staticId ~= parent.staticID) then
+  if rec and (rec.interfaceID ~= parent.interfaceID or rec.staticID ~= parent.staticID) then
     self:remove(key)
     rec = nil
   end
+
+  -- find proper ids
   if not rec then
     local used = {}
     for _, entry in pairs(self.byKey) do
-      used[entry.dynamicId] = true
+      used[entry.dynamicID] = true
     end
     local slot = 0
     while used[slot] do
@@ -127,35 +156,28 @@ function WidgetHighlight:ensureHl(target, key)
       self:warnOnce("highlight-creation cap hit")
       return nil
     end
-    rec = { interfaceId = parent.interfaceID, staticId = parent.staticID, category = self.category, dynamicId = slot }
+    rec = { interfaceID = parent.interfaceID, staticID = parent.staticID, categoryID = self.category, dynamicID = slot }
     self.byKey[key] = rec
-    self._created = self._created + 1
   end
+
   local hl = findHighlight(rec)
   if not hl then
-    hl = ui.Rectangle.new(parent, self.category, rec.dynamicId)
+    hl = ui.Rectangle.new(parent, self.category, rec.dynamicID)
     if not hl then
       self.byKey[key] = nil
-      self._created = self._created - 1
       return nil
     end
     hl.fill = true
     hl.clickthrough = true
     hl:MoveToFront()
   end
+
+  --ensure positions and layout match
   if hl.x ~= target.x or hl.y ~= target.y then hl:SetPos(target.x, target.y) end
   if hl.width ~= target.w or hl.height ~= target.h then hl:SetSize(target.w, target.h) end
+
   return hl
 end
-
----@param target table
----@return string
-local function keyOf(target)
-  local comp = target.comp
-  return table.concat({ comp.interfaceID, comp.staticID, comp.categoryID, comp.dynamicID }, ":")
-end
-
-local ACCEPT_BUTTON = 409
 
 ---@param texts string[]
 ---@return ui.Component?
@@ -166,87 +188,135 @@ function WidgetHighlight.acceptButton(texts)
   return nil
 end
 
----@param texts string[]
----@param extraInterfaceIds integer[]? Interfaces for this scan only; shared defaults are unchanged
----@return table[]
-function WidgetHighlight:targets(texts, extraInterfaceIds)
-  local out = {}
-  local button = WidgetHighlight.acceptButton(texts)
-  if button then self:_scanInterface(button.interfaceID, texts, out, button) end
-  if #self.optionIds > 0 then
-    for _, combinedId in ipairs(self.optionIds) do
-      local comp = ui.Interfaces:GetComponent(combinedId)
-      if comp and self.matchesAny(comp.content, texts) then self:_scanInterface(comp.interfaceID, texts, out, comp) end
-    end
-    return out
-  end
-  local scanned = {}
-  for _, ids in ipairs({ self.interfaceIds, extraInterfaceIds or {} }) do
-    for _, ifaceId in ipairs(ids) do
-      if not scanned[ifaceId] then
-        scanned[ifaceId] = true
-        self:_scanInterface(ifaceId, texts, out)
+---@param ... table<integer, integer[]>
+---@return table<integer, integer[]>
+local function mergeIdMaps(...)
+  local out, sets = {}, {}
+  for i = 1, select("#", ...) do
+    for ifaceId, ids in pairs((select(i, ...))) do
+      local list, set = out[ifaceId], sets[ifaceId]
+      if not list then
+        list, set = {}, {}
+        out[ifaceId], sets[ifaceId] = list, set
+      end
+      for _, compId in ipairs(ids) do
+        if not set[compId] then
+          set[compId] = true
+          list[#list + 1] = compId
+        end
       end
     end
   end
   return out
 end
 
----@param ifaceId integer
----@param texts string[]
----@param out table[]
----@param target ui.Component?
----@return nil
-function WidgetHighlight:_scanInterface(ifaceId, texts, out, target)
-  local nodes, byComponent = {}, {}
-  IfaceWalk.walk(ifaceId, function(comp, parent)
-    local node = byComponent[comp]
-    if node then
-      if parent then node.parent = parent end
-      return
-    end
-    node = {
-      comp = comp,
-      parent = parent,
-      visible = comp.visible,
-      match = target and comp == target or not target and self.matchesAny(comp.content, texts),
-    }
-    byComponent[comp] = node
-    nodes[#nodes + 1] = node
-  end, { maxComps = self.maxScan, maxStatic = math.max(400, target and target.staticID or 0) })
+---@param comp ui.Component | ui.ComponentCollection
+local function isComponentCollection(comp) return comp.IterateDynamicComponents ~= nil end
 
-  ---@param node table
-  ---@return boolean
-  local function isVisible(node)
-    while node do
-      if node.visible == false then return false end
-      node = byComponent[node.parent]
-    end
-    return true
+---Collects everything that should currently be highlighted:
+---  1. if enabled, the quest accept button (direct lookup, no walk)
+---  2. componentIds whose content matches (direct lookup, no walk)
+---  3. matching rows found by walking interfaceIds / extraInterfaceIds
+---@param texts string[]
+---@param extraComponentIds table<integer, integer[]>?
+---@param extraInterfaceIds integer[]? Interfaces for this scan only; shared defaults are unchanged
+---@return WidgetHighlightTarget[]
+function WidgetHighlight:targets(texts, extraComponentIds, extraInterfaceIds)
+  local out, seen = {}, {}
+
+  ---@param comp ui.Component
+  local function add(comp)
+    local parent = comp.parent
+    if not parent then return end
+    local key = keyOf(comp)
+    if seen[key] then return end
+    seen[key] = true
+    out[#out + 1] = { comp = comp, parent = parent, key = key, x = comp.x, y = comp.y, w = comp.width, h = comp.height or 0 }
   end
 
-  local picked = {}
-  for _, node in ipairs(nodes) do
-    if node.match and isVisible(node) then
-      local current = node
-      while current do
-        local comp = current.comp
-        local height = comp.height or 0
-        if
-          current.visible ~= false
-          and current.parent
-          and (target or (height >= self.rowMinH and height <= self.rowMaxH and (comp.x or 0) >= self.rowMinX))
-        then
-          if not picked[comp] then
-            picked[comp] = true
-            out[#out + 1] = { comp = comp, parent = current.parent, x = comp.x, y = comp.y, w = comp.width, h = height }
-          end
-          break
-        end
-        current = byComponent[current.parent]
+  if self._acceptButton then
+    local button = WidgetHighlight.acceptButton(texts)
+    if button and isVisible(button) then add(button) end
+  end
+
+  for ifaceId, compIds in pairs(mergeIdMaps(self.componentIds, extraComponentIds or {})) do
+    for _, compId in ipairs(compIds) do
+      local comp = ui.Interfaces:GetComponent(ifaceId, compId) --[[@as ui.Component | ui.Text | nil]]
+      if not comp then goto nextcomp end
+      if not isVisible(comp) then goto nextcomp end
+
+      --- If the found comp is a collection, iterate it
+      if isComponentCollection(comp) then
+        ---@cast comp ui.ComponentCollection
+        self:_scanComponentCollection(comp, texts, add)
+      --- else do the match on the comp itself
+      elseif self.matchesAny(comp.content, texts) then
+        add(comp)
+      end
+
+      ::nextcomp::
+    end
+  end
+
+  local scanned = {}
+  for _, ids in ipairs({ self.interfaceIds, extraInterfaceIds or {} }) do
+    for _, ifaceId in ipairs(ids) do
+      if not scanned[ifaceId] then
+        scanned[ifaceId] = true
+        self:_scanInterface(ifaceId, texts, add)
       end
     end
   end
+
+  return out
+end
+
+---We only iterate dynamic components, cause if we need to iterate static components we might as well add them
+---to the componentIds in the first place
+---@param comp ui.ComponentCollection
+---@param texts string[]
+---@param add fun(c: ui.Component)
+function WidgetHighlight:_scanComponentCollection(comp, texts, add)
+  comp:IterateDynamicComponents(function(c)
+    if isComponentCollection(c) then
+      ---@cast c ui.ComponentCollection
+      self:_scanComponentCollection(c, texts, add)
+      return false
+    end
+
+    ---@cast c ui.Component | ui.Text
+    if self.matchesAny(c.content, texts) then add(c) end
+    return false
+  end)
+end
+
+---Walks the interface and passes every visible, row-sized ancestor of a text match to `add`
+---@param ifaceId integer
+---@param texts string[]
+---@param add fun(comp: ui.Component)
+---@return nil
+---@private
+function WidgetHighlight:_scanInterface(ifaceId, texts, add)
+  local function isRow(comp)
+    local h = comp.height or 0
+    return h >= self.rowMinH and h <= self.rowMaxH and (comp.x or 0) >= self.rowMinX
+  end
+
+  ---@param comp ui.Component | ui.Text
+  IfaceWalk.walk(ifaceId, function(comp)
+    if not comp or not self.matchesAny(comp.content, texts) or not isVisible(comp) then return end
+
+    -- climb to the nearest row-like ancestor (or the match itself)
+    ---@type ui.Component?
+    local row = comp
+    while row do
+      if isRow(row) then
+        add(row)
+        return
+      end
+      row = row.parent
+    end
+  end, { maxComps = self.maxScan })
 end
 
 ---@param dt number?
@@ -257,57 +327,40 @@ function WidgetHighlight:_pulseAlpha(dt)
   return 0.22 + 0.30 * p
 end
 
----@param pairs_ table[]
+---Shows exactly the given targets and removes every other highlight
+---@param targets WidgetHighlightTarget[]
 ---@param dt number?
----@return integer
-function WidgetHighlight:showOnly(pairs_, dt)
-  if self.disabled then return 0 end
-  local alpha = self:_pulseAlpha(dt)
-
-  local want, shown = {}, 0
-  for _, target in ipairs(pairs_ or {}) do
-    want[keyOf(target)] = true
+---@return nil
+---@private
+function WidgetHighlight:_showOnly(targets, dt)
+  local want = {}
+  for _, t in ipairs(targets) do
+    want[t.key] = true
   end
+
   for key in pairs(self.byKey) do
     if not want[key] then self:remove(key) end
   end
-  for _, t in ipairs(pairs_ or {}) do
-    local key = keyOf(t)
-    local hl = self:ensureHl(t, key)
+
+  if #targets == 0 then return end
+  local colour = Settings.vector("dialogueColour", self:_pulseAlpha(dt))
+  for _, t in ipairs(targets) do
+    local hl = self:ensureHl(t, t.key)
     if hl then
-      hl.colour = Settings.vector("dialogueColour", alpha)
+      hl.colour = colour
       hl.hidden = false
-      want[key] = true
-      shown = shown + 1
     end
   end
-  return shown
 end
 
 ---@param texts string[]?
 ---@param dt number?
+---@param extraComponentIds table<integer, integer[]>?
 ---@param extraInterfaceIds integer[]?
-function WidgetHighlight:highlightMatching(texts, dt, extraInterfaceIds)
-  if not Settings.get("dialogue") then
-    self:hideAll()
-    return
-  end
-
-  if self.disabled then return end
-  local hasTargets = (#self.optionIds > 0 or #self.interfaceIds > 0 or (extraInterfaceIds and #extraInterfaceIds > 0))
-  local matched = (texts and #texts > 0 and hasTargets) and self:targets(texts, extraInterfaceIds) or {}
-
-  if #matched == 0 then self:resetCache() end
-  local shown = self:showOnly(matched, dt)
-
-  local first = matched[1] and matched[1].comp or nil
-  local sameComp = (first ~= nil and first == self._lastComp)
-  self._lastComp = first
-  local sig = #matched .. "/" .. shown .. "/" .. self._created .. "/" .. tostring(self.disabled) .. "/" .. tostring(sameComp)
-  if sig ~= self._lastSig and (self._diagN or 0) < 14 then
-    self._lastSig = sig
-    self._diagN = (self._diagN or 0) + 1
-  end
+---@return nil
+function WidgetHighlight:highlightMatching(texts, dt, extraComponentIds, extraInterfaceIds)
+  local targets = (texts and #texts > 0) and self:targets(texts, extraComponentIds, extraInterfaceIds) or {}
+  self:_showOnly(targets, dt)
 end
 
 ---@return nil
@@ -320,15 +373,14 @@ function WidgetHighlight:animate(dt)
     self:hideAll()
     return
   end
-  if self.disabled then return end
-  local alpha = self:_pulseAlpha(dt)
+
+  local colour = Settings.vector("dialogueColour", self:_pulseAlpha(dt))
   for key, rec in pairs(self.byKey) do
     local highlight = findHighlight(rec)
     if highlight then
-      highlight.colour = Settings.vector("dialogueColour", alpha)
+      highlight.colour = colour
     else
       self.byKey[key] = nil
-      self._created = self._created - 1
     end
   end
 end

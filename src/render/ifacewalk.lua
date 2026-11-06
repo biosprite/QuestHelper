@@ -17,6 +17,8 @@ function IFaceWalk.beginTick(value)
   end
 end
 
+---@alias VisitCallback fun(c: ui.Component, parent: ui.ComponentCollection?, visible: boolean, depth: integer)
+
 ---@param node ui.Component
 ---@return string
 local function keyOf(node)
@@ -24,39 +26,50 @@ local function keyOf(node)
   return table.concat({ node.interfaceID or 0, node.staticID, node.categoryID or 0, node.dynamicID or -1 }, ":")
 end
 
-local function safe(fn)
-  local ok, v = pcall(fn)
-  if ok then return v end
-end
-
+---@param node ui.Component|ui.ComponentCollection|nil
+---@param visit VisitCallback
+---@param depth integer
+---@param budget {n : integer, maxComps: integer, maxDepth: integer, seen: table<string, boolean>}
 local function recurse(node, visit, depth, budget)
   if node == nil or depth > budget.maxDepth or budget.n <= 0 then return end
+
+  if not node.IterateDynamicComponents then return end
+  ---@cast node ui.ComponentCollection
+
   for _, method in ipairs({ "IterateDynamicComponents", "IterateStaticComponents" }) do
-    pcall(function()
-      node[method](node, function(child, visible)
-        if budget.n <= 0 then return true end
-        local key = keyOf(child)
-        if budget.seen[key] then
-          -- A static-id sweep visits parentless; re-visit once now that the real parent is known.
-          if budget.seen[key] == "root" then
-            budget.seen[key] = true
-            visit(child, node, visible, depth)
-          end
-          return false
+    node[method](node, function(child, visible)
+      if budget.n <= 0 then return true end
+
+      local key = keyOf(child)
+      if budget.seen[key] then
+        if budget.seen[key] == "root" then
+          budget.seen[key] = true
+          visit(child, node, visible, depth)
         end
-        budget.seen[key] = true
-        budget.n = budget.n - 1
-        visit(child, node, visible, depth)
-        recurse(child, visit, depth + 1, budget)
-        return budget.n <= 0
-      end)
+        return false
+      end
+
+      budget.seen[key] = true
+      budget.n = budget.n - 1
+      visit(child, node, visible, depth)
+      recurse(child, visit, depth + 1, budget)
+      return budget.n <= 0
     end)
   end
 end
 
+---Walk the interface and execute the visit callback on it
+---@param ifaceId integer
+---@param visit VisitCallback
+---@param opts {maxStatic: integer?, maxComps: integer?, maxDepth: integer?}
 function IFaceWalk.walk(ifaceId, visit, opts)
   opts = opts or {}
-  local cacheKey = table.concat({ ifaceId, opts.maxComps or 1200, opts.maxDepth or 10, opts.maxStatic or 400 }, ":")
+  local maxStatic = opts.maxStatic or 400
+  local maxComps = opts.maxComps or 1200
+  local maxDepth = opts.maxDepth or 10
+
+  -- check cache this tick
+  local cacheKey = table.concat({ ifaceId, maxComps, maxDepth, maxStatic }, ":")
   local cached = snapshots and snapshots[cacheKey]
   if cached then
     counters.cacheHits = counters.cacheHits + 1
@@ -65,10 +78,12 @@ function IFaceWalk.walk(ifaceId, visit, opts)
     end
     return cached.loaded
   end
-  local iface = safe(function() return ui.Interfaces:GetInterface(ifaceId) end)
+
+  local iface = ui.Interfaces:GetInterface(ifaceId)
   local snapshot = { loaded = iface ~= nil, nodes = {} }
   if snapshots then snapshots[cacheKey] = snapshot end
   if iface == nil then return false end
+
   counters.scans = counters.scans + 1
   local visitor = visit
   visit = function(comp, parent, visible, depth)
@@ -76,12 +91,14 @@ function IFaceWalk.walk(ifaceId, visit, opts)
     snapshot.nodes[#snapshot.nodes + 1] = { comp, parent, visible, depth }
     visitor(comp, parent, visible, depth)
   end
-  local budget = { n = opts.maxComps or 1200, maxDepth = opts.maxDepth or 10, seen = {} }
-  local maxStatic = opts.maxStatic or 400
+
+  local budget = { n = maxComps, maxDepth = maxDepth, seen = {} }
   for sid = 0, maxStatic do
     if budget.n <= 0 then break end
+
     counters.lookups = counters.lookups + 1
-    local comp = safe(function() return iface:GetComponent(sid) end)
+
+    local comp = iface:GetComponent(sid)
     if comp ~= nil and not budget.seen[keyOf(comp)] then
       budget.seen[keyOf(comp)] = "root"
       budget.n = budget.n - 1
@@ -89,6 +106,7 @@ function IFaceWalk.walk(ifaceId, visit, opts)
       recurse(comp, visit, 1, budget)
     end
   end
+
   return true
 end
 

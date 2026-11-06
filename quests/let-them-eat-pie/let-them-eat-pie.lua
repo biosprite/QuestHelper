@@ -59,6 +59,7 @@ function LetThemEatPie:setupSteps()
   self.talkToNails = talkToNails
 
   local start = NpcStep:new(self, "Speak to Nails Newton in Taverly to start the quest.", nails, self.nailsCoord)
+    :addDialogStep("Accept Quest")
   self.startStep = start
 
   local continueConversation = NpcStep:new(self, "Continue the conversation.", nails, self.nailsCoord):addDialogStep("What do you need")

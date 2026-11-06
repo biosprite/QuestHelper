@@ -47,7 +47,7 @@ local function applyPillarDefaults(step)
   step:setHeightOffset(10)
   step:allowMultipleHighlights(false)
   step:setMaxDistance(60)
-  step:addDialogInterfaces(id.Interface.LIGHTTEMPLE_PILLER)
+  step:addDialogComponents(id.Component.LIGHTTEMPLE_PILLER__MIRROR_ROTATE)
   return step
 end
 

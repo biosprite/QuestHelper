@@ -11,6 +11,7 @@ local Util = require("src/util")
 ---@field recommended Requirement[]
 ---@field dialogSteps string[]
 ---@field dialogInterfaceIds integer[] Additional interfaces to scan while this is the active leaf
+---@field dialogComponentIds table<integer, integer[]> Additional components mapped by their interfaceID to scan
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
 ---@field products table<integer, boolean>? what it makes, boxed in the production window
@@ -40,6 +41,7 @@ function Step:new(helper, text, ...)
   s.recommended = {}
   s.dialogSteps = {}
   s.dialogInterfaceIds = {}
+  s.dialogComponentIds = {}
   s.substeps = {}
   s._highlightZones = {}
   s._dialogExclusions = {}
@@ -117,6 +119,9 @@ end
 
 ---Scan these interfaces alongside the standard dialogue interfaces while this leaf is active.
 ---Use with addDialogStep for text choices in quest-specific interfaces.
+---IMPORTANT: this can be bad for performance when you select an interface with lots of elements
+---Always prioritize addDialogComponents if you have more specific (static) components to iterate
+---@see Step.addDialogComponents
 ---@generic T: Step
 ---@param self T
 ---@param ... integer
@@ -126,6 +131,26 @@ function Step:addDialogInterfaces(...)
   for _, interfaceId in ipairs({ ... }) do
     step.dialogInterfaceIds[#step.dialogInterfaceIds + 1] = interfaceId
   end
+  return self
+end
+
+---Scan these components alongside the standard dialogue interfaces while this leaf is active.
+---Use with addDialogStep for text choices in quest-specific interfaces.
+---@generic T: Step
+---@param self T
+---@param ... integer The component ids
+---@return T
+function Step:addDialogComponents(...)
+  for _, compId in ipairs({ ... }) do
+    local ifaceId = compId >> 16
+    local comps = self.dialogComponentIds[ifaceId]
+    if not comps then
+      comps = {}
+      self.dialogComponentIds[ifaceId] = comps
+    end
+    comps[#comps + 1] = compId & 0xFF
+  end
+
   return self
 end
 
@@ -142,7 +167,6 @@ end
 ---@return T
 function Step:addSubSteps(...)
   for _, s in ipairs({ ... }) do
-    ---@diagnostic disable-next-line:undefined-field
     self.substeps[#self.substeps + 1] = s
   end
   return self

@@ -29,7 +29,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field activeHelper Helper?
 ---@field started boolean
 ---@field overlay Overlay
----@field widget WidgetHighlight
+---@field widgethl WidgetHighlight
 ---@field invhl InvHighlight
 ---@field makehl MakeHighlight
 ---@field questMenu QuestMenu
@@ -61,14 +61,23 @@ function Manager:new()
   m.started = false
   m.overlay = Overlay:new()
 
-  m.widget = WidgetHighlight:new({
+  m.widgethl = WidgetHighlight:new({
     interfaceIds = {
-      id.Interface.CHOICE_V2,
-      id.Interface.CHAT_V2_LEFT,
-      id.Interface.CHAT_V2_RIGHT,
-      id.Interface.CHAT_V3_CHOICE,
       id.Interface.MODAL_CHOICE,
     },
+    componentIds = {
+      [id.Interface.CHOICE_V2] = {
+        id.Component.CHOICE_V2__OPTION_TEXT_1 & 0xFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_2 & 0xFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_3 & 0xFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_4 & 0xFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_5 & 0xFF,
+      },
+      [id.Interface.CHAT_V3_CHOICE] = {
+        id.Component.CHAT_V3_CHOICE__CHOICE_BUTTONS_DRAW & 0xFF,
+      },
+    },
+    acceptButton = true,
   })
   m.invhl = InvHighlight:new()
   m.makehl = MakeHighlight:new()
@@ -269,7 +278,7 @@ function Manager:stopActive(keepSelection)
   if self._detectionBudget then self._detectionBudget:reset() end
   self.invhl:hideAll()
   self.makehl:hideAll()
-  self.widget:resetCache()
+  self.widgethl:resetCache()
   self.overlay:beginFrame(0)
   self.overlay:endFrame()
   self._drewLastFrame = false
@@ -480,16 +489,16 @@ function Manager:_registerEvents()
     local leaf = self:_currentLeaf()
     UI:setCutsceneHidden(Cutscene.hides(leaf))
     if not leaf then
-      self.widget:hideAll()
+      self.widgethl:hideAll()
       return
     end
 
     if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
       leaf:updateDetection()
       if Settings.get("dialogue") then
-        self.widget:highlightMatching(leaf:openDialogSteps(), 0, leaf.dialogInterfaceIds)
+        self.widgethl:highlightMatching(leaf:openDialogSteps(), 0, leaf.dialogComponentIds, leaf.dialogInterfaceIds)
       else
-        self.widget:hideAll()
+        self.widgethl:hideAll()
       end
     end
   end)
@@ -595,7 +604,7 @@ function Manager:_drawFrame()
   self.overlay:setIconItem(leaf.iconItemId)
   self.activeHelper:render(self.overlay)
 
-  self.widget:animate(0.02)
+  self.widgethl:animate(0.02)
 
   wanted = InvHighlight.wantedFor(leaf)
   self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
