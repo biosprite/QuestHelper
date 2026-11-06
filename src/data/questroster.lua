@@ -210,6 +210,12 @@ return {
     complete = true,
   },
   {
+    name = "Hazeel Cult",
+    path = "quests/hazeel-cult/hazeel-cult",
+    configName = "HAZEEL_CULT",
+    complete = true,
+  },
+  {
     name = "Holy Grail",
     path = "quests/holy-grail/holy-grail",
     configName = "HOLY_GRAIL",
