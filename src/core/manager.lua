@@ -67,14 +67,14 @@ function Manager:new()
     },
     componentIds = {
       [id.Interface.CHOICE_V2] = {
-        id.Component.CHOICE_V2__OPTION_TEXT_1 & 0xFF,
-        id.Component.CHOICE_V2__OPTION_TEXT_2 & 0xFF,
-        id.Component.CHOICE_V2__OPTION_TEXT_3 & 0xFF,
-        id.Component.CHOICE_V2__OPTION_TEXT_4 & 0xFF,
-        id.Component.CHOICE_V2__OPTION_TEXT_5 & 0xFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_1 & 0xFFFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_2 & 0xFFFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_3 & 0xFFFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_4 & 0xFFFF,
+        id.Component.CHOICE_V2__OPTION_TEXT_5 & 0xFFFF,
       },
       [id.Interface.CHAT_V3_CHOICE] = {
-        id.Component.CHAT_V3_CHOICE__CHOICE_BUTTONS_DRAW & 0xFF,
+        id.Component.CHAT_V3_CHOICE__CHOICE_BUTTONS_DRAW & 0xFFFF,
       },
     },
     acceptButton = true,

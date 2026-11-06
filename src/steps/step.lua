@@ -148,7 +148,7 @@ function Step:addDialogComponents(...)
       comps = {}
       self.dialogComponentIds[ifaceId] = comps
     end
-    comps[#comps + 1] = compId & 0xFF
+    comps[#comps + 1] = compId & 0xFFFF
   end
 
   return self
