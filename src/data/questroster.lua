@@ -204,6 +204,12 @@ return {
     complete = false,
   },
   {
+    name = "Heartstealer",
+    path = "quests/heartstealer/heartstealer",
+    configName = "HEARTSTEALER",
+    complete = true,
+  },
+  {
     name = "Holy Grail",
     path = "quests/holy-grail/holy-grail",
     configName = "HOLY_GRAIL",
