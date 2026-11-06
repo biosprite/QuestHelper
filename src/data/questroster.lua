@@ -198,6 +198,12 @@ return {
     complete = true,
   },
   {
+    name = "Guys and Dolls",
+    path = "quests/guys-and-dolls/guys-and-dolls",
+    configName = "QUEST_HALLOWEEN25",
+    complete = false,
+  },
+  {
     name = "Holy Grail",
     path = "quests/holy-grail/holy-grail",
     configName = "HOLY_GRAIL",
