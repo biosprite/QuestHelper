@@ -148,6 +148,7 @@ Settings.groups = {
       { key = "unmetColour", name = "Requirements missing / Quest not completed", default = 0xF26B6BFF, colour = true },
       { key = "inProgressColour", name = "Quest in progress", default = 0xFFFF00FF, colour = true },
       { key = "unknownColour", name = "Requirements / Quest state unknown", default = 0xB8BDC7FF, colour = true },
+      { key = "warningColour", name = "Warning colour (e.g. dangerous tile)", default = 0xFF0000FF, colour = true },
       { key = "bankMetColour", name = "Bank requirements met", default = 0x5CB375FF, colour = true },
       { key = "bankReadyColour", name = "Bank items ready to withdraw", default = 0xE3B341FF, colour = true },
       { key = "bankUnmetColour", name = "Bank requirements missing", default = 0xB8574AFF, colour = true },
