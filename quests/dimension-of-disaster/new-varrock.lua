@@ -176,16 +176,6 @@ function NewVarrock.shopOpenAt(name, loc)
   )
 end
 
----The free-stock row of a shop, related to issue #549
----@param helper QuestHelper
----@param text string
----@param objId integer
----@param loc CoordGrid
----@return ShopStep
-function NewVarrock.freeStockStep(helper, text, objId, loc)
-  return ShopStep:new(helper, text, objId, loc):setShop(id.Interface.SHOP_MAIN, 17)
-end
-
 ---@param helper QuestHelper
 ---@return NpcStep
 function NewVarrock.tradeAubury(helper)

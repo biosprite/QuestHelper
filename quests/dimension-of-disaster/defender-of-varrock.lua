@@ -221,8 +221,7 @@ function DoDDefenderOfVarrock:setupSteps()
   self.takeVials = NewVarrock.kitchenVialsStep(self, "Take 2 vials from the table in the palace kitchen, on the east side.")
   self.takeVial = NewVarrock.kitchenVialsStep(self, "Take a vial from the table in the palace kitchen, on the east side.")
 
-  self.buyFireRunes =
-    NewVarrock.freeStockStep(self, "Take 4 fire runes. If you're out of free ones, buy them instead.", id.Obj.FIRERUNE, auburyLoc)
+  self.buyFireRunes = ShopStep:new(self, "Take 4 fire runes. If you're out of free ones, buy them instead.", id.Obj.FIRERUNE, auburyLoc)
   self.buyNatureRune = ShopStep:new(self, "Buy a nature rune.", id.Obj.NATURERUNE, auburyLoc)
   self.buyTinOre = ShopStep:new(self, "Buy 3 tin ore.", id.Obj.TIN_ORE, saniLoc)
 

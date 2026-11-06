@@ -389,7 +389,7 @@ function DoDCurseOfArrav:setupSteps()
     :addDialogStep("Thanks for the canopic jar.")
 
   self.tradeAubury = NewVarrock.tradeAubury(self):addRequirements(self.zemomarks:quantity(232))
-  self.buyEarthRunes = NewVarrock.freeStockStep(self, "Take 10 earth runes from the free stock.", id.Obj.EARTHRUNE, auburyLoc)
+  self.buyEarthRunes = ShopStep:new(self, "Take 10 earth runes from the free stock.", id.Obj.EARTHRUNE, auburyLoc)
   self.buyCosmicRune = ShopStep:new(self, "Buy a cosmic rune.", id.Obj.COSMICRUNE, auburyLoc)
   self.tradeUrist = NpcStep:new(self, "Trade with Urist Loric in his gem shop.", urist, uristLoc, self.zemomarks:quantity(200))
   self.buyUncutDiamond = ShopStep:new(self, "Buy an uncut diamond.", id.Obj.UNCUT_DIAMOND, uristLoc)

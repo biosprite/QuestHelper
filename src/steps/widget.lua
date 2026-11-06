@@ -112,6 +112,7 @@ function WidgetStep:_renderContent()
         log("PARENT NOT FOUND")
         goto continue
       end
+      ---@cast parent ui.ComponentCollection
 
       self:markComponent(comp, parent, col)
       ::continue::

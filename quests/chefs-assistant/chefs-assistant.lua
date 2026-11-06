@@ -116,9 +116,10 @@ function ChefsAssistant:setupSteps()
   ---@return ConditionalStep
   local function withProductionWindow(step, product, text)
     -- setShop wants the static part of the component id
-    local itemsList = id.Component.MAKEX2012_CONTROLS__ITEMS_LIST & 0xFFFF
+    local itemsList = { id.Component.MAKEX2012_CONTROLS__ITEMS_LIST & 0xFFFF }
     local selectProduct = ShopStep:new(self, text, product, nil, table.unpack(step.requirements))
       :setShop(id.Interface.MAKEX2012_CONTROLS, itemsList)
+
     -- list this in the sections instead of step, otherwise the overview loses the current row
     return ConditionalStep:new(self, step, step:getText()[1]):addStep(self.productionWindowOpen, selectProduct)
   end

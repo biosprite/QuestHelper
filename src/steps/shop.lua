@@ -6,6 +6,7 @@ local Settings = require("src/core/settings")
 ---@class ShopStep: DetailedStep
 ---@field objIds integer[]
 ---@field shopId integer
+---@field stockComponents integer[]
 ---@field private _wanted table<integer, boolean>
 ---@field private _statics table<integer, integer>
 ---@field private _count integer
@@ -13,12 +14,14 @@ local Settings = require("src/core/settings")
 ---@field private _sinceWalk integer?
 ---@field private _warned table<string, boolean>
 ---@field private _unfindable boolean?
----@field stockComponent integer
 local ShopStep = setmetatable({}, DetailedStep)
 ShopStep.__index = ShopStep
 
 local SHOP_MAIN = id.Interface.SHOP_MAIN
-local STOCK_COMPONENT = 24
+local STOCK_COMPONENTS = {
+  id.Component.SHOP_MAIN__FREE_ICON & 0xFFFF,
+  id.Component.SHOP_MAIN__LIST_ICON & 0xFFFF,
+}
 local BOX_CATEGORY = 223
 local PULSE_RATE = 5
 local ALPHA_LOW = 0.22
@@ -40,7 +43,7 @@ function ShopStep:new(helper, text, objIds, coord, ...)
 
   s.objIds = objIds
   s.shopId = SHOP_MAIN
-  s.stockComponent = STOCK_COMPONENT
+  s.stockComponents = STOCK_COMPONENTS
   s._wanted = {}
   s._statics = {}
   s._count = 0
@@ -55,12 +58,12 @@ end
 
 ---For a shop that is not the usual one.
 ---@param ifaceId integer
----@param stockComponent integer?
+---@param stockComponents integer[]?
 ---@return ShopStep self
-function ShopStep:setShop(ifaceId, stockComponent)
+function ShopStep:setShop(ifaceId, stockComponents)
   self:shutDown()
   self.shopId = ifaceId
-  self.stockComponent = stockComponent or STOCK_COMPONENT
+  self.stockComponents = stockComponents or STOCK_COMPONENTS
   return self
 end
 
@@ -76,7 +79,7 @@ end
 ---or display-mode switch rebuilds the slot container and frees the box, and touching a freed
 ---component crashes the client past pcall.
 ---@param index integer
----@return any?
+---@return ui.Component?
 ---@private
 function ShopStep:_find(index)
   local static = self._statics[index]
@@ -130,28 +133,44 @@ end
 ---@return nil
 function ShopStep:_resync()
   if self._unfindable then return end
-  local parent = ui.Interfaces:GetComponent(self.shopId, self.stockComponent)
-  if parent == nil then
-    for i = 1, self._count do
-      self:_destroy(i)
+  local found, seen = {}, {}
+
+  for _, stockComponent in ipairs(self.stockComponents) do
+    local parent = ui.Interfaces:GetComponent(self.shopId, stockComponent) --[[@as ui.Component | ui.ComponentCollection | nil]]
+    if parent == nil or not parent.IterateDynamicComponents then
+      for i = 1, self._count do
+        self:_destroy(i)
+      end
+      self._statics, self._count = {}, 0
+      goto nextcomp
     end
-    self._statics, self._count = {}, 0
-    return
+
+    ---@cast parent ui.ComponentCollection
+
+    -- Native stock slots report visible=false even while the shop is displayed.
+
+    ---@param comp ui.Component | ui.Sprite
+    local function cb(comp)
+      if not comp.associatedObjectID then return end
+      ---@cast comp ui.Sprite
+
+      if comp.categoryID == BOX_CATEGORY or not self._wanted[comp.associatedObjectID] then return false end
+      if comp.associatedObjectQuantity == 0 then return false end
+
+      if not seen[comp.associatedObjectID] then
+        seen[comp.associatedObjectID] = true
+        found[#found + 1] = { comp = comp, parent = parent }
+      end
+      return false
+    end
+
+    parent:IterateDynamicComponents(cb)
+
+    ::nextcomp::
   end
 
-  local found, seen = {}, {}
-  -- Native stock slots report visible=false even while the shop is displayed.
-  parent:IterateDynamicComponents(function(comp)
-    if comp.categoryID == BOX_CATEGORY or not self._wanted[comp.associatedObjectID] then return false end
-    local key = comp.categoryID .. ":" .. comp.dynamicID
-    if not seen[key] then
-      seen[key] = true
-      found[#found + 1] = comp
-    end
-    return false
-  end)
-  for i, comp in ipairs(found) do
-    self:_place(i, comp, parent)
+  for i, f in ipairs(found) do
+    self:_place(i, f.comp, f.parent)
   end
   for i = #found + 1, self._count do
     self:_destroy(i)
