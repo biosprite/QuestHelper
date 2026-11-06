@@ -84,9 +84,6 @@ function Shapes.buildCentredBox(width, height, depth, register)
   return registered and name or s
 end
 
----A capped cylinder standing on its anchor, for marking something too small or too flat to see from
----across a room. Centred in x and z like buildCentredBox, so it is placed by where it stands.
-
 ---Wall and lid are both triangles, so they are one shape rather than two draws. Each wall quad is
 ---wound both ways, since a cylinder facing the wrong way is invisible rather than obviously wrong.
 ---@param width number across, in fine units
@@ -128,9 +125,6 @@ function Shapes.buildBeam(width, height, segments, register)
     tris[#tris + 1] = b
     tris[#tris + 1] = a
   end
-  -- One slice per side: the four corners of its wall quad, split into two triangles because nothing
-  -- draws quads, plus the lid wedge above it. The modulo is what joins the last side back to the
-  -- first; without it the cylinder has a slit down one edge.
   for i = 0, segments - 1 do
     local nxt = (i + 1) % segments
     local bi, ti, bn, tn = i * 2, i * 2 + 1, nxt * 2, nxt * 2 + 1
@@ -225,9 +219,9 @@ end
 local function tileInstancePositions(source, width, length)
   local corners = {
     { 0, 0 }, -- TL
-    { width, 0 }, -- TR
-    { 0, length }, -- BL
-    { width, length }, --BR
+    { width - 1, 0 }, -- TR
+    { 0, length - 1 }, -- BL
+    { width - 1, length - 1 }, --BR
   }
 
   local positions = {}
