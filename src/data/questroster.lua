@@ -288,6 +288,30 @@ return {
     complete = true,
   },
   {
+    name = "Once Upon a Time in Gielinor: Finale",
+    path = "quests/once-upon-a-time-in-gielinor/finale",
+    configName = "OUT4",
+    complete = true,
+  },
+  {
+    name = "Once Upon a Time in Gielinor: Flashback",
+    path = "quests/once-upon-a-time-in-gielinor/flashback",
+    configName = "OUT2",
+    complete = true,
+  },
+  {
+    name = "Once Upon a Time in Gielinor: Foreshadowing",
+    path = "quests/once-upon-a-time-in-gielinor/foreshadowing",
+    configName = "OUT1",
+    complete = true,
+  },
+  {
+    name = "Once Upon a Time in Gielinor: Fortunes",
+    path = "quests/once-upon-a-time-in-gielinor/fortunes",
+    configName = "OUT3",
+    complete = true,
+  },
+  {
     name = "One Small Favour",
     path = "quests/one-small-favour/one-small-favour",
     configName = "ONE_SMALL_FAVOUR",
