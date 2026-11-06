@@ -204,6 +204,12 @@ return {
     complete = true,
   },
   {
+    name = "Imp Catcher",
+    path = "quests/imp-catcher/imp-catcher",
+    configName = "IMP_CATCHER",
+    complete = true,
+  },
+  {
     name = "Impressing the Locals",
     path = "quests/impressing-the-locals/impressing-the-locals",
     configName = "ELR0",
