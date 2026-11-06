@@ -84,17 +84,6 @@ function TheRestlessGhost:setupSteps()
   self.openThenTalk:addStep(self.ghostIsUp, self.speakToGhost)
   self.openThenFill = ConditionalStep:new(self, self.reopenCoffin)
   self.openThenFill:addStep(self.ghostIsUp, self.putSkullInCoffin)
-
-  self.collectReward = NpcStep:new(
-    self,
-    "Talk to Father Aereck for the reward: a 125 Prayer experience lamp and 5 Ancient bones, " .. "worth 200 Prayer experience each.",
-    id.NPC.FATHER_AERECK,
-    wp(3246, 3205, 0)
-  ):setOverlayText("Collect the lamp and bones from Father Aereck")
-
-  self.allDone = DetailedStep:new(self, "Quest complete. Nothing left to collect.")
-  self.rewardOrDone = ConditionalStep:new(self, self.collectReward)
-  self.rewardOrDone:addStep(self.rewardTaken, self.allDone)
 end
 
 function TheRestlessGhost:loadSteps()
@@ -105,8 +94,6 @@ function TheRestlessGhost:loadSteps()
   steps[2] = self.openThenTalk
   steps[3] = self.searchRocks
   steps[4] = self.openThenFill
-  steps[5] = self.rewardOrDone
-  self._varQuestEndState = 6
 
   return steps
 end
@@ -123,7 +110,6 @@ function TheRestlessGhost:getSections()
     Section:new("Get a ghostspeak amulet", { self.talkToUrhney }),
     Section:new("Talk to the ghost", { self.openCoffin, self.speakToGhost }),
     Section:new("Return the ghost's skull", { self.searchRocks, self.reopenCoffin, self.putSkullInCoffin }),
-    Section:new("Collect the reward", { self.collectReward }),
   }
 end
 
