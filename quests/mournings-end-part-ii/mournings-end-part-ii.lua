@@ -120,7 +120,7 @@ function MourningsEndPartII:setupRequirements()
   self.objreq_BlackenedCrystal = ItemRequirement:new("Blackened crystal", Data.obj_BlackenedCrystal, 1)
   self.objreq_DeathTalisman = ItemRequirement:new("Death talisman", Data.obj_DeathTalisman, 1)
   self.objreq_NewlyMadeCrystal = ItemRequirement:new("Newly made crystal", Data.obj_NewlyMadeCrystal, 1)
-  self.objreq_NewKey = ItemRequirement:new("New key", Data.obj_MournerNewKey, 1)
+  self.objreq_NewKey = ItemRequirement:new("New key", Data.obj_MournerNewKey, 1):includeKeyring("New key")
   self.objreq_PoweredCrystal = ItemRequirement:new("Powered newly made crystal", Data.obj_PoweredCrystal, 1)
   self.objreq_Rope = ItemRequirement:new("Rope", Data.obj_Rope, 1)
 
@@ -128,23 +128,6 @@ function MourningsEndPartII:setupRequirements()
 
   for _, item in pairs(PuzzleLogic.puzzleItems) do
     self[item.requirement] = ItemRequirement:new(item.name, item.id, 1)
-  end
-
-  -- New key either in inventory or attached to the key ring (new key bit is 4096)
-  function self.objreq_NewKey:_check()
-    local entry = var and var.VarPlayer and var.VarPlayer.FAVOUR_KEYRING
-    local onKeyRing = ((tonumber(entry and entry.value) or 0) & 4096) ~= 0
-    self:setName(onKeyRing and "New key (on key ring)" or "New key")
-
-    if onKeyRing then
-      self:setObtainableDuringQuest(false)
-      self.lastCount, self.lastIndeterminate = 1, false
-      return true
-    end
-
-    local present = ItemRequirement._check(self)
-    self:setObtainableDuringQuest(not present)
-    return present
   end
 
   self.food = Requirement:new("Food")

@@ -1,4 +1,5 @@
 -- Item possession requirement.
+local KeyringRequirement = require("src/requirements/keyring")
 local MoneyPouch = require("src/game/moneypouch")
 local Requirement = require("src/requirements/requirement")
 local VarRequirement = require("src/requirements/var")
@@ -26,6 +27,7 @@ local ABBREVIATE_FROM = 10000
 ---@field lastIndeterminate boolean
 ---@field private _dirty boolean?
 ---@field private _noAggregate boolean?
+---@field private _keychainValue integer?
 local ItemRequirement = setmetatable({}, Requirement)
 ItemRequirement.__index = ItemRequirement
 
@@ -56,7 +58,7 @@ local groundProvider = function(_objId, _coord) return nil end
 
 function ItemRequirement.setGroundProvider(fn) groundProvider = fn end
 
----@generic T
+---@generic T: ItemRequirement
 ---@param self T
 ---@param name string
 ---@param ids integer|integer[]|nil
@@ -80,6 +82,12 @@ function ItemRequirement:new(name, ids, quantity)
   return i
 end
 
+---@generic T: ItemRequirement
+---@param self T
+---@param name string
+---@param categoryId integer
+---@param quantity integer?
+---@return T
 function ItemRequirement:category(name, categoryId, quantity)
   local i = Requirement.new(self, name)
 
@@ -94,6 +102,10 @@ function ItemRequirement:category(name, categoryId, quantity)
   return i
 end
 
+---@generic T: ItemRequirement
+---@param self T
+---@param ... integer
+---@return T
 function ItemRequirement:addAlternates(...)
   for _, id in ipairs({ ... }) do
     self.ids[#self.ids + 1] = id
@@ -101,15 +113,19 @@ function ItemRequirement:addAlternates(...)
   return self
 end
 
+---@generic T: ItemRequirement
+---@param self T
 ---@param v boolean?
----@return ItemRequirement
+---@return T
 function ItemRequirement:includeWorn(v)
   self.checkWorn = (v ~= false)
   return self
 end
 
+---@generic T: ItemRequirement
+---@param self T
 ---@param v boolean?
----@return ItemRequirement
+---@return T
 function ItemRequirement:includeMoneyPouch(v)
   self.checkMoneyPouch = (v ~= false)
   return self
@@ -122,16 +138,27 @@ function ItemRequirement:includeToolBelt(configName)
   return self
 end
 
+---@generic T: ItemRequirement
+---@param self T
+---@param name KeyChainKey
+---@return T
+function ItemRequirement:includeKeyring(name)
+  self.keyChainRequirement = KeyringRequirement:new(name)
+  return self
+end
+
 ---@return nil
 function ItemRequirement:register()
   Requirement.register(self)
   if self.toolBeltRequirement then self.toolBeltRequirement:register() end
+  if self.keyChainRequirement then self.keyChainRequirement:register() end
 end
 
 ---@return nil
 function ItemRequirement:unregister()
   Requirement.unregister(self)
   if self.toolBeltRequirement then self.toolBeltRequirement:unregister() end
+  if self.keyChainRequirement then self.keyChainRequirement:unregister() end
 end
 
 -- Count the item where it lies as well as where it is carried, the same "also look here" idea
@@ -324,6 +351,7 @@ function ItemRequirement:totalCount(includeInventory, sources)
   local total, anyKnown = 0, false
   local countInv = includeInventory or not self.equippedOnly
   local countWorn = self.checkWorn ~= false or self.equippedOnly
+
   for _, id in ipairs(self.ids or {}) do
     local c = countInv and inventory.byId(id) or nil
     if c then
@@ -363,6 +391,11 @@ function ItemRequirement:totalCount(includeInventory, sources)
           total = total + g
         end
       end
+    end
+
+    if self.keyChainRequirement and self.keyChainRequirement:check() then
+      anyKnown = true
+      total = math.max(total, 1)
     end
   end
 
@@ -413,6 +446,7 @@ end
 function ItemRequirement:isDirty()
   local before, bankBefore = self.lastCount, self.lastBankCount
   if self.toolBeltRequirement then self.toolBeltRequirement:isDirty() end
+  if self.keyChainRequirement then self.keyChainRequirement:isDirty() end
   local dirty = Requirement.isDirty(self)
 
   if self._dirty or self.lastCount ~= before or self.lastBankCount ~= bankBefore then dirty = true end

@@ -129,13 +129,19 @@ function Composite:getDisplayText()
   if self.label then return self.label end
   local segs = {}
   for _, r in ipairs(self.parts) do
-    if type(r) == "table" and type(r.getDisplayText) == "function" then
-      local text = r:getDisplayText()
-      local quantity = r.getQuantityText and r:getQuantityText()
-      if quantity then text = formatStr("{} {}", text, quantity) end
-      if r.parts and r.logic and not r.label then text = "(" .. text .. ")" end
-      segs[#segs + 1] = text
+    ---@cast r Requirement | ItemRequirement | Composite
+    local text = r:getDisplayText()
+    local quantity
+    if r.getQuantityText then
+      ---@cast r ItemRequirement
+      quantity = r:getQuantityText()
     end
+
+    if quantity then text = formatStr("{} {}", text, quantity) end
+
+    if r.parts and r.logic and not r.label then text = "(" .. text .. ")" end
+
+    segs[#segs + 1] = text
   end
   local joiner = (self.logic == "OR" or self.logic == "NOR") and " or " or " and "
   return table.concat(segs, joiner)

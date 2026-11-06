@@ -56,6 +56,7 @@ function Requirement:check()
   if preferred ~= self._preferredItems then
     self._preferredItems, self._newResult = preferred, nil
   end
+
   if self._newResult == nil then
     if preferred then
       local met = true
@@ -93,6 +94,7 @@ function Requirement:isDirty()
   local newResult = self:check()
   local dirty = newResult ~= self._lastResult
   local preferred = Preferred.resolve(self)
+
   if preferred then
     local parts = {}
     for _, item in ipairs(preferred) do
@@ -104,10 +106,12 @@ function Requirement:isDirty()
       self._gearSignature = signature
     end
   end
+
   if Preferred.kind(self) and self._gearRevision ~= Gear.revision then
     dirty = true
     self._gearRevision = Gear.revision
   end
+
   self._lastResult = newResult
   self._newResult = nil
 

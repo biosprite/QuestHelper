@@ -61,7 +61,7 @@ end
 ---Walk the interface and execute the visit callback on it
 ---@param ifaceId integer
 ---@param visit VisitCallback
----@param opts {maxStatic: integer?, maxComps: integer?, maxDepth: integer?}
+---@param opts {maxStatic: integer?, maxComps: integer?, maxDepth: integer?}?
 function IFaceWalk.walk(ifaceId, visit, opts)
   opts = opts or {}
   local maxStatic = opts.maxStatic or 400

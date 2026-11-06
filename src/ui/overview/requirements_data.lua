@@ -27,7 +27,7 @@ end
 ---@param req Requirement
 ---@return boolean? met
 function RequirementsData.metState(req)
-  if not req.indeterminate or req:indeterminate() then return nil end
+  if req:indeterminate() then return nil end
   return req:check()
 end
 
