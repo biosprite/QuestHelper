@@ -56,7 +56,9 @@ end
 ---@param itemId integer? game item id, for wiki links and icons
 ---@return Reward
 function Reward:item(name, quantity, itemId)
-  local r = self:new((quantity or 1) .. " x " .. name, "ITEM")
+  quantity = quantity or 1
+  local qtyStr = quantity > 1 and (quantity .. " x ") or ""
+  local r = self:new(qtyStr .. name, "ITEM")
   r.name = name
   r.quantity = quantity or 1
   r.itemId = itemId
