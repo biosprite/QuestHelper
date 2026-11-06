@@ -563,4 +563,10 @@ return {
     configName = "QUEST_WENDLE_SECRETS",
     complete = true,
   },
+  {
+    name = "The Golem",
+    path = "quests/the-golem/the-golem",
+    configName = "GOLEM",
+    complete = true,
+  },
 }
