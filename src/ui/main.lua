@@ -243,34 +243,35 @@ end
 
 function UI:initSettingsButton()
   local window = self.mainWindow
-  self.settingsButton = prettyui.SpriteButton.new(self.parent, "SETTINGS", function()
+  local close, size = window.closeButton, window.closeButton.width
+  -- inside the window, right-anchored like close
+  local x = close.x - window.root.width - size - 6
+  self.settingsButton = prettyui.SpriteButton.new(window.root, "SETTINGS", function()
     self.settingsButton.tooltip:Hide()
     if self.settingsPage then
       self:hideSettings()
     else
       self:showSettings()
     end
-  end, { size = window.closeButton.width, tooltip = "Quest Helper settings" })
+  end, { size = size, x = x, y = close.y, xAnchor = 1, tooltip = "Quest Helper settings" })
 
   self.settingsIndicator = ui.Rectangle.new(window.root)
-  self.settingsIndicator:SetSize(self.settingsButton.root.width, 2)
+  self.settingsIndicator:SetSize(size, 2)
+  self.settingsIndicator:SetPos(x, close.y + size + 2, 1)
   self.settingsIndicator.colour = Vector4.new(0.96, 0.82, 0.46, 1)
   self.settingsIndicator.fill = true
   self.settingsIndicator.clickthrough = true
   self.settingsIndicator.hidden = true
   window.titleText:SetWidth(-80, 1)
-  window:_RegisterOverlay(self.settingsButton.root, nil, function() self:layoutSettingsButton() end)
   self:layoutSettingsButton()
 end
 
+---Stops the title drag area short of the cog
 function UI:layoutSettingsButton()
-  local window, button = self.mainWindow, self.settingsButton.root
-  local x = window.root.x + window.closeButton.x - button.width - 6
-  local y = window.root.y + window.closeButton.y
-  if button.x ~= x or button.y ~= y then
-    button:SetPos(x, y)
-    self.settingsIndicator:SetPos(x - window.root.x, window.closeButton.y + button.height + 2)
-  end
+  local window = self.mainWindow
+  -- mid-drag it covers the screen
+  if window.dragFeedback then return end
+  window.titleDrag:SetWidth(self.settingsButton.root.x - 2)
 end
 
 ---@param window table
@@ -612,7 +613,6 @@ function UI:destroy()
   end
   self.overview = nil
   if self.settingsButton then
-    self.mainWindow:_UnregisterOverlay(self.settingsButton.root)
     self.settingsButton:Destroy()
     self.settingsButton = nil
     self.settingsIndicator:Destroy()

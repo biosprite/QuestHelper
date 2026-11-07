@@ -2,6 +2,9 @@
 local Filter = require("src/ui/filter")
 local Layout = require("src/ui/layout")
 local OptimalOrder = require("src/data/optimalorder")
+local QuestGroups = require("src/ui/questgroups")
+local QuestRows = require("src/ui/quest_rows")
+local Series = require("src/data/series")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 local Types = require("src/types")
@@ -14,6 +17,10 @@ local DROPDOWN_TRIM = MARGIN_X * 3 / 4
 local DROPDOWN_CHROME_W = 40 -- the width a dropdown's side margins and arrow take from its label
 
 local HelperState = Types.HelperState
+
+-- open series, by name
+local open = {}
+
 ---@enum StateRank
 local StateRank = {
   [HelperState.IN_PROGRESS] = 1,
@@ -50,7 +57,7 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optima
 ---ListUI is the UI containing the list of quests
 ---@class ListUI
 ---@field root ui.Layer
----@field list ui.List?
+---@field list QuestRows?
 ---@field count ui.Text?
 ---@field title string
 ---@field helpers table<string, HelperInfo[]>
@@ -65,6 +72,10 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optima
 ---@field private _orderIdx integer
 ---@field private _dropdowns ListDropdown[]
 ---@field private _dropdownRoom number?
+---@field private _series Series[]
+---@field private _rows (HelperInfo|QuestGroup|QuestPart)[] sorted, before series open
+---@field private _isOpen table<string, boolean> by series name
+---@field private _res (HelperInfo|QuestGroup|QuestPart)[]? what each shown row is
 local ListUI = {}
 
 ---@param root ui.Layer
@@ -84,6 +95,7 @@ function ListUI:init(root, helpers, onSelectHelper, query)
   self._sortIdx = PersistentDB:GetInt("ui-list-sort") or 1
   self._filterIdx = PersistentDB:GetInt("ui-list-filter") or 1
   self._hideMini = PersistentDB:GetBool("ui-list-hidemini") or false
+  self._series = QuestGroups.resolve(Series, config.Quest)
   -- The window title bar (prettyui.Window) now supplies the "Quest Helper" header,
   -- so the list content starts straight at the search field.
   self._currY = MARGIN_Y
@@ -128,7 +140,7 @@ function ListUI:initSearch()
     onChange = function(_, _, new)
       -- Fires on every edit (and on submit); update on empty too so clearing resets the list.
       self._searchQuery = new or ""
-      self:populateHelperList()
+      self:populateHelperList(true)
     end,
   })
 
@@ -176,26 +188,29 @@ function ListUI:initList()
   self:relayout()
   self._currY = self._currY + Layout.ddHeight + MARGIN_Y
 
-  local list = ui.List.new(self.root)
-  list:SetSize(-MARGIN_X, -Layout.txtHeight - MARGIN_Y - self._currY, 1, 1)
-  list:SetPos(MARGIN_X / 2, self._currY)
-  list.stylesheetID = id.StyleSheet.DROPDOWN_DEFAULT
-  list.maxSelected = 1
-  list.dropdownMaxVisibleEntries = 0
-  self.list = list
+  -- ui.List drops clicks after hiding rows
+  self.list = QuestRows.new(self.root, {
+    x = MARGIN_X / 2,
+    y = self._currY,
+    width = -MARGIN_X,
+    height = -Layout.txtHeight - MARGIN_Y - self._currY,
+    widthAnchor = 1,
+    heightAnchor = 1,
+  }, function(index) self:_onRowClick(index) end)
+end
 
-  list:Subscribe(ui.Hook.ONSELECTIONCHANGED, function(_, entryId, e)
-    -- Rebuilding the list moves the selection about: Clear and Add both make the client fire this,
-    -- and it cannot be told apart from a real click. Acting on those picks quests nobody asked for.
-    if self._populating then return end
-    if e ~= ui.SelectionChangeEvent.SELECTED then return end
-    local helper = self._res and self._res[entryId]
-    if not helper then
-      log("[ui-list] no helper found with idx " .. entryId)
-      return
-    end
-    self.onSelectHelper(self._categoryFilter, helper.name)
-  end)
+---@private
+---@param index integer
+function ListUI:_onRowClick(index)
+  local entry = self._res[index]
+  if entry.parts then
+    -- toggle in place, keeps the scroll
+    local isOpen = not self._isOpen[entry.name]
+    self._isOpen[entry.name], open[entry.name] = isOpen, isOpen
+    self:_draw(true)
+    return
+  end
+  self.onSelectHelper(self._categoryFilter, entry.name)
 end
 
 ---@param prefix string
@@ -241,12 +256,13 @@ function ListUI:newDropdown(d, labels, prefixed)
       if eventType ~= ui.SelectionChangeEvent.SELECTED or not labels[entryID] then return end
       self[d.field] = entryID
       PersistentDB:SetInt(d.dbKey, entryID)
-      self:populateHelperList()
+      self:populateHelperList(true)
     end,
   })
 end
 
 function ListUI:relayout()
+  if self.list then self.list:refresh() end
   local room = self.root.width / 2 - DROPDOWN_TRIM - DROPDOWN_CHROME_W
   if room == self._dropdownRoom then return end
   for _, d in ipairs(self._dropdowns) do
@@ -269,6 +285,7 @@ function ListUI:destroy()
   for _, d in ipairs(self._dropdowns or {}) do
     if d.combo then d.combo:Destroy() end
   end
+  if self.list then self.list:destroy() end
   self.controls, self._dropdowns = {}, {}
   self.list, self.count, self._res = nil, nil, nil
 end
@@ -290,14 +307,15 @@ local function filterHelpers(helpers, query, filterIdx, hideMini)
   return helpers
 end
 
----@param v Vector4?
-local function vectorToString(v)
-  if not v then return "FFFFFF" end
-  local function c(n) return math.floor(n * 255 + 0.5) end
-  return string.format("%02x%02x%02x", c(v.x), c(v.y), c(v.z))
-end
+---@param g QuestGroup
+---@param isOpen boolean
+local function groupLabel(g, isOpen) return ("%s %s (%d/%d)"):format(isOpen and "-" or "+", g.name, g.done, g.total) end
 
----@param helpers HelperInfo[]
+---@param row HelperInfo|QuestGroup|QuestPart
+---@return number?
+local function optimalSlot(row) return row.rank or OptimalOrder[row.name] end
+
+---@param helpers (HelperInfo|QuestGroup|QuestPart)[]
 ---@param sortIdx integer
 local function sortHelpers(helpers, sortIdx)
   local sort = SortOption[sortIdx]
@@ -314,7 +332,7 @@ local function sortHelpers(helpers, sortIdx)
     end)
   elseif sort == "optimal" then
     table.sort(helpers, function(a, b)
-      local ra, rb = OptimalOrder[a.name], OptimalOrder[b.name]
+      local ra, rb = optimalSlot(a), optimalSlot(b)
       if not ra and not rb then return a.alphabeticName < b.alphabeticName end
       if not ra then return false end
       if not rb then return true end
@@ -323,33 +341,63 @@ local function sortHelpers(helpers, sortIdx)
   end
 end
 
-function ListUI:populateHelperList()
+---@param fromTop boolean? scroll back up, for a new search, filter or sort
+function ListUI:populateHelperList(fromTop)
   if not self.list then return end
 
-  self._populating = true
-  local ok, err = pcall(self._populate, self)
-  self._populating = false
+  local ok, err = pcall(self._populate, self, fromTop)
   if not ok then log("[ui-list] the list could not be filled: " .. tostring(err)) end
 end
 
 ---@private
-function ListUI:_populate()
+---@param fromTop boolean?
+function ListUI:_populate(fromTop)
   local helpers = self.helpers[self._categoryFilter] or {}
+  local query = self._searchQuery or ""
 
-  local res = filterHelpers(helpers, self._searchQuery, self._filterIdx, self._hideMini)
-  sortHelpers(res, self._sortIdx)
-  self._res = res
-
-  self.list:Clear()
-  for i, h in ipairs(res) do
-    self.list:Add("<col=" .. vectorToString(Style.Col[h.state]) .. ">" .. h.name .. "</col>", i)
+  local function pick(list, seriesName)
+    -- searching a series' name keeps all its parts
+    local q = seriesName and seriesName:lower():find(query:lower(), 1, true) and "" or query
+    return filterHelpers(list, q, self._filterIdx, self._hideMini)
   end
-  local park = #res + 1
-  self.list:Add("", park)
-  self.list:SetEntrySelected(park - 1, true, false)
-  self.list:SetEntryVisible(park - 1, false)
+  -- optimal order lists parts one by one
+  local flat = SortOption[self._sortIdx] == "optimal"
+  local rows, shown = QuestGroups.rows(helpers, self._series, OptimalOrder, pick, flat)
+  sortHelpers(rows, self._sortIdx)
 
-  self:updateCount(#helpers, #res)
+  self._rows, self._isOpen = rows, {}
+  for _, row in ipairs(rows) do
+    if row.parts then self._isOpen[row.name] = open[row.name] or query ~= "" end
+  end
+  self:_draw(not fromTop)
+  self:updateCount(#helpers, shown)
+end
+
+---Shows the rows, open series with parts
+---@private
+---@param keepScroll boolean
+function ListUI:_draw(keepScroll)
+  local res, shown = {}, {}
+  local function add(entry, text)
+    res[#res + 1] = entry
+    shown[#shown + 1] = { text = text, colour = Style.Col[entry.state] }
+  end
+  for _, row in ipairs(self._rows) do
+    if row.parts then
+      local g = row --[[@as QuestGroup]]
+      local isOpen = self._isOpen[g.name]
+      add(g, groupLabel(g, isOpen))
+      if isOpen then
+        for _, p in ipairs(g.parts) do
+          add(p, (p == g.next and "    > " or "      ") .. p.name)
+        end
+      end
+    else
+      add(row, row.label or row.name)
+    end
+  end
+  self._res = res
+  self.list:set(shown, keepScroll)
 end
 
 function ListUI:updateCount(total, curr)

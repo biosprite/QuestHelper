@@ -6,6 +6,7 @@ local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestMenu = require("src/game/questmenu")
 local QuestSearch = require("src/game/questsearch")
+local Subquests = require("src/game/subquests")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
@@ -240,6 +241,10 @@ function Manager:questNames()
     local q = config.Quest[e.configName or ""] --[[@as QuestTypeConfig?]]
     if q ~= nil and q.name then names[#names + 1] = q.name end
     if q ~= nil and q.sortName then names[#names + 1] = q.sortName end
+  end
+  -- series with a part here
+  for _, name in ipairs(Subquests.new(self.entries.quest or {}, config.Quest):seriesNames()) do
+    names[#names + 1] = name
   end
   return names
 end

@@ -1,10 +1,12 @@
 -- Quest Helper options on the in-game right-click menu — start a helper from the quest journal.
+local Subquests = require("src/game/subquests")
 
 ---@class QuestMenu
 ---@field index table<string, { type: EntryType, name: string }> normalised journal text -> quest
 ---@field onSelect fun(type: EntryType, name: string)
 ---@field onStop fun()
 ---@field isActive fun(type: EntryType, name: string): boolean
+---@field subquests Subquests?
 ---@field private _attached boolean
 local QuestMenu = {}
 QuestMenu.__index = QuestMenu
@@ -71,9 +73,16 @@ function QuestMenu:_resolve(entry)
 
   ---the component may not be a text one, hence the guarded read
   local ok, txt = pcall(function() return comp.content or comp.label end)
-  if not ok then return nil end
+  if not ok then txt = nil end
 
-  return self.index[norm(txt)]
+  local hit = txt and self.index[norm(txt)]
+  local sub = self.subquests
+  if hit or not sub then return hit end
+
+  -- series row or a part's card
+  local series = txt and sub:seriesNamed(txt)
+  local name = series and sub:nextPart(series) or sub:partAt(comp, sub:cards(comp.interfaceID))
+  return name and { type = "quest", name = name } or nil
 end
 
 -- MiniMenu.entries runs bottom-to-top, and Add drops ours in at index 1 — under Cancel.
@@ -114,6 +123,9 @@ function QuestMenu:start(entries, opts)
   self.isActive = opts.isActive
 
   self:setEntries(entries)
+  if self.subquests then self.subquests:stop() end
+  self.subquests = Subquests.new(entries.quest or {}, config.Quest, id.Interface)
+  self.subquests:start()
 
   if self._attached then return end
 
@@ -123,6 +135,7 @@ function QuestMenu:start(entries, opts)
 end
 
 function QuestMenu:stop()
+  if self.subquests then self.subquests:stop() end
   if not self._attached then return end
 
   Event.MiniMenuReady.Unsubscribe(EVENT_REF)
