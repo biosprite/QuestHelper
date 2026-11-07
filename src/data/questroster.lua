@@ -258,6 +258,12 @@ return {
     complete = true,
   },
   {
+    name = "Merlin's Crystal",
+    path = "quests/merlins-crystal/merlins-crystal",
+    configName = "MERLINS_CRYSTAL",
+    complete = true,
+  },
+  {
     name = "Missing, Presumed Death",
     path = "quests/missing-presumed-death/missing-presumed-death",
     configName = "SLISKE1",
