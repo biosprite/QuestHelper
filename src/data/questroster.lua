@@ -162,6 +162,12 @@ return {
     complete = true,
   },
   {
+    name = "Eagles' Peak",
+    path = "quests/eagles-peak/eagles-peak",
+    configName = "EAGLES_PEAK",
+    complete = true,
+  },
+  {
     name = "Ernest the Chicken",
     path = "quests/ernest-the-chicken/ernest-the-chicken",
     configName = "ERNEST_THE_CHICKEN",
