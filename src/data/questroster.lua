@@ -474,6 +474,12 @@ return {
     complete = true,
   },
   {
+    name = "The Needle Skips",
+    path = "quests/the-needle-skips/the-needle-skips",
+    configName = "TNS",
+    complete = true,
+  },
+  {
     name = "The Restless Ghost",
     path = "quests/the-restless-ghost/the-restless-ghost",
     configName = "RESTLESS_GHOST",
