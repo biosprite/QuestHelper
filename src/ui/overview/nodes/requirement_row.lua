@@ -1,5 +1,6 @@
 local Layout = require("src/ui/layout")
 local Node = require("src/ui/overview/core/node")
+local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 
@@ -11,6 +12,8 @@ local TextLayout = require("src/ui/text_layout")
 ---@class RequirementRowData
 ---@field text string
 ---@field icon integer? Sprite
+---@field item integer? Object, drawn as its inventory icon
+---@field itemQty integer? Picks the icon of a stack, like a coin pile
 ---@field rightAlign string? For items
 ---@field met boolean?
 ---@field banked boolean?
@@ -63,20 +66,26 @@ function RequirementRow:build(data)
   end
 
   local x = Style.X_BULLET
-  if data.icon then
-    if not self._sprite then
-      local s = ui.Sprite.new(self.layer)
-      s:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
-      s:SetX(x)
-      s.spriteID = data.icon
-      x = x + Style.SPRITE_SIZE + 2
-      self._sprite = s
+  local item = Settings.get("requirementIcons") and data.item or nil
+  local s = (data.icon or item) and (self._sprite or ui.Sprite.new(self.layer)) or nil
+  if s then
+    self._sprite = s
+    s:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
+    s:SetX(x)
+    if item then
+      s:SetAssociatedObject(item)
+      s.associatedObjectQuantity = data.itemQty or 1
+      s.associatedObjectQuantityMode = ui.ObjectQuantityDisplayMode.NEVER
     else
-      self._sprite:SetX(x)
+      s.spriteID = data.icon
     end
+    x = x + Style.SPRITE_SIZE + 2
+  elseif self._sprite then
+    self._sprite:Destroy()
+    self._sprite = nil
   end
 
-  local availableW = self.layer.width - Style.X_BULLET - rightAlignW - 20 -- the 20 here is such that there is always a gap between text and right align
+  local availableW = self.layer.width - x - rightAlignW - 20 -- the 20 here is such that there is always a gap between text and right align
   local height = TextLayout.drawWrapped(
     self.layer,
     Layout.detailCfg,

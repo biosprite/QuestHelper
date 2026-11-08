@@ -9,6 +9,8 @@ local RequirementsData = {}
 ---@field text string
 ---@field met boolean? # true/false if known, nil if unknown/not applicable
 ---@field icon integer?
+---@field item integer? # an object, drawn as its inventory icon
+---@field itemQty integer? # picks the icon of a stack, like a coin pile
 ---@field rightAlign string?
 ---@field banked boolean?
 
@@ -65,7 +67,11 @@ function RequirementsData.rows(reqs, dim)
     end
     local banked, label = RequirementsData.bankState(req)
     if label then rightAlign = rightAlign and rightAlign .. " · " .. label or label end
-    rows[#rows + 1] = { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon, banked = banked }
+    local ids = (req--[[@as ItemRequirement]]).ids
+    local item = not icon and type(ids) == "table" and ids[1] or nil
+    local itemQty = item and (req--[[@as ItemRequirement]]).qty or nil
+    rows[#rows + 1] =
+      { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon, item = item, itemQty = itemQty, banked = banked }
   end
 
   for _, r in ipairs(reqs or {}) do

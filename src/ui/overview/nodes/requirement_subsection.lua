@@ -69,7 +69,7 @@ function RequirementSubsection:build(data)
     for _, row in ipairs(data.rows) do
       local node = RequirementRow:new(inset.layer)
       inset:addChild(node)
-      node:rebuild({ text = row.text, met = row.met, rightAlign = row.rightAlign, icon = row.icon })
+      node:rebuild({ text = row.text, met = row.met, rightAlign = row.rightAlign, icon = row.icon, item = row.item, itemQty = row.itemQty })
       if self.onSelect then node:addOnClick(function() self.onSelect(row.text) end) end
     end
     inset:endBatch()
@@ -78,7 +78,7 @@ function RequirementSubsection:build(data)
     for _, row in ipairs(data.rows) do
       local node = RequirementRow:new(self.layer)
       self:addChild(node)
-      node:rebuild({ text = row.text, met = row.met, rightAlign = row.rightAlign, icon = row.icon })
+      node:rebuild({ text = row.text, met = row.met, rightAlign = row.rightAlign, icon = row.icon, item = row.item, itemQty = row.itemQty })
       if self.onSelect then node:addOnClick(function() self.onSelect(row.text) end) end
     end
   end

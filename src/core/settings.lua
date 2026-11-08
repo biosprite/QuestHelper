@@ -95,6 +95,7 @@ Settings.groups = {
     description = "Configure UI elements. Resizing the windows is possible by dragging the edges, but requires a restart of the plugin afterwards in order to render everything properly.",
     entries = {
       { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true },
+      { key = "requirementIcons", name = "Show item icons next to required items", default = true },
       {
         key = "fontSize",
         name = "Font Size",
