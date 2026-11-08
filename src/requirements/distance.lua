@@ -7,6 +7,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field to CoordGrid
 ---@field than CoordGrid? The point `to` is measured against, when comparing two
 ---@field range integer? Tiles, when it is a plain reach check
+---@field private _met boolean? the last answer while the player was placed
 local DistanceRequirement = setmetatable({}, Requirement)
 DistanceRequirement.__index = DistanceRequirement
 
@@ -40,23 +41,37 @@ function DistanceRequirement:nearer(text, to, than)
 end
 
 ---@return CoordGrid?
+---@return boolean placed false while the player or their instance is still loading
 function DistanceRequirement:playerCoord()
-  if not Player.IsAvailable() then return nil end
+  if not Player.IsAvailable() then return nil, false end
   local entity = Player.GetEntity()
   local coord = entity and entity.coordGrid or nil
+  if coord == nil then return nil, false end
+  if not RegionMap.isRegion() then return coord, true end
   -- The points are authored in source space, so a region coord has to come back before measuring
-  if coord ~= nil and RegionMap.isRegion() then return RegionMap.toSource(coord) or coord end
-  return coord
+  local source = RegionMap.toSource(coord)
+  if source then return source, true end
+  return coord, false
 end
 
 function DistanceRequirement:indeterminate() return self:playerCoord() == nil end
 
-function DistanceRequirement:_check()
-  local coord = self:playerCoord()
-  if not coord then return false end
-
+---@private
+---@param coord CoordGrid
+---@return boolean
+function DistanceRequirement:measure(coord)
   if self.than then return Distance.chebyshev(coord, self.to) <= Distance.chebyshev(coord, self.than) end
   return Distance.chebyshev(coord, self.to) <= (self.range or 0)
+end
+
+function DistanceRequirement:_check()
+  local coord, placed = self:playerCoord()
+  local met = coord ~= nil and self:measure(coord)
+
+  -- unplaced, keep the last answer
+  if not placed and (self.than or not met) then return self._met == true end
+  self._met = met
+  return met
 end
 
 return DistanceRequirement
