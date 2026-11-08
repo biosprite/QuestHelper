@@ -486,6 +486,12 @@ return {
     complete = true,
   },
   {
+    name = "Throne of Miscellania",
+    path = "quests/throne-of-miscellania/throne-of-miscellania",
+    configName = "THRONE_OF_MISCELLANIA",
+    complete = true,
+  },
+  {
     name = "Tree Gnome Village",
     path = "quests/tree-gnome-village/tree-gnome-village",
     configName = "TREE_GNOME_VILLAGE",
