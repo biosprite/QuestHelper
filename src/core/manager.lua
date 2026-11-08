@@ -472,6 +472,7 @@ function Manager:_registerEvents()
     end
     self:_refreshQuestStates()
     RegionMap.tick()
+    UI:refreshLodestone()
   end)
 
   local function clearWorldHints()

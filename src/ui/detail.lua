@@ -1,9 +1,62 @@
+local Coords = require("src/coords")
+local Distance = require("src/game/distance")
 local Layout = require("src/ui/layout")
+local Lodestones = require("src/data/lodestones")
+local RegionMap = require("src/game/regionmap")
 local RequirementsData = require("src/ui/overview/requirements_data")
+local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 
 local MARGIN_X = 12
+-- tiles before a teleport is worth it
+local FAR = 64
+-- tiles a lodestone must save
+local SAVES = 32
+
+---Lodestone to suggest for a step.
+---@param leaf Step
+---@return Lodestone?
+local function lodestoneFor(leaf)
+  local tele = rawget(leaf, "tele")
+  if not tele or not Settings.get("teleports") or RegionMap.isRegion() then return nil end
+  local chosen = tele ~= true and tele or nil
+  local target = rawget(leaf, "coord") or chosen
+  if target == nil or Coords.isRegionPoint(target) then return nil end
+  local player = Player.IsAvailable() and Player.GetEntity()
+  if not player then return nil end
+  local walk = Distance.chebyshev(player.coordGrid, target)
+  if walk <= FAR then return nil end
+
+  local lodestone, fromLodestone
+  if chosen then
+    if not Lodestones.unlocked(chosen) then return nil end
+    lodestone, fromLodestone = chosen, Distance.chebyshev(chosen, target)
+  else
+    lodestone, fromLodestone = Lodestones.nearestTo(target, true)
+  end
+  if not lodestone or fromLodestone > walk - SAVES then return nil end
+  return lodestone
+end
+
+---An item requirement's icon; the width used.
+---@param parent ui.ComponentCollection
+---@param req Requirement
+---@param x number
+---@param y number line top
+---@return number
+local function itemIcon(parent, req, x, y)
+  local ids = (req--[[@as ItemRequirement]]).ids
+  if not Settings.get("requirementIcons") or type(ids) ~= "table" or not ids[1] then return 0 end
+  local icon = ui.Sprite.new(parent)
+  icon:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
+  icon:SetPos(x, y + Style.LINE_H / 2 - Style.SPRITE_SIZE / 2)
+  icon:SetAssociatedObject(ids[1])
+  -- quantity sets the stack's look
+  icon.associatedObjectQuantity = (req--[[@as ItemRequirement]]).qty or 1
+  icon.associatedObjectQuantityMode = ui.ObjectQuantityDisplayMode.NEVER
+  return Style.SPRITE_SIZE + 2
+end
 
 ---DetailUI is the UI containing the detailed current step, if active
 ---@class DetailUI
@@ -12,6 +65,7 @@ local MARGIN_X = 12
 ---@field helper Helper?
 ---@field private _currSig string?
 ---@field private _y integer
+---@field private _lodestone Lodestone? the one the panel names
 local DetailUI = {}
 
 function DetailUI:init(root, helper)
@@ -46,6 +100,17 @@ function DetailUI:relayout()
     self.scroll:SetContentHeight(self.y > 0 and self.y or self.root.height)
     return
   end
+
+  local position = self.scroll.scrollY
+  self:refresh()
+  self.scroll:SetScrollPosition(position)
+end
+
+---Redraws when moving changed the lodestone hint.
+function DetailUI:refreshLodestone()
+  local leaf = self.helper and self.helper:getCurrentLeaf()
+  local lodestone = leaf and lodestoneFor(leaf) or nil
+  if lodestone == self._lodestone then return end
 
   local position = self.scroll.scrollY
   self:refresh()
@@ -113,13 +178,14 @@ function DetailUI:buildReqs(reqs, recommended)
     swatch:SetSize(Style.SWATCH, Style.SWATCH)
     swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
     swatch.colour = col
+    local iconW = itemIcon(self.scroll.content, req, 24, self.y)
 
     local y = TextLayout.drawWrapped(
       self.scroll.content,
       Layout.txtCfg,
-      24,
+      24 + iconW,
       self.y,
-      self.scroll.width - MARGIN_X * 2 - 12,
+      self.scroll.width - MARGIN_X * 2 - 12 - iconW,
       requirementText(req),
       col,
       Style.LINE_H
@@ -164,13 +230,14 @@ function DetailUI:buildReqs(reqs, recommended)
     swatch:SetSize(Style.SWATCH, Style.SWATCH)
     swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
     swatch.colour = col
+    local iconW = itemIcon(self.scroll.content, req, 24, self.y)
 
     local y = TextLayout.drawWrapped(
       self.scroll.content,
       Layout.txtCfg,
-      24,
+      24 + iconW,
       self.y,
-      self.scroll.width - MARGIN_X * 2 - 12,
+      self.scroll.width - MARGIN_X * 2 - 12 - iconW,
       requirementText(req),
       col,
       Style.LINE_H
@@ -246,6 +313,7 @@ function DetailUI:buildBody()
   })
 
   self.y = 0
+  self._lodestone = nil
   if not self.helper then
     TextLayout.drawWrapped(
       self.scroll.content,
@@ -276,6 +344,22 @@ function DetailUI:buildBody()
   self:buildReqs(leaf:getRequirements(), leaf:getRecommended())
 
   self:buildText(leaf)
+
+  self._lodestone = lodestoneFor(leaf)
+  if self._lodestone then
+    self.y = self.y
+      + TextLayout.drawWrapped(
+        self.scroll.content,
+        Layout.txtCfg,
+        12,
+        self.y + Style.LINE_H / 2,
+        self.scroll.width - MARGIN_X * 2,
+        "Teleport to the " .. self._lodestone.name .. " lodestone",
+        Style.NOTE,
+        Style.LINE_H
+      )
+      + Style.LINE_H / 2
+  end
 
   self.scroll:SetContentHeight(self.y)
 end

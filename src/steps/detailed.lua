@@ -21,6 +21,7 @@ local NO_OPTS = {}
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
+---@field tele (Lodestone | true)? Teleport to suggest, true for the closest unlocked one
 ---@field protected _highlightZones Zone[] Zones to highlight
 ---@field protected _tileBorderInstances InstanceSet? Tile borders for markers and live entities
 ---@field protected _tileFillInstances InstanceSet? Tile fills for markers and live entities
@@ -170,6 +171,14 @@ end
 
 function DetailedStep:setWorldPoint(coord)
   self.coord = coord
+  return self
+end
+
+---Suggests a teleport.
+---@param teleport Lodestone? defaults to the closest unlocked one, which needs a coord
+---@return DetailedStep
+function DetailedStep:addTele(teleport)
+  self.tele = teleport or true
   return self
 end
 

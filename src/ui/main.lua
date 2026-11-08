@@ -513,6 +513,10 @@ function UI:refreshDetail()
   if self.detailVisible then Detail:refresh() end
 end
 
+function UI:refreshLodestone()
+  if self.mounted and self.detailVisible then Detail:refreshLodestone() end
+end
+
 function UI:onStepChanged()
   if not self.mounted then return end
   if Detail.helper and Detail.helper:isComplete() then self:setWindowVisible("detail", false) end
