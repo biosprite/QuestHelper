@@ -6,6 +6,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field zones Zone[]
 ---@field zone Zone
 ---@field checkNotIn boolean
+---@field private _inside boolean? the last answer while the player was placed
 local ZoneRequirement = setmetatable({}, Requirement)
 ZoneRequirement.__index = ZoneRequirement
 
@@ -28,25 +29,36 @@ function ZoneRequirement:new(zones, checkNotIn, text)
   return z
 end
 
+---@return CoordGrid?
+---@return boolean placed false while the player or their instance is still loading
 function ZoneRequirement:playerCoord()
-  if not Player.IsAvailable() then return nil end
+  if not Player.IsAvailable() then return nil, false end
   local entity = Player.GetEntity()
   local coord = entity and entity.coordGrid or nil
+  if coord == nil then return nil, false end
+  if not RegionMap.isRegion() then return coord, true end
   -- zones are source-space; translate the player's region coord back before the check
-  if coord ~= nil and RegionMap.isRegion() then return RegionMap.toSource(coord) or coord end
-  return coord
+  local source = RegionMap.toSource(coord)
+  if source then return source, true end
+  return coord, false
 end
 
 function ZoneRequirement:_check()
-  local coord = self:playerCoord()
-
-  if not coord then return false end
+  local coord, placed = self:playerCoord()
   local inside = false
-  for _, z in ipairs(self.zones) do
+  for _, z in ipairs(coord and self.zones or {}) do
     if z:contains(coord) then
       inside = true
       break
     end
+  end
+
+  -- unplaced, keep the last answer
+  if not placed and not inside then
+    if self._inside == nil then return false end
+    inside = self._inside
+  else
+    self._inside = inside
   end
 
   if self.checkNotIn then return not inside end
