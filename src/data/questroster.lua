@@ -198,6 +198,12 @@ return {
     complete = true,
   },
   {
+    name = "Gower Quest",
+    path = "quests/gower-quest/gower-quest",
+    configName = "GOWER",
+    complete = true,
+  },
+  {
     name = "Gunnar's Ground",
     path = "quests/gunnars-ground/gunnars-ground",
     configName = "GUNNARS_GROUND",
