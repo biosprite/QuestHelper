@@ -30,3 +30,9 @@ For other discussions, we also have a [Discord server](https://discord.gg/ug9WUs
 ## Contributing
 
 Please check out the [CONTRIBUTING.md](./CONTRIBUTING.md)
+
+## Donating
+
+If you want to support the development of Quest Helper, feel free to leave a donation at the following ko-fi link. Thanks!
+
+https://ko-fi.com/questhelperrs3

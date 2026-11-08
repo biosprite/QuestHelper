@@ -9,12 +9,17 @@ body = """
 
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
-{% for commit in commits %}
-- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
+{% for commit in commits | sort(attribute="message") | sort(attribute="scope") %}
+{% set scope = commit.scope | default(value="") %}\
+{% if group | striptags | trim == "Quests" %}\
+{% set scope = scope | replace(from="-", to=" ") | title | replace(from=" A ", to=" a ") | replace(from=" An ", to=" an ") | replace(from=" And ", to=" and ") | replace(from=" The ", to=" the ") | replace(from=" Of ", to=" of ") | replace(from=" In ", to=" in ") | replace(from=" To ", to=" to ") | replace(from=" With ", to=" with ") | replace(from=" Over ", to=" over ") | replace(from=" Upon ", to=" upon ") | replace(from=" Ii", to=" II") %}\
+{% endif %}\
+- {% if scope %}**{{ scope }}:** {% endif %}\
 {{ commit.message | split(pat="\n") | first | upper_first | trim }}\
 {% if commit.breaking %} **(breaking)**{% endif %}
 {%- endfor %}
 {% endfor %}
+
 """
 footer = ""
 trim = true
@@ -27,14 +32,16 @@ protect_breaking_commits = true
 filter_commits = false
 tag_pattern = "[0-9].*"
 sort_commits = "oldest"
+commit_preprocessors = [
+  # Normalize all "new quest" messages to "Initial quest implementation"
+  { pattern = '(?i)^(quest(?:\([^)]*\))?!?:\s*)(?:(?:added\s+)?(?:initial|full)\s+(?:quest\s+)?(?:implementation|setup)|implement all(?:\s+\d+)?\s+(?:sub)?quests)[^\n]*', replace = "${1}Initial quest implementation" },
+]
 commit_parsers = [
   { message = "(?i)\\[(skip ci|ci skip)\\]", skip = true },
   { body    = "(?i)\\[(skip ci|ci skip)\\]", skip = true },
-  { message = "^quest", group = "<!-- 0 -->Quests" },
-  { message = "^feat", group = "<!-- 1 -->Features" },
-  { message = "^fix", group = "<!-- 2 -->Fixes" },
-  { message = "^perf", group = "<!-- 3 -->Performance" },
-  { message = "^docs", group = "<!-- 4 -->Docs" },
-  { message = "^ci", group = "<!-- 5 -->Docs" },
-  { message = "^(test|build|chore|style|refactor)", skip = true }
+  { message = "^quest", group = "<!-- 0 -->Quests", default_scope = "" },
+  { message = "^feat", group = "<!-- 1 -->Features", default_scope = "" },
+  { message = "^fix", group = "<!-- 2 -->Fixes", default_scope = "" },
+  { message = "^perf", group = "<!-- 3 -->Performance", default_scope = "" },
+  { message = "^(test|build|chore|style|refactor|ci|docs)", skip = true }
 ]
