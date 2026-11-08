@@ -51,7 +51,7 @@ function SavedRequirement:_check()
 end
 
 ---@return boolean
-function SavedRequirement:isDirty() return self.requirement:isDirty() end
+function SavedRequirement:isDirty() return Requirement.isDirty(self) or self.requirement:isDirty() end
 
 ---@return nil
 function SavedRequirement:register()
