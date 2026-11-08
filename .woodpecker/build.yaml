@@ -32,7 +32,6 @@ steps:
         # 2. Release file filter (ignore src/dev)
         find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do
           case "$f" in
-            src/dev/*) ;;
             main.lua|plugin.json|src/*.lua|quests/*.lua|resources/*) printf '%s\n' "$f" ;;
           esac
         done > "$LIST"
