@@ -1,6 +1,6 @@
 # RS3 Quest Helper
 
-[![status-badge](https://ci.codeberg.org/api/badges/18067/status.svg?events=release%2Ctag)](https://ci.codeberg.org/repos/18067)
+[![status-badge](https://ci.codeberg.org/api/badges/18067/status.svg?events=push%2Ctag%2Crelease)](https://ci.codeberg.org/repos/18067)
 
 This plugin is instended to assist in completing quests and more.
 
