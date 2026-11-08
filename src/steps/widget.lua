@@ -19,7 +19,8 @@ function WidgetStep:new(helper, text, ids, componentType)
   local s = Step.new(self, helper, text or "")
   componentType = componentType or "static"
 
-  ids = type(ids) == "table" and ids[1] and ids or { ids }
+  -- wrap a lone entry
+  ids = type(ids) == "table" and (ids[1] or not next(ids)) and ids or { ids }
 
   if componentType == "static" then
     s.staticIds = ids
@@ -103,7 +104,8 @@ function WidgetStep:_renderContent()
     for _, c in ipairs(self.staticIds) do
       local comp = ui.Interfaces:GetComponent(c)
       if not comp then
-        self:missedOnce(tostring(c), formatStr("[WidgetStep] component id {} not found", c))
+        -- misses on open interfaces only
+        if ui.Interfaces:GetInterface(c >> 16) then self:missedOnce(tostring(c), formatStr("[WidgetStep] component id {} not found", c)) end
         goto continue
       end
 
