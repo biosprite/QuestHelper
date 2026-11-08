@@ -19,6 +19,7 @@ local ABBREVIATE_FROM = 10000
 ---@field checkWorn boolean?
 ---@field checkMetalBank boolean?
 ---@field checkMoneyPouch boolean?
+---@field checkCurrencyPouch boolean?
 ---@field toolBeltRequirement VarRequirement?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
@@ -128,6 +129,15 @@ end
 ---@return T
 function ItemRequirement:includeMoneyPouch(v)
   self.checkMoneyPouch = (v ~= false)
+  return self
+end
+
+---@generic T: ItemRequirement
+---@param self T
+---@param v boolean?
+---@return T
+function ItemRequirement:includeCurrencyPouch(v)
+  self.checkCurrencyPouch = (v ~= false)
   return self
 end
 
@@ -377,6 +387,14 @@ function ItemRequirement:totalCount(includeInventory, sources)
 
     if self.checkMoneyPouch and countInv then
       c = MoneyPouch.count(id)
+      if c ~= nil then
+        anyKnown = true
+        total = total + c
+      end
+    end
+
+    if self.checkCurrencyPouch and countInv then
+      c = MoneyPouch.currency(id)
       if c ~= nil then
         anyKnown = true
         total = total + c

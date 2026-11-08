@@ -34,6 +34,7 @@ local MODULES = {
 ---@field player FakePlayer
 ---@field world FakeWorld
 ---@field interfaces FakeInterfaces
+---@field inventory FakeInventories opens, fills and closes inventories
 ---@field state "LOGIN"|"LOADING"|"GAME"
 ---@field logicTick integer
 ---@field LOGIC_PER_SERVER_TICK integer
