@@ -15,14 +15,16 @@ local FAR = 64
 local SAVES = 32
 
 ---Lodestone to suggest for a step.
----@param leaf Step
+---@param leaf Step | DetailedStep
 ---@return Lodestone?
 local function lodestoneFor(leaf)
-  local tele = rawget(leaf, "tele")
+  local tele = leaf.tele
   if not tele or not Settings.get("teleports") or RegionMap.isRegion() then return nil end
+  ---@cast leaf DetailedStep
   local chosen = tele ~= true and tele or nil
-  local target = rawget(leaf, "coord") or chosen
+  local target = leaf.coord or chosen
   if target == nil or Coords.isRegionPoint(target) then return nil end
+  ---@cast target -RegionRelativePoint
   local player = Player.IsAvailable() and Player.GetEntity()
   if not player then return nil end
   local walk = Distance.chebyshev(player.coordGrid, target)
@@ -56,6 +58,60 @@ local function itemIcon(parent, req, x, y)
   icon.associatedObjectQuantity = (req--[[@as ItemRequirement]]).qty or 1
   icon.associatedObjectQuantityMode = ui.ObjectQuantityDisplayMode.NEVER
   return Style.SPRITE_SIZE + 2
+end
+
+-- native icon slot, top left first
+local SLOT_PIECES = {
+  id.Sprite.RS3_ICON_SLOT_0,
+  id.Sprite.RS3_ICON_SLOT_1,
+  id.Sprite.RS3_ICON_SLOT_2,
+  id.Sprite.RS3_ICON_SLOT_3,
+  id.Sprite.RS3_ICON_SLOT_4,
+  id.Sprite.RS3_ICON_SLOT_5,
+  id.Sprite.RS3_ICON_SLOT_6,
+  id.Sprite.RS3_ICON_SLOT_7,
+  id.Sprite.RS3_ICON_SLOT_8,
+}
+local SLOT_CORNER = 10
+-- gap between the slot edge and the crest
+local SLOT_INSET = 2
+
+---Slot piece offset and length.
+---@param i integer 0, 1 or 2
+---@param size number
+---@return number, number
+local function slotBand(i, size)
+  if i == 0 then return 0, SLOT_CORNER end
+  if i == 1 then return SLOT_CORNER, size - SLOT_CORNER * 2 end
+  return size - SLOT_CORNER, SLOT_CORNER
+end
+
+---Lodestone crest in a slot, named on hover.
+---@param parent ui.ComponentCollection
+---@param lodestone Lodestone
+---@param y number slot top
+---@return number size
+local function crest(parent, lodestone, y)
+  local size = Style.SPRITE_SIZE + SLOT_INSET * 2
+  local slot = ui.Layer.new(parent)
+  slot:SetPos(MARGIN_X, y)
+  slot:SetSize(size, size)
+  for i, spriteID in ipairs(SLOT_PIECES) do
+    local x, w = slotBand((i - 1) % 3, size)
+    local top, h = slotBand((i - 1) // 3, size)
+    local piece = ui.Sprite.new(slot)
+    piece:SetPos(x, top)
+    piece:SetSize(w, h)
+    piece.spriteID = spriteID
+    piece.clickthrough = true
+  end
+  local icon = ui.Sprite.new(slot)
+  icon:SetPos(SLOT_INSET, SLOT_INSET)
+  icon:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
+  icon.spriteID = lodestone.sprite
+  icon.clickthrough = true
+  prettyui.Tooltip.attach(slot, parent, lodestone.name .. " lodestone")
+  return size
 end
 
 ---DetailUI is the UI containing the detailed current step, if active
@@ -287,19 +343,27 @@ function DetailUI:buildText(leaf)
     return
   end
 
+  local x, top, bottom = MARGIN_X, self.y, self.y
+  if self._lodestone then
+    local size = crest(self.scroll.content, self._lodestone, self.y + 2)
+    x = x + size + 4
+    -- first line level with the slot
+    top = self.y + 2 + (size - Style.LINE_H) // 2
+    bottom = self.y + size + 4
+  end
   local y = TextLayout.drawWrapped(
     self.scroll.content,
     Layout.txtCfg,
-    12,
-    self.y,
-    self.scroll.width - MARGIN_X * 2,
+    x,
+    top,
+    self.scroll.width - x - MARGIN_X,
     txt or "No guidance is available.",
     Style.StepPalette[Style.StepStatus.TODO].text,
     Style.LINE_H
   )
 
   self._currSig = txt or ""
-  self.y = self.y + y
+  self.y = math.max(top + y, bottom)
 end
 
 function DetailUI:buildBody()
@@ -343,23 +407,8 @@ function DetailUI:buildBody()
 
   self:buildReqs(leaf:getRequirements(), leaf:getRecommended())
 
-  self:buildText(leaf)
-
   self._lodestone = lodestoneFor(leaf)
-  if self._lodestone then
-    self.y = self.y
-      + TextLayout.drawWrapped(
-        self.scroll.content,
-        Layout.txtCfg,
-        12,
-        self.y + Style.LINE_H / 2,
-        self.scroll.width - MARGIN_X * 2,
-        "Teleport to the " .. self._lodestone.name .. " lodestone",
-        Style.NOTE,
-        Style.LINE_H
-      )
-      + Style.LINE_H / 2
-  end
+  self:buildText(leaf)
 
   self.scroll:SetContentHeight(self.y)
 end

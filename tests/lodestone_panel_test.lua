@@ -1,13 +1,13 @@
 local test = require("tests/harness")
 
-local FALADOR = "Teleport to the Falador lodestone"
-local TAVERLEY = "Teleport to the Taverley lodestone"
+local FALADOR = "Falador lodestone"
+local TAVERLEY = "Taverley lodestone"
 
 ---Opens the panel on a step at Doric's.
 ---@param t TestContext
 ---@param tele string? "closest", or a Lodestones key; nil leaves addTele off
 ---@param noCoord boolean? the step has no tile of its own
----@return string[] drawn every text drawn so far
+---@return string[] drawn every text drawn so far, hover text included
 local function panel(t, tele, noCoord)
   t:boot()
   t:login()
@@ -19,6 +19,14 @@ local function panel(t, tele, noCoord)
     drawn[#drawn + 1] = text
     return drawWrapped(parent, cfg, x, y, width, text, ...)
   end
+  local prettyui = t.env.prettyui
+  local Tooltip = setmetatable({
+    attach = function(_, _, value)
+      drawn[#drawn + 1] = value
+      return prettyui
+    end,
+  }, { __index = prettyui })
+  t.env.prettyui = setmetatable({ Tooltip = Tooltip }, { __index = prettyui })
   local helper = { isComplete = function() return false end, getWarning = function() return nil end }
   local coord = not noCoord and t.env.require("src/coords").worldPoint(2951, 3450, 0) or nil
   local leaf = t.env.require("src/steps/detailed"):new(helper, "Go to the anvil.", coord)

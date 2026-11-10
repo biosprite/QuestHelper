@@ -1,8 +1,8 @@
 local Distance = {}
 
 ---Walking distance on an unobstructed grid; a diagonal move costs one tile.
----@param a CoordGrid
----@param b CoordGrid
+---@param a { x: integer, z: integer }
+---@param b { x: integer, z: integer }
 ---@return integer
 function Distance.chebyshev(a, b) return math.max(math.abs(a.x - b.x), math.abs(a.z - b.z)) end
 

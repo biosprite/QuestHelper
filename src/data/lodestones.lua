@@ -4,6 +4,7 @@
 ---@field z integer
 ---@field var string the varbit that unlocks it
 ---@field atLeast integer? the value the var has to reach, 1 when not given
+---@field sprite integer its unlocked icon on the lodestone network
 
 ---@class Lodestones
 ---@field list Lodestone[]
@@ -40,6 +41,37 @@ Lodestones.Wendlewick = { name = "Wendlewick", x = 3460, z = 1519, var = "THAS_A
 Lodestones.Wilderness = { name = "Wilderness", x = 3142, z = 3635, var = "THAS_ACTIVE_WILDERNESS" }
 Lodestones.Yanille = { name = "Yanille", x = 2528, z = 3094, var = "THAS_ACTIVE_YANILLE" }
 
+-- icons the lodestone map shows once unlocked
+Lodestones.Lumbridge.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_0
+Lodestones.Varrock.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_1
+Lodestones.Falador.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_2
+Lodestones.Ardougne.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_3
+Lodestones.Taverley.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_4
+Lodestones.Burthorpe.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_5
+Lodestones.Catherby.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_6
+Lodestones.SeersVillage.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_7
+Lodestones.PortSarim.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_8
+Lodestones.DraynorVillage.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_9
+Lodestones.Yanille.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_10
+Lodestones.Edgeville.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_11
+Lodestones.AlKharid.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_12
+Lodestones.BanditCamp.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_13
+Lodestones.LunarIsle.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_14
+Lodestones.Canifis.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_15
+Lodestones.EaglesPeak.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_16
+Lodestones.Ooglog.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_17
+Lodestones.FremennikProvince.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_18
+Lodestones.Karamja.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_19
+Lodestones.Tirannwn.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_20
+Lodestones.Wilderness.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_21
+Lodestones.Ashdale.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_22
+Lodestones.Prifddinas.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_23
+Lodestones.Menaphos.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_26
+Lodestones.Anachronia.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_27
+Lodestones.FortForinthry.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_28
+Lodestones.CityOfUm.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_29
+Lodestones.Wendlewick.sprite = id.Sprite.RS3_ICON_LODESTONE_INSIGNIA_SMALL_30
+
 local list = {} ---@type Lodestone[]
 for _, l in pairs(Lodestones) do
   list[#list + 1] = l
@@ -55,7 +87,7 @@ function Lodestones.unlocked(l)
   return v ~= nil and v.value >= (l.atLeast or 1)
 end
 
----@param coord CoordGrid
+---@param coord { x: integer, z: integer }
 ---@param onlyUnlocked boolean?
 ---@return Lodestone?
 ---@return number? distance

@@ -10,6 +10,12 @@ test("every lodestone's unlock var exists", function(t)
   end
 end)
 
+test("every lodestone has its icon", function(t)
+  for _, l in ipairs(t.env.require("src/data/lodestones").list) do
+    t:expect(type(l.sprite) == "number", l.name .. " has no icon")
+  end
+end)
+
 test("the nearest lodestone ignores locked ones only when asked", function(t)
   local Lodestones = t.env.require("src/data/lodestones")
   t:setVar("THAS_ACTIVE_TAVERLEY", 1)
