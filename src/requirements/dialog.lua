@@ -13,7 +13,11 @@ DialogRequirement.DIALOG_IDS = {
   id.Component.CHAT_V3_OVERLAY__CHAT_TEXT,
 }
 
-DialogRequirement.MESSAGE_IDS = { id.Interface.MESBOX_V2 }
+-- message box and item box text
+DialogRequirement.MESSAGE_IDS = {
+  id.Component.MESBOX_V2__MESBOX_TEXT,
+  id.Component.OBJBOX_V2__OBJBOX_TEXT,
+}
 
 ---@generic T
 ---@param self T
@@ -29,8 +33,7 @@ function DialogRequirement:new(substrings, onlyVisible, latch)
   return w
 end
 
----Text in the game's message box rather than in someone's mouth. Walks the interface instead of
----naming a component: the box is rebuilt per message and the text does not keep the same one.
+---Text in a box nobody speaks in
 ---@generic T
 ---@param self T
 ---@param substrings string | string[]
@@ -40,7 +43,7 @@ end
 function DialogRequirement:message(substrings, onlyVisible, latch)
   substrings = type(substrings) == "table" and substrings or { substrings }
 
-  return WidgetTextRequirement.new(self, "interface", DialogRequirement.MESSAGE_IDS, substrings, onlyVisible, latch)
+  return WidgetTextRequirement.new(self, "static", DialogRequirement.MESSAGE_IDS, substrings, onlyVisible, latch)
 end
 
 ---Use this to just check if a dialog is active, regardless which text is shown
