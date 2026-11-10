@@ -12,6 +12,7 @@ local FIELDS = {
   visible = true,
   hidden = true,
   content = true,
+  label = true,
   associatedObjectID = true,
   fill = true,
   colour = true,
@@ -109,7 +110,7 @@ end
 
 ---Interfaces the tests open and inspect, as t.ui.
 ---@class FakeInterfaces
----@field calls { SetPos: integer, SetSize: integer, MoveToFront: integer } # client calls made so far
+---@field calls { SetPos: integer, SetSize: integer, MoveToFront: integer, GetComponent: integer, GetInterface: integer } # client calls made so far
 ---@field private _open table<integer, table>
 ---@field private _single table<integer, any>
 ---@field private _created table[]
@@ -136,14 +137,27 @@ function Interfaces:_attach(kind, parent, category, dynamic)
   return c
 end
 
+-- the client finds dynamics nested under dynamics too
+local function findDynamic(list, category, dynamic)
+  for _, c in ipairs(list) do
+    if c.categoryID == category and c.dynamicID == dynamic then return c end
+    local nested = findDynamic(c._dynamics, category, dynamic)
+    if nested then return nested end
+  end
+end
+
 function Interfaces:_getComponent(a, b, category, dynamic)
-  if b == nil then return self._single[a] end
+  self.calls.GetComponent = self.calls.GetComponent + 1
+  if b == nil then
+    if self._single[a] then return self._single[a] end
+    a, b = a >> 16, a & 0xFFFF
+  end
+  -- the real client dies on this, past pcall
+  if dynamic ~= nil and category == nil then error("GetComponent was given a dynamicID with a nil categoryID", 2) end
   local iface = self._open[a]
   local static = iface and iface._byStatic[b]
   if not static or category == nil then return static end
-  for _, c in ipairs(static._dynamics) do
-    if c.categoryID == category and c.dynamicID == dynamic then return c end
-  end
+  return findDynamic(static._dynamics, category, dynamic)
 end
 
 function Interfaces:_addDynamics(parent, specs)
@@ -152,7 +166,7 @@ function Interfaces:_addDynamics(parent, specs)
       interfaceID = parent.interfaceID,
       staticID = parent.staticID,
       categoryID = d.categoryID or 0,
-      dynamicID = i - 1,
+      dynamicID = d.dynamicID or i - 1,
       x = d.x or 0,
       y = d.y or 0,
       width = d.width or 36,
@@ -171,8 +185,9 @@ end
 function Interfaces:open(ifaceId, statics)
   local byStatic = {}
   for _, s in ipairs(statics) do
-    local size = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
-    byStatic[s.staticID] = newComponent(size, self.calls)
+    local fields = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
+    fields.content = s.content
+    byStatic[s.staticID] = newComponent(fields, self.calls)
   end
   for _, s in ipairs(statics) do
     local c = byStatic[s.staticID]
@@ -183,7 +198,14 @@ function Interfaces:open(ifaceId, statics)
     self:_addDynamics(c, s.dynamics)
   end
 
-  local iface = { _byStatic = byStatic, GetComponent = function(_, sid) return byStatic[sid] end }
+  local calls = self.calls
+  local iface = {
+    _byStatic = byStatic,
+    GetComponent = function(_, sid)
+      calls.GetComponent = calls.GetComponent + 1
+      return byStatic[sid]
+    end,
+  }
   self._open[ifaceId] = iface
   return iface
 end
@@ -210,6 +232,10 @@ function Interfaces:alive(kind)
   end
   return total, visible
 end
+
+---Components the plugin ever created, dead ones included.
+---@return integer
+function Interfaces:created() return #self._created end
 
 ---Puts an object in a slot without rebuilding the interface
 ---@param ifaceId integer
@@ -258,7 +284,10 @@ local function newUi(state, owners)
   local api = {
     AlignMode = alignMode,
     Interfaces = core.object("ui.Interfaces", {
-      GetInterface = function(_, ifaceId) return state._open[ifaceId] end,
+      GetInterface = function(_, ifaceId)
+        state.calls.GetInterface = state.calls.GetInterface + 1
+        return state._open[ifaceId]
+      end,
       GetComponent = function(_, ...) return state:_getComponent(...) end,
     }),
     Layer = core.object("ui.Layer table", { new = function(host) return state:_attach("Layer", host) end }),
@@ -272,7 +301,7 @@ end
 return {
   install = function(game)
     local state = setmetatable({
-      calls = { SetPos = 0, SetSize = 0, MoveToFront = 0 },
+      calls = { SetPos = 0, SetSize = 0, MoveToFront = 0, GetComponent = 0, GetInterface = 0 },
       _open = {},
       _single = { [game.id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM] = core.lenient() },
       _created = {},
