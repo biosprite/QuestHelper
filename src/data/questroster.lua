@@ -192,6 +192,12 @@ return {
     complete = true,
   },
   {
+    name = "Ghosts Ahoy",
+    path = "quests/ghosts-ahoy/ghosts-ahoy",
+    configName = "GHOSTS_AHOY",
+    complete = true,
+  },
+  {
     name = "Goblin Diplomacy",
     path = "quests/goblin-diplomacy/goblin-diplomacy",
     configName = "GOBLIN_DIPLOMACY",
