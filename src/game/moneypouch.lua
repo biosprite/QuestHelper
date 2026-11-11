@@ -1,3 +1,8 @@
+local CurrencyVars = require("src/data/currencyvars")
+
+-- kept as items in the pouch inventory
+local HELD = { [id.Obj.ARCH_CURRENCY_CHRONOTES] = true, [id.Obj.STAR_DUST] = true }
+
 local MoneyPouch = { amount = nil, ready = false }
 
 ---@return boolean
@@ -21,14 +26,18 @@ function MoneyPouch.count(objId)
   return MoneyPouch.amount
 end
 
----An item's total in the currency pouch.
+---An item's currency pouch total.
 ---@param objId integer
----@return integer?
+---@return integer? nil for an item the pouch does not hold
 function MoneyPouch.currency(objId)
-  local invType = config.Inv.CURRENCY_POUCH
-  if not invType then return nil end
+  local name = CurrencyVars[objId]
+  if name then
+    local v = var.VarPlayer[name]
+    return v and v.value --[[@as integer]]
+  end
+  if not HELD[objId] then return nil end
 
-  local inventory = Inventory.Find(invType)
+  local inventory = Inventory.Find(config.Inv.CURRENCY_POUCH)
   if not inventory or not inventory.isValid then return nil end
   return inventory:GetTotal(objId)
 end
