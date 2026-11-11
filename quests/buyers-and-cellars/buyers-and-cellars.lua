@@ -81,7 +81,7 @@ function BuyersAndCellars:setupSteps()
     local cond = ConditionalStep:new(self, default, "Go to the Thieves' Guild and talk to Darren Lightfinger.")
 
     local speakDarren = NpcStep:new(self, "Talk to Guildmaster Darren Lightfinger.", darren)
-    speakDarren:addDialogStep("What are you doing down here"):addDialogStep("And what is it you need done")
+    speakDarren:addDialogStep("What are you doing down here", "And what is it you need done", "Accept quest")
     cond:addStep(NPCRequirement:new("Darren Lightfinger", darren), speakDarren)
 
     self.startStep = cond
@@ -93,19 +93,11 @@ function BuyersAndCellars:setupSteps()
     local default = Step:new(self, "Continue the conversation with Darren")
 
     local cond = ConditionalStep:new(self, default)
-    local acceptTask = NpcStep:new(self, "Accept Darren's first assignment.", darren)
-    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 0, "<="), acceptTask)
-
-    local continueTalkDarren = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
-    cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 1, "<="), continueTalkDarren)
-    self.acceptTask = continueTalkDarren
-    self.mainCond = cond
-    --continueTalkDarren:addSubSteps(acceptTask)
-
     local continueTalk = NpcStep:new(self, "Continue the conversation and listen to Darren's first thieving test.", darren)
-      :addDialogStep("Let's get down to business")
-
+      :addDialogStep("got the hang of this", "Yes.")
     cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 5, "<="), continueTalk)
+    self.acceptTask = continueTalk
+    self.mainCond = cond
 
     -- gtr = go to robin
     local gtrDefault = LocStep:new(self, "Exit the Thieves' Guild", id.Loc.THIGUI_LADDER, self.thievesExit)
@@ -127,9 +119,13 @@ function BuyersAndCellars:setupSteps()
     local urhneyDefault = DetailedStep:new(self, "Go south to Father Urhney in Lumbridge swamp.", self.urhneyCoord)
     local urhneyCond = ConditionalStep:new(self, urhneyDefault, "Talk to Father Urhney in his house south of Lumbridge swamp")
 
+    local askedToHold = DialogRequirement:new("grubby fingermarks")
     urhneyCond:addStep(
       ZoneRequirement:new(self.urhneyHouse),
-      NpcStep:new(self, "Talk to Father Urhney", urhney):addDialogStep("Nice chalice"):addDialogStep("Can I have a look at it")
+      NpcStep:new(self, "Talk to Father Urhney, ask to look at his chalice, then say goodbye.", urhney)
+        :addDialogStep("Nice chalice")
+        :addDialogStepWithExclusion("Can I have a look at it", askedToHold)
+        :addDialogStepWithExclusions("Bye, then")
     )
 
     cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 10, "<="), urhneyCond)
@@ -158,7 +154,7 @@ function BuyersAndCellars:setupSteps()
 
     local chopLogs = DetailedStep:new(self, "Chop a nearby tree for some logs.", CoordGrid.new(0, 50, 49, 14, 13))
     fireCond:addStep(Logic.NOT(self.logsReq), chopLogs)
-    lightFire:addSubSteps(chopLogs)
+    lightFire:addSubSteps(chopLogs, fireDefault)
 
     cond:addStep(VarRequirement:new("THIGUI_HUMBLE", 22, "<="), fireCond)
 
@@ -181,7 +177,7 @@ function BuyersAndCellars:getSections()
     Section:new(
       "Stealing the chalice",
       { self.goToRobin, self.talkToUrhney, self.lightFire, self.talkWhileFire, self.pickpocket, self.openChalice },
-      self.logsReq
+      { self.logsReq }
     ),
     Section:new("Handing in", { self.deliver }),
   }
