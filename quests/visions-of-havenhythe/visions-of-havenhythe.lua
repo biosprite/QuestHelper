@@ -40,7 +40,7 @@ function VisionsOfHavenhythe:setupSteps()
   self.step0 =
     NpcStep
       :new(self, "Speak to the bartender at the Rusty Anchor tavern in Port Sarim.", id.NPC.RUSTYANCHOR_BARTENDER, C(0, 47, 50, 37, 57))
-      :addDialogStep("Visions of Havenhythe")
+      :addDialogStep("Visions of Havenhythe", "Accept quest")
   self.step3 = DetailedStep:new(self, "Continue the conversation with the bartender.")
   self.step6 = DetailedStep:new(self, "Drink the Dragonfire Mead and watch the cutscene afterwards.")
     :addRequirements(self.dragonfireMead:setHighlightInInventory())
@@ -69,7 +69,7 @@ function VisionsOfHavenhythe:setupSteps()
     self.step18 = cond
   end
 
-  self.step21 = NpcStep:new(self, "Head towards the centra and speak to Adam.", id.NPC.WENDLE_LEADER_CARPENTER, C(0, 54, 24, 26, 37))
+  self.step21 = NpcStep:new(self, "Head towards the centre and speak to Adam.", id.NPC.WENDLE_LEADER_CARPENTER, C(0, 54, 24, 26, 37))
     :addDialogStep("What do we do now")
   self.step24 = NpcStep:new(
     self,
@@ -80,7 +80,7 @@ function VisionsOfHavenhythe:setupSteps()
   self.step27 = LocStep:new(self, "Pray at the altar of Inanna.", id.Loc.WENDLE_ALTAR, C(0, 55, 22, 23, 15))
   self.step30 = self.step24:copy():setText("Return to Joanna and speak with her.")
   self.step33 = self.step21:copy():setText("Return to Adam and speak with him."):setDialogSteps({})
-  self.step36 = NpcStep:new(self, "Speak to Zeke, in the building east of the well.", id.NPC.WENDLE_LEADER_HUNTER, C(0, 54, 25, 40, 29))
+  self.step36 = NpcStep:new(self, "Speak to Zeke, in the building east of the well.", id.NPC.WENDLE_LEADER_HUNTER, C(0, 54, 24, 40, 29))
 
   do
     local default = NpcStep:new(
@@ -103,11 +103,7 @@ function VisionsOfHavenhythe:setupSteps()
       C(0, 54, 24, 26, 37)
     )
 
-    local limestoneCond = ConditionalStep:new(
-      self,
-      adamConvert,
-      "Convert the limestone into limestone bricks (Adam can do this for you) and hand them to Zeke."
-    )
+    local limestoneCond = ConditionalStep:new(self, adamConvert, "Convert the limestone into limestone bricks (Adam can do this for you).")
 
     local craft = DetailedStep:new(self, "Convert the limestone into limestone brick.", nil, self.limestoneReq:setHighlightInInventory())
 
@@ -115,11 +111,8 @@ function VisionsOfHavenhythe:setupSteps()
     self.limestoneStep = limestoneCond
 
     local backToZeke =
-      NpcStep:new(self, "Go back to Zeke and hand in the limestone bricks.", id.NPC.WENDLE_LEADER_HUNTER, C(0, 54, 25, 40, 29))
-    backToZeke:addSubSteps(adamConvert, craft)
-    cond:addStep(self.limestoneBrickReq, backToZeke)
-
-    cond:addStep(self.limestoneOrBrickReq, limestoneCond)
+      NpcStep:new(self, "Go back to Zeke with the limestone or limestone bricks.", id.NPC.WENDLE_LEADER_HUNTER, C(0, 54, 24, 40, 29))
+    cond:addStep(self.limestoneOrBrickReq, backToZeke)
 
     self.backToZekeStep = backToZeke
     self.step39 = cond
@@ -130,7 +123,8 @@ function VisionsOfHavenhythe:setupSteps()
     local cond = ConditionalStep:new(self, default, "Go up the lighthouse and speak to Esther.")
 
     cond:addStep(self.lighthouseZoneReq, NpcStep:new(self, "Speak to Esther.", id.NPC.WENDLE_LEADER_HERBALIST))
-    self.step42 = cond
+    self.step42 = ConditionalStep:new(self, self.limestoneStep, "Go up the lighthouse and speak to Esther.")
+      :addStep(self.limestoneBrickReq, cond)
   end
 
   do
@@ -183,7 +177,7 @@ function VisionsOfHavenhythe:getSections()
     Section:new("Call of the great wolf", { self.step18, self.step21, self.step24, self.step27, self.step30, self.step33 }),
     Section:new(
       "Building along the coast",
-      { self.step36, self.boulderStep, self.limestoneStep, self.backToZekeStep, self.step42, self.step45, self.step48 }
+      { self.step36, self.boulderStep, self.backToZekeStep, self.limestoneStep, self.step42, self.step45, self.step48 }
     ),
   }
 end
