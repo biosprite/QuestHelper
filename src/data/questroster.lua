@@ -492,6 +492,12 @@ return {
     complete = true,
   },
   {
+    name = "There's No Place Like Home...",
+    path = "quests/theres-no-place-like-home/theres-no-place-like-home",
+    configName = "QUEST_CONSTRUCTION_TUTORIAL",
+    complete = true,
+  },
+  {
     name = "Throne of Miscellania",
     path = "quests/throne-of-miscellania/throne-of-miscellania",
     configName = "THRONE_OF_MISCELLANIA",
