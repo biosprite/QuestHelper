@@ -78,6 +78,12 @@ return {
     complete = true,
   },
   {
+    name = "Contact!",
+    path = "quests/contact/contact",
+    configName = "CONTACT",
+    complete = true,
+  },
+  {
     name = "Cook's Assistant",
     path = "quests/cooks-assistant/cooks-assistant",
     configName = "COOKS_ASSISTANT",
