@@ -24,6 +24,12 @@ return {
     complete = true,
   },
   {
+    name = "Animal Magnetism",
+    path = "quests/animal-magnetism/animal-magnetism",
+    configName = "ANIMAL_MAGNETISM",
+    complete = true,
+  },
+  {
     name = "Bar Crawl",
     path = "quests/bar-crawl/bar-crawl",
     configName = "BARCRAWL",
