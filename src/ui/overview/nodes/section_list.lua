@@ -39,6 +39,17 @@ local function findCurrentRaw(sections, top, leaf)
     current = current:_activeBranch()
   end
 
+  local overviewStep = top and top.overviewStep
+  if overviewStep then
+    local stepNb = 0
+    for si, section in ipairs(sections) do
+      for _, step in ipairs(section.steps) do
+        stepNb = stepNb + 1
+        if step == overviewStep then return si, stepNb end
+      end
+    end
+  end
+
   local activeStepNb = 0
   for si, section in ipairs(sections) do
     for _, step in ipairs(section.steps) do

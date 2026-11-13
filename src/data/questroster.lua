@@ -246,6 +246,12 @@ return {
     complete = true,
   },
   {
+    name = "In Aid of the Myreque",
+    path = "quests/in-aid-of-the-myreque/in-aid-of-the-myreque",
+    configName = "IN_AID_OF_THE_MYREQUE",
+    complete = true,
+  },
+  {
     name = "Imp Catcher",
     path = "quests/imp-catcher/imp-catcher",
     configName = "IMP_CATCHER",

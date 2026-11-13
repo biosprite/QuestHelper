@@ -9,6 +9,7 @@ local Util = require("src/util")
 ---@field text string[]
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
+---@field overviewStep Step?
 ---@field dialogSteps string[]
 ---@field dialogInterfaceIds integer[] Additional interfaces to scan while this is the active leaf
 ---@field dialogComponentIds table<integer, integer[]> Additional components mapped by their interfaceID to scan
@@ -95,6 +96,14 @@ end
 function Step:getRequirements() return self.requirements end
 
 function Step:getRecommended() return self.recommended end
+
+---Choose the overview row highlighted while this step is active.
+---@param step Step
+---@return self
+function Step:setOverviewStep(step)
+  self.overviewStep = step
+  return self
+end
 
 ---Add a dialog option to this step. The text is substring-matched, so a substring can be given.
 ---@generic T: Step
