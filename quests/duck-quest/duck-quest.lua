@@ -5,11 +5,13 @@ local ConditionalStep = require("src/steps/conditional")
 local DetailedStep = require("src/steps/detailed")
 local LocStep = require("src/steps/loc")
 local NpcStep = require("src/steps/npc")
+local ShopStep = require("src/steps/shop")
 
 local Coords = require("src/coords")
 local ItemRequirement = require("src/requirements/item")
 local Logic = require("src/requirements/logic")
 local VarRequirement = require("src/requirements/var")
+local WidgetRequirement = require("src/requirements/widget")
 local ZoneRequirement = require("src/requirements/zone")
 
 local QuestHelper = require("src/core/helpers/quest")
@@ -23,6 +25,8 @@ local QuestDuck = QuestHelper:new("Duck Quest", "QUEST_DUCK")
 
 local breadstix = id.NPC.QUEST_DUCK_DRUID
 local breadstixLoc = wp(3161, 3356, 0)
+local jatix = id.NPC.OMGE_SKILL_MASTER_HERBLORE
+local jatixLoc = wp(2919, 3431, 0)
 local jemima = id.NPC.QUEST_DUCK_HOST
 local jemimaLoc = wp(2282, 1625, 0)
 local invigilatoad = id.NPC.QUEST_DUCK_INVIGILATOR
@@ -34,6 +38,8 @@ local waddleWillow = { id.Loc.QUEST_DUCK_TREE_MULTI, id.Loc.QUEST_DUCK_TREE_ACTI
 local waddleWillowLoc = wp(3161, 3358, 0)
 local fishingSpot = { id.Loc.QUEST_DUCK_FISHING_MULTI, id.Loc.QUEST_DUCK_FISHING_ACTIVE }
 local fishingSpotLoc = wp(3087, 3224, 0)
+local duckFoodSack = id.Loc.RUNEPASS_1_DUCK_FOOD_SACK
+local duckFoodSackLoc = wp(2996, 3359, 0)
 local peas = id.Loc.QUEST_DUCK_PEAS
 local peasLocs = {
   wp(2282, 1619, 0),
@@ -82,8 +88,8 @@ function QuestDuck:setupRequirements()
   self.duckFood = ItemRequirement:new("Duck Food", id.Obj.RUNEPASS_1_DUCK_FOOD)
   self.vialOfWater = ItemRequirement:new("Vial of Water", id.Obj.VIAL_WATER)
   self.itemReqs = {
-    self.duckFood,
-    self.vialOfWater,
+    self.duckFood:copy():setObtainableDuringQuest(),
+    self.vialOfWater:copy():setObtainableDuringQuest(),
   }
   self.duckspeakPotion = ItemRequirement:new("Duckspeak potion", id.Obj.QUEST_DUCK_POTION)
   self.skillReqs = {}
@@ -93,6 +99,7 @@ function QuestDuck:setupRequirements()
   self.inCutscene = VarRequirement:new("CUTSCENE_STATUS", 1)
   self.inCutscene:register() -- keeping it alive, since it stopped if a step progressed in a cutscene otherwise.
   self.convinceStarted = VarRequirement:new("QUEST_DUCK_CONVINCE_DUCKLING", 1, ">=")
+  self.shopOpen = WidgetRequirement:new("static", id.Component.SHOP_MAIN__MAINMODAL_WINDOW, true)
   self.inPaddlington = ZoneRequirement:new({ self.paddlington, self.paddlingtonButHigher })
   self.onFloor0 = ZoneRequirement:new({ self.paddlington })
 end
@@ -107,6 +114,7 @@ function QuestDuck:setupSteps()
   self.talkToBreadstix = NpcStep:new(self, "Talk to Breadstix.", breadstix, breadstixLoc)
     :addDialogStep("What are you up to at the moment?")
     :addDialogStep("What's the language? (Continue Quest)")
+  self.tradeJatix = NpcStep:new(self, "Trade with Jatix in Taverley.", jatix, jatixLoc)
   self.showPotion = NpcStep:new(self, "Talk to Breadstix.", breadstix, breadstixLoc)
   self.getNewPotion = NpcStep:new(self, "Talk to Breadstix for a new duckspeak potion.", breadstix, breadstixLoc)
   self.talkToJemima = NpcStep:new(self, "Talk to Jemima.", jemima, jemimaLoc):addDialogStep("Okay - I'll start the Inducktion.")
@@ -120,6 +128,7 @@ function QuestDuck:setupSteps()
   self.startQuest = LocStep:new(self, "Fish at the 'Fishing spot?' in Draynor Village.", fishingSpot, fishingSpotLoc)
     :addDialogStep("Accept Quest")
   self.fishAgain = LocStep:new(self, "Fish at the 'Fishing spot?' again.", fishingSpot, fishingSpotLoc)
+  self.getDuckFood = LocStep:new(self, "Take some duck food from the sack in Falador.", duckFoodSack, duckFoodSackLoc)
   self.enterWillow = LocStep:new(self, "Inspect the Waddle Willow to go back into Paddlington.", waddleWillow, waddleWillowLoc)
     :addDialogStep("Yes.")
   self.eatPeas = LocStep:new(self, "Eat all 6 peas.", peas, peasLocs[1]):addCoords(peasLocs)
@@ -133,6 +142,9 @@ function QuestDuck:setupSteps()
   self.useTreeBud = LocStep:new(self, "Interact with the tree bud.", treeBud, treeBudLoc)
   self.useToadStatue = LocStep:new(self, "Interact with the toad statue.", toadStatue, toadStatueLoc)
   self.getBackUp = LocStep:new(self, "Interact with the toad statue.", toadStatue, toadStatueLoc)
+
+  --ShopSteps
+  self.pickVial = ShopStep:new(self, "Buy a vial of water.", id.Obj.VIAL_WATER, jatixLoc)
 
   --DetailedSteps
   self.watchCutscene = DetailedStep:new(self, "Watch the cutscene.")
@@ -152,7 +164,12 @@ function QuestDuck:setupSteps()
   end
   self.followTrail:addSubSteps(self.fishAgain)
   self.openingCutscene = ConditionalStep:new(self, self.fishAgain):addStep(self.inCutscene, self.watchCutscene)
-  self.potionStep = ConditionalStep:new(self, self.makePotion):addStep(self.duckspeakPotion, self.showPotion)
+  self.tradeJatix:addSubSteps(self.pickVial)
+  self.potionStep = ConditionalStep:new(self, self.tradeJatix)
+    :addStep(self.duckspeakPotion, self.showPotion)
+    :addStep(Logic.AND(self.duckFood, self.vialOfWater), self.makePotion)
+    :addStep(self.vialOfWater, self.getDuckFood)
+    :addStep(self.shopOpen, self.pickVial)
   self.drinkPotion:addSubSteps(self.getNewPotion)
   self.drinkStep = ConditionalStep:new(self, self.getNewPotion):addStep(self.duckspeakPotion, self.drinkPotion)
   self.inPaddlingtonOr = function(step, row)
@@ -219,7 +236,10 @@ function QuestDuck:getSkillRequirements() return self.skillReqs end
 function QuestDuck:getSections()
   return {
     Section:new("Getting started", { self.startQuest, self.followTrail }),
-    Section:new("The duckspeak potion", { self.talkToBreadstix, self.makePotion, self.showPotion, self.drinkPotion }),
+    Section:new(
+      "The duckspeak potion",
+      { self.talkToBreadstix, self.tradeJatix, self.getDuckFood, self.makePotion, self.showPotion, self.drinkPotion }
+    ),
     Section:new("The Inducktion", {
       self.talkToJemima,
       self.talkToInvigilatoad,
