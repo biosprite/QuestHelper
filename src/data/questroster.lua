@@ -450,6 +450,12 @@ return {
     complete = true,
   },
   {
+    name = "Shilo Village",
+    path = "quests/shilo-village/shilo-village",
+    configName = "SHILO_VILLAGE",
+    complete = true,
+  },
+  {
     name = "Song from the Depths",
     path = "quests/song-from-the-depths/song-from-the-depths",
     configName = "QBD1",
