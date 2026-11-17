@@ -128,16 +128,8 @@ function AnimalMagnetism:setupRequirements()
     SkillRequirement:new(SkillType.SLAYER, 18, false),
     SkillRequirement:new(SkillType.THIEVING, 15, false),
     SkillRequirement:new(SkillType.WOODCUTTING, 35, false),
+    SkillRequirement:new(SkillType.SMITHING, 10, false):setNote("To smelt the iron bars"):ironman(),
   }
-
-  -- Check if the player is an Ironman account, and add smithing req for Iron Bars if so
-  if
-    var.VarPlayer.HARDCORE_ENABLED.value == 1
-    or var.VarPlayer.IRONMAN_ENABLED.value == 1
-    or var.VarPlayer.GROUP_IRONMAN_ENABLED.value == 1
-  then
-    table.insert(self.skillReqs, SkillRequirement:new(SkillType.SMITHING, 10, false))
-  end
 end
 
 function AnimalMagnetism:setupZones() self.inIronMine = ZoneRequirement:new(IronMine) end
