@@ -96,6 +96,8 @@ Settings.groups = {
     entries = {
       { key = "progress", name = "Show the percentage of completed steps in the overview window", default = true },
       { key = "requirementIcons", name = "Show item icons next to required items", default = true },
+      { key = "ironmanForAll", name = "Show ironman requirements on every account", default = false },
+      { key = "fitCurrentStep", name = "Size the current step window to fit its text", default = true },
       {
         key = "fontSize",
         name = "Font Size",
@@ -133,6 +135,7 @@ Settings.groups = {
         default = "filled",
         choices = { { "filled", "Filled slot" }, { "outline", "Slot outline" }, { "none", "Off" } },
       },
+      { key = "itemBubbleOutline", name = "Outline item bubbles", default = true },
       { key = "tiles", name = "Show marked tiles and areas", default = true },
     },
   },
@@ -144,6 +147,8 @@ Settings.groups = {
       { key = "targetColour", name = "NPCs and objects", default = 0x00FFFFFF, colour = true },
       { key = "tileColour", name = "Marked tiles", default = 0x00FFFFFF, colour = true },
       { key = "groundColour", name = "Ground items", default = 0x00FFFFFF, colour = true },
+      { key = "itemBubbleColour", name = "Item bubble outline", default = 0x7A5F32FF, colour = true },
+      { key = "itemBubbleFill", name = "Item bubble fill", default = 0x221B12F0, colour = true },
       { key = "inventoryColour", name = "Inventory items", default = 0x00FFFF80, colour = true },
       { key = "dialogueColour", name = "Dialogue choices", default = 0x00FFFFFF, colour = true },
       { key = "widgetColour", name = "Interface actions", default = 0x00FFFFFF, colour = true },

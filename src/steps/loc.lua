@@ -6,7 +6,7 @@ local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 
 ---@class LocStep: DetailedStep
----@field locIdMap integer[]
+---@field locIdMap table<integer, boolean> the loc ids this step highlights
 ---@field coords CoordGrid[]?
 ---@field private _allowMultipleHighlights boolean
 ---@field private _singleArrow boolean?
@@ -59,6 +59,17 @@ end
 ---@return LocStep self
 function LocStep:singleArrow(v)
   self._singleArrow = v ~= false
+  return self
+end
+
+---Objects highlighted along with the step's own
+---@param ... integer
+---@return LocStep
+function LocStep:addAlternateObjects(...)
+  DetailedStep.addAlternateObjects(self, ...)
+  for _, loc in ipairs({ ... }) do
+    self.locIdMap[loc] = true
+  end
   return self
 end
 
@@ -180,7 +191,6 @@ end
 -- Possible fix for individual Loc Arrow placements
 ---@param l LocEntity
 ---@return CoordFine
----@return number? iconHeight
 ---@protected
 function LocStep:_arrowOver(l)
   local lvl = l.coordGrid.level
@@ -188,11 +198,7 @@ function LocStep:_arrowOver(l)
   if not box then return CoordFine.new(lvl, l.position.x, l.position.y, l.position.z) end
 
   local cx, cz = box.minX + box.width / 2, box.minZ + box.length / 2
-  local groundY = World.GetGroundHeight(lvl, cx, cz, HeightOffsetType.GROUND_DECOR) or box.minY
-
-  local iconHeight = (box.minY - groundY) - 2 + 78 + (box.height + 4) / 2
-
-  return CoordFine.new(lvl, cx, box.minY + box.height / 2, cz), iconHeight
+  return CoordFine.new(lvl, cx, box.minY + box.height / 2, cz)
 end
 
 ---@param overlay Overlay
@@ -234,17 +240,17 @@ function LocStep:_renderLocs(overlay)
     if not l.isValid then goto continue end
 
     self._entityMarked = true
-    local at, iconHeight = self:_arrowOver(l)
+    local at = self:_arrowOver(l)
     local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
     self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
 
     if not self._hideArrow and (not arrowLoc or l == arrowLoc) then
-      overlay:markTarget(at, { iconHeight = iconHeight, arrowHeight = height, iconItem = self._locIcons and self._locIcons[l.configID] })
+      overlay:markTarget(at, { arrowHeight = height, iconItem = self._locIcons and self._locIcons[l.configID] })
     end
 
     local key = locKey(l) -- unfortunately LocEntities don't have a uid
     local col = Settings.rgba("targetColour", overlay.boxAlpha * 100 / 255)
-    local style = Settings.get("objectStyle")
+    local style = self:_inRenderDistance(l.coordGrid) and Settings.get("objectStyle") or "none"
     if style == "none" then goto continue end
     if style == "tile" then
       local corner = l.coordGrid:ToCoordFine(false)

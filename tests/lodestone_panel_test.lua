@@ -36,6 +36,7 @@ local function panel(t, tele, noCoord)
     leaf:addTele(t.env.require("src/data/lodestones")[tele])
   end
   helper.getCurrentLeaf = function() return leaf end
+  helper.getActiveRequirements = function() return leaf:getRequirements(), leaf:getRecommended() end
   t:step("open the panel", function()
     t.env.require("src/ui/main"):setWindowVisible("detail", true)
     t.env.require("src/ui/detail"):activateHelper(helper)

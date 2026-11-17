@@ -48,12 +48,12 @@ end
 ---@param y number line top
 ---@return number
 local function itemIcon(parent, req, x, y)
-  local ids = (req--[[@as ItemRequirement]]).ids
-  if not Settings.get("requirementIcons") or type(ids) ~= "table" or not ids[1] then return 0 end
+  local objectID = req:getDisplayItemId()
+  if not Settings.get("requirementIcons") or not objectID then return 0 end
   local icon = ui.Sprite.new(parent)
   icon:SetSize(Style.SPRITE_SIZE, Style.SPRITE_SIZE)
   icon:SetPos(x, y + Style.LINE_H / 2 - Style.SPRITE_SIZE / 2)
-  icon:SetAssociatedObject(ids[1])
+  icon:SetAssociatedObject(objectID)
   -- quantity sets the stack's look
   icon.associatedObjectQuantity = (req--[[@as ItemRequirement]]).qty or 1
   icon.associatedObjectQuantityMode = ui.ObjectQuantityDisplayMode.NEVER
@@ -122,6 +122,7 @@ end
 ---@field private _currSig string?
 ---@field private _y integer
 ---@field private _lodestone Lodestone? the one the panel names
+---@field onContentHeight fun(height: integer)? told how tall a built step is
 local DetailUI = {}
 
 function DetailUI:init(root, helper)
@@ -207,99 +208,129 @@ local function requirementText(req)
   return label and text .. " (" .. label .. ")" or text
 end
 
+---A requirement's row at x
+---@param req Requirement
+---@param x number
+---@param prefix string?
+---@return number height
+---@return boolean met
+---@private
+function DetailUI:_reqRow(req, x, prefix)
+  local met = req:check()
+  local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
+  local swatch = ui.Rectangle.new(self.scroll.content)
+  swatch.fill = true
+  swatch:SetSize(Style.SWATCH, Style.SWATCH)
+  swatch:SetPos(x, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
+  swatch.colour = col
+  local iconW = itemIcon(self.scroll.content, req, x + 12, self.y)
+
+  local height = TextLayout.drawWrapped(
+    self.scroll.content,
+    Layout.txtCfg,
+    x + 12 + iconW,
+    self.y,
+    self.scroll.width - MARGIN_X * 2 - x - iconW,
+    (prefix or "") .. requirementText(req),
+    col,
+    Style.LINE_H
+  )
+  return height, met
+end
+
+---A named composite's shown parts
+---@param req Requirement
+---@return Requirement[]?
+local function dropdownParts(req)
+  local composite = req --[[@as Composite]]
+  if not (composite.parts and composite.label) then return nil end
+  local parts = visibleOnly(composite.parts)
+  return #parts > 0 and parts or nil
+end
+
+---A composite as a dropdown of its parts
+---@param req Requirement
+---@param parts Requirement[]
+---@private
+function DetailUI:_dropdown(req, parts)
+  self._opened = self._opened or setmetatable({}, { __mode = "k" })
+  local top = self.y
+  local open = self._opened[req]
+  if open == nil then open = not req:check() end
+
+  local height = self:_reqRow(req, 12, open and "- " or "+ ")
+  local hover = ui.Rectangle.new(self.scroll.content)
+  hover:SetPos(0, top)
+  hover:SetSize(0, height, 1)
+  hover.fill, hover.colour, hover.hidden = true, Vector4.new(1, 1, 1, 0.1), true
+  local hit = ui.Layer.new(self.scroll.content)
+  hit:SetPos(0, top)
+  hit:SetSize(0, height, 1)
+  hit:Subscribe(ui.Hook.ONMOUSEOVER, function() hover.hidden = false end)
+  hit:Subscribe(ui.Hook.ONMOUSELEAVE, function() hover.hidden = true end)
+  hit:Subscribe(ui.Hook.ONCLICK, function()
+    self._opened[req] = not open
+    local position = self.scroll.scrollY
+    self:refresh()
+    self.scroll:SetScrollPosition(position)
+  end)
+  self.y = top + height
+
+  if not open then return end
+  for _, part in ipairs(parts) do
+    self.y = self.y + self:_reqRow(part, 28)
+  end
+end
+
+---@param reqs Requirement[]
+---@param title string
+---@param notes boolean show an unmet row's note
+---@private
+function DetailUI:_reqList(reqs, title, notes)
+  if #reqs == 0 then return end
+  self.y = self.y
+    + TextLayout.drawWrapped(
+      self.scroll.content,
+      Layout.txtCfg,
+      12,
+      self.y,
+      self.scroll.width - MARGIN_X * 2,
+      title,
+      Style.StepPalette[Style.StepStatus.TODO].text,
+      Style.LINE_H
+    )
+
+  for _, req in ipairs(reqs) do
+    local parts = dropdownParts(req)
+    if parts then
+      self:_dropdown(req, parts)
+    else
+      local height, met = self:_reqRow(req, 12)
+      self.y = self.y + height
+      local note = notes and not met and req.getNote and req:getNote() or nil
+      if note then
+        self.y = self.y
+          + TextLayout.drawWrapped(
+            self.scroll.content,
+            Layout.txtCfg,
+            36,
+            self.y,
+            self.scroll.width - MARGIN_X * 2 - 24,
+            "- " .. note,
+            Style.NOTE,
+            Style.LINE_H
+          )
+      end
+    end
+  end
+end
+
 ---@param reqs Requirement[]
 ---@param recommended Requirement[]
 ---@private
 function DetailUI:buildReqs(reqs, recommended)
-  reqs, recommended = visibleOnly(reqs), visibleOnly(recommended)
-  if #reqs > 0 then
-    local y = TextLayout.drawWrapped(
-      self.scroll.content,
-      Layout.txtCfg,
-      12,
-      self.y,
-      self.scroll.width - MARGIN_X * 2,
-      "Required:",
-      Style.StepPalette[Style.StepStatus.TODO].text,
-      Style.LINE_H
-    )
-    self.y = self.y + y
-  end
-
-  for _, req in ipairs(reqs) do
-    local met = req:check()
-    local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
-    local swatch = ui.Rectangle.new(self.scroll.content)
-    swatch.fill = true
-    swatch:SetSize(Style.SWATCH, Style.SWATCH)
-    swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
-    swatch.colour = col
-    local iconW = itemIcon(self.scroll.content, req, 24, self.y)
-
-    local y = TextLayout.drawWrapped(
-      self.scroll.content,
-      Layout.txtCfg,
-      24 + iconW,
-      self.y,
-      self.scroll.width - MARGIN_X * 2 - 12 - iconW,
-      requirementText(req),
-      col,
-      Style.LINE_H
-    )
-    self.y = self.y + y
-
-    local note = not met and req.getNote and req:getNote() or nil
-    if note then
-      self.y = self.y
-        + TextLayout.drawWrapped(
-          self.scroll.content,
-          Layout.txtCfg,
-          36,
-          self.y,
-          self.scroll.width - MARGIN_X * 2 - 24,
-          "- " .. note,
-          Style.NOTE,
-          Style.LINE_H
-        )
-    end
-  end
-
-  if #recommended > 0 then
-    local y = TextLayout.drawWrapped(
-      self.scroll.content,
-      Layout.txtCfg,
-      12,
-      self.y,
-      self.scroll.width - MARGIN_X * 2,
-      "Recommended:",
-      Style.StepPalette[Style.StepStatus.TODO].text,
-      Style.LINE_H
-    )
-    self.y = self.y + y
-  end
-
-  for _, req in ipairs(recommended) do
-    local met = req:check()
-    local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
-    local swatch = ui.Rectangle.new(self.scroll.content)
-    swatch.fill = true
-    swatch:SetSize(Style.SWATCH, Style.SWATCH)
-    swatch:SetPos(12, self.y + Style.LINE_H / 2 - Style.SWATCH / 2)
-    swatch.colour = col
-    local iconW = itemIcon(self.scroll.content, req, 24, self.y)
-
-    local y = TextLayout.drawWrapped(
-      self.scroll.content,
-      Layout.txtCfg,
-      24 + iconW,
-      self.y,
-      self.scroll.width - MARGIN_X * 2 - 12 - iconW,
-      requirementText(req),
-      col,
-      Style.LINE_H
-    )
-    self.y = self.y + y
-  end
+  self:_reqList(visibleOnly(reqs), "Required:", true)
+  self:_reqList(visibleOnly(recommended), "Recommended:", false)
 
   local divider = ui.Line.new(self.scroll.content)
   divider:SetSize(0, 0, 1)
@@ -405,12 +436,13 @@ function DetailUI:buildBody()
     return
   end
 
-  self:buildReqs(leaf:getRequirements(), leaf:getRecommended())
+  self:buildReqs(self.helper:getActiveRequirements())
 
   self._lodestone = lodestoneFor(leaf)
   self:buildText(leaf)
 
   self.scroll:SetContentHeight(self.y)
+  if self.onContentHeight then self.onContentHeight(self.y) end
 end
 
 function DetailUI:getHeight() return self.y end

@@ -50,6 +50,13 @@ function SavedRequirement:_check()
   return res
 end
 
+---Unmet again until its requirement is next met
+---@return nil
+function SavedRequirement:reset()
+  Requirement.reset(self)
+  self._checked = false
+end
+
 ---@return boolean
 function SavedRequirement:isDirty() return Requirement.isDirty(self) or self.requirement:isDirty() end
 

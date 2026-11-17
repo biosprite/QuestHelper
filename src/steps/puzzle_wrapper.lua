@@ -38,6 +38,16 @@ function PuzzleWrapperStep:_activeBranch() return Settings.get("solvePuzzles") a
 ---@return Step
 function PuzzleWrapperStep:getActiveStep() return self:_activeBranch():getActiveStep() end
 
+---@return Step
+function PuzzleWrapperStep:getActiveChild() return self:_activeBranch() end
+
+---@return Step[]
+function PuzzleWrapperStep:getChildSteps()
+  local out = ConditionalStep.getChildSteps(self)
+  out[#out + 1] = self.noSolvingStep
+  return out
+end
+
 ---@return string?
 function PuzzleWrapperStep:getActiveText() return self:_activeBranch():getActiveText() end
 
@@ -53,12 +63,6 @@ end
 
 ---@return Step[]
 function PuzzleWrapperStep:getSubSteps() return self:_activeBranch():getSubSteps() end
-
----@return Requirement[]
-function PuzzleWrapperStep:getRequirements() return self:_activeBranch():getRequirements() end
-
----@return Requirement[]
-function PuzzleWrapperStep:getRecommended() return self:_activeBranch():getRecommended() end
 
 function PuzzleWrapperStep:getWeight() return self:_activeBranch():getWeight() end
 

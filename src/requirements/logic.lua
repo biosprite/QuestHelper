@@ -125,6 +125,20 @@ end
 
 function Composite:reset() self.passed = false end
 
+-- a real setter, not a builder no-op
+Composite.setDisplayItemId = Requirement.setDisplayItemId
+
+---Own icon, else the first shown part's.
+---@return integer?
+function Composite:getDisplayItemId()
+  if self.displayItemId then return self.displayItemId end
+  if self.logic ~= "AND" and self.logic ~= "OR" then return nil end
+  for _, part in ipairs(self.parts) do
+    local objectID = part:shouldDisplay() and part:getDisplayItemId()
+    if objectID then return objectID end
+  end
+end
+
 function Composite:getDisplayText()
   if self.label then return self.label end
   local segs = {}
@@ -168,35 +182,18 @@ function Logic.ONCEOR(...) return Composite:new("OR", collect(...), true) end
 function Logic.ONCENOR(...) return Composite:new("NOR", collect(...), true) end
 function Logic.ONCENAND(...) return Composite:new("NAND", collect(...), true) end
 
-local function isBuilder(k)
-  return type(k) == "string"
-    and (
-      k:match("^set")
-      or k:match("^add")
-      or k:match("^with")
-      or k:match("^is%u")
-      or k:match("^has")
-      or k:match("^hide")
-      or k:match("^show")
-      or k:match("^append")
-      or k == "named"
-      or k == "quantity"
-      or k == "equipped"
-      or k == "alsoCheckBank"
-      or k == "doNotAggregate"
-      or k == "isNotConsumed"
-    )
+---A composite shows its label, so that is what a name sets
+---@param name string?
+---@return Composite
+function Composite:setName(name)
+  if name then
+    self.label, self.text = name, name
+  end
+  return self
 end
-setmetatable(Composite, {
-  __index = function(_, k)
-    local v = Requirement[k]
-    if not v then return v end
-    if isBuilder(k) then
-      return function(self) return self end
-    end
-    return v
-  end,
-})
+Composite.named = Composite.setName
+
+setmetatable(Composite, { __index = Requirement })
 
 Logic.Composite = Composite
 return Logic

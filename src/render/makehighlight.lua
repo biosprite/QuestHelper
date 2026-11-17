@@ -1,6 +1,9 @@
 -- Boxes production window products, then Make.
+local ComponentBox = require("src/render/componentbox")
 local Settings = require("src/core/settings")
 local WidgetHighlight = require("src/render/widgethighlight")
+
+local get, showing, boxOver = ComponentBox.get, ComponentBox.showing, ComponentBox.over
 
 ---@class MakeGrid
 ---@field list integer the container the slots are made in
@@ -11,6 +14,9 @@ local WidgetHighlight = require("src/render/widgethighlight")
 ---@field materials MakeGrid[]? where the bars are, in windows that pick one
 ---@field picked integer? the icon of the product that's picked, where it carries the item
 ---@field make integer
+---@field slider integer? where the minus and plus buttons are built
+---@field requested string? the VarPlayer holding the amount chosen
+---@field most string? the VarPlayer holding the most the materials make
 ---@field choose integer[] boxed when nothing wanted is listed, the first one showing wins
 ---@field station string? the VarPlayer holding the station's categories, in Make-X
 ---@field entries integer? where the open dropdown lists those categories, in the same order
@@ -22,9 +28,11 @@ local WidgetHighlight = require("src/render/widgethighlight")
 local MakeHighlight = {}
 MakeHighlight.__index = MakeHighlight
 
-local CATEGORY = 225
+-- apart from dialogue's 224 and spells' 226
+local BOX_CATEGORY = 225
 local SLOT_MAX = 64
-local PICKED = { [13989] = true, [15201] = true }
+-- the frame behind the picked product
+local PICKED = { [id.Sprite.AIF_MAKE_X_UNAVAILABLE_2] = true, [id.Sprite.AIF_MAKE_X_AVAILABLE_2] = true }
 
 ---Keeps the ids the client knows
 ---@param ... integer?
@@ -63,6 +71,9 @@ local function knownWindows()
       grids = { { list = C.MAKEX2012_CONTROLS__ITEMS_LIST } },
       picked = C.MAKEX2012__INFO_ICON,
       make = C.MAKEX2012__MAKE_BUTTON,
+      slider = C.MAKEX2012_CONTROLS__SLIDER_BUILD,
+      requested = "MAKEX2012_REQUESTEDNUMBER",
+      most = "MAKEX2012_MAX",
       choose = known(C.MAKEX2012_CONTROLS__STATIC_DROPDOWN, C.MAKEX2012_CONTROLS__DROPDOWN_LAYER_MASTER),
       station = "MAKEX2012_AVAILABLE_RECIPE_LISTS",
       entries = C.TOPLEVEL_V2__DROPDOWN_LIST,
@@ -81,11 +92,11 @@ end
 ---@param opts {windows: MakeWindow[]?}?
 ---@return T
 function MakeHighlight:new(opts)
-  local m = setmetatable({}, self)
-  m.windows = opts and opts.windows
-  m._boxes = WidgetHighlight:new({ category = CATEGORY })
-  m._time = 0
-  return m
+  return setmetatable({
+    windows = opts and opts.windows,
+    _boxes = WidgetHighlight:new({ category = BOX_CATEGORY }),
+    _time = 0,
+  }, self)
 end
 
 ---Collects the step's required item ids
@@ -102,23 +113,6 @@ function MakeHighlight.materialsOf(step)
   return out
 end
 
----Gets a component by packed id
----@param packed integer?
----@return ui.Component?
-local function get(packed)
-  -- never hand the client a nil
-  if type(packed) ~= "number" then return nil end
-  return ui.Interfaces:GetComponent(packed)
-end
-
----@param c ui.Component?
----@return boolean
-local function showing(c) return c ~= nil and c.visibleGlobal and c.height > 0 end
-
----@param c ui.Component
----@return table
-local function boxOver(c) return { parent = c.parent, x = c.x, y = c.y, w = c.width, h = c.height } end
-
 ---Finds the slots holding wanted items
 ---@param list ui.ComponentCollection
 ---@param wanted table<integer, boolean>
@@ -127,7 +121,7 @@ local function boxOver(c) return { parent = c.parent, x = c.x, y = c.y, w = c.wi
 local function findSlots(list, wanted, pickedObj)
   local icons, kids = {}, {}
   list:IterateDynamicComponents(function(c)
-    if c.categoryID == CATEGORY then return false end
+    if c.categoryID == BOX_CATEGORY then return false end
     kids[#kids + 1] = c
     if c.type == ui.ComponentType.SPRITE then
       ---@cast c ui.Sprite
@@ -174,7 +168,7 @@ local function boxSlots(grids, wanted, pickedObj, out)
           if s.picked then
             picked = true
           else
-            out[#out + 1] = { parent = list, x = s.slot.x, y = s.slot.y, w = s.slot.width, h = s.slot.height }
+            out[#out + 1] = ComponentBox.on(list, s.slot)
           end
         end
       else
@@ -219,7 +213,7 @@ local function boxEntry(window, position, out)
   if not showing(list) then return end
   ---@cast list ui.ComponentCollection
   list:IterateDynamicComponents(function(c)
-    if c.dynamicID == position and showing(c) then out[#out + 1] = { parent = list, x = c.x, y = c.y, w = c.width, h = c.height } end
+    if c.dynamicID == position and showing(c) then out[#out + 1] = ComponentBox.on(list, c) end
     return false
   end)
 end
@@ -237,11 +231,51 @@ local function boxChoose(window, out)
   end
 end
 
+---Amount chosen is the one wanted.
+---@param window MakeWindow
+---@param wanted integer
+---@return integer off chosen minus wanted, 0 when right
+local function amountOff(window, wanted)
+  if not window.requested then return 0 end
+  local most = window.most and var.VarPlayer[window.most].value
+  if type(most) == "number" and most > 0 and most < wanted then wanted = most end
+  local chosen = var.VarPlayer[window.requested].value
+  if type(chosen) ~= "number" then return 0 end
+  return chosen - wanted
+end
+
+---The slider's button with a sprite.
+---@param slider integer?
+---@param sprite integer
+---@return ui.Component?
+local function buttonIn(slider, sprite)
+  local list = get(slider) --[[@as ui.ComponentCollection?]]
+  if not showing(list) then return nil end
+  ---@cast list ui.ComponentCollection
+  local found = nil
+  list:IterateDynamicComponents(function(c)
+    ---@cast c ui.Sprite
+    if c.spriteID == sprite and showing(c) then found = c end
+    return found ~= nil
+  end)
+  return found
+end
+
+---Minus when too many, plus when too few.
+---@param window MakeWindow
+---@param off integer
+---@return ui.Component?
+local function amountButton(window, off)
+  local sprite = off > 0 and id.Sprite.RS3_BTN_DECREASE_ACTIVE_SMALL or id.Sprite.RS3_BTN_INCREASE_ACTIVE_SMALL
+  return buttonIn(window.slider, sprite)
+end
+
 ---@param window MakeWindow
 ---@param products table<integer, boolean>
 ---@param materials table<integer, boolean>
 ---@param out table[]
-function MakeHighlight:_targetsIn(window, products, materials, out)
+---@param amount integer? how many to make, 1 when nil
+function MakeHighlight:_targetsIn(window, products, materials, out, amount)
   local make = get(window.make)
   if not showing(make) then return end
   ---@cast make ui.Component
@@ -250,7 +284,13 @@ function MakeHighlight:_targetsIn(window, products, materials, out)
   local pickedObj = icon and icon.associatedObjectID
   local listed, picked = boxSlots(window.grids, products, pickedObj, out)
   if picked or (pickedObj and pickedObj > 0 and products[pickedObj]) then
-    out[#out + 1] = boxOver(make)
+    local off = amountOff(window, amount or 1)
+    if off == 0 then
+      out[#out + 1] = boxOver(make)
+      return
+    end
+    local button = amountButton(window, off)
+    if button then out[#out + 1] = boxOver(button) end
     return
   end
   if listed then return end
@@ -268,42 +308,26 @@ function MakeHighlight:_targetsIn(window, products, materials, out)
   if position then boxEntry(window, position, out) end
 end
 
----@param t table
----@return string
-local function keyOf(t) return table.concat({ t.parent.interfaceID, t.parent.staticID, t.x, t.y, t.w, t.h }, ":") end
-
 ---Boxes the wanted products in whichever production window is open
 ---@param products table<integer, boolean>?
 ---@param materials table<integer, boolean>? the bars to pick when the product isn't listed
 ---@param dt number?
-function MakeHighlight:highlight(products, materials, dt)
-  if not products or not next(products) or not Settings.get("widgets") then return self:hideAll() end
+---@param amount integer? how many to make, 1 when nil
+---@return boolean shown a window is open and something in it is boxed
+function MakeHighlight:highlight(products, materials, dt, amount)
+  if not products or not next(products) or not Settings.get("widgets") then
+    self:hideAll()
+    return false
+  end
   self.windows = self.windows or knownWindows()
 
   local targets = {}
   for _, window in ipairs(self.windows) do
-    self:_targetsIn(window, products, materials or {}, targets)
+    self:_targetsIn(window, products, materials or {}, targets, amount)
   end
-
-  local want = {}
-  for _, t in ipairs(targets) do
-    if t.parent then want[keyOf(t)] = t end
-  end
-  for key in pairs(self._boxes.byKey) do
-    if not want[key] then self._boxes:remove(key) end
-  end
-  if not next(want) then return end
 
   self._time = self._time + (dt or 0.016)
-  local pulse = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self._time * 5)) or 0.5
-  local colour = Settings.vector("widgetColour", 0.22 + 0.30 * pulse)
-  for key, t in pairs(want) do
-    local box = self._boxes:ensureHl(t, key)
-    if box then
-      box.colour = colour
-      box.hidden = false
-    end
-  end
+  return ComponentBox.showOnly(self._boxes, targets, self._time)
 end
 
 ---@return nil

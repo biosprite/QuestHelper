@@ -1,3 +1,9 @@
+local Coords = require("src/coords")
+local ItemRequirement = require("src/requirements/item")
+local Logic = require("src/requirements/logic")
+local RuneRequirement = require("src/requirements/rune")
+local SkillRequirement = require("src/requirements/skill")
+local SpellbookRequirement = require("src/requirements/spellbook")
 local Util = require("src/util")
 
 ---The Step class can be directly used for some simple steps. The functionalities are limited to:
@@ -16,10 +22,21 @@ local Util = require("src/util")
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
 ---@field products table<integer, boolean>? what it makes, boxed in the production window
+---@field makeCount integer? how many to make, 1 when unset
+---@field spell Spell? what it casts, boxed in the Magic book
+---@field castTimes integer? how many casts its runes cover
+---@field castOn ItemRequirement? what the spell is cast on
+---@field castRunes table<string, integer>? the runes one cast costs
+---@field castMakes table<integer, ItemRequirement>? each product of a multi-cast, by the piece it comes from
+---@field iconItemId integer? item drawn in the target arrow, also lit in the backpack
+---@field iconSprite { sprite: integer }? sprite drawn in the target arrow instead of an item
 ---@field private _dialogExclusions table<string, Requirement[]>
 ---@field private _hideConds Requirement[]
 ---@field protected _allReqs Requirement[]
 ---@field protected _maxRenderDistance integer?
+---@field private _overlayText string?
+---@field private _overlayTextAt CoordGrid?
+---@field private _linePoints CoordGrid[]?
 local Step = {}
 Step.__index = Step
 
@@ -191,7 +208,8 @@ function Step:getSubSteps() return self.substeps end
 ---@param req Requirement|Requirement[]
 ---@return T
 function Step:addRequirements(req)
-  req = req[1] and req or { req }
+  -- one requirement, or a list of them
+  if type(req.check) == "function" then req = { req } end
   for _, r in ipairs(req) do
     ---@diagnostic disable-next-line:undefined-field
     self.requirements[#self.requirements + 1] = r
@@ -226,6 +244,119 @@ function Step:makes(...)
   return self
 end
 
+---Make-X amount, 1 by default
+---@generic T: Step
+---@param self T
+---@param n integer
+---@return T
+function Step:makeAmount(n)
+  ---@cast self Step
+  self.makeCount = n
+  return self
+end
+
+---Pieces one cast uses
+---@param spell Spell
+---@param piece integer?
+---@return integer
+local function piecesPerCast(spell, piece)
+  local per = spell.on and spell.on.per
+  if not per then return 1 end
+  for i, oid in ipairs(spell.on.ids) do
+    if oid == piece then return per[i] end
+  end
+  return 1
+end
+
+---Runes for one cast
+---@param spell Spell
+---@param on ItemRequirement?
+---@return table<string, integer>?
+local function castCost(spell, on)
+  if spell.runes then return spell.runes end
+  local costs = spell.on and spell.on.costs
+  if not (costs and on and #on.ids == 1) then return nil end
+  for i, piece in ipairs(spell.on.ids) do
+    if piece == on.ids[1] then return costs[i] end
+  end
+  return nil
+end
+
+---Boxes the spell; adds its needs as one row
+---@generic T: Step
+---@param self T
+---@param spell Spell from src/data/spells
+---@param times integer? casts, for the runes and targets; 1 when nil
+---@param on (integer|ItemRequirement)? the item it is cast on; any the spell takes when nil
+---@return T
+function Step:casts(spell, times, on)
+  ---@cast self Step
+  self.spell, self.castTimes = spell, times or 1
+  local given = type(on) ~= "number" and on or nil
+  if type(on) == "number" then
+    local obj = config.Obj.FromID(on)
+    on = ItemRequirement:new(obj and obj.name or "Item", on, self.castTimes * piecesPerCast(spell, on))
+  elseif not on and spell.on then
+    on = ItemRequirement:new(spell.on.name, spell.on.ids, self.castTimes * piecesPerCast(spell, spell.on.ids[1]))
+  end
+  self.castOn = on --[[@as ItemRequirement?]]
+  -- worn jewellery cannot be enchanted
+  if self.castOn and not given then self.castOn:includeWorn(false).countOfOne = true end
+  if self.castTimes > 1 and not self.products then self:_castMakes(spell) end
+  self.castRunes = castCost(spell, self.castOn)
+
+  local parts = {}
+  local book = SpellbookRequirement.forSpell(spell)
+  if book then parts[#parts + 1] = book end
+  if spell.level > 1 then parts[#parts + 1] = SkillRequirement:new(SkillType.MAGIC, spell.level, false, spell.level .. " Magic") end
+  if self.castOn then parts[#parts + 1] = self.castOn end
+  for _, rune in ipairs(RuneRequirement.forSpell({ runes = self.castRunes }, self.castTimes)) do
+    parts[#parts + 1] = rune
+  end
+  if #parts == 0 then return self end
+
+  local name = self.castTimes > 1 and ("%s x%d"):format(spell.name, self.castTimes) or spell.name
+  local row = Logic.AND(parts):setName(name)
+  -- no rune icon on a spell's row
+  row.getDisplayItemId = function() return nil end
+  self:addRequirements(row)
+  return self
+end
+
+---Boxes the window for what the pieces become
+---@param spell Spell
+---@private
+function Step:_castMakes(spell)
+  if not (spell.on and spell.on.makes and self.castOn) then return end
+  local pieces = {}
+  for _, oid in ipairs(self.castOn.ids) do
+    pieces[oid] = true
+  end
+  local makes, products = {}, {}
+  for i, made in ipairs(spell.on.makes) do
+    local piece = spell.on.ids[i]
+    if pieces[piece] then
+      makes[made] = ItemRequirement:new("", piece)
+      products[#products + 1] = made
+    end
+  end
+  if #products == 0 then return end
+  self.castMakes = makes
+  self:makes(table.unpack(products))
+  self:makeAmount(self.castTimes)
+end
+
+---Products to box, held pieces only
+---@return table<integer, boolean>?
+function Step:productsNow()
+  if not self.castMakes then return self.products end
+  local out = {}
+  for made, piece in pairs(self.castMakes) do
+    if (piece:inventoryCount() or 0) > 0 then out[made] = true end
+  end
+  return out
+end
+
 ---Add a pathguide, showing lines where to walk in game
 ---@generic T: Step
 ---@param self T
@@ -236,13 +367,15 @@ function Step:setLinePoints(...)
   return self
 end
 
----Add some text to the overlay, wherever it will be drawn
+---Text shown above the player's head while this step is active, or above a tile if one is given
 ---@generic T: Step
 ---@param self T
 ---@param s string
+---@param at CoordGrid?
 ---@return T
-function Step:setOverlayText(s)
+function Step:setOverlayText(s, at)
   self._overlayText = s
+  self._overlayTextAt = at
   return self
 end
 
@@ -335,10 +468,10 @@ function Step:openDialogSteps()
   return open
 end
 
----Set a maximum to the render distance. If an overlay would be rendered at > the specified range, it will be skipped instead.
+---Hides this step's markers more than v tiles from the player; arrows still show
 ---@generic T: Step
 ---@param self T
----@param v integer
+---@param v integer tiles
 ---@return T
 function Step:setMaxRenderDistance(v)
   self._maxRenderDistance = v
@@ -362,12 +495,24 @@ end
 ---@return boolean
 function Step:allowsInCutscene() return self._allowInCutscene == true end
 
----Add an icon to show wherever the overlay will draw
+---@class MarkerIcon
+---@field item integer? id.Obj.* drawn as the backpack draws it
+---@field sprite integer? id.Sprite.* or any stock sprite id
+---@field height integer? over a tile or zone, above the ground in fine units (512 a tile); 100 when unset
+---@field hideWhenInside boolean? over a tile or zone, hidden while the player is on it; false when unset
+
+---Draws an item or a sprite in the target arrow
 ---@generic T: Step
 ---@param self T
+---@param icon integer|{item: integer?, sprite: integer?} item id, or { sprite = id.Sprite.* }
 ---@return T
-function Step:addIcon(itemId)
-  self.iconItemId = itemId
+function Step:addIcon(icon)
+  if type(icon) == "table" then
+    self.iconItemId = icon.item
+    self.iconSprite = icon.sprite and { sprite = icon.sprite }
+  else
+    self.iconItemId, self.iconSprite = icon, nil
+  end
   return self
 end
 
@@ -427,8 +572,31 @@ end
 
 function Step:getActiveStep() return self end
 
----@param _ Overlay
-function Step:_renderContent(_) end
+---Next step down the active path.
+---@return Step?
+function Step:getActiveChild() return nil end
+
+---Every step directly under this one.
+---@return Step[]
+function Step:getChildSteps() return self.substeps end
+
+---@param overlay Overlay
+function Step:_renderContent(overlay)
+  if self._overlayText then
+    local at = self._overlayTextAt
+    local tile = at and Coords.resolve(at)
+    if tile or not at then overlay:drawNote(self._overlayText, tile) end
+  end
+
+  local points = self._linePoints
+  if not points or #points < 2 then return end
+
+  local route = {}
+  for i, c in ipairs(points) do
+    route[i] = Coords.resolve(c) or false
+  end
+  overlay:drawRoute(route)
+end
 
 ---@return nil
 function Step:updateDetection() end

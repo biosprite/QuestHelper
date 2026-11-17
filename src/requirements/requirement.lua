@@ -6,6 +6,7 @@ local Util = require("src/util")
 ---@field conditionToHide any?
 ---@field considerForFilter boolean
 ---@field note string? Advice drawn under the requirement
+---@field forIronmen boolean? Only ironmen need it
 ---@field icon integer?
 ---@field displayItemId integer? Representative item icon; does not satisfy this requirement
 ---@field gearPreference string? Saved gear or food preference to use for an unspecified item
@@ -41,7 +42,9 @@ end
 
 function Requirement:register() end
 function Requirement:unregister() end
-function Requirement:reset() self._lastResult = false end
+function Requirement:reset()
+  self._lastResult, self._newResult = false, nil
+end
 
 -- Subclasses should override this method
 ---@protected
@@ -72,6 +75,9 @@ function Requirement:check()
 end
 
 function Requirement.beginTick() currentTick = currentTick + 1 end
+
+---@return integer
+function Requirement.tick() return currentTick end
 
 ---Return an exact copy of this requirement, allowing adjustements without affecting the original
 ---@generic T: Requirement
@@ -169,6 +175,15 @@ end
 ---@return string?
 function Requirement:getNote() return self.note end
 
+---Lists it under Ironman Requirements
+---@generic T: Requirement
+---@param self T
+---@return T
+function Requirement:ironman()
+  self.forIronmen = true
+  return self
+end
+
 ---@generic T: Requirement
 ---@param self T
 ---@param objectID integer?
@@ -177,6 +192,10 @@ function Requirement:setDisplayItemId(objectID)
   self.displayItemId = objectID
   return self
 end
+
+---The item icon drawn beside this requirement.
+---@return integer?
+function Requirement:getDisplayItemId() return self.displayItemId end
 
 function Requirement:getName() return self.text or "" end
 function Requirement:getTooltip() return self.tooltip or "" end

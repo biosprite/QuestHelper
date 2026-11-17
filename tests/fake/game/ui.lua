@@ -10,10 +10,12 @@ local FIELDS = {
   width = true,
   height = true,
   visible = true,
+  visibleGlobal = true,
   hidden = true,
   content = true,
   label = true,
   associatedObjectID = true,
+  spriteID = true,
   fill = true,
   colour = true,
   clickthrough = true,
@@ -25,8 +27,11 @@ local FIELDS = {
 --
 
 local methods = {}
+-- text components are not collections
+local COLLECTION_ONLY = { IterateDynamicComponents = true, IterateStaticComponents = true }
 local mt = {
-  __index = function(_, k)
+  __index = function(c, k)
+    if COLLECTION_ONLY[k] and rawget(c, "content") ~= nil then return nil end
     if methods[k] then return methods[k] end
     if FIELDS[k] or (type(k) == "string" and k:sub(1, 1) == "_") then return nil end
     error(("the fake ui.Component has no field %q; add it in tests/fake/game/ui.lua if the game has it"):format(tostring(k)), 2)
@@ -37,6 +42,7 @@ local function newComponent(fields, calls)
   local c = setmetatable(fields, mt)
   c.categoryID, c.dynamicID = fields.categoryID or -1, fields.dynamicID or -1
   c.visible = fields.visible ~= false
+  c.visibleGlobal = c.visible
   c._statics, c._dynamics, c._calls = {}, {}, calls
   return c
 end
@@ -173,6 +179,7 @@ function Interfaces:_addDynamics(parent, specs)
       height = d.height or 32,
       content = d.content,
       associatedObjectID = d.objectID or -1,
+      spriteID = d.sprite,
     }, self.calls)
     addChild(parent, child)
     self:_addDynamics(child, d.dynamics)
@@ -187,6 +194,7 @@ function Interfaces:open(ifaceId, statics)
   for _, s in ipairs(statics) do
     local fields = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
     fields.content = s.content
+    fields.associatedObjectID = s.objectID
     byStatic[s.staticID] = newComponent(fields, self.calls)
   end
   for _, s in ipairs(statics) do

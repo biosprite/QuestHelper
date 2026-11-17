@@ -107,6 +107,12 @@ function OverviewUI:onRequirementsChanged(refreshText)
   self.scroll:SetScrollPosition(position)
 end
 
+function OverviewUI:onRowsChanged()
+  local position = self.scroll.scrollY
+  self.contentRoot:onRowsChanged()
+  self.scroll:SetScrollPosition(position)
+end
+
 function OverviewUI:relayout()
   self.scroll:Refresh()
   local width = self.scroll.width - self._gutter

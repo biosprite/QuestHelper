@@ -1,6 +1,8 @@
 local Helper = require("src/core/helper")
+local ItemRequirement = require("src/requirements/item")
 local Progress = require("src/core/progress")
 local QuestRequirement = require("src/requirements/quest")
+local RuneRequirement = require("src/requirements/rune")
 local SavedRequirement = require("src/requirements/saved")
 local Types = require("src/types")
 local UI = require("src/ui/main")
@@ -15,6 +17,9 @@ local UI = require("src/ui/main")
 ---@field protected _varQuestEndState integer
 ---@field private _savePoints {value: integer, req: Requirement}[]? Step values for a quest with no var
 ---@field private _running boolean
+---@field private _remembered SavedRequirement[]? Made by remember since the last start, reset with the quest
+---@field private _rowReqs Requirement[]? Every sidebar row's setVisibleWhen requirement, from the last start
+---@field private _rowOnlyReqs Requirement[]? The ones of those the quest's own list does not hold, so they register here
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
 ---@field private _totalWeight integer The total 'weight' of all the steps, used for showing percentage completion
@@ -25,6 +30,21 @@ QuestHelper.__index = QuestHelper
 ---@param mask integer
 ---@return integer
 local function getShift(mask) return mask ~= 0 and math.floor(math.log(mask & -mask, 2)) or 0 end
+
+---The items of list that are not in other
+---@param list Requirement[]
+---@param other Requirement[]
+---@return Requirement[]
+local function without(list, other)
+  local skip, out = {}, {}
+  for _, r in ipairs(other) do
+    skip[r] = true
+  end
+  for _, r in ipairs(list) do
+    if not skip[r] then out[#out + 1] = r end
+  end
+  return out
+end
 
 ---@generic T: QuestHelper
 ---@param self T
@@ -79,13 +99,22 @@ function QuestHelper:getProgressVar() return self.masterQuestVar and self.master
 ---@param requirement Requirement
 ---@param value any?
 ---@return SavedRequirement
-function QuestHelper:remember(name, requirement, value) return SavedRequirement:new(name, requirement, self.questConfigName, value) end
+function QuestHelper:remember(name, requirement, value)
+  local saved = SavedRequirement:new(name, requirement, self.questConfigName, value)
+  self._remembered = self._remembered or {}
+  self._remembered[#self._remembered + 1] = saved
+  return saved
+end
 
 ---Necessary to reset the save states when a quest is reset (probably only useful in dev environments)
 ---@param value integer
 ---@protected
 function QuestHelper:reconcileSave(value)
-  if value == 0 then Progress.forget(self.questConfigName) end
+  if value ~= 0 then return end
+  Progress.forget(self.questConfigName)
+  for _, saved in ipairs(self._remembered or {}) do
+    saved:reset()
+  end
 end
 
 ---@return nil
@@ -158,6 +187,46 @@ function QuestHelper:loadSteps() return {} end
 ---@return Reward[]
 function QuestHelper:getRewards() return {} end
 
+---Totals of what the casts use
+---@return ItemRequirement[]
+function QuestHelper:getSpellItems()
+  if not self.steps then return {} end
+  if self._spellItems and self._spellItemsFor == self.steps then return self._spellItems end
+
+  local totals, targets, seen, todo = {}, {}, {}, {}
+  for _, step in pairs(self.steps) do
+    todo[#todo + 1] = step
+  end
+  while #todo > 0 do
+    local step = table.remove(todo)
+    if not seen[step] then
+      seen[step] = true
+      for rune, count in pairs(step.castRunes or {}) do
+        totals[rune] = (totals[rune] or 0) + count * (step.castTimes or 1)
+      end
+      local on = step.castOn
+      if on then
+        local key = on.ids[1]
+        targets[key] = targets[key] or { name = on.text, ids = on.ids, qty = 0 }
+        targets[key].qty = targets[key].qty + on.qty
+      end
+      local children = step:getChildSteps()
+      table.move(children, 1, #children, #todo + 1, todo)
+    end
+  end
+
+  local out = {}
+  for _, t in pairs(targets) do
+    out[#out + 1] = ItemRequirement:new(t.name, t.ids, t.qty)
+  end
+  table.sort(out, function(a, b) return a.text < b.text end)
+  for _, rune in ipairs(RuneRequirement.forSpell({ runes = totals })) do
+    out[#out + 1] = rune
+  end
+  self._spellItems, self._spellItemsFor = out, self.steps
+  return out
+end
+
 function QuestHelper:getQuestRequirements()
   if not self.questConfig then return {} end
 
@@ -190,9 +259,17 @@ function QuestHelper:start()
     self._currentVarValue = progress.value--[[@as integer]]
   end
 
+  self._remembered = {}
   self:initializeRequirements()
   self:setupConfig()
   self:setupSteps()
+
+  local hidden = self:_hiddenMethod()
+  if hidden then
+    log(formatStr("[quest-helper] {}: self.{} hides QuestHelper:{}, give it another name", self.name, hidden, hidden))
+    self[hidden] = nil
+    return false
+  end
 
   self.steps = self:loadSteps()
 
@@ -220,8 +297,13 @@ function QuestHelper:start()
   self._totalWeight = running
 
   self._allReqs = nil
-  for _, req in ipairs(self:getAllRequirements()) do
-    req:register()
+  local all = self:getAllRequirements()
+  self._rowReqs = self:_collectRowRequirements()
+  self._rowOnlyReqs = without(self._rowReqs, all)
+  for _, list in ipairs({ all, self._rowOnlyReqs }) do
+    for _, req in ipairs(list) do
+      req:register()
+    end
   end
 
   self._running = true
@@ -229,6 +311,37 @@ function QuestHelper:start()
   self:activateTopStep()
   return true
 end
+
+---A field set up on the quest under the name of a QuestHelper method
+---@return string?
+---@private
+function QuestHelper:_hiddenMethod()
+  for k, v in pairs(self) do
+    if type(k) == "string" and type(v) ~= "function" and type(QuestHelper[k]) == "function" then return k end
+  end
+  return nil
+end
+
+---Each sidebar row's setVisibleWhen requirement, once
+---@return Requirement[]
+---@private
+function QuestHelper:_collectRowRequirements()
+  local seen, rows = {}, {}
+  for _, section in ipairs(self:getSections()) do
+    for _, step in ipairs(section.steps) do
+      local r = step.visibleWhen
+      if r and not seen[r] then
+        seen[r] = true
+        rows[#rows + 1] = r
+      end
+    end
+  end
+  return rows
+end
+
+---Requirements that only show or hide sidebar rows
+---@return Requirement[]
+function QuestHelper:getRowRequirements() return self._rowReqs or {} end
 
 function QuestHelper:getPercentComplete()
   if self:isComplete() then return 100 end
@@ -261,7 +374,7 @@ end
 
 ---Sync the top step with the master variable
 function QuestHelper:syncToVar()
-  if not self.steps then return end
+  if not self._running then return end
   self:activateTopStep()
 end
 
@@ -287,8 +400,10 @@ function QuestHelper:stop()
   if self.topStep then self.topStep:shutDown() end
   self.topStep = nil
 
-  for _, req in ipairs(self:getAllRequirements()) do
-    req:unregister()
+  for _, list in ipairs({ self:getAllRequirements(), self._rowOnlyReqs or {} }) do
+    for _, req in ipairs(list) do
+      req:unregister()
+    end
   end
 end
 

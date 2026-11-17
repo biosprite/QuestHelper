@@ -112,6 +112,18 @@ function ConditionalStep:_activeBranch()
   return self.defaultStep
 end
 
+---@return Step
+function ConditionalStep:getActiveChild() return self:_activeBranch() end
+
+---@return Step[]
+function ConditionalStep:getChildSteps()
+  local out = { self.defaultStep }
+  for _, b in ipairs(self.branches) do
+    out[#out + 1] = b.step
+  end
+  return table.move(self.substeps, 1, #self.substeps, #out + 1, out)
+end
+
 function ConditionalStep:refresh()
   local active = self:_activeBranch()
   if active ~= self._current then

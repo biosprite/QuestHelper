@@ -17,6 +17,7 @@ local TextLayout = require("src/ui/text_layout")
 ---@field rightAlign string? For items
 ---@field met boolean?
 ---@field banked boolean?
+---@field note string? drawn under the text
 ---@field variant RequirementRowVariant? defaults to "requirement"
 ---@field onSelect fun(data: any)?
 ---@field onSelectData any
@@ -98,6 +99,10 @@ function RequirementRow:build(data)
     data.onSelect,
     data.onSelectData
   )
+  if data.note then
+    height = height
+      + TextLayout.drawWrapped(self.layer, Layout.detailCfg, x, height, self.layer.width - x, data.note, Style.Col.subhead, Style.LINE_H)
+  end
   self.height = height + Style.MARGIN_Y_GENERAL
 end
 

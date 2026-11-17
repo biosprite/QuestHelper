@@ -23,10 +23,15 @@ local ABBREVIATE_FROM = 10000
 ---@field toolBeltRequirement VarRequirement?
 ---@field tiles CoordGrid[]?
 ---@field highlightInv boolean?
+---@field price integer? what one costs, for CostRequirement
+---@field currency integer? the obj id it is paid in
+---@field countOfOne boolean? shows [n/1] when only one is needed
 ---@field lastCount integer?
 ---@field lastBankCount integer?
 ---@field lastIndeterminate boolean
 ---@field private _dirty boolean?
+---@field private _shownCount integer? the count isDirty last reported
+---@field private _shownBankCount integer?
 ---@field private _noAggregate boolean?
 ---@field private _keychainValue integer?
 local ItemRequirement = setmetatable({}, Requirement)
@@ -310,6 +315,18 @@ function ItemRequirement:setQuantity(n)
   return self
 end
 
+---What one costs, for CostRequirement.
+---@generic T: ItemRequirement
+---@param self T
+---@param price integer
+---@param currency integer? obj id it is paid in, coins by default
+---@return T
+function ItemRequirement:costs(price, currency)
+  ---@cast self ItemRequirement
+  self.price, self.currency = price, currency or id.Obj.COINS
+  return self
+end
+
 function ItemRequirement:setTooltip(t)
   self.tooltip = t
   return self
@@ -462,12 +479,13 @@ end
 ---the setters rewrites the name, amount or ids. The base only compares the answer, so it sees
 ---neither, and _dirty had no reader at all.
 function ItemRequirement:isDirty()
-  local before, bankBefore = self.lastCount, self.lastBankCount
   if self.toolBeltRequirement then self.toolBeltRequirement:isDirty() end
   if self.keyChainRequirement then self.keyChainRequirement:isDirty() end
   local dirty = Requirement.isDirty(self)
 
-  if self._dirty or self.lastCount ~= before or self.lastBankCount ~= bankBefore then dirty = true end
+  -- since the last report
+  if self._dirty or self.lastCount ~= self._shownCount or self.lastBankCount ~= self._shownBankCount then dirty = true end
+  self._shownCount, self._shownBankCount = self.lastCount, self.lastBankCount
   self._dirty = false
   self._dirtyResult = dirty
 
@@ -504,10 +522,13 @@ local function abbreviate(n)
 end
 
 function ItemRequirement:getQuantityText()
-  if self.qty == 1 then return nil end
+  if self.qty == 1 and not self.countOfOne then return nil end
   if not self.lastCount then return formatStr("[?/{}]", abbreviate(self.qty)) end
   return formatStr("[{}/{}]", abbreviate(self.lastCount), abbreviate(self.qty))
 end
+
+---@return integer?
+function ItemRequirement:getDisplayItemId() return self.displayItemId or self.ids[1] end
 
 function ItemRequirement:asItem() return self end
 

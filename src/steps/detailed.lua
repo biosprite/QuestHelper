@@ -18,11 +18,12 @@ local NO_OPTS = {}
 ---@field coord (CoordGrid | RegionRelativePoint)? This specific-given coord is a destination coord. Usually, when no other entities are marked (such as NPCs)
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]
 ---@field routes (CoordGrid)[][]?
----@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer }[]?
+---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer, height: integer? }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 ---@field tele (Lodestone | true)? Teleport to suggest, true for the closest unlocked one
 ---@field protected _highlightZones Zone[] Zones to highlight
+---@field protected _zoneIcons table<Zone, MarkerIcon> Icons over a zone's centre
 ---@field protected _tileBorderInstances InstanceSet? Tile borders for markers and live entities
 ---@field protected _tileFillInstances InstanceSet? Tile fills for markers and live entities
 ---@field protected _boxInstances InstanceSet? Shape Instances for 3d objects such as Locs that are coloured using 'boxes'. This cannot
@@ -59,6 +60,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s._roofKeys = {}
 
   s._highlightZones = {}
+  s._zoneIcons = {}
 
   s._groundItemMax = 1
   s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- Each step owns distinct shape instances.
@@ -95,13 +97,15 @@ function DetailedStep:arrowHeight(coord, worldY, clearance)
   return math.max(0, math.floor(worldY - ground + (clearance or 192) + 0.5))
 end
 
----Set zones to  highlight
+---Zones to highlight, with an optional icon over each centre
 ---@param zones Zone|Zone[]
+---@param icon MarkerIcon? { item = id.Obj.* } or { sprite = id.Sprite.* }
 ---@return Step
-function DetailedStep:addHighlightZones(zones)
+function DetailedStep:addHighlightZones(zones, icon)
   zones = zones[1] and zones or { zones }
   for _, zone in ipairs(zones) do
     self._highlightZones[#self._highlightZones + 1] = zone
+    self._zoneIcons[zone] = icon
   end
 
   return self
@@ -132,10 +136,11 @@ end
 ---@param self T
 ---@param coord CoordGrid
 ---@param spriteId integer
+---@param height integer? above the ground in fine units (512 a tile); 100 when unset
 ---@return T
-function DetailedStep:addIconMarker(coord, spriteId)
+function DetailedStep:addIconMarker(coord, spriteId, height)
   ---@diagnostic disable-next-line:undefined-field
-  self.iconMarkers[#self.iconMarkers + 1] = { coord = coord, sprite = spriteId }
+  self.iconMarkers[#self.iconMarkers + 1] = { coord = coord, sprite = spriteId, height = height }
   return self
 end
 
@@ -149,9 +154,9 @@ function DetailedStep:addSafeTiles(...)
   return self
 end
 
----@class TileMarkOpts
+---@class TileMarkOpts: MarkerIcon item or sprite drawn floating above the tile
 ---@field colour integer? Tile colour as RRGGBB; defaults to the cyan used by tile markers
----@field sprite integer? id.Sprite.* drawn floating above the tile
+---@field label string? Text written on the tile, in its colour
 ---@field cross boolean? Draw a cross on the canvas, which stays visible through terrain
 ---@field blocksRoute boolean? Routes drawn by this step break across these tiles
 ---@field lineWidth integer?
@@ -234,6 +239,16 @@ local FILL_ALPHA = 0x40
 function DetailedStep:setGroundItemRange(v)
   self._groundItemRange = v
   return self
+end
+
+---Whether a marker at coord is within setMaxRenderDistance
+---@param coord {x: integer, z: integer}
+---@return boolean
+---@protected
+function DetailedStep:_inRenderDistance(coord)
+  local max = self._maxRenderDistance
+  if not max or not Player.IsAvailable() then return true end
+  return Distance.chebyshev(coord, Player.GetEntity().coordGrid) <= max
 end
 
 ---@param ... integer
@@ -362,6 +377,36 @@ function DetailedStep:_renderExtras(overlay)
   end
 end
 
+---@param overlay Overlay
+---@param coord CoordGrid
+---@param icon MarkerIcon
+local function drawIcon(overlay, coord, icon)
+  if icon.sprite then overlay:drawIconMarker(coord, icon.sprite, icon.height) end
+  if icon.item then overlay:drawObjIconMarker(coord, icon.item, icon.height) end
+end
+
+---The tile of a w by l area that is nearest the player
+---@param sw CoordGrid
+---@param w integer
+---@param l integer
+---@return {x: integer, z: integer}
+local function nearestTile(sw, w, l)
+  if not Player.IsAvailable() then return sw end
+  local p = Player.GetEntity().coordGrid
+  return { x = math.max(sw.x, math.min(p.x, sw.x + w - 1)), z = math.max(sw.z, math.min(p.z, sw.z + l - 1)) }
+end
+
+---Whether the player stands in the w by l area from sw
+---@param sw CoordGrid
+---@param w integer
+---@param l integer
+---@return boolean
+local function playerIn(sw, w, l)
+  if not Player.IsAvailable() then return false end
+  local p = Player.GetEntity().coordGrid
+  return p.level == sw.level and p.x >= sw.x and p.x < sw.x + w and p.z >= sw.z and p.z < sw.z + l
+end
+
 ---@param zone Zone
 local function zoneKey(zone) return formatStr("{}:{}:{}:{}:{}", zone.level, zone.maxX, zone.maxZ, zone.minX, zone.minZ) end
 
@@ -376,13 +421,15 @@ function DetailedStep:_renderZones(overlay)
     local res = Coords.resolve(zone:SW())
     if not res then goto nextZone end
     local fine = res:ToCoordFine(true)
+    local w, l = zone:dimensions()
+    local shown = self:_inRenderDistance(nearestTile(res, w, l))
 
-    self._zoneEntities:update(zoneKey(zone), Shapes.buildTileEntityShape(zone.maxX - zone.minX + 1, zone.maxZ - zone.minZ + 1), fine, col)
+    if shown then self._zoneEntities:update(zoneKey(zone), Shapes.buildTileEntityShape(w, l), fine, col) end
 
-    if zone.drawArrow then
-      local centre = Coords.resolve(zone:centre())
-      if centre then overlay:markTarget(centre:ToCoordFine(true), { r = 0, g = 1, b = 1 }) end
-    end
+    local icon = shown and self._zoneIcons[zone] or nil
+    local centre = (zone.drawArrow or icon) and Coords.resolve(zone:centre())
+    if centre and zone.drawArrow then overlay:markTarget(centre:ToCoordFine(true), { r = 0, g = 1, b = 1 }) end
+    if centre and icon and not (icon.hideWhenInside and playerIn(res, w, l)) then drawIcon(overlay, centre, icon) end
 
     ::nextZone::
   end
@@ -460,7 +507,7 @@ function DetailedStep:_renderMarkedTiles(overlay)
     end
 
     local res = Coords.resolve(coord)
-    if not res then return end
+    if not res or not self:_inRenderDistance(res) then return end
 
     local rgb = opts.colour or (Settings.get("tileColour") >> 8)
     local fine = res:ToCoordFine(false)
@@ -486,14 +533,15 @@ function DetailedStep:_renderMarkedTiles(overlay)
     )
 
     if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
-    if opts.sprite then overlay:drawIconMarker(res, opts.sprite) end
+    if not (opts.hideWhenInside and playerIn(res, 1, 1)) then drawIcon(overlay, res, opts) end
+    if opts.label then overlay:drawTileLabel(res, opts.label, rgb) end
   end
 
   for _, c in ipairs(self.tileMarkers or {}) do
     draw(c, NO_OPTS)
   end
   for _, im in ipairs(self.iconMarkers or {}) do
-    draw(im.coord, { sprite = im.sprite })
+    draw(im.coord, { sprite = im.sprite, height = im.height })
   end
   for _, m in ipairs(self.markedTiles) do
     draw(m.coord, m.opts)
@@ -519,7 +567,7 @@ function DetailedStep:_renderGroundItem(overlay, coord)
   local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
   local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
   local at = CoordFine.new(item.coordGrid.level, cx, bb.minY, cz)
-  local style = Settings.get("groundStyle")
+  local style = self:_inRenderDistance(item.coordGrid) and Settings.get("groundStyle") or "none"
   if style == "box" then
     self._boxInstances:update(
       key .. ":fill",

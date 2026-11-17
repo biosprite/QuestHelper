@@ -1,11 +1,13 @@
 -- QuestManager: top-level controller wiring quests to client events.
 local FreeInvSlot = require("src/requirements/freeinvslot")
+local FreeSlots = require("src/requirements/freeslots")
 local InvHighlight = require("src/render/invhighlight")
 local MakeHighlight = require("src/render/makehighlight")
 local Overlay = require("src/render/overlay")
 local QuestHelper = require("src/core/helpers/quest")
 local QuestMenu = require("src/game/questmenu")
 local QuestSearch = require("src/game/questsearch")
+local SpellHighlight = require("src/render/spellhighlight")
 local Subquests = require("src/game/subquests")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
@@ -33,6 +35,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field widgethl WidgetHighlight
 ---@field invhl InvHighlight
 ---@field makehl MakeHighlight
+---@field spellhl SpellHighlight
 ---@field questMenu QuestMenu
 ---@field questSearch QuestSearch
 ---@field surveyor any?
@@ -55,7 +58,7 @@ Manager.__index = Manager
 ---@param self T
 ---@return T
 function Manager:new()
-  local m = setmetatable({}, self)
+  local m = setmetatable({ spellhl = SpellHighlight:new() }, self)
 
   m.entries = {}
   m.activeHelper = nil
@@ -283,6 +286,7 @@ function Manager:stopActive(keepSelection)
   if self._detectionBudget then self._detectionBudget:reset() end
   self.invhl:hideAll()
   self.makehl:hideAll()
+  self.spellhl:hideAll()
   self.widgethl:resetCache()
   self.overlay:beginFrame(0)
   self.overlay:endFrame()
@@ -355,6 +359,10 @@ function Manager:_setupProviders()
   })
 
   FreeInvSlot.setProvider(function() return self.inventory:emptySlots() end)
+  FreeSlots.setStackProvider(function(objId)
+    local obj = config.Obj.FromID(objId)
+    return obj ~= nil and obj.stackType == ObjStackType.ALWAYS
+  end)
 
   ItemReq.setGroundProvider(function(objId, coord)
     if not coord then return nil end
@@ -427,6 +435,13 @@ function Manager:_checkRequirementsRefresh()
     if req:isDirty() then dirty = true end
   end
   if dirty then UI:onRequirementsChanged() end
+
+  -- a row coming or going only changes the sidebar
+  local rowsDirty = false
+  for _, req in ipairs(self.activeHelper:getRowRequirements()) do
+    if req:isDirty() then rowsDirty = true end
+  end
+  if rowsDirty then UI:onRowsChanged() end
 end
 
 ---For each type of helper, build the info to be displayed in the overview page
@@ -525,6 +540,7 @@ function Manager:_registerEvents()
       self.overlay:clearHints()
       self.invhl:hideAll()
       self.makehl:hideAll()
+      self.spellhl:hideAll()
       self._drewLastFrame = false
     end
     local tickrate = Settings.get("tickRate")
@@ -585,12 +601,13 @@ function Manager:_drawFrame()
   self.overlay:setOrigin(pe.coordGrid)
   self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
 
-  local leaf = self:_currentLeaf()
-
   local wanted -- needed for goto
 
   -- reqs can change even though we don't have an active leaf
   self:_checkRequirementsRefresh()
+  -- start the step before drawing it
+  if self.started then self.activeHelper:tick() end
+  local leaf = self:_currentLeaf()
   local warning = self.activeHelper:getWarning()
   if warning ~= self._lastWarning then
     self._lastWarning = warning
@@ -599,6 +616,7 @@ function Manager:_drawFrame()
   if not leaf then
     self.invhl:hideAll()
     self.makehl:hideAll()
+    self.spellhl:hideAll()
     goto endDraw
   end
 
@@ -607,14 +625,22 @@ function Manager:_drawFrame()
     UI:onStepChanged()
   end
 
-  self.overlay:setIconItem(leaf.iconItemId)
+  self.overlay:setIconItem(leaf.iconSprite or leaf.iconItemId)
   self.activeHelper:render(self.overlay)
 
   self.widgethl:animate(0.02)
 
-  wanted = InvHighlight.wantedFor(leaf)
+  wanted = InvHighlight.wantedFor(leaf, (self.activeHelper:getActiveRequirements()))
   self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
-  self.makehl:highlight(leaf.products, leaf.products and MakeHighlight.materialsOf(leaf), 0.02)
+  -- an open production window replaces the spell's box
+  do
+    local products = leaf:productsNow()
+    if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), 0.02, leaf.makeCount) then
+      self.spellhl:hideAll()
+    else
+      self.spellhl:highlight(leaf.spell, 0.02)
+    end
+  end
 
   ::endDraw::
   self.overlay:endFrame()
@@ -638,6 +664,7 @@ function Manager:stop()
   self.overlay:destroy()
   self.invhl:destroy()
   self.makehl:hideAll()
+  self.spellhl:hideAll()
 end
 
 return Manager

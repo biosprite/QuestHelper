@@ -47,8 +47,6 @@ function ChefsAssistant:setupRequirements()
     id.Obj.SKILLCAPE_MAX,
   }):equipped()
   self.cookingLevel = SkillRequirement:new(SkillType.COOKING, 32)
-  -- only when you churn the butter yourself, which ironmen usually have to
-  self.cookingForButter = SkillRequirement:new(SkillType.COOKING, 38, false, "38 (ironmen, to churn the butter)")
   self.logs = ItemRequirement:new("Logs", id.Obj.LOGS)
   self.steelBar = ItemRequirement:new("Steel bar", id.Obj.STEEL_BAR)
   self.bucketOfMilk = ItemRequirement:new("Bucket of milk", id.Obj.BUCKET_MILK)
@@ -81,22 +79,23 @@ function ChefsAssistant:setupRequirements()
   -- the head chef sends you out mid conversation, the deliveries are all outside the guild
   self.talkingToHeadChef = Logic.AND(self.inConversation, self.onGuildGroundFloor)
 
-  -- the item list says what ironmen churn themselves, the steps keep the short names
-  ---@param item ItemRequirement
-  ---@param note string
-  ---@return ItemRequirement
-  local function forIronmen(item, note) return item:copy():setName(item.text .. " (ironmen: " .. note .. ")") end
   self.itemReqs = {
     self.chefsHat,
     self.logs,
     self.steelBar,
-    forIronmen(self.bucketOfMilk, "2 more to churn the cream and butter"),
+    self.bucketOfMilk,
     self.potOfFlour,
-    forIronmen(self.patOfButter, "churn one at the dairy, needs 38 Cooking"),
-    forIronmen(self.potOfCream, "churn one at the dairy"),
+    self.patOfButter,
+    self.potOfCream,
     self.cakeTin,
+    ItemRequirement:new("Bucket of milk", id.Obj.BUCKET_MILK, 3)
+      :setNote("One for the cream cheese, two to churn the cream and butter")
+      :ironman(),
   }
-  self.skillReqs = { self.cookingLevel, self.cookingForButter }
+  self.skillReqs = {
+    self.cookingLevel,
+    SkillRequirement:new(SkillType.COOKING, 38):setNote("To churn the pat of butter"):ironman(),
+  }
   self.itemRecs = { self.lumbridgeTeleport, self.fortTeleport }
 end
 

@@ -1,6 +1,8 @@
 local Container = require("src/ui/overview/core/container")
+local IronmanRequirement = require("src/requirements/ironman")
 local RequirementSubsection = require("src/ui/overview/nodes/requirement_subsection")
 local RequirementsData = require("src/ui/overview/requirements_data")
+local Settings = require("src/core/settings")
 local SkillRow = require("src/ui/overview/nodes/skill_row")
 
 ---The collapsible panel containing all the meta information about a helper
@@ -9,6 +11,8 @@ local SkillRow = require("src/ui/overview/nodes/skill_row")
 ---@field onSelect fun(name: string)
 ---@field private _items RequirementSubsection
 ---@field private _recommended RequirementSubsection
+---@field private _ironman RequirementSubsection
+---@field private _wasIronman boolean?
 ---@field private _quests RequirementSubsection
 ---@field private _rewards RequirementSubsection
 ---@field private _general RequirementSubsection
@@ -25,6 +29,7 @@ function MetaPanel:new(parent, onSelect)
 
   m._items = RequirementSubsection:new(m.layer)
   m._recommended = RequirementSubsection:new(m.layer)
+  m._ironman = RequirementSubsection:new(m.layer)
   m._quests = RequirementSubsection:new(m.layer, onSelect, { alwaysOpen = true })
   m._rewards = RequirementSubsection:new(m.layer)
   m._general = RequirementSubsection:new(m.layer)
@@ -36,6 +41,7 @@ function MetaPanel:new(parent, onSelect)
   m:addChild(m._skill)
   m:addChild(m._items)
   m:addChild(m._recommended)
+  m:addChild(m._ironman)
   m:addChild(m._combat)
   m:addChild(m._rewards)
 
@@ -47,12 +53,14 @@ function MetaPanel:build(helper)
   helper = helper or self.helper
   if not helper then return end
 
+  -- the :ironman() ones get their own section
+  local forEveryone = IronmanRequirement.forEveryone
   local questReqs = helper:getQuestRequirements()
-  local skillReqs = helper:getSkillRequirements()
+  local skillReqs = forEveryone(helper:getSkillRequirements())
   local rewards = helper:getRewards()
-  local itemReqs = helper:getRequiredItems()
-  local itemRecommended = helper:getRecommendedItems()
-  local generalReqs = helper:getGeneralRequirements()
+  local itemReqs = forEveryone(helper:getRequiredItemsAndSpellItems())
+  local itemRecommended = forEveryone(helper:getRecommendedItems())
+  local generalReqs = forEveryone(helper:getGeneralRequirements())
   local combatReqs = helper:getCombatRequirements()
 
   self._quests:rebuild({ label = "Quest Requirements", rows = RequirementsData.rows(questReqs) })
@@ -60,6 +68,16 @@ function MetaPanel:build(helper)
   self._general:rebuild({ label = "General Requirements", rows = RequirementsData.rows(generalReqs) })
   self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) })
   self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended) })
+
+  -- ironmen, or everyone with the setting on
+  local ironman = IronmanRequirement.isIronman()
+  if helper ~= self.helper or ironman ~= self._wasIronman then self._ironman.opened = ironman end
+  self._wasIronman = ironman
+  local ironmanRows = {}
+  if ironman or Settings.get("ironmanForAll") then
+    ironmanRows = RequirementsData.rows(helper:getIronmanRequirements(), false, { notes = true, skillNames = true })
+  end
+  self._ironman:rebuild({ label = "Ironman Requirements", rows = ironmanRows })
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
   self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true), variant = "reward" })
 

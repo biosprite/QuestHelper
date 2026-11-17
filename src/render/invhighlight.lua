@@ -245,12 +245,14 @@ function InvHighlight:hideAll()
 end
 
 ---@param step Step
+---@param reqs Requirement[] the active path's, parents included
 ---@return table
-function InvHighlight.wantedFor(step)
+function InvHighlight.wantedFor(step, reqs)
   local wanted = {}
-  for _, r in ipairs(step.requirements or {}) do
-    local item = r:shouldDisplay() and r:asItem()
-    if not item then goto continue end
+  for _, r in ipairs(reqs) do
+    -- items first, counted rows skipped
+    local item = r:asItem()
+    if not item or not r:shouldDisplay() then goto continue end
 
     local needsEquip = item.equippedOnly and not item:check()
     if not (item.highlightInv or needsEquip) then goto continue end

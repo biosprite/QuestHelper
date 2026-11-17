@@ -85,6 +85,14 @@ function ContentRoot:onRequirementsChanged(refreshText)
   self:endBatch()
 end
 
+---Rebuilds the section rows only, leaving the requirement panels alone
+function ContentRoot:onRowsChanged()
+  if not self._body then return end
+  self:beginBatch()
+  self._body:onRequirementsChanged(true)
+  self:endBatch()
+end
+
 ---@param scroll table
 function ContentRoot:scrollToActive(scroll) self._body:scrollToActive(scroll, self.layer.y, self.layer.height) end
 

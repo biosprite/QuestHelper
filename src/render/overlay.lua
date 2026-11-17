@@ -16,6 +16,14 @@ local HALF = FINE / 2
 ---@field arrows ui.Sprite[]
 ---@field labels ui.Text[]
 ---@field itemIcons ui.Sprite[]
+---@field note ui.Text? the step's note, from setOverlayText
+---@field tileLabels ui.Text[]? text written on marked tiles, built with the layer
+---@field tileLabelIndex integer?
+---@field bubbles ui.Canvas[]? one per item bubble, built with the layer
+---@field bubbleIndex integer?
+---@field bubbleLooks table<integer, string>? what each bubble canvas has drawn on it
+---@field private _noteText string?
+---@field private _noteShown boolean?
 ---@field index integer
 ---@field arrowIndex integer
 ---@field labelIndex integer
@@ -47,23 +55,38 @@ Overlay.__index = Overlay
 
 Overlay.CYAN = { 0.0, 1.0, 1.0 }
 Overlay.WARN = { 1.0, 0.55, 0.0 }
-local ICON_BG = Vector4.new(0.78, 0.78, 0.78, 0.85)
+-- the soft shadow under an item bubble
+local BUBBLE_SHADOW = Vector4.new(0, 0, 0, 0.35)
+local BUBBLE_SHADOW_DROP = 3
+-- bubbles drawn once each, then moved
+local BUBBLE_POOL = 4
+local BUBBLE_MARGIN = 3
 
 local POOL_SIZE = 16
 local MARKER_PX = 28
 local ARROW_EDGE_MARGIN = 56
 local ARROW_W, ARROW_H = 40, 52
 local ARROW_HEIGHT_FINE = 900
-local ICON_HEIGHT_FINE = 300
 local ITEM_ICON_PX = 30
-local WORLD_ITEM_PX = 42
+local ICON_HEIGHT_FINE = 100
+-- an item sprite's own size
+local WORLD_ITEM_W, WORLD_ITEM_H = 36, 32
 local CROSS_PX = 14
-local WORLD_ITEM_PAD = 5
+local WORLD_ITEM_PAD = 4
+local TAIL_HALF, TAIL_LEN, TAIL_TIP_R = 9, 11, 2.5
+local BUBBLE_OUTLINE_PX = 3
 local MAX_ARROW_DISTANCE = 50
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
 local ROUTE_ARC_STEPS = 5
+local ROUTE_MAX_WALK = 128
+-- step notes, from setOverlayText
+local NOTE_W, NOTE_H = 300, 60
+local NOTE_CLEARANCE = 96
+local NOTE_HEIGHT_FINE = 700
+local NOTE_COLOUR = "FF8C00"
+local TILE_LABEL_W, TILE_LABEL_H = 160, 18
 
 ---@generic T
 ---@param self T
@@ -160,14 +183,17 @@ end
 function Overlay:ensureLayer()
   if self.disabled then return false end
 
-  -- GAME_AREA since we want the overlay to be actually in game
-  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
-  if not parent then
+  -- sized by the game view
+  local area = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
+  if not area then
     self:_warnOnce("game area component not loaded")
     return false
   end
-  self.gameAreaW, self.gameAreaH = parent.width, parent.height
+  self.gameAreaW, self.gameAreaH = area.width, area.height
   if self.layer then return true end
+  -- drawn under plugin windows
+  local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM)
+  if not parent then return false end
   self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
 
   self.layer:SetPos(0, 0)
@@ -176,6 +202,14 @@ function Overlay:ensureLayer()
   m:SetSize(0, 0, 1, 1)
   self.canvas = m
   m:Clear()
+
+  -- under the item sprites
+  self.bubbles, self.bubbleLooks = {}, {}
+  for i = 1, BUBBLE_POOL do
+    local b = ui.Canvas.new(self.layer)
+    b.hidden = true
+    self.bubbles[i] = b
+  end
 
   local arrowRes = Plugin.resources.questarrow
   for i = 1, POOL_SIZE do
@@ -197,7 +231,10 @@ function Overlay:ensureLayer()
 
   for i = 1, POOL_SIZE do
     local s = ui.Sprite.new(self.layer)
-    s:SetSize(WORLD_ITEM_PX, WORLD_ITEM_PX)
+    s:SetSize(WORLD_ITEM_W, WORLD_ITEM_H)
+    -- as the backpack draws them
+    s.outlineWidth = 1
+    s.shadowRGBA = 0x333333FF
     s.clickthrough = true
     s.hidden = true
     self.itemIcons[i] = s
@@ -210,7 +247,25 @@ function Overlay:ensureLayer()
     s.hidden = true
     self.icons[i] = s
   end
-  self.layer:MoveToFront()
+
+  self.tileLabels = {}
+  for i = 1, POOL_SIZE do
+    local t = ui.Text.new(self.layer)
+    t:SetSize(TILE_LABEL_W, TILE_LABEL_H)
+    t.font = id.Font.MUSEO_SANS_15PT_REGULAR
+    t.alignHorizontal, t.alignVertical = ui.AlignMode.CENTRE, ui.AlignMode.CENTRE
+    t.isShadowed, t.clickthrough, t.hidden = true, true, true
+    self.tileLabels[i] = t
+  end
+
+  local note = ui.Text.new(self.layer)
+  note:SetSize(NOTE_W, NOTE_H)
+  note.font = id.Font.MUSEO_SANS_15PT_REGULAR
+  note.alignHorizontal, note.alignVertical = ui.AlignMode.CENTRE, ui.AlignMode.BOTTOMRIGHT
+  note.maxLines, note.isShadowed, note.clickthrough, note.hidden = 0, true, true, true
+  self.note = note
+
+  self.layer:MoveToBack()
 
   return true
 end
@@ -231,6 +286,9 @@ function Overlay:reset()
   self.labels = {}
   self.itemIcons = {}
   self.icons = {}
+  self.tileLabels = {}
+  self.bubbles, self.bubbleLooks = {}, {}
+  self.note, self._noteText = nil, nil
 end
 
 function Overlay:beginFrame(dt)
@@ -241,7 +299,10 @@ function Overlay:beginFrame(dt)
   self.labelIndex = 0
   self.itemIconIndex = 0
   self.iconIndex = 0
+  self.tileLabelIndex = 0
+  self.bubbleIndex = 0
   self.iconItem = nil
+  self._noteShown = false
 
   self.time = (self.time or 0) + dt
   local p = Settings.get("pulse") and (0.5 + 0.5 * math.sin(self.time * 5)) or 0.75
@@ -287,7 +348,8 @@ function Overlay:nextItemIcon()
   return self.itemIcons[self.itemIconIndex]
 end
 
-function Overlay:setIconItem(itemId) self.iconItem = itemId end
+---@param icon (integer|MarkerIcon)? an item id, or a { sprite = ... } table
+function Overlay:setIconItem(icon) self.iconItem = icon end
 
 function Overlay:nextIcon()
   if not self:ensureLayer() then return nil end
@@ -298,11 +360,12 @@ end
 ---A tile marked with an arbitrary sprite floating above it.
 ---@param coord CoordGrid?
 ---@param spriteId integer
-function Overlay:drawIconMarker(coord, spriteId)
+---@param height integer? above the ground, in fine units
+function Overlay:drawIconMarker(coord, spriteId, height)
   if not coord or self.inWorldmap then return end
   if not self:ensureLayer() then return end
 
-  local screen = ScreenConvert.CoordGridToScreen(coord, 100)
+  local screen = ScreenConvert.CoordGridToScreen(coord, height or ICON_HEIGHT_FINE)
   if not screen then return end
 
   local s = self:nextIcon()
@@ -313,41 +376,310 @@ function Overlay:drawIconMarker(coord, spriteId)
   s.hidden = false
 end
 
----A tile marked with an arbitrary sprite floating above it.
+---A tile marked with an item floating above it.
 ---@param coord CoordGrid?
 ---@param objId integer
-function Overlay:drawObjIconMarker(coord, objId)
+---@param height integer? above the ground, in fine units
+function Overlay:drawObjIconMarker(coord, objId, height)
   if not coord or self.inWorldmap then return end
   if not self:ensureLayer() then return end
 
-  local screen = ScreenConvert.CoordGridToScreen(coord, 100)
+  local screen = ScreenConvert.CoordGridToScreen(coord, height or ICON_HEIGHT_FINE)
   if not screen then return end
 
-  local s = self:nextIcon()
+  local s, w, h = self:_iconSprite(objId)
   if not s then return end
 
-  s:SetAssociatedObject(objId)
-  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
+  s:SetPos(screen.x - w / 2, screen.y - h)
   s.hidden = false
 end
 
----@param screen {x: number, y: number}
----@param itemIds integer|integer[]?
+---@param icon integer|MarkerIcon a bare number is an item
+---@return ui.Sprite?, number, number
+function Overlay:_iconSprite(icon)
+  local item, sprite = icon, nil
+  if type(icon) == "table" then
+    item, sprite = icon.item, icon.sprite
+  end
+
+  if sprite then
+    local s = self:nextIcon()
+    if s then s.spriteID = sprite end
+    return s, ITEM_ICON_PX, ITEM_ICON_PX
+  end
+
+  local s = self:nextItemIcon()
+  if s then
+    s:SetAssociatedObject(item --[[@as integer]])
+  end
+  return s, WORLD_ITEM_W, WORLD_ITEM_H
+end
+
+---Points on a circle or arc
+---@param cx number
+---@param cy number
+---@param r number
+---@param from number? radians; a full circle when nil
+---@param to number?
+---@return number[] xs, number[] ys
+local function arc(cx, cy, r, from, to)
+  local full = from == nil
+  from, to = from or 0, to or (2 * math.pi)
+  local segments = math.max(6, math.min(64, math.ceil(r * 1.25 * (to - from) / (2 * math.pi))))
+  local xs, ys = {}, {}
+  for i = 0, full and segments - 1 or segments do
+    local a = from + (to - from) * i / segments
+    xs[#xs + 1], ys[#ys + 1] = cx + math.cos(a) * r, cy + math.sin(a) * r
+  end
+  return xs, ys
+end
+
+---Triangle-fan fill
+---@param canvas ui.Canvas
+---@param xs number[]
+---@param ys number[]
+---@param colour Vector4
+---@param centre number[]? for a shape that is not convex
+local function fan(canvas, xs, ys, colour, centre)
+  local n = #xs
+  if centre then
+    for i = 1, n do
+      local j = i % n + 1
+      canvas:AddTriangle(centre[1], centre[2], xs[i], ys[i], xs[j], ys[j], colour)
+    end
+    return
+  end
+  for i = 2, n - 1 do
+    canvas:AddTriangle(xs[1], ys[1], xs[i], ys[i], xs[i + 1], ys[i + 1], colour)
+  end
+end
+
+---Tail size and tip, grown by grow
+---@param tipY number
+---@param top number
+---@param grow number
+---@return number half, number len, number round, number tipCentre, number side
+local function tailShape(tipY, top, grow)
+  local half, len = TAIL_HALF, tipY - top
+  local slant = math.sqrt(half * half + len * len)
+  half, len = half + grow * slant / len, len + grow * slant / half
+  slant = math.sqrt(half * half + len * len)
+  local round = TAIL_TIP_R + grow
+  -- side: where the sides meet the tip
+  return half, len, round, top + len - round * slant / half, math.atan(half, len)
+end
+
+---A one-icon pin as one outline; nil if the tail starts outside the circle
+---@param cx number
+---@param cy number
+---@param r number
+---@param tipY number
+---@param top number
+---@param grow number
+---@return number[]?, number[]?
+local function pinOutline(cx, cy, r, tipY, top, grow)
+  local half, len, round, tipCentre, side = tailShape(tipY, top, grow)
+  local R = r + grow
+  -- right side, from the circle's centre
+  local ax, ay, dx, dy = half, top - cy, -half, len
+  local a, b, c = dx * dx + dy * dy, 2 * (ax * dx + ay * dy), ax * ax + ay * ay - R * R
+  if c >= 0 then return nil end
+  local u = (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+  local leave = math.atan(ay + u * dy, ax + u * dx)
+
+  local xs, ys = arc(cx, cy, R, math.pi - leave, leave + 2 * math.pi)
+  local tx, ty = arc(cx, tipCentre, round, side, math.pi - side)
+  for i = 1, #tx do
+    xs[#xs + 1], ys[#ys + 1] = tx[i], ty[i]
+  end
+  return xs, ys
+end
+
+---The arrow with the items in its head.
+---@param screen {x: number, y: number} the arrow's tip
+---@param itemIds integer|MarkerIcon|(integer|MarkerIcon)[]
 ---@return nil
 function Overlay:drawItemIcon(screen, itemIds)
-  if not Settings.get("itemIcons") or self.inWorldmap then return end
-  itemIds = itemIds or self.iconItem
-  if not itemIds or not screen then return end
-  itemIds = type(itemIds) == "table" and itemIds or { itemIds }
-  for i, itemId in ipairs(itemIds) do
-    local s = self:nextItemIcon()
-    if not s then return end
-    local x = screen.x + (i - (#itemIds + 1) / 2) * (WORLD_ITEM_PX + WORLD_ITEM_PAD * 2)
-    s:SetAssociatedObject(itemId)
-    self:drawDisc(x, screen.y, WORLD_ITEM_PX / 2 + WORLD_ITEM_PAD, ICON_BG)
-    s:SetPos(x - WORLD_ITEM_PX / 2, screen.y - WORLD_ITEM_PX / 2)
-    s.hidden = false
+  if type(itemIds) ~= "table" or itemIds.sprite or itemIds.item then itemIds = { itemIds } end
+  local r = WORLD_ITEM_W / 2 + WORLD_ITEM_PAD
+  local step = r * 2 + 2
+  local tipX, tipY = screen.x, screen.y - (self.bobY or 0)
+  if tipX ~= tipX or tipY ~= tipY or math.abs(tipX) > 1e5 or math.abs(tipY) > 1e5 then return end
+
+  local placedX, placedY = self:_placeBubble(tipX, tipY, #itemIds, r, step)
+  if placedX and placedY then
+    tipX, tipY = placedX, placedY
+  elseif self.canvas then
+    self:_drawBubble(self.canvas, tipX, tipY, #itemIds, r, step)
   end
+
+  local left, y = tipX - step * (#itemIds - 1) / 2, tipY - TAIL_LEN - r
+  local x = left
+  for _, icon in ipairs(itemIds) do
+    local s, iw, ih = self:_iconSprite(icon)
+    if not s then return end
+    s:SetPos(x - iw / 2, y - ih / 2)
+    s.hidden = false
+    x = x + step
+  end
+end
+
+---Draws a bubble with its tip at tipX, tipY
+---@param canvas ui.Canvas
+---@param tipX number
+---@param tipY number
+---@param count integer icons
+---@param r number
+---@param step number
+---@private
+function Overlay:_drawBubble(canvas, tipX, tipY, count, r, step)
+  local left, y = tipX - step * (count - 1) / 2, tipY - TAIL_LEN - r
+  self:_drawPin(canvas, nil, nil, left, y + BUBBLE_SHADOW_DROP, r, step, count, BUBBLE_OUTLINE_PX, BUBBLE_SHADOW)
+  if Settings.get("itemBubbleOutline") then
+    self:_drawPin(canvas, tipX, tipY, left, y, r, step, count, BUBBLE_OUTLINE_PX, Settings.vector("itemBubbleColour"))
+  end
+  self:_drawPin(canvas, tipX, tipY, left, y, r, step, count, 0, Settings.vector("itemBubbleFill"))
+end
+
+---Places a pooled bubble, redrawn only when its look changes; nil when none is free
+---@param tipX number
+---@param tipY number
+---@param count integer
+---@param r number
+---@param step number
+---@return number?, number?
+---@private
+function Overlay:_placeBubble(tipX, tipY, count, r, step)
+  local index = (self.bubbleIndex or 0) + 1
+  local canvas = self.bubbles and self.bubbles[index]
+  if not canvas then return nil end
+  self.bubbleIndex = index
+
+  local reach = r + BUBBLE_OUTLINE_PX + BUBBLE_MARGIN
+  local w = math.ceil(step * (count - 1) + 2 * reach)
+  local localX, localY = w / 2, reach + r + TAIL_LEN
+  local look = table.concat({
+    count,
+    tostring(Settings.get("itemBubbleOutline")),
+    Settings.rgba("itemBubbleColour"),
+    Settings.rgba("itemBubbleFill"),
+  }, ":")
+
+  self.bubbleLooks = self.bubbleLooks or {}
+  if self.bubbleLooks[index] ~= look then
+    self.bubbleLooks[index] = look
+    canvas:Clear()
+    canvas:SetSize(w, math.ceil(localY + BUBBLE_OUTLINE_PX + BUBBLE_MARGIN + BUBBLE_SHADOW_DROP))
+    self:_drawBubble(canvas, localX, localY, count, r, step)
+  end
+
+  local x, y = math.floor(tipX - localX + 0.5), math.floor(tipY - localY + 0.5)
+  canvas:SetPos(x, y)
+  canvas.hidden = false
+  return x + localX, y + localY
+end
+
+---Tail and discs, grown by grow
+---@param canvas ui.Canvas
+---@param tipX number? nil draws no tail
+---@param tipY number?
+---@param left number centre of the first disc
+---@param y number centre line of the discs
+---@param r number disc radius
+---@param step number between disc centres
+---@param count integer discs
+---@param grow number
+---@param colour Vector4
+---@private
+function Overlay:_drawPin(canvas, tipX, tipY, left, y, r, step, count, grow, colour)
+  if tipX and tipY and count == 1 then
+    local xs, ys = pinOutline(left, y, r, tipY, y + r - 4, grow)
+    if xs and ys then
+      fan(canvas, xs, ys, colour, { left, y })
+      return
+    end
+  end
+
+  if tipX and tipY then self:_drawTail(canvas, tipX, tipY, y + r - 4, grow, colour) end
+  for i = 0, count - 1 do
+    self:drawDisc(left + step * i, y, r + grow, colour, canvas)
+  end
+end
+
+---The tail alone
+---@param canvas ui.Canvas
+---@param tipX number
+---@param tipY number
+---@param top number
+---@param grow number
+---@param colour Vector4
+---@private
+function Overlay:_drawTail(canvas, tipX, tipY, top, grow, colour)
+  local half, len, round, tipCentre, side = tailShape(tipY, top, grow)
+  local xs, ys = arc(tipX, tipCentre, round, side, math.pi - side)
+  table.insert(xs, 1, tipX + half)
+  table.insert(ys, 1, top)
+  table.insert(xs, 1, tipX - half)
+  table.insert(ys, 1, top)
+
+  fan(canvas, xs, ys, colour)
+end
+
+---A step's note, shown above the player's head or above a tile
+---@param text string
+---@param at CoordGrid? the tile; the player when nil
+function Overlay:drawNote(text, at)
+  if self.inWorldmap or not self:ensureLayer() or not self.note then return end
+
+  local fine, height = self:_noteAnchor(at)
+  local screen = fine and ScreenConvert.CoordFineToScreen(fine, height)
+  if not screen then return end
+
+  if text ~= self._noteText then
+    self._noteText = text
+    self.note.content = formatStr("<col={}>{}</col>", NOTE_COLOUR, text)
+  end
+  self.note:SetPos(screen.x - NOTE_W / 2, screen.y - NOTE_H)
+  self.note.hidden = false
+  self._noteShown = true
+end
+
+---@param at CoordGrid?
+---@return CoordFine?, number height above the ground
+---@private
+function Overlay:_noteAnchor(at)
+  if at then return at:ToCoordFine(true), NOTE_HEIGHT_FINE end
+  if not Player.IsAvailable() then return nil, 0 end
+
+  local p = Player.GetEntity()
+  local fine = CoordFine.new(p.coordGrid.level, p.position)
+  local ground = World.GetGroundHeight(fine.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
+  local box = p.aabb
+  if not (box and ground) then return fine, NOTE_HEIGHT_FINE end
+  return fine, math.max(0, box.maxY - ground) + NOTE_CLEARANCE
+end
+
+---Text written on a marked tile
+---@param coord CoordGrid
+---@param text string
+---@param rgb integer 0xRRGGBB
+function Overlay:drawTileLabel(coord, text, rgb)
+  if self.inWorldmap or not self:ensureLayer() then return end
+  local screen = ScreenConvert.CoordGridToScreen(coord, 0)
+  if not screen then return end
+
+  local index = (self.tileLabelIndex or 0) + 1
+  local t = self.tileLabels and self.tileLabels[index]
+  if not t then
+    self:_warnOnce("tileLabelIndex was overflown, not all tile labels could be shown")
+    return
+  end
+  self.tileLabelIndex = index
+
+  local content = formatStr("<col={}>{}</col>", string.format("%06X", rgb), text)
+  if t.content ~= content then t.content = content end
+  t:SetPos(screen.x - TILE_LABEL_W / 2, screen.y - TILE_LABEL_H / 2)
+  t.hidden = false
 end
 
 ---@param x integer Screen X
@@ -446,7 +778,40 @@ local function roundCorners(pts)
   return out
 end
 
----Polyline through world coords; unprojectable vertices break the line.
+---A route vertex on screen, or nil when it will not place or sits behind the camera
+---@param c CoordGrid
+---@return {x: number, y: number}?
+local function routePoint(c)
+  local pt = ScreenConvert.CoordGridToScreen(c, 0)
+  if not pt then return nil end
+  -- a point behind the camera still projects, mirrored; its raised copy then lands below it
+  local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
+  if up == nil or up.y >= pt.y then return nil end
+  return { x = pt.x, y = pt.y }
+end
+
+---Last tile from a towards b that places
+---@param a CoordGrid placed
+---@param b CoordGrid not placed
+---@return {x: number, y: number}?
+local function farthestPlaced(a, b)
+  local dx, dz = b.x - a.x, b.z - a.z
+  local steps = math.min(math.max(math.abs(dx), math.abs(dz)), ROUTE_MAX_WALK)
+  local placed, unplaced, best = 0, steps, nil
+  while unplaced - placed > 1 do
+    local k = (placed + unplaced) // 2
+    local x, z = a.x + dx * k // steps, a.z + dz * k // steps
+    local pt = routePoint(CoordGrid.new(a.level, x // 64, z // 64, x % 64, z % 64))
+    if pt then
+      placed, best = k, pt
+    else
+      unplaced = k
+    end
+  end
+  return best
+end
+
+---Polyline through world coords. A leg to a vertex that will not place stops at the last tile that does.
 ---@param coords (CoordGrid|false)[]?
 ---@param colour number[]? {r,g,b}
 function Overlay:drawRoute(coords, colour)
@@ -518,16 +883,14 @@ function Overlay:_drawCanvasRoute(coords, colour)
   end
 
   for i = 1, #coords do
-    local c = coords[i]
-    local pt = ScreenConvert.CoordGridToScreen(c, 0)
+    local pt = routePoint(coords[i])
     if pt then
-      local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
-      if up == nil or up.y >= pt.y then pt = nil end
-    end
-    if pt == nil then
-      flush()
+      -- coming back from a point that would not place: start from as close to it as places
+      if #run == 0 and i > 1 then run[1] = farthestPlaced(coords[i], coords[i - 1]) end
+      run[#run + 1] = pt
     else
-      run[#run + 1] = { x = pt.x, y = pt.y }
+      if #run > 0 then run[#run + 1] = farthestPlaced(coords[i - 1], coords[i]) end
+      flush()
     end
   end
   flush()
@@ -557,22 +920,20 @@ end
 ---@param cy number
 ---@param r number
 ---@param colour Vector4
-function Overlay:drawDisc(cx, cy, r, colour)
-  if not self.canvas then return end
+---@param canvas ui.Canvas? the shared canvas when nil
+function Overlay:drawDisc(cx, cy, r, colour, canvas)
+  canvas = canvas or self.canvas
+  if not canvas then return end
   -- a projection can hand back values the native call will not accept
   if cx ~= cx or cy ~= cy or r ~= r then return end
   if math.abs(cx) > 1e5 or math.abs(cy) > 1e5 or r <= 0 then return end
-  local segments = 20
-  local step = (2 * math.pi) / segments
-  for i = 0, segments - 1 do
-    local a0, a1 = i * step, (i + 1) * step
-    self.canvas:AddTriangle(cx, cy, cx + math.cos(a0) * r, cy + math.sin(a0) * r, cx + math.cos(a1) * r, cy + math.sin(a1) * r, colour)
-  end
+  local xs, ys = arc(cx, cy, r)
+  fan(canvas, xs, ys, colour)
 end
 
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
----@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconHeight: number?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
+---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
   if not Settings.showsTargetMarkers() or self.inWorldmap then return end
   if not coord or not self.origin then return end
@@ -581,7 +942,10 @@ function Overlay:markTarget(coord, opts)
 
   local grid = coord:ToCoordGrid()
   self._hintArrowIndex = self._hintArrowIndex + 1
-  local native = Settings.get("arrows")
+  -- items replace the arrow on screen
+  local items = Settings.get("itemIcons") and (opts.iconItem or self.iconItem) or nil
+  local native = not items
+    and Settings.get("arrows")
     and not opts.onlyShowEdge
     and self.hints:arrow("target:" .. self._hintArrowIndex, coord, opts.npcUID, false, opts.arrowHeight)
 
@@ -606,10 +970,10 @@ function Overlay:markTarget(coord, opts)
 
   local onScreen = (w == 0 or h == 0) or (screen.x >= 0 and screen.y >= 0 and screen.x <= w and screen.y <= h)
   if onScreen and not tooFar and not opts.onlyShowEdge then
-    if not native then self:drawArrow(screen) end
-    if opts.iconItem or self.iconItem then
-      local iconAt = ScreenConvert.CoordFineToScreen(coord, opts.iconHeight or ICON_HEIGHT_FINE) or screen
-      self:drawItemIcon(iconAt, opts.iconItem)
+    if items then
+      self:drawItemIcon(screen, items)
+    elseif not native then
+      self:drawArrow(screen)
     end
   else
     local ex, ey = Overlay.edgePoint(w / 2, h / 2, screen.x, screen.y, w, h, ARROW_EDGE_MARGIN)
@@ -736,6 +1100,15 @@ function Overlay:endFrame()
     local s = self.icons[i]
     if s then s.hidden = true end
   end
+  for i = (self.tileLabelIndex or 0) + 1, POOL_SIZE do
+    local t = self.tileLabels and self.tileLabels[i]
+    if t then t.hidden = true end
+  end
+  for i = (self.bubbleIndex or 0) + 1, BUBBLE_POOL do
+    local b = self.bubbles and self.bubbles[i]
+    if b then b.hidden = true end
+  end
+  if self.note and not self._noteShown then self.note.hidden = true end
 end
 
 return Overlay

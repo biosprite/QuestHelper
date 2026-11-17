@@ -232,7 +232,7 @@ function NpcStep:_renderNpcs(overlay)
       c.position = c.position - Vector3.new(w / 2, 0, l / 2)
     end
 
-    tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l }
+    if self:_inRenderDistance(e.npc.coordGrid) then tilesToMark[#tilesToMark + 1] = { c = c, id = tostring(e.npc.uid), w = w, l = l } end
 
     ::continue::
     if Settings.get("removeRoof") then self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid) end

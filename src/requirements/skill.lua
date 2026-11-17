@@ -1,4 +1,5 @@
 -- Skill level requirement.
+local Logic = require("src/requirements/logic")
 local Requirement = require("src/requirements/requirement")
 local enum = config.Enum.STAT_TO_STRING
 
@@ -41,6 +42,21 @@ local function skillName(st) return enum:GetOutputValue(st) end
 function SkillRequirement:getDisplayText()
   if self.text and self.text ~= "" then return self.text end
   return formatStr("Level {} {}", tostring(self.level), skillName(self.skillType))
+end
+
+---"Mining 20"
+---@return string
+function SkillRequirement:getSkillAndLevel() return formatStr("{} {}", skillName(self.skillType), tostring(self.level)) end
+
+---Any one of the skills
+---@param ... SkillRequirement
+---@return Composite
+function SkillRequirement.either(...)
+  local skills, names = { ... }, {}
+  for i, skill in ipairs(skills) do
+    names[i] = skill:getSkillAndLevel()
+  end
+  return Logic.OR(skills):setName(table.concat(names, " or "))
 end
 
 return SkillRequirement

@@ -18,7 +18,10 @@ local RELAYOUT_EVENT = "questhelper:ui-relayout"
 local RELAYOUT_SETTLE_TICKS = 5
 local VIS_KEY = "ui-visible"
 local MAIN_POS_DEFAULT = { x = 1500, y = 0, w = 400, h = 600 }
-local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200 }
+local DETAIL_POS_DEFAULT = { x = 1500, y = 640, w = 250, h = 200, minHeight = 90 }
+-- prettyui's title bar and bottom border around a window's content
+local WINDOW_CHROME_H = 40
+local FIT_PAD = 8
 
 ---@class UI
 ---@field main ui.Layer content layer of the main prettyui window
@@ -82,6 +85,7 @@ local function makeWindow(parent, title, saveKey, default, onClose)
   win._saveKey = saveKey
   win._lastX, win._lastY = win.root.x, win.root.y
   win._lastW, win._lastH = win.root.width, win.root.height
+  win._userH = win.root.height
   return win
 end
 
@@ -94,7 +98,7 @@ local function saveWindowPos(win)
     x = win._lastX,
     y = win._lastY,
     w = win._lastW,
-    h = win._lastH,
+    h = win._userH or win._lastH,
   })
 end
 
@@ -171,7 +175,7 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self.helpers = helpers
   self.onSelectHelper = onSelectHelper
   self.onUnloadHelper = function()
-    self:drawList()
+    self:drawList(List:getQuery())
     onUnloadHelper()
   end
   self.mounted = false
@@ -179,6 +183,7 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self._detailDirty = false
   self._onRelayoutTick = function() self:_relayoutTick() end
   Settings.subscribe("ui", function() self:queueRefresh(false) end)
+  Settings.subscribe("ui-fit", function() self:_onFitToggled() end, { "fitCurrentStep" })
   Gear.subscribe("ui", function() self:queueRefresh(false) end)
   Layout:onChange("ui", function() self:queueRefresh(true) end)
   Event.ContentLayerReady.Subscribe(HUB_EVENT, function(event) self:populateHub(event.component) end)
@@ -214,6 +219,7 @@ function UI:_mount()
   self.detail = self.detailWindow.content
   self:initSettingsButton()
 
+  Detail.onContentHeight = function(height) self:_fitDetail(height) end
   Detail:init(self.detail)
 
   self:watchWindow(self.mainWindow)
@@ -315,6 +321,9 @@ function UI:_relayoutTick()
   Event.Logic.Unsubscribe(RELAYOUT_EVENT)
   self._relayoutWait = nil
   local mainResized, detailResized = hasResized(self.mainWindow), hasResized(self.detailWindow)
+  -- only a drag gets here as a resize; a fit records its own size
+  if mainResized then self.mainWindow._userH = self.mainWindow.root.height end
+  if detailResized then self.detailWindow._userH = self.detailWindow.root.height end
   persistIfMoved(self.mainWindow)
   persistIfMoved(self.detailWindow)
   self:relayout(mainResized, detailResized)
@@ -513,6 +522,36 @@ function UI:refreshDetail()
   if self.detailVisible then Detail:refresh() end
 end
 
+---Fits the current step window's height to its text, keeping its width and staying on screen
+---@param contentHeight integer
+function UI:_fitDetail(contentHeight)
+  local win = self.detailWindow
+  if not (win and win.root) or not Settings.get("fitCurrentStep") then return end
+
+  local height = math.ceil(contentHeight) + WINDOW_CHROME_H + FIT_PAD
+  local screen = self.parent and self.parent.height or 0
+  if screen > 0 then height = math.min(height, screen - (win.root.y or 0)) end
+  height = math.max(height, DETAIL_POS_DEFAULT.minHeight)
+  if height == win.root.height then return end
+
+  win:SetSize(win.root.width, height)
+  -- ours, not the player's: keep it out of the saved size
+  win._lastW, win._lastH = win.root.width, win.root.height
+  Detail:relayout()
+end
+
+---Unticked, the window goes back to the height the player gave it; ticked, the queued refresh fits it
+function UI:_onFitToggled()
+  local win = self.detailWindow
+  if not (self.mounted and win and win.root) or Settings.get("fitCurrentStep") then return end
+
+  local height = win._userH or win.root.height
+  if height == win.root.height then return end
+  win:SetSize(win.root.width, height)
+  win._lastW, win._lastH = win.root.width, win.root.height
+  Detail:relayout()
+end
+
 function UI:refreshLodestone()
   if self.mounted and self.detailVisible then Detail:refreshLodestone() end
 end
@@ -528,6 +567,11 @@ function UI:onRequirementsChanged()
   if not self.mounted then return end
   if self.overview then self.overview:onRequirementsChanged() end
   self:refreshDetail()
+end
+
+---A sidebar row came or went; the current step is untouched
+function UI:onRowsChanged()
+  if self.mounted and self.overview then self.overview:onRowsChanged() end
 end
 
 function UI:onQuestStatesChanged()
@@ -591,6 +635,7 @@ end
 
 function UI:destroy()
   Settings.subscribe("ui", nil)
+  Settings.subscribe("ui-fit", nil)
   Gear.subscribe("ui", nil)
   Layout:onChange("ui", nil)
   if self.main then self:clearMain() end

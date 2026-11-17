@@ -1,3 +1,4 @@
+local IronmanRequirement = require("src/requirements/ironman")
 local ItemRequirement = require("src/requirements/item")
 local Preferred = require("src/requirements/preferred")
 local Requirements = {}
@@ -279,7 +280,8 @@ function Requirements.Build(helper, bankSlots, selected, holdings)
     end
     local required = helper.getItemRequirements and helper:getItemRequirements() or helper:getRequiredItems()
     local recommended = helper.getItemRecommended and helper:getItemRecommended() or helper:getRecommendedItems()
-    local general = group("Other quest supplies", required, recommended, bankSlots, holdings)
+    local forAccount = IronmanRequirement.forAccount
+    local general = group("Other quest supplies", forAccount(required), forAccount(recommended), bankSlots, holdings)
     local remaining, rows = {}, {}
     general.wanted = {}
     for _, row in ipairs(general.rows) do

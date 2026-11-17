@@ -13,6 +13,30 @@ local RequirementsData = {}
 ---@field itemQty integer? # picks the icon of a stack, like a coin pile
 ---@field rightAlign string?
 ---@field banked boolean?
+---@field note string?
+
+---@class ReqRowOptions
+---@field notes boolean? carry each requirement's note
+---@field skillNames boolean? "Cooking 38" rather than just the level
+
+---A skill's icon, or its first part's
+---@param req Requirement
+---@return integer?
+local function skillIcon(req)
+  local icon = Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
+  local first = (req--[[@as Composite]]).parts and (req--[[@as Composite]]).parts[1]
+  if icon or not first then return icon end
+  return skillIcon(first)
+end
+
+---@param req Requirement
+---@param skillNames boolean?
+---@return string
+local function textOf(req, skillNames)
+  local skill = req --[[@as SkillRequirement]]
+  if skillNames and skill.getSkillAndLevel and skill.text == tostring(skill.level) then return skill:getSkillAndLevel() end
+  return req:getDisplayText()
+end
 
 ---@param req Requirement
 ---@return boolean
@@ -42,8 +66,10 @@ end
 
 ---@param reqs (Requirement|Requirement[])[]
 ---@param dim boolean? # if true, never resolve met-state (compact "recommended" rows)
+---@param opts ReqRowOptions?
 ---@return ReqRow[]
-function RequirementsData.rows(reqs, dim)
+function RequirementsData.rows(reqs, dim, opts)
+  opts = opts or {}
   local rows = {}
 
   ---@param req Requirement
@@ -54,7 +80,7 @@ function RequirementsData.rows(reqs, dim)
     -- we don't want to skip the metState on dim cause it the check it does updates the numbers & UI
     if dim then met = nil end
 
-    local icon = req.icon or Util.skillToSpriteId((req--[[@as SkillRequirement]]).skillType)
+    local icon = req.icon or skillIcon(req)
     local rightAlign
     if
       (req--[[@as ItemRequirement]]).getQuantityText
@@ -67,11 +93,18 @@ function RequirementsData.rows(reqs, dim)
     end
     local banked, label = RequirementsData.bankState(req)
     if label then rightAlign = rightAlign and rightAlign .. " · " .. label or label end
-    local ids = (req--[[@as ItemRequirement]]).ids
-    local item = not icon and type(ids) == "table" and ids[1] or nil
+    local item = not icon and req:getDisplayItemId() or nil
     local itemQty = item and (req--[[@as ItemRequirement]]).qty or nil
-    rows[#rows + 1] =
-      { text = req:getDisplayText(), rightAlign = rightAlign, met = met, icon = icon, item = item, itemQty = itemQty, banked = banked }
+    rows[#rows + 1] = {
+      text = textOf(req, opts.skillNames),
+      rightAlign = rightAlign,
+      met = met,
+      icon = icon,
+      item = item,
+      itemQty = itemQty,
+      banked = banked,
+      note = opts.notes and req:getNote() or nil,
+    }
   end
 
   for _, r in ipairs(reqs or {}) do

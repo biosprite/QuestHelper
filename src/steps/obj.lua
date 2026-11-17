@@ -92,13 +92,14 @@ function ObjStep:_renderContent(overlay)
   local tiles = {}
 
   for _, o in ipairs(objs) do
-    if style == "box" and o.aabb then
+    local near = self:_inRenderDistance(o.coordGrid)
+    if near and style == "box" and o.aabb then
       local p = CoordFine.new(o.coordGrid.level, o.aabb.minX - 2, o.aabb.minY - 2, o.aabb.minZ - 2)
       local w, h, d = o.aabb.width + 4, o.aabb.height + 4, o.aabb.length + 4
       self._boxInstances:update(objKey(o), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
     end
 
-    if style == "tile" or (style == "box" and overlay.showTiles ~= false and Settings.get("tiles")) then
+    if near and (style == "tile" or (style == "box" and overlay.showTiles ~= false and Settings.get("tiles"))) then
       local corner = o.coordGrid:ToCoordFine(false)
       local height = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
       if height then
