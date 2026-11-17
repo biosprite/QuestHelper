@@ -638,7 +638,7 @@ function Manager:_drawFrame()
     if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), 0.02, leaf.makeCount) then
       self.spellhl:hideAll()
     else
-      self.spellhl:highlight(leaf.spell, 0.02)
+      self.spellhl:highlight(leaf.cast and leaf.cast.spell, 0.02)
     end
   end
 

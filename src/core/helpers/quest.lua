@@ -201,14 +201,19 @@ function QuestHelper:getSpellItems()
     local step = table.remove(todo)
     if not seen[step] then
       seen[step] = true
-      for rune, count in pairs(step.castRunes or {}) do
-        totals[rune] = (totals[rune] or 0) + count * (step.castTimes or 1)
-      end
-      local on = step.castOn
-      if on then
-        local key = on.ids[1]
-        targets[key] = targets[key] or { name = on.text, ids = on.ids, qty = 0 }
-        targets[key].qty = targets[key].qty + on.qty
+      -- a cast shared by steps counts once
+      local cast = step.cast
+      if cast and not seen[cast] then
+        seen[cast] = true
+        for rune, count in pairs(cast.runes or {}) do
+          totals[rune] = (totals[rune] or 0) + count * cast.times
+        end
+        local on = cast.on
+        if on then
+          local key = on.ids[1]
+          targets[key] = targets[key] or { name = on.text, ids = on.ids, qty = 0 }
+          targets[key].qty = targets[key].qty + on.qty
+        end
       end
       local children = step:getChildSteps()
       table.move(children, 1, #children, #todo + 1, todo)

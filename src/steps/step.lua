@@ -1,9 +1,4 @@
 local Coords = require("src/coords")
-local ItemRequirement = require("src/requirements/item")
-local Logic = require("src/requirements/logic")
-local RuneRequirement = require("src/requirements/rune")
-local SkillRequirement = require("src/requirements/skill")
-local SpellbookRequirement = require("src/requirements/spellbook")
 local Util = require("src/util")
 
 ---The Step class can be directly used for some simple steps. The functionalities are limited to:
@@ -23,10 +18,7 @@ local Util = require("src/util")
 ---@field visibleWhen Requirement?
 ---@field products table<integer, boolean>? what it makes, boxed in the production window
 ---@field makeCount integer? how many to make, 1 when unset
----@field spell Spell? what it casts, boxed in the Magic book
----@field castTimes integer? how many casts its runes cover
----@field castOn ItemRequirement? what the spell is cast on
----@field castRunes table<string, integer>? the runes one cast costs
+---@field cast SpellRequirement? what it casts, boxed in the Magic book
 ---@field castMakes table<integer, ItemRequirement>? each product of a multi-cast, by the piece it comes from
 ---@field iconItemId integer? item drawn in the target arrow, also lit in the backpack
 ---@field iconSprite { sprite: integer }? sprite drawn in the target arrow instead of an item
@@ -63,6 +55,9 @@ function Step:new(helper, text, ...)
   s.substeps = {}
   s._highlightZones = {}
   s._dialogExclusions = {}
+  for _, r in ipairs(s.requirements) do
+    s:_takeSpell(r)
+  end
 
   s:_consolidateAllReqs()
   return s
@@ -208,6 +203,7 @@ function Step:getSubSteps() return self.substeps end
 ---@param req Requirement|Requirement[]
 ---@return T
 function Step:addRequirements(req)
+  ---@cast self Step
   -- one requirement, or a list of them
   if type(req.check) == "function" then req = { req } end
   for _, r in ipairs(req) do
@@ -215,6 +211,7 @@ function Step:addRequirements(req)
     self.requirements[#self.requirements + 1] = r
     ---@diagnostic disable-next-line:undefined-field
     self._allReqs[#self._allReqs + 1] = r
+    self:_takeSpell(r)
   end
   return self
 end
@@ -241,6 +238,7 @@ function Step:makes(...)
   end
   ---@diagnostic disable-next-line:inject-field
   self.products = products
+  self.castMakes = nil
   return self
 end
 
@@ -255,95 +253,21 @@ function Step:makeAmount(n)
   return self
 end
 
----Pieces one cast uses
----@param spell Spell
----@param piece integer?
----@return integer
-local function piecesPerCast(spell, piece)
-  local per = spell.on and spell.on.per
-  if not per then return 1 end
-  for i, oid in ipairs(spell.on.ids) do
-    if oid == piece then return per[i] end
-  end
-  return 1
-end
-
----Runes for one cast
----@param spell Spell
----@param on ItemRequirement?
----@return table<string, integer>?
-local function castCost(spell, on)
-  if spell.runes then return spell.runes end
-  local costs = spell.on and spell.on.costs
-  if not (costs and on and #on.ids == 1) then return nil end
-  for i, piece in ipairs(spell.on.ids) do
-    if piece == on.ids[1] then return costs[i] end
-  end
-  return nil
-end
-
----Boxes the spell; adds its needs as one row
----@generic T: Step
----@param self T
----@param spell Spell from src/data/spells
----@param times integer? casts, for the runes and targets; 1 when nil
----@param on (integer|ItemRequirement)? the item it is cast on; any the spell takes when nil
----@return T
-function Step:casts(spell, times, on)
-  ---@cast self Step
-  self.spell, self.castTimes = spell, times or 1
-  local given = type(on) ~= "number" and on or nil
-  if type(on) == "number" then
-    local obj = config.Obj.FromID(on)
-    on = ItemRequirement:new(obj and obj.name or "Item", on, self.castTimes * piecesPerCast(spell, on))
-  elseif not on and spell.on then
-    on = ItemRequirement:new(spell.on.name, spell.on.ids, self.castTimes * piecesPerCast(spell, spell.on.ids[1]))
-  end
-  self.castOn = on --[[@as ItemRequirement?]]
-  -- worn jewellery cannot be enchanted
-  if self.castOn and not given then self.castOn:includeWorn(false).countOfOne = true end
-  if self.castTimes > 1 and not self.products then self:_castMakes(spell) end
-  self.castRunes = castCost(spell, self.castOn)
-
-  local parts = {}
-  local book = SpellbookRequirement.forSpell(spell)
-  if book then parts[#parts + 1] = book end
-  if spell.level > 1 then parts[#parts + 1] = SkillRequirement:new(SkillType.MAGIC, spell.level, false, spell.level .. " Magic") end
-  if self.castOn then parts[#parts + 1] = self.castOn end
-  for _, rune in ipairs(RuneRequirement.forSpell({ runes = self.castRunes }, self.castTimes)) do
-    parts[#parts + 1] = rune
-  end
-  if #parts == 0 then return self end
-
-  local name = self.castTimes > 1 and ("%s x%d"):format(spell.name, self.castTimes) or spell.name
-  local row = Logic.AND(parts):setName(name)
-  -- no rune icon on a spell's row
-  row.getDisplayItemId = function() return nil end
-  self:addRequirements(row)
-  return self
-end
-
----Boxes the window for what the pieces become
----@param spell Spell
+---Picks up a SpellRequirement
+---@param req Requirement
 ---@private
-function Step:_castMakes(spell)
-  if not (spell.on and spell.on.makes and self.castOn) then return end
-  local pieces = {}
-  for _, oid in ipairs(self.castOn.ids) do
-    pieces[oid] = true
+function Step:_takeSpell(req)
+  ---@cast req SpellRequirement
+  if not req.spell then return end
+  self.cast = req
+  if not (req.makes and not self.products) then return end
+  local products = {}
+  for made in pairs(req.makes) do
+    products[#products + 1] = made
   end
-  local makes, products = {}, {}
-  for i, made in ipairs(spell.on.makes) do
-    local piece = spell.on.ids[i]
-    if pieces[piece] then
-      makes[made] = ItemRequirement:new("", piece)
-      products[#products + 1] = made
-    end
-  end
-  if #products == 0 then return end
-  self.castMakes = makes
   self:makes(table.unpack(products))
-  self:makeAmount(self.castTimes)
+  self:makeAmount(req.times)
+  self.castMakes = req.makes
 end
 
 ---Products to box, held pieces only
