@@ -71,7 +71,7 @@ function ErnestTheChicken:setupSteps()
   self.takeFishFood:addStep(self.inManorLvl1, self.pickupFishFood)
 
   self.goDownGroundFloor = LocStep:new(self, "Go back down the staircase.", id.Loc.FAI_DRAYNOR_GRAND_STAIRS_TOP)
-  self.pickupPoison = ObjStep:new(self, "Pick up the poison in the room south of the ktichen.", id.Obj.POISON, C(0, 48, 52, 28, 36))
+  self.pickupPoison = ObjStep:new(self, "Pick up the poison in the room south of the kitchen.", id.Obj.POISON, C(0, 48, 52, 28, 36))
 
   self.takePoison = ConditionalStep:new(
     self,
@@ -159,7 +159,7 @@ function ErnestTheChicken:setupSteps()
 
   local phases = {
     {
-      text = "If you mess up throughout the puzzle, you can reset the puzzle by leaving and re-entering the basement. Pull levers A and B up. ",
+      text = "If you mess up throughout the puzzle, you can reset the puzzle by leaving and re-entering the basement. Pull levers A and B up.",
       pull = { { "A", "up" }, { "B", "up" } },
       up = {},
       free = { "A", "B" },

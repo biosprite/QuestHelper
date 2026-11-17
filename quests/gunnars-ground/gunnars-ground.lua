@@ -64,7 +64,7 @@ function GunnarsGround:setupSteps()
 
     cond:addStep(
       Logic.NOT(self.lovePoemReq),
-      self.step5:copy():setText("Speak to Dororan to recieve the love poem again."):addDialogStep("I lost the poem")
+      self.step5:copy():setText("Speak to Dororan to receive the love poem again."):addDialogStep("I lost the poem")
     )
     self.step10 = cond
   end

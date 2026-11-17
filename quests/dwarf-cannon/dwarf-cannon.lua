@@ -192,7 +192,7 @@ function DwarfCannon:setupSteps()
 
     self.step7 = cond
   end
-  self.step8 = NpcStep:new(self, "Talk to  Captain Lawgof.", lawgof):addDialogStep("Okay then")
+  self.step8 = NpcStep:new(self, "Talk to Captain Lawgof.", lawgof):addDialogStep("Okay then")
 
   self.step9 = NpcStep
     :new(
