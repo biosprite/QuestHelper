@@ -80,7 +80,7 @@ function ScorpionCatcher:setupSteps()
   self.startQuestPart1 =
     NpcStep
       :new(self, "Speak to Thormac on the top floor of the Sorcerer's Tower south of Seer's Village.", id.NPC.THORMAC, wp(2702, 3405, 3))
-      :addDialogStep("What assistance do you need?", "Yes.")
+      :addDialogStep("What assistance do you need?", "Accept Quest")
   self.goToTopOfTowerPart1 =
     LocStep:new(self, "Climb the ladder on the first floor to the second floor of the Sorcerer's Tower.", id.Loc.LADDER, wp(2704, 3403, 1))
       :addCoords({ wp(2704, 3403, 1) })
@@ -102,7 +102,7 @@ function ScorpionCatcher:setupSteps()
   self.startQuest = ConditionalStep:new(self, self.goToTopOfTower):addStep(ZoneRequirement:new(self.sorcerersTower3), self.startQuestPart1)
   self.speakToSeer1 =
     NpcStep:new(self, "Speak to a seer in Seer's Village.", id.NPC.SEER, wp(2710, 3484, 0))
-      :addDialogStep("Talk about Scorpion Catcher.", "I need to locate some scorpions.", "Your friend Thormac sent me to speak to you.")
+      :addDialogStep("Talk about Scorpion Catcher", "I need to locate some scorpions.", "Your friend Thormac sent me to speak to you.")
   self.catchTaverleyScorpion = NpcStep:new(
     self,
     "Use the scorpion cage on the scorpion.",
@@ -203,11 +203,31 @@ function ScorpionCatcher:setupSteps()
     wp(2699, 3405, 2),
     self.fullScorpionCage
   ):addCoords({ wp(2699, 3405, 2) })
+  self.cageGroundFloor = LocStep
+    :new(
+      self,
+      "No scorpion cage: take yours out of the bank, or climb the ladder in the Sorcerer's Tower south of Seers' Village to ask Thormac for a new one.",
+      id.Loc.LADDER,
+      wp(2701, 3408, 0)
+    )
+    :addCoords({ wp(2701, 3408, 0) })
+  self.cageFirstFloor = LocStep
+    :new(self, "Climb the ladder on the first floor to continue up to Thormac.", id.Loc.LADDER, wp(2704, 3403, 1))
+    :addCoords({ wp(2704, 3403, 1) })
+  self.cageSecondFloor =
+    LocStep:new(self, "Climb the ladder on the second floor to reach Thormac at the top of the tower.", id.Loc.LADDER, wp(2699, 3405, 2))
+      :addCoords({ wp(2699, 3405, 2) })
+  self.getNewCage = NpcStep:new(self, "Ask Thormac for a new scorpion cage.", id.NPC.THORMAC, wp(2702, 3405, 3))
+    :addDialogStep("I've lost my cage.")
+  self.replaceCage = ConditionalStep:new(self, self.cageGroundFloor)
+    :addStep(ZoneRequirement:new(self.sorcerersTower1), self.cageFirstFloor)
+    :addStep(ZoneRequirement:new(self.sorcerersTower2), self.cageSecondFloor)
+    :addStep(ZoneRequirement:new(self.sorcerersTower3), self.getNewCage)
   self.finishQuest = ConditionalStep:new(self, self.returnToTowerGroundFloor)
     :addStep(ZoneRequirement:new(self.sorcerersTower1), self.returnToTowerFirstFloor)
     :addStep(ZoneRequirement:new(self.sorcerersTower2), self.returnToTowerSecondFloor)
     :addStep(ZoneRequirement:new(self.sorcerersTower3), self.finishQuestPart1)
-  self.scorpions = ConditionalStep:new(self, self.finishQuest)
+  self.scorpions = ConditionalStep:new(self, self.replaceCage)
     :addStep(self.items:copy():alsoCheckBank(), self.goGetTaverleyScorpion)
     :addStep(Logic.AND(self.itemsScorpioncageaSCORPIONCAGEAB, ZoneRequirement:new(self.upstairsMonastery)), self.catchMonasteryScorpion)
     :addStep(self.itemsScorpioncageaSCORPIONCAGEAB:copy():alsoCheckBank(), self.enterMonastery)
@@ -224,6 +244,7 @@ function ScorpionCatcher:setupSteps()
       self.catchOutpostScorpion
     )
     :addStep(self.itemsScorpioncageac:copy():alsoCheckBank(), self.enterOutpost)
+    :addStep(self.fullScorpionCage:copy():alsoCheckBank(), self.finishQuest)
   self.enterTaverleyDungeon:addSubSteps(
     self.goThroughPipe,
     self.goOverStrangeFloor,
@@ -256,12 +277,16 @@ function ScorpionCatcher:getSkillRequirements() return { SkillRequirement:new(Sk
 ---@return Section[]
 function ScorpionCatcher:getSections()
   return {
-    Section:new(
-      "Talk to Thormac",
-      { self.goToTopOfTowerPart3, self.goToTopOfTowerPart1, self.goToTopOfTowerPart2, self.startQuestPart1 },
-      {},
-      {}
-    ),
+    Section:new("Talk to Thormac", {
+      self.goToTopOfTowerPart3,
+      self.goToTopOfTowerPart1,
+      self.goToTopOfTowerPart2,
+      self.startQuestPart1,
+      self.cageGroundFloor,
+      self.cageFirstFloor,
+      self.cageSecondFloor,
+      self.getNewCage,
+    }, {}, {}),
     Section:new("The first scorpion", {
       self.speakToSeer1,
       self.enterTaverleyDungeon,
