@@ -408,6 +408,12 @@ return {
     complete = true,
   },
   {
+    name = "Raksha, the Shadow Colossus",
+    path = "quests/raksha-the-shadow-colossus/raksha-the-shadow-colossus",
+    configName = "DINO_BOSS",
+    complete = true,
+  },
+  {
     name = "Rune Memories",
     path = "quests/rune-memories/rune-memories",
     configName = "ARIANE2",
