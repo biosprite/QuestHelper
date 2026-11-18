@@ -203,79 +203,36 @@ Data.loc_WallSupport2 = { id = id.Loc.MOURNING_TEMPLE_AGILITY_HANGING, loc = wp(
 Data.loc_WestStairsMiddle = { id = id.Loc.MOURNING_TEMPLE_CIRCLE_STAIRS_TOP, loc = wp(1890, 4641, 1) }
 
 ---------------- TEMPLE OF LIGHT PILLARS -----------------------------------------------------------------------------------
-Data.loc_PillarFinal = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_RED, loc = wp(1881, 4639, 0) }
-Data.loc_Pillar1_1 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_BLUE_2, loc = wp(1860, 4665, 0) }
-Data.loc_Pillar1_3 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_3 },
-  loc = wp(1898, 4665, 0),
-}
-Data.loc_Pillar1_6 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, loc = wp(1898, 4650, 0) }
-Data.loc_Pillar1_7 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_1, loc = wp(1909, 4650, 0) }
-Data.loc_Pillar1_10 = {
-  id = {
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_GREEN_2,
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_2,
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2,
-  },
-  loc = wp(1887, 4628, 0),
-}
-Data.loc_Pillar1_11 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, loc = wp(1898, 4628, 0) }
-Data.loc_Pillar1_12 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_1, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_1 },
-  loc = wp(1909, 4628, 0),
-}
-Data.loc_Pillar1_14 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1887, 4613, 0) }
-Data.loc_Pillar1_16 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_BLUE_2, loc = wp(1915, 4613, 0) }
-Data.loc_Pillar2_2 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_CYAN_3 },
-  loc = wp(1887, 4665, 1),
-}
-Data.loc_Pillar2_3 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_3 },
-  loc = wp(1898, 4665, 1),
-}
-Data.loc_Pillar2_5 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_CYAN_2 },
-  loc = wp(1887, 4650, 1),
-}
-Data.loc_Pillar2_6 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE },
-  loc = wp(1898, 4650, 1),
-}
-Data.loc_Pillar2_7 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_2 },
-  loc = wp(1909, 4650, 1),
-}
-Data.loc_Pillar2_9 = {
-  id = {
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_4,
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_4,
-    id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_YELLOW_4,
-  },
-  loc = wp(1909, 4639, 1),
-}
-Data.loc_Pillar2_11 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE },
-  loc = wp(1898, 4628, 1),
-}
-Data.loc_Pillar2_15 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_YELLOW_3 },
-  loc = wp(1898, 4613, 1),
-}
-Data.loc_Pillar2_16 = {
-  id = { id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_BLUE_2 },
-  loc = wp(1915, 4613, 1),
-}
-Data.loc_Pillar3_1 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, loc = wp(1860, 4665, 2) }
-Data.loc_Pillar3_3 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1898, 4665, 2) }
-Data.loc_Pillar3_5 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1887, 4650, 2) }
-Data.loc_Pillar3_6 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, loc = wp(1898, 4650, 2) }
-Data.loc_Pillar3_8 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1860, 4639, 2) }
-Data.loc_Pillar3_10 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1887, 4628, 2) }
-Data.loc_Pillar3_11 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT, loc = wp(1898, 4628, 2) }
-Data.loc_Pillar3_12 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_UP_WHITE_1, loc = wp(1909, 4628, 2) }
-Data.loc_Pillar3_13 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, loc = wp(1860, 4613, 2) }
-Data.loc_Pillar3_15 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_3, loc = wp(1898, 4613, 2) }
-Data.loc_Pillar3_16 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_LIGHT_2, loc = wp(1915, 4613, 2) }
+-- Pillars by their multiloc parent: the child shown changes with the light
+Data.loc_PillarFinal = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_B, loc = wp(1881, 4639, 0) }
+Data.loc_Pillar1_1 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_1, loc = wp(1860, 4665, 0) }
+Data.loc_Pillar1_3 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_3, loc = wp(1898, 4665, 0) }
+Data.loc_Pillar1_6 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_6, loc = wp(1898, 4650, 0) }
+Data.loc_Pillar1_7 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_7, loc = wp(1909, 4650, 0) }
+Data.loc_Pillar1_10 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_10, loc = wp(1887, 4628, 0) }
+Data.loc_Pillar1_11 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_11, loc = wp(1898, 4628, 0) }
+Data.loc_Pillar1_12 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_12, loc = wp(1909, 4628, 0) }
+Data.loc_Pillar1_14 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_14, loc = wp(1887, 4613, 0) }
+Data.loc_Pillar1_16 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_1_16, loc = wp(1915, 4613, 0) }
+Data.loc_Pillar2_2 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_2, loc = wp(1887, 4665, 1) }
+Data.loc_Pillar2_3 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_3, loc = wp(1898, 4665, 1) }
+Data.loc_Pillar2_5 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_5, loc = wp(1887, 4650, 1) }
+Data.loc_Pillar2_6 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_6, loc = wp(1898, 4650, 1) }
+Data.loc_Pillar2_7 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_7, loc = wp(1909, 4650, 1) }
+Data.loc_Pillar2_9 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_9, loc = wp(1909, 4639, 1) }
+Data.loc_Pillar2_11 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_11, loc = wp(1898, 4628, 1) }
+Data.loc_Pillar2_15 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_15, loc = wp(1898, 4613, 1) }
+Data.loc_Pillar2_16 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_2_16, loc = wp(1915, 4613, 1) }
+Data.loc_Pillar3_1 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_1, loc = wp(1860, 4665, 2) }
+Data.loc_Pillar3_3 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_3, loc = wp(1898, 4665, 2) }
+Data.loc_Pillar3_5 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_5, loc = wp(1887, 4650, 2) }
+Data.loc_Pillar3_6 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_6, loc = wp(1898, 4650, 2) }
+Data.loc_Pillar3_8 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_8, loc = wp(1860, 4639, 2) }
+Data.loc_Pillar3_10 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_10, loc = wp(1887, 4628, 2) }
+Data.loc_Pillar3_11 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_11, loc = wp(1898, 4628, 2) }
+Data.loc_Pillar3_12 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_12, loc = wp(1909, 4628, 2) }
+Data.loc_Pillar3_13 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_13, loc = wp(1860, 4613, 2) }
+Data.loc_Pillar3_15 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_15, loc = wp(1898, 4613, 2) }
+Data.loc_Pillar3_16 = { id = id.Loc.MOURNING_TEMPLE_PILLAR_3_16, loc = wp(1915, 4613, 2) }
 
 return Data

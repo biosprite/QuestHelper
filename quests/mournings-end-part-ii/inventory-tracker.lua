@@ -162,10 +162,10 @@ local function updatePillars(after)
     if changedCount > 0 then
       pillarPending = nil
 
-      -- Check pillar action was successful, exactly 1 item changed, player is near tracked pillar, check whether changed amount matches action type (-1 remove +1 add) + some extra safe logic to ensure pillar inventory remains accurate in case of a spurious error
+      -- Check pillar action was successful, exactly 1 item changed, check whether changed amount matches action type (-1 remove +1 add) + some extra safe logic to ensure pillar inventory remains accurate in case of a spurious error
+      -- No distance check: the click named the pillar, and the client can still show you mid-run when the item lands
       if
         changedCount == 1
-        and nearTrackedPillar(pending.pillar)
         and ((pending.action == "place" and changedDelta == -1) or (pending.action == "remove" and changedDelta == 1))
         and (pending.action == "place" or not contents[pending.pillar] or contents[pending.pillar] == changedItem)
       then

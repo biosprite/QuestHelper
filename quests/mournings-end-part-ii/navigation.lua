@@ -10,6 +10,7 @@ local PuzzleLogic = require("quests/mournings-end-part-ii/puzzle-logic")
 local RoomNetwork = require("quests/shared/room-network")
 local RoomRouteStep = require("quests/shared/room-route-step")
 local Step = require("src/steps/step")
+local VarRequirement = require("src/requirements/var")
 local WidgetTextRequirement = require("src/requirements/widgettext")
 
 ---@class ME2Pillar
@@ -51,6 +52,29 @@ local function applyPillarDefaults(step)
   return step
 end
 
+-- Turn the corner mirror at a light door, then pass through
+---@param self MourningsEndPartII
+---@param direction "east"|"south"
+---@param door ME2Pillar
+---@return ConditionalStep
+local function rotateThroughDoor(self, direction, door)
+  local rotate = LocStep:parent(
+    self,
+    "Rotate the mirror in the pillar so the light shines " .. direction .. ".",
+    Data.loc_Pillar1_1.id,
+    Data.loc_Pillar1_1.loc
+  ):addDialogStep("Rotate")
+  applyPillarDefaults(rotate)
+
+  local pass = LocStep:new(self, "Pass-through the " .. direction .. "ern light door.", door.id, door.loc)
+    :allowMultipleHighlights(false)
+    :setMaxDistance(60)
+    :setHeightOffset(100)
+
+  local lit = VarRequirement:new("MOURNING_LIGHT_TEMPLE_1_1_" .. direction:upper(), 0, "~=")
+  return ConditionalStep:new(self, rotate):addStep(lit, pass)
+end
+
 -- pillarStep allows pillar interaction steps to be created more easily.
 -- For mirrors, "add" returns a ConditionalStep: placing phase (inventory highlight + icon)
 -- until the mirror is on the pillar, then a rotating phase (no icon).
@@ -65,7 +89,7 @@ local function pillarStep(self, puzzleStep, action)
 
   ---@param text string
   ---@return LocStep
-  local function newPillarStep(text) return LocStep:new(self, text, puzzleStep.pillar.id, puzzleStep.pillar.loc) end
+  local function newPillarStep(text) return LocStep:parent(self, text, puzzleStep.pillar.id, puzzleStep.pillar.loc) end
 
   local itemText = puzzleStep.type == "mirror" and "a hand mirror" or "the " .. definition.name:lower()
 
@@ -122,7 +146,7 @@ function Navigation.setup(quest)
     Data.npc_Eluned.id,
     Data.npc_Eluned.loc,
     self.objreq_BlackenedCrystal:copy():setHighlightInInventory(true)
-  )
+  ):addIcon(Data.obj_BlackenedCrystal)
   self.step_TalkToEluned = NpcStep:new(self, "Talk to Eluned in Lletya.", Data.npc_Eluned.id, Data.npc_Eluned.loc)
   self.step_TalkToArianwyn = NpcStep:new(self, "Talk to Arianwyn in Lletya.", Data.npc_Arianwyn.id, Data.npc_Arianwyn.loc)
   self.step_Final =
@@ -193,24 +217,8 @@ function Navigation.setup(quest)
       :allowMultipleHighlights(false)
       :setMaxDistance(60)
       :setHeightOffset(100)
-  self.nav_Bottom_North_WestToBottom_General = LocStep:new(
-    self,
-    "Rotate the mirror in the pillar so the light shines east, then pass-through the eastern light door.",
-    Data.loc_LightDoorFloor0NWEast.id,
-    Data.loc_LightDoorFloor0NWEast.loc
-  )
-    :allowMultipleHighlights(false)
-    :setMaxDistance(60)
-    :setHeightOffset(100)
-  self.nav_Bottom_North_WestToBottom_North_West_South = LocStep:new(
-    self,
-    "Rotate the mirror in the pillar so the light shines south, then pass-through the southern light door.",
-    Data.loc_LightDoorFloor0NWSouth.id,
-    Data.loc_LightDoorFloor0NWSouth.loc
-  )
-    :allowMultipleHighlights(false)
-    :setMaxDistance(60)
-    :setHeightOffset(100)
+  self.nav_Bottom_North_WestToBottom_General = rotateThroughDoor(self, "east", Data.loc_LightDoorFloor0NWEast)
+  self.nav_Bottom_North_WestToBottom_North_West_South = rotateThroughDoor(self, "south", Data.loc_LightDoorFloor0NWSouth)
   self.nav_Bottom_North_West_SouthToBottom_North_West =
     LocStep:new(self, "Pass-through the light door.", Data.loc_LightDoorFloor0NWSouth.id, Data.loc_LightDoorFloor0NWSouth.loc)
       :allowMultipleHighlights(false)
@@ -315,7 +323,7 @@ function Navigation.setup(quest)
     :allowMultipleHighlights(false)
     :setMaxDistance(60)
     :setHeightOffset(0)
-  self.nav_Top_SouthToTop_West = LocStep:new(self, "Go to the far west passageway.", Data.loc_Pillar3_8.id, Data.loc_Pillar3_8.loc)
+  self.nav_Top_SouthToTop_West = LocStep:parent(self, "Go to the far west passageway.", Data.loc_Pillar3_8.id, Data.loc_Pillar3_8.loc)
     :allowMultipleHighlights(false)
     :setMaxDistance(60)
     :setHeightOffset(0)
@@ -343,7 +351,7 @@ function Navigation.setup(quest)
     :allowMultipleHighlights(false)
     :setMaxDistance(60)
     :setHeightOffset(0)
-  self.nav_Top_CrystalToTop_West = LocStep:new(self, "Go to the far west passageway.", Data.loc_Pillar3_8.id, Data.loc_Pillar3_8.loc)
+  self.nav_Top_CrystalToTop_West = LocStep:parent(self, "Go to the far west passageway.", Data.loc_Pillar3_8.id, Data.loc_Pillar3_8.loc)
     :allowMultipleHighlights(false)
     :setMaxDistance(60)
     :setHeightOffset(0)
@@ -853,6 +861,7 @@ function Navigation.setup(quest)
       Data.loc_RopeRock.loc,
       self.objreq_Rope:copy():setHighlightInInventory(true)
     )
+      :addIcon(Data.obj_Rope)
       :setMaxDistance(60)
       :setHeightOffset(0),
     self.backToMiddleRope
@@ -1056,9 +1065,10 @@ function Navigation.setup(quest)
     self,
     network,
     "bottom-final-between",
-    LocStep:new(self, "Rotate the mirror in the pillar next to the light door.", Data.loc_PillarFinal.id, Data.loc_PillarFinal.loc)
+    LocStep:parent(self, "Rotate the mirror in the pillar next to the light door.", Data.loc_PillarFinal.id, Data.loc_PillarFinal.loc)
       :allowMultipleHighlights(false)
       :addDialogStep("Rotate")
+      :addDialogComponents(id.Component.LIGHTTEMPLE_PILLER__MIRROR_ROTATE)
       :setHeightOffset(0),
     self.backToBottomFinalBetween
   )
@@ -1112,6 +1122,7 @@ function Navigation.setup(quest)
       Data.loc_DeathAltar.loc,
       self.objreq_NewlyMadeCrystal:copy():setHighlightInInventory(true)
     )
+      :addIcon(Data.obj_NewlyMadeCrystal)
       :allowMultipleHighlights(false)
       :setHeightOffset(0),
     self.backToDeathAltar
@@ -1140,9 +1151,10 @@ function Navigation.setup(quest)
     self,
     network,
     "bottom-final-between",
-    LocStep:new(self, "Rotate the mirror in the pillar next to the light door.", Data.loc_PillarFinal.id, Data.loc_PillarFinal.loc)
+    LocStep:parent(self, "Rotate the mirror in the pillar next to the light door.", Data.loc_PillarFinal.id, Data.loc_PillarFinal.loc)
       :allowMultipleHighlights(false)
       :addDialogStep("Rotate")
+      :addDialogComponents(id.Component.LIGHTTEMPLE_PILLER__MIRROR_ROTATE)
       :setHeightOffset(0),
     self.backToBottomFinalBetween
   )
@@ -1171,6 +1183,7 @@ function Navigation.setup(quest)
       Data.loc_BlackCrystal.loc,
       self.objreq_PoweredCrystal:copy():setHighlightInInventory(true)
     )
+      :addIcon(Data.obj_PoweredCrystal)
       :allowMultipleHighlights(false)
       :setHeightOffset(0),
     self.backToTopCrystal

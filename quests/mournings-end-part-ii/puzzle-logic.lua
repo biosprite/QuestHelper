@@ -493,7 +493,7 @@ PuzzleLogic.puzzleSteps[7] = {
     Data.loc_Pillar1_12,
     "the pillar to the south of the stairs and crystal on the bottom floor",
     "so the long side is facing west.",
-    "MOURNING_LIGHT_TEMPLE_1_10_UP",
+    "MOURNING_LIGHT_TEMPLE_1_12_UP",
     7,
     "==",
   },
@@ -616,12 +616,10 @@ local function nearPillar(pillar)
   end)
 end
 
--- pillarHasObject checks pillarContents to ensure the target pillar contains the required item for the given step
-local function pillarHasObject(self, step)
-  return requirement(
-    "Pillar contains " .. PuzzleLogic.puzzleItems[step.type].name,
-    function() return self.pillarContents[PuzzleLogic.pillarKey(step.pillar)] == PuzzleLogic.puzzleItems[step.type].name end
-  )
+-- Step's pillar holds its item
+local function pillarHasObject(puzzle, step)
+  local key = PuzzleLogic.pillarKey(step.pillar)
+  return requirement("Pillar contains " .. PuzzleLogic.puzzleItems[step.type].name, function() return puzzle.holds(step.type, key) end)
 end
 
 -- Count items that do not match the final arrangement, including any unneeded pillars
@@ -669,8 +667,9 @@ local function stepCompletion(config)
   return nil
 end
 
--- Build collector requirements using the totals in inventory, collector and pillars.
-function PuzzleLogic.create(puzzle, pillarContents)
+-- Collector requirements and what each pillar holds
+-- A puzzle hands out exactly what it needs
+function PuzzleLogic.create(puzzle, pillarContents, previous)
   local required = assert(PuzzleLogic.puzzleRequirements[puzzle], "Missing requirements for puzzle " .. puzzle)
   local items = {}
 
@@ -679,21 +678,37 @@ function PuzzleLogic.create(puzzle, pillarContents)
     items[itemType] = ItemRequirement:new(item.name, item.id, amount)
   end
 
-  -- Checks pillar contents, player inventory, and collector inventory to see if all items are available or not
-  local function hasAll(inCollector)
-    for itemType, amount in pairs(required) do
-      local item = PuzzleLogic.puzzleItems[itemType]
-      local inventory = items[itemType]:inventoryCount()
-      local collector = inCollector and collectorCount(item.collectorVar) or 0
-      if inventory == nil or collector == nil then return nil end
+  -- Items out on pillars that no click recorded
+  local function untracked(itemType)
+    if previous and not previous.complete:_check() then return 0 end
+    local item = PuzzleLogic.puzzleItems[itemType]
+    local inventory = items[itemType]:inventoryCount()
+    local collector = collectorCount(item.collectorVar)
+    if inventory == nil or collector == nil then return 0 end
 
-      local total = inventory + collector
-      for _, name in pairs(pillarContents) do
-        if name == item.name then total = total + 1 end
-      end
-      if total < amount then return false end
+    local count = required[itemType] - inventory - collector
+    for _, name in pairs(pillarContents) do
+      if name == item.name then count = count - 1 end
     end
-    return true
+    return count
+  end
+
+  -- First empty pillar a step puts this item on, where a beam wanted at 0 is a removal
+  local function nextPillar(itemType)
+    for _, config in ipairs(PuzzleLogic.puzzleSteps[puzzle]) do
+      local key = PuzzleLogic.pillarKey(config[2])
+      local adds = config[7] ~= "~=" and config[6] ~= 0 and config[2] ~= Data.loc_Pillar1_1
+      if config[1] == itemType and adds and pillarContents[key] == nil then return key end
+    end
+  end
+
+  local PuzzleData = {}
+
+  -- Recorded item, else one stray for the next step
+  function PuzzleData.holds(itemType, key)
+    local held = pillarContents[key]
+    if held then return held == PuzzleLogic.puzzleItems[itemType].name end
+    return untracked(itemType) == 1 and nextPillar(itemType) == key
   end
 
   local name = "Puzzle " .. puzzle
@@ -708,7 +723,7 @@ function PuzzleLogic.create(puzzle, pillarContents)
     -- or reading a VarRequirement that was never registered for updates.
     local crystalPlaced = requirement(
       "Blue crystal placed",
-      function() return pillarContents[PuzzleLogic.pillarKey(Data.loc_Pillar2_16)] == PuzzleLogic.puzzleItems["blue crystal"].name end
+      function() return PuzzleData.holds("blue crystal", PuzzleLogic.pillarKey(Data.loc_Pillar2_16)) end
     )
     complete = Logic.OR(crystalPlaced, VarRequirement:new("MOURNING_TEMPLE_PARTS_6", 1, "=="))
   elseif puzzle == 6 then
@@ -730,7 +745,7 @@ function PuzzleLogic.create(puzzle, pillarContents)
     complete = VarRequirement:new("MOURNING_TEMPLE_PARTS_" .. (puzzle + 1), 1, "==")
   end
 
-  local PuzzleData = { complete = complete }
+  PuzzleData.complete = complete
 
   PuzzleData.CollectorNeedsPulling = requirement(name .. ": pull collector", function()
     if complete:_check() or (PuzzleData.pillarsComplete and PuzzleData.pillarsComplete:_check()) then return false end
@@ -740,13 +755,21 @@ function PuzzleLogic.create(puzzle, pillarContents)
     if wrong > 1 then return true end
     if wrong == 1 then return false end
 
-    return hasAll(true) == false
+    -- Strays the next step can't explain
+    for itemType in pairs(required) do
+      local count = untracked(itemType)
+      if count > 1 or (count == 1 and not nextPillar(itemType)) then return true end
+    end
+    return false
   end)
 
   PuzzleData.CollectorNeedsCollecting = requirement(name .. ": collect items", function()
     if complete:_check() or (PuzzleData.pillarsComplete and PuzzleData.pillarsComplete:_check()) then return false end
 
-    return hasAll(false) == false
+    for itemType in pairs(required) do
+      if (collectorCount(PuzzleLogic.puzzleItems[itemType].collectorVar) or 0) > 0 then return true end
+    end
+    return false
   end)
 
   return PuzzleData
@@ -756,9 +779,11 @@ end
 function PuzzleLogic.setup(quest)
   ---@class MourningsEndPartII
   local quest = quest
+  local previous
   for number, configs in ipairs(PuzzleLogic.puzzleSteps) do
-    local puzzle = PuzzleLogic.create(number, quest.pillarContents)
+    local puzzle = PuzzleLogic.create(number, quest.pillarContents, previous)
     quest["puzzle" .. number] = puzzle
+    previous = puzzle
 
     for index, config in ipairs(configs) do
       local step = {
@@ -770,7 +795,7 @@ function PuzzleLogic.setup(quest)
         rotate = config[4],
       }
 
-      local hasObject = pillarHasObject(quest, step)
+      local hasObject = pillarHasObject(puzzle, step)
       local completion = stepCompletion(config)
 
       step.nearPillar = nearPillar(step.pillar)
