@@ -290,7 +290,7 @@ function ClockTower:getRequiredItems() return { self.waterReq } end
 function ClockTower:getSections()
   return {
     Section:new("Getting started", { self.step0, self.goInBasement }),
-    Section:new("Black cog", { self.blackStep1, self.blackStep2, self.blackStep3 }, self.waterReq),
+    Section:new("Black cog", { self.blackStep1, self.blackStep2, self.blackStep3 }, { self.waterReq }),
     Section:new("Red cog", { self.redStep1, self.redStep2, self.redStep3 }),
     Section:new("Blue cog", { self.blueStep1, self.blueStep2, self.blueStep3, self.blueStep4 }),
     Section:new(
