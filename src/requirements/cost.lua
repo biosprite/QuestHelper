@@ -8,6 +8,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field private _source Helper | Requirement[]
 ---@field private _cost integer?
 ---@field private _costTick integer?
+---@field private _extras {amount: integer, paid: Requirement?}[]?
 local CostRequirement = setmetatable({}, ItemRequirement)
 CostRequirement.__index = CostRequirement
 
@@ -60,14 +61,52 @@ local function totalCost(source, currency)
   return total
 end
 
----Price of what is left to buy
+---A fixed amount on top of the shop prices, like coins handed over in a dialogue
+---@generic T: CostRequirement
+---@param self T
+---@param amount integer
+---@param paid Requirement? once this passes the amount stops counting
+---@return T
+function CostRequirement:add(amount, paid)
+  ---@cast self CostRequirement
+  self._extras = self._extras or {}
+  self._extras[#self._extras + 1] = { amount = amount, paid = paid }
+  return self
+end
+
+---The fixed amounts not paid yet
+---@return integer
+---@private
+function CostRequirement:_unpaid()
+  local total = 0
+  for _, extra in ipairs(self._extras or {}) do
+    if not (extra.paid and extra.paid:check()) then total = total + extra.amount end
+  end
+  return total
+end
+
+---Price of what is left to buy, and what is left to hand over
 ---@return integer
 function CostRequirement:cost()
   local tick = Requirement.tick()
   if self._costTick ~= tick then
-    self._costTick, self._cost = tick, totalCost(self._source, self.currencyId)
+    self._costTick, self._cost = tick, totalCost(self._source, self.currencyId) + self:_unpaid()
   end
   return self._cost
+end
+
+function CostRequirement:register()
+  ItemRequirement.register(self)
+  for _, extra in ipairs(self._extras or {}) do
+    if extra.paid then extra.paid:register() end
+  end
+end
+
+function CostRequirement:unregister()
+  ItemRequirement.unregister(self)
+  for _, extra in ipairs(self._extras or {}) do
+    if extra.paid then extra.paid:unregister() end
+  end
 end
 
 ---@private
@@ -86,6 +125,10 @@ end
 
 ---@return boolean
 function CostRequirement:isDirty()
+  -- the paid checks are nobody else's, so they refresh here
+  for _, extra in ipairs(self._extras or {}) do
+    if extra.paid then extra.paid:isDirty() end
+  end
   self:_refresh()
   return ItemRequirement.isDirty(self)
 end
