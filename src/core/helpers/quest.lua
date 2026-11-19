@@ -20,6 +20,8 @@ local UI = require("src/ui/main")
 ---@field private _remembered SavedRequirement[]? Made by remember since the last start, reset with the quest
 ---@field private _rowReqs Requirement[]? Every sidebar row's setVisibleWhen requirement, from the last start
 ---@field private _rowOnlyReqs Requirement[]? The ones of those the quest's own list does not hold, so they register here
+---@field private _sectionReqs Requirement[]? Every section's required and recommended items, from the last start
+---@field private _sectionOnlyReqs Requirement[]? The ones of those no other list registers
 ---@field private _stepKeys integer[] The step keys sorted, so we can iterate over them
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
 ---@field private _totalWeight integer The total 'weight' of all the steps, used for showing percentage completion
@@ -305,7 +307,9 @@ function QuestHelper:start()
   local all = self:getAllRequirements()
   self._rowReqs = self:_collectRowRequirements()
   self._rowOnlyReqs = without(self._rowReqs, all)
-  for _, list in ipairs({ all, self._rowOnlyReqs }) do
+  self._sectionReqs = self:_collectSectionRequirements()
+  self._sectionOnlyReqs = without(without(self._sectionReqs, all), self._rowOnlyReqs)
+  for _, list in ipairs({ all, self._rowOnlyReqs, self._sectionOnlyReqs }) do
     for _, req in ipairs(list) do
       req:register()
     end
@@ -347,6 +351,28 @@ end
 ---Requirements that only show or hide sidebar rows
 ---@return Requirement[]
 function QuestHelper:getRowRequirements() return self._rowReqs or {} end
+
+---Each section's required and recommended items, once
+---@return Requirement[]
+---@private
+function QuestHelper:_collectSectionRequirements()
+  local seen, reqs = {}, {}
+  for _, section in ipairs(self:getSections()) do
+    for _, list in ipairs({ section.requirements or {}, section.recommended or {} }) do
+      for _, r in ipairs(list) do
+        if not seen[r] then
+          seen[r] = true
+          reqs[#reqs + 1] = r
+        end
+      end
+    end
+  end
+  return reqs
+end
+
+---Requirements listed on the sidebar's sections, watched for the whole quest
+---@return Requirement[]
+function QuestHelper:getSectionRequirements() return self._sectionReqs or {} end
 
 function QuestHelper:getPercentComplete()
   if self:isComplete() then return 100 end
@@ -405,7 +431,7 @@ function QuestHelper:stop()
   if self.topStep then self.topStep:shutDown() end
   self.topStep = nil
 
-  for _, list in ipairs({ self:getAllRequirements(), self._rowOnlyReqs or {} }) do
+  for _, list in ipairs({ self:getAllRequirements(), self._rowOnlyReqs or {}, self._sectionOnlyReqs or {} }) do
     for _, req in ipairs(list) do
       req:unregister()
     end

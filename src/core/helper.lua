@@ -125,6 +125,9 @@ function Helper:getWatchedRequirements() return {} end
 ---Requirements that only show or hide sidebar rows
 ---@return Requirement[]
 function Helper:getRowRequirements() return {} end
+---Requirements listed on the sidebar's sections
+---@return Requirement[]
+function Helper:getSectionRequirements() return {} end
 
 ---@return Requirement[]
 function Helper:getAllRequirements()

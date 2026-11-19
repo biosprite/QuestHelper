@@ -461,6 +461,8 @@ function Manager:_checkRequirementsRefresh()
   local reqs = {}
   local helperReqs = self.activeHelper:getAllRequirements()
   table.move(helperReqs, 1, #helperReqs, 1, reqs)
+  local sectionReqs = self.activeHelper:getSectionRequirements()
+  table.move(sectionReqs, 1, #sectionReqs, #reqs + 1, reqs)
 
   if self.started and self.activeHelper.topStep then self.activeHelper.topStep:collectActiveReqs(reqs) end
 
