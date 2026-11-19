@@ -1,5 +1,6 @@
 require("src/core/settings").load()
 require("src/core/gear_preferences").load()
+local APIHost = require("src/core/api")
 local BankFilter = require("src/game/bankfilter")
 local Manager = require("src/core/manager")
 local manager = Manager:new()
@@ -11,11 +12,15 @@ manager:registerMultiple(require("src/data/questroster"))
 
 ---Client lifecycle hook: runs when the plugin is disabled or reloaded.
 function PluginShutdown()
+  APIHost.stop()
   bankFilter:stop()
   manager:stop()
 end
 
 manager:start()
 bankFilter:start()
+APIHost.start(manager)
 
 log("[quest-helper] loaded")
+
+return APIHost.API

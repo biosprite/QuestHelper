@@ -212,6 +212,42 @@ local function entryMatchesName(entry, name)
   return (q ~= nil and q.name == name)
 end
 
+---Select the named entry and tell the UI it started.
+---@param type EntryType
+---@param name string
+---@return boolean
+function Manager:pick(type, name)
+  if not self:selectByNameAndType(type, name) then return false end
+  UI:onHelperStarted()
+  return true
+end
+
+---The registered quest whose config.Quest id is questId.
+---@param questId integer
+---@return Quest?
+---@return integer? index The quest's index in self.entries.quest
+function Manager:findQuest(questId)
+  for i, e in
+    ipairs(self.entries.quest --[[@as Quest[] ]] or {})
+  do
+    local cfg = config.Quest[e.configName or ""] --[[@as QuestTypeConfig?]]
+    if cfg and cfg.id == questId then return e, i end
+  end
+  return nil
+end
+
+---Start the quest with this config.Quest id; one already running keeps its progress.
+---@param questId integer
+---@return boolean false when no registered quest has this id or it failed to start
+function Manager:openQuest(questId)
+  local e, i = self:findQuest(questId)
+  if not e or not i then return false end
+  if e._helper ~= nil and e._helper == self.activeHelper then return true end
+  if not self:selectEntry("quest", i) then return false end
+  UI:onHelperStarted()
+  return true
+end
+
 ---Select an entry to start by the name and type. Useful when we are
 ---booting up again and the names were saved to PersistentDB
 ---@param name string
@@ -315,9 +351,7 @@ end
 ---@param infos table<string, HelperInfo[]>
 ---@private
 function Manager:_startUI(infos)
-  local function select(kind, name)
-    if self:selectByNameAndType(kind, name) then UI:onHelperStarted() end
-  end
+  local function select(kind, name) self:pick(kind, name) end
   local function deactivate() self:clearSelection() end
 
   -- before the UI, so a failure building that doesn't take the menu options down with it
@@ -588,7 +622,7 @@ function Manager:_refreshQuestStates()
   self._questStatesReady = true
   if changed then UI:onQuestStatesChanged() end
   if Settings.get("autoStartQuests") and #newlyStarted == 1 and not self:isActiveEntry("quest", newlyStarted[1]) then
-    if self:selectByNameAndType("quest", newlyStarted[1]) then UI:onHelperStarted() end
+    self:pick("quest", newlyStarted[1])
   end
 end
 
