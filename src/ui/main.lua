@@ -14,6 +14,7 @@ local SETTINGS_EVENT = "questhelper:settings-refresh"
 local REFRESH_EVENT = "questhelper:ui-refresh"
 local MOUNT_EVENT = "questhelper:ui-mount"
 local RELAYOUT_EVENT = "questhelper:ui-relayout"
+local REMOUNT_EVENT = "questhelper:ui-remount"
 -- Event.Logic fires 50x/sec, so pages re-layout and window positions save about 100ms after a drag stops.
 local RELAYOUT_SETTLE_TICKS = 5
 local VIS_KEY = "ui-visible"
@@ -162,7 +163,10 @@ end
 
 ---@return ui.Layer?
 local function resolveParent()
-  local builtin = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM) --[[@as ui.Layer?]]
+  -- top draws over the game's windows
+  local layer = Settings.get("windowsOnTop") and id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP
+    or id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM
+  local builtin = ui.Interfaces:GetComponent(layer) --[[@as ui.Layer?]]
   if not builtin then error("error: could not find plugin UI layer") end
 
   return builtin
@@ -184,6 +188,13 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   self._onRelayoutTick = function() self:_relayoutTick() end
   Settings.subscribe("ui", function() self:queueRefresh(false) end)
   Settings.subscribe("ui-fit", function() self:_onFitToggled() end, { "fitCurrentStep" })
+  -- next tick, out of the toggle's click
+  Settings.subscribe("ui-layer", function()
+    Event.Logic.Subscribe(REMOUNT_EVENT, function()
+      Event.Logic.Unsubscribe(REMOUNT_EVENT)
+      self:_remount()
+    end)
+  end, { "windowsOnTop" })
   Gear.subscribe("ui", function() self:queueRefresh(false) end)
   Layout:onChange("ui", function() self:queueRefresh(true) end)
   Event.ContentLayerReady.Subscribe(HUB_EVENT, function(event) self:populateHub(event.component) end)
@@ -204,8 +215,9 @@ function UI:init(helpers, onSelectHelper, onUnloadHelper)
   end
 end
 
+---@param quiet boolean? a remount, logged once already
 ---@return boolean mounted
-function UI:_mount()
+function UI:_mount(quiet)
   if self.mounted then return true end
   local parent = resolveParent()
   if not parent then return false end
@@ -235,7 +247,7 @@ function UI:_mount()
   setHidden(self.mainWindow, not self.mainVisible)
   setHidden(self.detailWindow, not self.detailVisible)
   self.mounted = true
-  log(formatStr("[ui] mounted quest helper (parent {}x{})", tostring(parent.width), tostring(parent.height)))
+  if not quiet then log(formatStr("[ui] mounted quest helper (parent {}x{})", tostring(parent.width), tostring(parent.height))) end
 
   -- Reflect whatever the manager selected while we were still waiting to mount.
   if self._pendingHelper then
@@ -245,6 +257,27 @@ function UI:_mount()
   end
 
   return true
+end
+
+---Rebuilds both windows on the layer windowsOnTop picks
+---@return nil
+function UI:_remount()
+  if not self.mounted then return end
+  local settingsOpen = self.settingsPage ~= nil
+  self:clearMain()
+  self.parent:Unsubscribe(ui.Hook.ONRESIZE, HUB_EVENT)
+  for _, win in ipairs({ self.mainWindow, self.detailWindow }) do
+    saveWindowPos(win)
+    self:unwatchWindow(win)
+  end
+  self.settingsButton:Destroy()
+  self.settingsIndicator:Destroy()
+  self.mainWindow:Destroy()
+  self.detailWindow:Destroy()
+  self.mounted = false
+  self._pendingHelper = Detail.helper
+  self:_mount(true)
+  if settingsOpen then self:showSettings() end
 end
 
 function UI:initSettingsButton()
@@ -350,6 +383,7 @@ function UI:populateHub(parent)
     { "Show current step", function() self:setWindowVisible("detail", true) end },
     { "Hide current step", function() self:setWindowVisible("detail", false) end },
     { "Open settings", function() self:showSettings() end },
+    { "Reset window positions", function() self:resetWindows() end },
   }
   for i, action in ipairs(actions) do
     local button = ui.Button.new(parent)
@@ -377,6 +411,26 @@ function UI:populateHubSettings(parent)
     if self:_mount() then self:setWindowVisible(which, true) end
   end, function(level) self:onAssistanceSelected(level) end)
   self:watchSettings()
+end
+
+---Centres both windows
+---@return nil
+function UI:resetWindows()
+  local main, detail = MAIN_POS_DEFAULT, DETAIL_POS_DEFAULT
+  local x = math.max(0, (self.parent.width - main.w - 8 - detail.w) // 2)
+  for _, pair in ipairs({ { self.mainWindow, main, x }, { self.detailWindow, detail, x + main.w + 8 } }) do
+    local win, default, wx = pair[1], pair[2], pair[3]
+    local wy = math.max(0, (self.parent.height - default.h) // 2)
+    win:SetSize(default.w, default.h)
+    win._userH = default.h
+    win.root:SetPos(wx, wy)
+    if win.titleDrag then win.titleDrag:SetPos(wx, wy) end
+    clampWindow(win, self.parent)
+    saveWindowPos(win)
+  end
+  self:setWindowVisible("main", true)
+  self:setWindowVisible("detail", true)
+  self:queueRelayout()
 end
 
 ---@param level string
@@ -636,6 +690,7 @@ end
 function UI:destroy()
   Settings.subscribe("ui", nil)
   Settings.subscribe("ui-fit", nil)
+  Settings.subscribe("ui-layer", nil)
   Gear.subscribe("ui", nil)
   Layout:onChange("ui", nil)
   if self.main then self:clearMain() end
@@ -643,6 +698,7 @@ function UI:destroy()
   Event.Logic.Unsubscribe(SETTINGS_EVENT)
   Event.Logic.Unsubscribe(REFRESH_EVENT)
   Event.Logic.Unsubscribe(RELAYOUT_EVENT)
+  Event.Logic.Unsubscribe(REMOUNT_EVENT)
   self._relayoutWait = nil
   Event.ContentLayerReady.Unsubscribe(HUB_EVENT)
   Event.SettingsLayerReady.Unsubscribe(HUB_EVENT)

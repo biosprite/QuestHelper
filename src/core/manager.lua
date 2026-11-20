@@ -544,7 +544,9 @@ function Manager:_registerEvents()
     IfaceWalk.beginTick(e.logicTick)
     if self.activeHelper and self.started then self.activeHelper:tick() end
     local leaf = self:_currentLeaf()
-    UI:setCutsceneHidden(Cutscene.hides(leaf))
+    -- the map draws under the bottom layer
+    local underMap = Overlay.inWorldmap and not Settings.get("windowsOnTop")
+    UI:setCutsceneHidden(Cutscene.hides(leaf) or underMap)
     if not leaf then
       self.widgethl:hideAll()
       return

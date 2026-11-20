@@ -98,6 +98,7 @@ Settings.groups = {
       { key = "requirementIcons", name = "Show item icons next to required items", default = true },
       { key = "ironmanForAll", name = "Show ironman requirements on every account", default = false },
       { key = "fitCurrentStep", name = "Size the current step window to fit its text", default = true },
+      { key = "windowsOnTop", name = "Keep the windows above game interfaces", default = false },
       {
         key = "fontSize",
         name = "Font Size",

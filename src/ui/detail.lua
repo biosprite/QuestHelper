@@ -127,6 +127,8 @@ end
 local DetailUI = {}
 
 function DetailUI:init(root, helper)
+  -- the old view died with its window
+  if root ~= self.root then self.scroll = nil end
   self.root = root
 
   self.helper = helper
