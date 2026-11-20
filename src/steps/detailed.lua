@@ -22,6 +22,7 @@ local NO_OPTS = {}
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
 ---@field tele (Lodestone | true)? Teleport to suggest, true for the closest unlocked one
+---@field arrowRange integer? Tiles past which the target gets no arrow, nil for the default 375
 ---@field protected _highlightZones Zone[] Zones to highlight
 ---@field protected _zoneIcons table<Zone, MarkerIcon> Icons over a zone's centre
 ---@field protected _tileBorderInstances InstanceSet? Tile borders for markers and live entities
@@ -75,6 +76,13 @@ end
 ---@return self
 function DetailedStep:hideArrow(v)
   self._hideArrow = v ~= false
+  return self
+end
+
+---@param tiles integer? how far off the target can be and still get an arrow, nil for the default 375
+---@return self
+function DetailedStep:setArrowRange(tiles)
+  self.arrowRange = tiles
   return self
 end
 

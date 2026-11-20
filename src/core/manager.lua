@@ -662,6 +662,7 @@ function Manager:_drawFrame()
   end
 
   self.overlay:setIconItem(leaf.iconSprite or leaf.iconItemId)
+  self.overlay:setArrowRange((leaf --[[@as DetailedStep]]).arrowRange)
   self.activeHelper:render(self.overlay)
 
   self.widgethl:animate(0.02)

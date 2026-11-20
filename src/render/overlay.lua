@@ -76,6 +76,8 @@ local WORLD_ITEM_PAD = 4
 local TAIL_HALF, TAIL_LEN, TAIL_TIP_R = 9, 11, 2.5
 local BUBBLE_OUTLINE_PX = 3
 local MAX_ARROW_DISTANCE = 50
+-- tiles past which a target gets no arrow
+local ARROW_RANGE = 375
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -350,6 +352,9 @@ end
 
 ---@param icon (integer|MarkerIcon)? an item id, or a { sprite = ... } table
 function Overlay:setIconItem(icon) self.iconItem = icon end
+
+---@param tiles integer? nil for the default range
+function Overlay:setArrowRange(tiles) self.arrowRange = tiles end
 
 function Overlay:nextIcon()
   if not self:ensureLayer() then return nil end
@@ -931,6 +936,16 @@ function Overlay:drawDisc(cx, cy, r, colour, canvas)
   fan(canvas, xs, ys, colour)
 end
 
+---In range, and not on a nearby floor
+---@param grid CoordGrid
+---@param near integer
+---@return boolean
+---@private
+function Overlay:_wantsArrow(grid, near)
+  local distance = self.tileDistance(grid, self.origin)
+  return distance <= (self.arrowRange or ARROW_RANGE) and (grid.level == self.origin.level or distance > near)
+end
+
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
 ---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
@@ -942,6 +957,7 @@ function Overlay:markTarget(coord, opts)
 
   local grid = coord:ToCoordGrid()
   self._hintArrowIndex = self._hintArrowIndex + 1
+  if not self:_wantsArrow(grid, opts.maxDistance or MAX_ARROW_DISTANCE) then return end
   -- items replace the arrow on screen
   local items = Settings.get("itemIcons") and (opts.iconItem or self.iconItem) or nil
   local native = not items
@@ -995,6 +1011,7 @@ end
 ---@param target GuidanceTarget
 function Overlay:drawNavigationPointer(target)
   if not Settings.get("pointer") or self.inWorldmap then return end
+  if not self:_wantsArrow(target.coord, MAX_ARROW_DISTANCE) then return end
 
   local originFine = self.originFine
   if not originFine then return end
