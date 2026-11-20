@@ -258,6 +258,8 @@ end
 local function dropdownParts(req)
   local composite = req --[[@as Composite]]
   if not (composite.parts and composite.label) then return nil end
+  -- a negated part reads backwards
+  if composite.logic == "NOR" or composite.logic == "NAND" then return nil end
   local parts = visibleOnly(composite.parts)
   return #parts > 0 and parts or nil
 end
