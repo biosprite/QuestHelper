@@ -527,8 +527,29 @@ function ItemRequirement:getQuantityText()
   return formatStr("[{}/{}]", abbreviate(self.lastCount), abbreviate(self.qty))
 end
 
+-- category to its lowest item id
+local categoryIcons ---@type table<integer, integer>?
+
+---@param categoryId integer
 ---@return integer?
-function ItemRequirement:getDisplayItemId() return self.displayItemId or self.ids[1] end
+local function categoryIcon(categoryId)
+  if not categoryIcons then
+    categoryIcons = {}
+    for objectID in pairs(id.Obj) do
+      local category = config.Obj.FromID(objectID).category
+      local lowest = categoryIcons[category]
+      if not lowest or objectID < lowest then categoryIcons[category] = objectID end
+    end
+  end
+  return categoryIcons[categoryId]
+end
+
+---@return integer?
+function ItemRequirement:getDisplayItemId()
+  if self.displayItemId then return self.displayItemId end
+  if self.categoryId then return categoryIcon(self.categoryId) end
+  return self.ids[1]
+end
 
 function ItemRequirement:asItem() return self end
 

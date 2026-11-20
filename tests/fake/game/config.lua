@@ -18,6 +18,9 @@ end
 
 local function invType(row) return core.object("InvType", { id = row.id, configName = row.name }) end
 
+-- no categories in the vocab
+local function objType(row) return core.object("ObjType", { id = row.id, configName = row.name, name = row.name, category = -1 }) end
+
 ---Config entries for the rows of a vocab list, by name or by id; nil for anything else, as in the game.
 local function configTable(vocabName, build)
   local v = vocab(vocabName)
@@ -50,6 +53,8 @@ end
 return {
   install = function(game)
     local quests = configTable("Quest", questConfig)
-    game.expose("config", core.object("config", { Quest = quests, Inv = configTable("Inv", invType), Enum = enums(quests) }))
+    local objs = configTable("Obj", objType)
+    rawset(objs, "FromID", function(objectID) return objs[objectID] end)
+    game.expose("config", core.object("config", { Quest = quests, Inv = configTable("Inv", invType), Obj = objs, Enum = enums(quests) }))
   end,
 }
