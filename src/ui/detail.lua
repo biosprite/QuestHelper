@@ -209,12 +209,11 @@ local function requirementText(req)
   return label and text .. " (" .. label .. ")" or text
 end
 
----A requirement's row at x
+---A requirement's row, and its note while unmet
 ---@param req Requirement
 ---@param x number
 ---@param prefix string?
 ---@return number height
----@return boolean met
 ---@private
 function DetailUI:_reqRow(req, x, prefix)
   local met = req:check()
@@ -236,7 +235,21 @@ function DetailUI:_reqRow(req, x, prefix)
     col,
     Style.LINE_H
   )
-  return height, met
+  local note = not met and req:getNote()
+  if note then
+    height = height
+      + TextLayout.drawWrapped(
+        self.scroll.content,
+        Layout.txtCfg,
+        x + 24,
+        self.y + height,
+        self.scroll.width - MARGIN_X * 2 - x - 12,
+        "- " .. note,
+        Style.NOTE,
+        Style.LINE_H
+      )
+  end
+  return height
 end
 
 ---A named composite's shown parts
@@ -285,9 +298,8 @@ end
 
 ---@param reqs Requirement[]
 ---@param title string
----@param notes boolean show an unmet row's note
 ---@private
-function DetailUI:_reqList(reqs, title, notes)
+function DetailUI:_reqList(reqs, title)
   if #reqs == 0 then return end
   self.y = self.y
     + TextLayout.drawWrapped(
@@ -306,22 +318,7 @@ function DetailUI:_reqList(reqs, title, notes)
     if parts then
       self:_dropdown(req, parts)
     else
-      local height, met = self:_reqRow(req, 12)
-      self.y = self.y + height
-      local note = notes and not met and req.getNote and req:getNote() or nil
-      if note then
-        self.y = self.y
-          + TextLayout.drawWrapped(
-            self.scroll.content,
-            Layout.txtCfg,
-            36,
-            self.y,
-            self.scroll.width - MARGIN_X * 2 - 24,
-            "- " .. note,
-            Style.NOTE,
-            Style.LINE_H
-          )
-      end
+      self.y = self.y + self:_reqRow(req, 12)
     end
   end
 end
@@ -330,8 +327,8 @@ end
 ---@param recommended Requirement[]
 ---@private
 function DetailUI:buildReqs(reqs, recommended)
-  self:_reqList(visibleOnly(reqs), "Required:", true)
-  self:_reqList(visibleOnly(recommended), "Recommended:", false)
+  self:_reqList(visibleOnly(reqs), "Required:")
+  self:_reqList(visibleOnly(recommended), "Recommended:")
 
   local divider = ui.Line.new(self.scroll.content)
   divider:SetSize(0, 0, 1)

@@ -75,7 +75,7 @@ function MetaPanel:build(helper)
   self._wasIronman = ironman
   local ironmanRows = {}
   if ironman or Settings.get("ironmanForAll") then
-    ironmanRows = RequirementsData.rows(helper:getIronmanRequirements(), false, { notes = true, skillNames = true })
+    ironmanRows = RequirementsData.rows(helper:getIronmanRequirements(), false, { skillNames = true })
   end
   self._ironman:rebuild({ label = "Ironman Requirements", rows = ironmanRows })
   self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })

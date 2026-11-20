@@ -16,7 +16,6 @@ local RequirementsData = {}
 ---@field note string?
 
 ---@class ReqRowOptions
----@field notes boolean? carry each requirement's note
 ---@field skillNames boolean? "Cooking 38" rather than just the level
 
 ---A skill's icon, or its first part's
@@ -103,7 +102,7 @@ function RequirementsData.rows(reqs, dim, opts)
       item = item,
       itemQty = itemQty,
       banked = banked,
-      note = opts.notes and req:getNote() or nil,
+      note = req:getNote(),
     }
   end
 
