@@ -19,7 +19,7 @@ local SAVES = 32
 ---@return Lodestone?
 local function lodestoneFor(leaf)
   local tele = leaf.tele
-  if not tele or not Settings.get("teleports") or RegionMap.isRegion() then return nil end
+  if not tele or not Settings.get("teleports") then return nil end
   ---@cast leaf DetailedStep
   local chosen = tele ~= true and tele or nil
   local target = leaf.coord or chosen
@@ -27,7 +27,8 @@ local function lodestoneFor(leaf)
   ---@cast target -RegionRelativePoint
   local player = Player.IsAvailable() and Player.GetEntity()
   if not player then return nil end
-  local walk = Distance.chebyshev(player.coordGrid, target)
+  -- an instance counts as far from everything
+  local walk = RegionMap.isRegion() and math.huge or Distance.chebyshev(player.coordGrid, target)
   if walk <= FAR then return nil end
 
   local lodestone, fromLodestone
