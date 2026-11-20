@@ -84,4 +84,10 @@ Types.HEIGHT_OFFSET_TYPE = {
   LOCATION = 2,
 }
 
+Types.OBJ_STACK_TYPE = {
+  SOMETIMES = 0,
+  ALWAYS = 1,
+  NEVER = 2,
+}
+
 return Types

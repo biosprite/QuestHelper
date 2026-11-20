@@ -1,4 +1,5 @@
 local core = require("tests/fake/game/core")
+local types = require("tests/fake/game/types")
 local vars = require("tests/fake/game/vars")
 local vocab = require("tests/fake/vocab")
 
@@ -18,8 +19,13 @@ end
 
 local function invType(row) return core.object("InvType", { id = row.id, configName = row.name }) end
 
--- no categories in the vocab
-local function objType(row) return core.object("ObjType", { id = row.id, configName = row.name, name = row.name, category = -1 }) end
+-- no categories or stacking in the vocab
+local function objType(row)
+  return core.object(
+    "ObjType",
+    { id = row.id, configName = row.name, name = row.name, category = -1, stackType = types.OBJ_STACK_TYPE.NEVER }
+  )
+end
 
 ---Config entries for the rows of a vocab list, by name or by id; nil for anything else, as in the game.
 local function configTable(vocabName, build)
