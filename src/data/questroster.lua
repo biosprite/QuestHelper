@@ -330,6 +330,12 @@ return {
     complete = true,
   },
   {
+    name = "Nature Spirit",
+    path = "quests/nature-spirit/nature-spirit",
+    configName = "NATURE_SPIRIT",
+    complete = true,
+  },
+  {
     name = "Necromancy!",
     path = "quests/necromancy/necromancy",
     configName = "QUEST_NECROMANCY_TUTORIAL",
