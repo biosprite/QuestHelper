@@ -390,6 +390,12 @@ return {
     complete = true,
   },
   {
+    name = "'Phite Club",
+    path = "quests/phite-club/phite-club",
+    configName = "PHITE_CLUB",
+    complete = true,
+  },
+  {
     name = "Pirate's Treasure",
     path = "quests/pirates-treasure/pirates-treasure",
     configName = "PIRATES_TREASURE",
