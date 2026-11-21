@@ -168,4 +168,71 @@ test("a box that cannot be found again is not remade every frame", function(t)
   t:expectLog("[WidgetStep] a box cannot be found again by id")
 end)
 
+--
+-- components at an interface's root
+--
+
+local WINDOW, ARROW = 0, 13
+local ARROW_SPOT = { x = 22, y = 196, width = 32, height = 32 }
+
+---Opens IFACE inside a toplevel slot
+---@return table interface, table slot
+local function openHosted(t)
+  local slot = t.ui:open(1477, { { staticID = 136 } }):GetComponent(136)
+  local iface = t.ui:open(IFACE, {
+    { staticID = WINDOW, xyGlobal = { x = 400, y = 200 } },
+    { staticID = ARROW, x = 422, y = 396, width = 32, height = 32, xyGlobal = { x = 422, y = 396 } },
+  })
+  iface:GetComponent(WINDOW).parent = slot
+  iface:GetComponent(ARROW).parent = slot
+  return iface, slot
+end
+
+local function rootStep(t, layer)
+  t:boot()
+  t:login()
+  local step = t.env.require("src/steps/widget"):new({}, "Click.", (IFACE << 16) | ARROW, "static")
+  if layer then step:setBoxLayer(layer) end
+  return step
+end
+
+---@return table[] boxes in the window layer
+local function boxesInWindow(iface)
+  local boxes = {}
+  iface:GetComponent(WINDOW):IterateDynamicComponents(function(c) boxes[#boxes + 1] = c end)
+  return boxes
+end
+
+test("a root component boxes in the step's layer", function(t)
+  local iface, slot = openHosted(t)
+  draw(t, rootStep(t, (IFACE << 16) | WINDOW), 3)
+
+  local boxes = boxesInWindow(iface)
+  t:expect(#boxes == 1, ("%d boxes in the window, expected 1"):format(#boxes))
+  expectOver(t, boxes[1], ARROW_SPOT)
+  t:expect(boxes[1].clickthrough == true, "the box would block the click it asks for")
+  t:expect(#slot._dynamics == 0, "a box went in the host slot")
+  t:expectNoLog({ "[WidgetStep]" })
+end)
+
+test("the layer can be given by name", function(t)
+  local iface = openHosted(t)
+  draw(t, rootStep(t, "THAS_LODESTONE_MAP__MAIN_LAYER"), 3)
+
+  local boxes = boxesInWindow(iface)
+  t:expect(#boxes == 1, ("%d boxes in the window, expected 1"):format(#boxes))
+  expectOver(t, boxes[1], ARROW_SPOT)
+end)
+
+test("a root component with no layer is reported once", function(t)
+  openHosted(t)
+  draw(t, rootStep(t), 30)
+
+  local said = 0
+  for _, line in ipairs(t.game.logs) do
+    if line:find("is at its interface's root", 1, true) then said = said + 1 end
+  end
+  t:expect(said == 1, ("reported %d times, expected once"):format(said))
+end)
+
 test:run()

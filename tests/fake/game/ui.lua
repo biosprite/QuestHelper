@@ -20,6 +20,7 @@ local FIELDS = {
   colour = true,
   clickthrough = true,
   parent = true,
+  xyGlobal = true,
 }
 
 --
@@ -193,6 +194,7 @@ function Interfaces:open(ifaceId, statics)
   local byStatic = {}
   for _, s in ipairs(statics) do
     local fields = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
+    fields.x, fields.y, fields.xyGlobal = s.x or 0, s.y or 0, s.xyGlobal
     fields.content = s.content
     fields.associatedObjectID = s.objectID
     byStatic[s.staticID] = newComponent(fields, self.calls)

@@ -29,6 +29,7 @@ local instruction = "Set the door's four letters to KURT using the highlighted a
 function TribalTotemPuzzleStep:new(helper)
   local s = WidgetStep.new(self, helper, instruction, {}, "static")
   s.staticIds = {}
+  s:setBoxLayer(id.Component.TRIBAL_DOOR__MODAL_DIALOG_WINDOW)
   return s
 end
 

@@ -8,6 +8,7 @@ local Step = require("src/steps/step")
 ---@field private _components table<string, Rectangle> Currently drawn components
 ---@field private _boxHomes table<integer, {interfaceID: integer, staticID: integer}> Where each dynamic entry's box hangs
 ---@field private _unfindable boolean?
+---@field private _boxLayer integer? Where boxes go for root components, see setBoxLayer
 local WidgetStep = setmetatable({}, Step)
 WidgetStep.__index = WidgetStep
 
@@ -54,13 +55,26 @@ end
 ---@param colour Vector4
 ---@private
 function WidgetStep:markComponent(component, parent, colour)
+  local x, y = component.x, component.y
+  -- root components box in the step's layer
+  if parent.interfaceID ~= component.interfaceID then
+    local layer = self._boxLayer and ui.Interfaces:GetComponent(self._boxLayer)
+    if layer then
+      parent = layer --[[@as ui.ComponentCollection]]
+      x, y = component.xyGlobal.x - layer.xyGlobal.x, component.xyGlobal.y - layer.xyGlobal.y
+    else
+      local where = formatStr("{}:{}", component.interfaceID, component.staticID)
+      self:missedOnce("root " .. where, formatStr("[WidgetStep] {} is at its interface's root, give the step a setBoxLayer", where))
+    end
+  end
+
   local sig = compSig(component)
   local c = self._components[sig]
 
   if c then
     c.colour = colour
     c:SetSize(component.width, component.height)
-    c:SetPos(component.x, component.y)
+    c:SetPos(x, y)
     return
   end
 
@@ -72,10 +86,24 @@ function WidgetStep:markComponent(component, parent, colour)
   end
 
   c:SetSize(component.width, component.height)
-  c:SetPos(component.x, component.y)
+  c:SetPos(x, y)
   c.fill = true
+  c.clickthrough = true
   c.colour = colour
   self._components[sig] = c
+end
+
+---Boxes root components in this layer
+---@param layer integer|string packed id or id.Component name of a layer in the same interface
+---@return self
+function WidgetStep:setBoxLayer(layer)
+  if type(layer) == "string" then
+    local packed = id.Component[layer]
+    if not packed then log(formatStr("[WidgetStep] no component named {}", layer)) end
+    layer = packed
+  end
+  self._boxLayer = layer
+  return self
 end
 
 ---@param key string
