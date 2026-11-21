@@ -384,6 +384,12 @@ return {
     complete = true,
   },
   {
+    name = "One Piercing Note",
+    path = "quests/one-piercing-note/one-piercing-note",
+    configName = "ONE_PIERCING_NOTE",
+    complete = true,
+  },
+  {
     name = "One Small Favour",
     path = "quests/one-small-favour/one-small-favour",
     configName = "ONE_SMALL_FAVOUR",
