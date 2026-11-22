@@ -364,9 +364,9 @@ function DoDCurseOfArrav:setupRequirements()
     table.insert(self.itemReqs, piece)
   end
   self.skillReqs = {
-    SkillRequirement:new(SkillType.CRAFTING, 43, false),
-    SkillRequirement:new(SkillType.SMITHING, 40, false),
-    SkillRequirement:new(SkillType.MAGIC, 57, false),
+    SkillRequirement:new(SkillType.CRAFTING, 43, false):setNote("To cut the diamond and make the diamond ring"):ironman(),
+    SkillRequirement:new(SkillType.SMITHING, 40, false):setNote("To smelt the gold bar"):ironman(),
+    SkillRequirement:new(SkillType.MAGIC, 57, false):setNote("To cast Lvl-4 Enchant for the ring of life"):ironman(),
   }
 end
 
