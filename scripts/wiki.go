@@ -39,6 +39,14 @@ var skillNames = []string{
 	"Divination", "Invention", "Archaeology", "Necromancy",
 }
 
+func skillEnum(name string) string {
+	typ := strings.ToUpper(name)
+	if typ == "CONSTITUTION" {
+		return "HITPOINTS"
+	}
+	return typ
+}
+
 var (
 	// No trailing \b: the wiki cells can render as "30 Agility72 Fishing".
 	skillRe      = regexp.MustCompile("(\\d{1,3})\\s*(" + strings.Join(skillNames, "|") + ")")
@@ -171,7 +179,7 @@ func extractRewards(blocks []block) (questPoints int, xp []XPReward, unlocks []s
 				if skill == "" || err != nil {
 					continue
 				}
-				xp = append(xp, XPReward{Type: strings.ToUpper(skill), Amount: amount})
+				xp = append(xp, XPReward{Type: skillEnum(skill), Amount: amount})
 				added = true
 			}
 			if added {
@@ -206,7 +214,7 @@ func extractSkills(doc *html.Node) []SkillReq {
 		if err != nil {
 			continue
 		}
-		typ := strings.ToUpper(m[2])
+		typ := skillEnum(m[2])
 		if i, ok := index[typ]; ok {
 			if level > out[i].Level {
 				out[i].Level = level
