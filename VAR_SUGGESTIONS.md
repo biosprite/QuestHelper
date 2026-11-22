@@ -12,3 +12,4 @@ When certain vars are absent, we have to resort to more instable ways of checkin
 | One Piercing Note | Investigating the death of Anna only reveals chat messages | If a player logs out and back in we cannot tell where they been. |
 | Once Upon a Time in Gielinor | Fix Memories | See if there are server side vars that can be exposed for easier access to reset states for memories we only get chat cues from closure |
 | Shilo Village | Talking/Using Items with Trufitus | During the quest, there are several items you need to use on Trufitus and exhaust multiple dialog options. There are currently no vars associated with using these items on him or going through some dialog options.
+| Recipe for Disaster: Freeing King Awowogei | Getting the ninja, gorilla and zombie greegrees | MM_GREEGREES doesn't seem to reach the client. I can get it and set it, but can't access it from code, so I have to do a silly workaround to detect which greegrees the player has. |
