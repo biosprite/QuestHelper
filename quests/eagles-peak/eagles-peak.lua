@@ -105,6 +105,9 @@ function EaglesPeak:getRequiredItems()
   }
 end
 
+---@return SkillRequirement[]
+function EaglesPeak:getSkillRequirements() return { SkillRequirement:new(SkillType.HUNTER, 27, false) } end
+
 ---@return CombatEncounter[]
 function EaglesPeak:getCombatRequirements()
   return {

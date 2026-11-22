@@ -169,6 +169,8 @@ function GunnarsGround:loadSteps()
   return steps
 end
 
+function GunnarsGround:getSkillRequirements() return { self.craftingReq } end
+
 function GunnarsGround:getRequiredItems() return self.itemReqs end
 
 function GunnarsGround:getSections()
