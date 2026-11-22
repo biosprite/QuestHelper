@@ -522,6 +522,12 @@ return {
     complete = true,
   },
   {
+    name = "The Fremennik Trials",
+    path = "quests/the-fremennik-trials/the-fremennik-trials",
+    configName = "FREMENNIK_TRIALS",
+    complete = true,
+  },
+  {
     name = "The Jack of Spades",
     path = "quests/the-jack-of-spades/the-jack-of-spades",
     configName = "OZAN3",
