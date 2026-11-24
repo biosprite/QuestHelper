@@ -30,6 +30,12 @@ return {
     complete = true,
   },
   {
+    name = "All Souls' Eve",
+    path = "quests/all-souls-eve/all-souls-eve",
+    configName = "QUEST_HALLOWEEN26",
+    complete = true,
+  },
+  {
     name = "Bar Crawl",
     path = "quests/bar-crawl/bar-crawl",
     configName = "BARCRAWL",
