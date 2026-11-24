@@ -378,6 +378,12 @@ return {
     complete = true,
   },
   {
+    name = "Olaf's Quest",
+    path = "quests/olafs-quest/olafs-quest",
+    configName = "OLAFS",
+    complete = true,
+  },
+  {
     name = "Once Upon a Slime",
     path = "quests/once-upon-a-slime/once-upon-a-slime",
     configName = "ONCE_UPON_A_SLIME",
