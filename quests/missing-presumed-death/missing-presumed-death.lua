@@ -359,7 +359,7 @@ function MissingPresumedDeath:setupSteps()
   self.talkToABrother = NpcStep:new(self, "Speak to one of the Barrows brothers to enter the main room.", BARROWS):addDialogStep("Yes.")
   self.walkToTheGods = DetailedStep:new(self, "Walk forward to the gods.", GODS_AT):addTileMarkers(GODS_AT)
   self.hearSliskeOut = DetailedStep:new(self, "Watch the cutscene and talk with the gods.")
-    :addDialogStep("Let Sliske carry on with his show")
+    :addDialogStep("Make Sliske get on with his ascension.")
   self.freeDeath = LocStep:new(
     self,
     "Run behind the other gods, stamping out the small flames, to reach Death's cage and free him. Strisath's fireballs " .. "reset you.",
@@ -450,11 +450,11 @@ function MissingPresumedDeath:loadSteps()
   -- Played: out of the main room, a relog included, a brother is the way back in.
   local theSanctum = ConditionalStep:new(self, self.viewTheWestWindow)
     :addStep(self.inTheMainRoom, ConditionalStep:new(self, self.walkToTheGods):addStep(self.atTheGods, self.hearSliskeOut))
-    :addStep(self.pastTheSanctumDoor, self.jumpOffTheDrop)
     :addStep(Logic.AND(self.sawSliskesSurprise, self.inTheStatueRoom), self.openTheSanctumDoor)
     :addStep(self.sawSliskesSurprise, self.talkToABrother)
+    :addStep(self.pastTheSanctumDoor, self.jumpOffTheDrop)
   local theRescue = ConditionalStep:new(self, self.freeDeath)
-    :addStep(Logic.NOT(self.inTheMainRoom), again(self.talkToABrother))
+    :addStep(Logic.NOT(self.inTheMainRoom), self.talkToABrother:copy())
     :addStep(self.cageOpened, self.runBackToIcthlarin)
 
   return {
