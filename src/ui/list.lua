@@ -76,6 +76,7 @@ local SortLabel = { az = "A-Z", za = "Z-A", status = "Status", optimal = "Optima
 ---@field private _rows (HelperInfo|QuestGroup|QuestPart)[] sorted, before series open
 ---@field private _isOpen table<string, boolean> by series name
 ---@field private _res (HelperInfo|QuestGroup|QuestPart)[]? what each shown row is
+---@field private _savedScroll number? where the list was scrolled to when it was destroyed
 local ListUI = {}
 
 ---@param root ui.Layer
@@ -105,6 +106,10 @@ function ListUI:init(root, helpers, onSelectHelper, query)
   self:initCount()
 
   self:populateHelperList()
+  if self._savedScroll then
+    self.list.view:SetScrollPosition(self._savedScroll)
+    self._savedScroll = nil
+  end
 end
 
 function ListUI:getQuery() return self._searchQuery end
@@ -285,7 +290,10 @@ function ListUI:destroy()
   for _, d in ipairs(self._dropdowns or {}) do
     if d.combo then d.combo:Destroy() end
   end
-  if self.list then self.list:destroy() end
+  if self.list then
+    self._savedScroll = self.list.view.scrollY
+    self.list:destroy()
+  end
   self.controls, self._dropdowns = {}, {}
   self.list, self.count, self._res = nil, nil, nil
 end
