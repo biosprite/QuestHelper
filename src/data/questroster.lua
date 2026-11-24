@@ -186,6 +186,12 @@ return {
     complete = true,
   },
   {
+    name = "Elemental Workshop I",
+    path = "quests/elemental-workshop-i/elemental-workshop-i",
+    configName = "ELEMENTAL_WORKSHOP_I",
+    complete = true,
+  },
+  {
     name = "Ernest the Chicken",
     path = "quests/ernest-the-chicken/ernest-the-chicken",
     configName = "ERNEST_THE_CHICKEN",
