@@ -522,6 +522,12 @@ return {
     complete = true,
   },
   {
+    name = "Royal Trouble",
+    path = "quests/royal-trouble/royal-trouble",
+    configName = "ROYAL_TROUBLE",
+    complete = true,
+  },
+  {
     name = "Rune Memories",
     path = "quests/rune-memories/rune-memories",
     configName = "ARIANE2",
