@@ -258,6 +258,12 @@ return {
     complete = true,
   },
   {
+    name = "Housing of Parliament",
+    path = "quests/housing-of-parliament/housing-of-parliament",
+    configName = "NECROMANCY_CITY_OWLERY",
+    complete = true,
+  },
+  {
     name = "In Aid of the Myreque",
     path = "quests/in-aid-of-the-myreque/in-aid-of-the-myreque",
     configName = "IN_AID_OF_THE_MYREQUE",
