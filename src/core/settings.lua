@@ -119,6 +119,12 @@ Settings.groups = {
         choices = { { "filled", "Filled tile" }, { "outline", "Tile outline" }, { "none", "Off" } },
       },
       {
+        key = "dialogueStyle",
+        name = "Dialogue choices",
+        default = "filled",
+        choices = { { "filled", "Filled box" }, { "outline", "Box outline" }, { "font", "Font colour" } },
+      },
+      {
         key = "objectStyle",
         name = "Objects",
         default = "box",

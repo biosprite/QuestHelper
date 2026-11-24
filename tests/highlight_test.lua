@@ -124,7 +124,7 @@ test("dialogue: one rectangle for the matching option, however many frames", fun
   t.ui:openDialogue(DIALOGUE, { "Yes.", "No thanks." })
   local hl = dialogueHighlighter(t)
 
-  frames(t, 300, function() hl:highlightMatching({ "Yes." }) end)
+  frames(t, 300, function() hl:highlightDialogue({ "Yes." }) end)
 
   t:expect(t.ui:alive("Rectangle") == 1, ("%d rectangles, expected 1"):format(t.ui:alive("Rectangle")))
 end)
@@ -133,8 +133,8 @@ test("dialogue: the highlight goes when nothing matches", function(t)
   t.ui:openDialogue(DIALOGUE, { "Yes.", "No thanks." })
   local hl = dialogueHighlighter(t)
 
-  frames(t, 10, function() hl:highlightMatching({ "Yes." }) end)
-  frames(t, 1, function() hl:highlightMatching({}) end)
+  frames(t, 10, function() hl:highlightDialogue({ "Yes." }) end)
+  frames(t, 1, function() hl:highlightDialogue({}) end)
 
   t:expect(t.ui:alive("Rectangle") == 0, ("%d rectangles left"):format(t.ui:alive("Rectangle")))
   t:expect(next(hl.byKey) == nil, "the highlighter still tracks a highlight")
@@ -143,7 +143,7 @@ end)
 test("dialogue: an unchanged highlight makes no client calls", function(t)
   t.ui:openDialogue(DIALOGUE, { "Yes.", "No thanks." })
   local hl = dialogueHighlighter(t)
-  local draw = function() hl:highlightMatching({ "Yes." }) end
+  local draw = function() hl:highlightDialogue({ "Yes." }) end
 
   frames(t, 10, draw)
   local calls = callsOver(t, 100, draw)
@@ -163,7 +163,7 @@ test("each interface is walked at most once per frame", function(t)
   frames(t, 100, function()
     inventory:highlight(INVENTORY, { [LOGS] = true })
     inventory:highlight(INVENTORY, { [LOGS] = true })
-    dialogue:highlightMatching({ "Yes." })
+    dialogue:highlightDialogue({ "Yes." })
   end)
 
   local scans = t.env.require("src/render/ifacewalk").stats().scans

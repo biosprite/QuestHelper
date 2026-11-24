@@ -168,6 +168,7 @@ function WidgetHighlight:ensureHl(target, key)
       return nil
     end
     hl.fill = true
+    hl.outlineThickness = 3
     hl.clickthrough = true
     hl:MoveToFront()
   end
@@ -327,12 +328,14 @@ function WidgetHighlight:_pulseAlpha(dt)
   return 0.22 + 0.30 * p
 end
 
----Shows exactly the given targets and removes every other highlight
----@param targets WidgetHighlightTarget[]
+---@param texts string[]?
 ---@param dt number?
+---@param extraComponentIds table<integer, integer[]>?
+---@param extraInterfaceIds integer[]?
+---@param style "outline" | "filled" | "font"
 ---@return nil
----@private
-function WidgetHighlight:_showOnly(targets, dt)
+function WidgetHighlight:highlightDialogue(texts, dt, extraComponentIds, extraInterfaceIds, style)
+  local targets = (texts and #texts > 0) and self:targets(texts, extraComponentIds, extraInterfaceIds) or {}
   local want = {}
   for _, t in ipairs(targets) do
     want[t.key] = true
@@ -343,24 +346,25 @@ function WidgetHighlight:_showOnly(targets, dt)
   end
 
   if #targets == 0 then return end
-  local colour = Settings.vector("dialogueColour", self:_pulseAlpha(dt))
+
+  local alpha = style == "font" and 1 or self:_pulseAlpha(dt)
+  if style == "outline" then alpha = math.min(1, alpha * 2) end
+
+  local colour = Settings.vector("dialogueColour", alpha)
+
   for _, t in ipairs(targets) do
-    local hl = self:ensureHl(t, t.key)
-    if hl then
-      hl.colour = colour
-      hl.hidden = false
+    if style == "font" then
+      t.comp.colour = colour
+    else
+      local hl = self:ensureHl(t, t.key)
+      if hl then
+        hl.fill = style ~= "outline"
+        hl.outlineThickness = 3
+        hl.colour = colour
+        hl.hidden = false
+      end
     end
   end
-end
-
----@param texts string[]?
----@param dt number?
----@param extraComponentIds table<integer, integer[]>?
----@param extraInterfaceIds integer[]?
----@return nil
-function WidgetHighlight:highlightMatching(texts, dt, extraComponentIds, extraInterfaceIds)
-  local targets = (texts and #texts > 0) and self:targets(texts, extraComponentIds, extraInterfaceIds) or {}
-  self:_showOnly(targets, dt)
 end
 
 ---@return nil
@@ -374,10 +378,15 @@ function WidgetHighlight:animate(dt)
     return
   end
 
-  local colour = Settings.vector("dialogueColour", self:_pulseAlpha(dt))
+  local outline = Settings.get("dialogueStyle") == "outline"
+  local alpha = self:_pulseAlpha(dt)
+  if outline then alpha = math.min(1, alpha * 2) end
+
+  local colour = Settings.vector("dialogueColour", alpha)
   for key, rec in pairs(self.byKey) do
     local highlight = findHighlight(rec)
     if highlight then
+      highlight.fill = not outline
       highlight.colour = colour
     else
       self.byKey[key] = nil

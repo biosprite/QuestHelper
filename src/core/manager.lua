@@ -555,7 +555,8 @@ function Manager:_registerEvents()
     if self._detectionBudget:due("interface-detection", e.logicTick, UpdateBudget.INTERFACE_TICKS, leaf) then
       leaf:updateDetection()
       if Settings.get("dialogue") then
-        self.widgethl:highlightMatching(leaf:openDialogSteps(), 0, leaf.dialogComponentIds, leaf.dialogInterfaceIds)
+        local style = Settings.get("dialogueStyle")
+        self.widgethl:highlightDialogue(leaf:openDialogSteps(), 0, leaf.dialogComponentIds, leaf.dialogInterfaceIds, style)
       else
         self.widgethl:hideAll()
       end
