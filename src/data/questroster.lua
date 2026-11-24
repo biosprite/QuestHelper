@@ -186,6 +186,12 @@ return {
     complete = true,
   },
   {
+    name = "Field of Screams",
+    path = "quests/field-of-screams/field-of-screams",
+    configName = "QUEST_HALLOWEEN24",
+    complete = false,
+  },
+  {
     name = "Fight Arena",
     path = "quests/fight-arena/fight-arena",
     configName = "FIGHT_ARENA",
