@@ -270,6 +270,12 @@ return {
     complete = true,
   },
   {
+    name = "In Search of the Myreque",
+    path = "quests/in-search-of-the-myreque/in-search-of-the-myreque",
+    configName = "IN_SEARCH_OF_THE_MYREQUE",
+    complete = true,
+  },
+  {
     name = "Housing of Parliament",
     path = "quests/housing-of-parliament/housing-of-parliament",
     configName = "NECROMANCY_CITY_OWLERY",
