@@ -156,7 +156,8 @@ local function buildLevel(level)
     raw[zi] = {}
     for zj = 0, zonesH - 1 do
       local s = World.GetRegionSourceForCoordGrid(coordOf(level, b.x + zi * ZONE, b.z + zj * ZONE))
-      if s then raw[zi][zj] = s end
+      -- an empty square answers level -1
+      if s and s.level >= 0 then raw[zi][zj] = s end
     end
   end
 
