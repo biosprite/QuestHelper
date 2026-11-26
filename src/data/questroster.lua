@@ -312,6 +312,12 @@ return {
     complete = true,
   },
   {
+    name = "Kili Row",
+    path = "quests/kili-row/kili-row",
+    configName = "NECROMANCY_CITY_SMITH",
+    complete = true,
+  },
+  {
     name = "Let Them Eat Pie",
     path = "quests/let-them-eat-pie/let-them-eat-pie",
     configName = "LET_THEM_EAT_PIE",
