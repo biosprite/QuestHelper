@@ -384,6 +384,12 @@ return {
     complete = true,
   },
   {
+    name = "Lunar Diplomacy",
+    path = "quests/lunar-diplomacy/lunar-diplomacy",
+    configName = "LUNAR_DIPLOMACY",
+    complete = true,
+  },
+  {
     name = "Making History",
     path = "quests/making-history/making-history",
     configName = "MAKING_HISTORY",
