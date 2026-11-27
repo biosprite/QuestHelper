@@ -252,15 +252,21 @@ return {
     complete = false,
   },
   {
+    name = "Hazeel Cult",
+    path = "quests/hazeel-cult/hazeel-cult",
+    configName = "HAZEEL_CULT",
+    complete = true,
+  },
+  {
     name = "Heartstealer",
     path = "quests/heartstealer/heartstealer",
     configName = "HEARTSTEALER",
     complete = true,
   },
   {
-    name = "Hazeel Cult",
-    path = "quests/hazeel-cult/hazeel-cult",
-    configName = "HAZEEL_CULT",
+    name = "Hermit Permits",
+    path = "quests/hermit-permits/hermit-permits",
+    configName = "QUEST_CRAB",
     complete = true,
   },
   {
