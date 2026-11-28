@@ -1,4 +1,5 @@
 -- NPC presence requirement.
+local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
 ---@class NpcRequirement: Requirement
@@ -55,7 +56,11 @@ function NpcRequirement:_check()
     for _, npc in ipairs(found or {}) do
       if not self.zone then return true end
 
-      if self.zone:contains(npc.coordGrid) then return true end
+      -- instanced npcs map back to source coords
+      ---@type CoordGrid?
+      local coord = npc.coordGrid
+      if RegionMap.isRegion() then coord = RegionMap.toSource(coord) end
+      if self.zone:contains(coord) then return true end
     end
   end
 
