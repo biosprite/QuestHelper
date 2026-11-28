@@ -15,7 +15,7 @@ local Shapes = require("src/render/shapes")
 ---@field private _aabb AABB?
 ---@field private _isParent boolean?
 ---@field private _heightOffset integer?
----@field private _locIcons table<integer, integer|integer[]>?
+---@field private _locIcons table<integer, integer|MarkerIcon|(integer|MarkerIcon)[]>?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -74,7 +74,7 @@ function LocStep:addAlternateObjects(...)
 end
 
 ---@param locIds integer|integer[]
----@param itemIds integer|integer[]
+---@param itemIds integer|MarkerIcon|(integer|MarkerIcon)[] item ids, or { sprite = id.Sprite.* }
 ---@return LocStep
 function LocStep:addLocIcon(locIds, itemIds)
   self._locIcons = self._locIcons or {}

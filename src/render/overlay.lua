@@ -948,7 +948,7 @@ end
 
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
----@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|integer[]?, npcUID: integer?, arrowHeight: number?}?
+---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|MarkerIcon|(integer|MarkerIcon)[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
   if not Settings.showsTargetMarkers() or self.inWorldmap then return end
   if not coord or not self.origin then return end
