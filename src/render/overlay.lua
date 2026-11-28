@@ -500,6 +500,37 @@ local function pinOutline(cx, cy, r, tipY, top, grow)
   return xs, ys
 end
 
+---Capsule outline round a row of icons
+---@param left number centre of the first disc
+---@param right number centre of the last disc
+---@param cy number
+---@param r number
+---@param tipX number?
+---@param tipY number?
+---@param top number
+---@param grow number
+---@return number[], number[]
+local function capsuleOutline(left, right, cy, r, tipX, tipY, top, grow)
+  local R = r + grow
+  local xs, ys = arc(right, cy, R, -math.pi / 2, math.pi / 2)
+  if tipX and tipY then
+    local half, len, round, tipCentre, side = tailShape(tipY, top, grow)
+    -- tail half-width at the bottom edge
+    local w = half * (1 - (cy + R - top) / len)
+    local tx, ty = arc(tipX, tipCentre, round, side, math.pi - side)
+    xs[#xs + 1], ys[#ys + 1] = tipX + w, cy + R
+    for i = 1, #tx do
+      xs[#xs + 1], ys[#ys + 1] = tx[i], ty[i]
+    end
+    xs[#xs + 1], ys[#ys + 1] = tipX - w, cy + R
+  end
+  local lx, ly = arc(left, cy, R, math.pi / 2, 3 * math.pi / 2)
+  for i = 1, #lx do
+    xs[#xs + 1], ys[#ys + 1] = lx[i], ly[i]
+  end
+  return xs, ys
+end
+
 ---The arrow with the items in its head.
 ---@param screen {x: number, y: number} the arrow's tip
 ---@param itemIds integer|MarkerIcon|(integer|MarkerIcon)[]
@@ -603,6 +634,13 @@ function Overlay:_drawPin(canvas, tipX, tipY, left, y, r, step, count, grow, col
       fan(canvas, xs, ys, colour, { left, y })
       return
     end
+  end
+
+  if count > 1 then
+    local right = left + step * (count - 1)
+    local xs, ys = capsuleOutline(left, right, y, r, tipX, tipY, y + r - 4, grow)
+    fan(canvas, xs, ys, colour, { (left + right) / 2, y })
+    return
   end
 
   if tipX and tipY then self:_drawTail(canvas, tipX, tipY, y + r - 4, grow, colour) end
