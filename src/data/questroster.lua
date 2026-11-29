@@ -36,6 +36,12 @@ return {
     complete = true,
   },
   {
+    name = "Azzanadra's Quest",
+    path = "quests/azzanadras-quest/azzanadras-quest",
+    configName = "AZZANADRA",
+    complete = true,
+  },
+  {
     name = "Bar Crawl",
     path = "quests/bar-crawl/bar-crawl",
     configName = "BARCRAWL",
