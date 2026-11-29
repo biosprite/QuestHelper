@@ -7,6 +7,9 @@ local Style = require("src/ui/style")
 
 ---@alias ReqSubSectionData { label: string, rows: ReqRow[], bg: boolean? }
 
+-- a dropdown's parts sit this far in
+local PART_INDENT = 16
+
 ---The small subsection that is visible at the start of a new section
 ---@class RequirementSubsection: ContainerUI
 ---@field alwaysOpen boolean
@@ -14,6 +17,7 @@ local Style = require("src/ui/style")
 ---@field opened boolean
 ---@field onSelect fun(name: string)?
 ---@field private _reqBg ui.Rectangle
+---@field private _dropdowns table<Composite, boolean> opened or closed by a click
 local RequirementSubsection = setmetatable({}, Container)
 RequirementSubsection.__index = RequirementSubsection
 
@@ -29,6 +33,7 @@ function RequirementSubsection:new(parent, onSelect, opts)
   c.alwaysOpen = opts.alwaysOpen or false
   c.isSection = opts.isSection or false
   c.onSelect = onSelect
+  c._dropdowns = setmetatable({}, { __mode = "k" }) --[[@as table<Composite, boolean>]]
 
   return c
 end
@@ -65,44 +70,55 @@ function RequirementSubsection:build(data)
   if self.isSection then
     local inset = Inset:new(self.layer, Style.SECTION_REQS_PAD, Style.SECTION_REQS_PAD)
     inset:beginBatch()
-
-    for _, row in ipairs(data.rows) do
-      local node = RequirementRow:new(inset.layer)
-      inset:addChild(node)
-      node:rebuild({
-        text = row.text,
-        met = row.met,
-        rightAlign = row.rightAlign,
-        icon = row.icon,
-        item = row.item,
-        itemQty = row.itemQty,
-        note = row.note,
-      })
-      if self.onSelect then node:addOnClick(function() self.onSelect(row.text) end) end
-    end
+    self:_addRows(inset, data.rows, data)
     inset:endBatch()
     self:addChild(inset)
   else
-    for _, row in ipairs(data.rows) do
-      local node = RequirementRow:new(self.layer)
-      self:addChild(node)
-      node:rebuild({
-        text = row.text,
-        met = row.met,
-        rightAlign = row.rightAlign,
-        icon = row.icon,
-        item = row.item,
-        itemQty = row.itemQty,
-        note = row.note,
-      })
-      if self.onSelect then node:addOnClick(function() self.onSelect(row.text) end) end
-    end
+    self:_addRows(self, data.rows, data)
   end
 
   self:restack()
   if data.bg then self._reqBg:SetHeight(self.height) end
 
   self.height = self.height + Style.HEADER_MARGIN_Y
+end
+
+---Rows, and an open dropdown's parts
+---@param owner ContainerUI
+---@param rows ReqRow[]
+---@param data ReqSubSectionData rebuilt on a dropdown click
+---@private
+function RequirementSubsection:_addRows(owner, rows, data)
+  for _, row in ipairs(rows) do
+    local open = row.parts and self._dropdowns[row.composite]
+    if row.parts and open == nil then open = row.open end
+    local node = RequirementRow:new(owner.layer)
+    owner:addChild(node)
+    node:rebuild({
+      text = (row.parts and (open and "- " or "+ ") or "") .. row.text,
+      met = row.met,
+      rightAlign = row.rightAlign,
+      icon = row.icon,
+      item = row.item,
+      itemQty = row.itemQty,
+      note = row.note,
+    })
+    if row.parts then
+      node:addOnClick(function()
+        self._dropdowns[row.composite] = not open
+        self:rebuild(data)
+      end)
+    elseif self.onSelect then
+      node:addOnClick(function() self.onSelect(row.text) end)
+    end
+
+    if open then
+      local inset = Inset:new(owner.layer, PART_INDENT)
+      self:_addRows(inset, row.parts, data)
+      inset:restack()
+      owner:addChild(inset)
+    end
+  end
 end
 
 function RequirementSubsection:_buildButton(data)

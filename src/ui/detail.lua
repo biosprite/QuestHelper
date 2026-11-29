@@ -254,18 +254,6 @@ function DetailUI:_reqRow(req, x, prefix)
   return height
 end
 
----A named composite's shown parts
----@param req Requirement
----@return Requirement[]?
-local function dropdownParts(req)
-  local composite = req --[[@as Composite]]
-  if not (composite.parts and composite.label) then return nil end
-  -- a negated part reads backwards
-  if composite.logic == "NOR" or composite.logic == "NAND" then return nil end
-  local parts = visibleOnly(composite.parts)
-  return #parts > 0 and parts or nil
-end
-
 ---A composite as a dropdown of its parts
 ---@param req Requirement
 ---@param parts Requirement[]
@@ -318,7 +306,7 @@ function DetailUI:_reqList(reqs, title)
     )
 
   for _, req in ipairs(reqs) do
-    local parts = dropdownParts(req)
+    local parts = RequirementsData.dropdownParts(req)
     if parts then
       self:_dropdown(req, parts)
     else
