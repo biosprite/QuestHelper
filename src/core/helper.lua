@@ -44,8 +44,8 @@ function Helper:_consolidateAllReqs()
   for _, t in ipairs({
     self:getGeneralRequirements(),
     self:getSkillRequirements(),
-    self:getRequiredItems(),
-    self:getRecommendedItems(),
+    self:getItemList("required"),
+    self:getItemList("recommended"),
     self:getRewards(),
     self:getWatchedRequirements(),
   }) do
@@ -82,40 +82,46 @@ function Helper:getSkillRequirements() return {} end
 function Helper:getRequiredItems() return {} end
 ---@return ItemRequirement[]
 function Helper:getRecommendedItems() return {} end
----@return ItemRequirement[]
-function Helper:getSpellItems() return {} end
+---What requireRunes or recommendRunes marked
+---@param _which ItemListName
+---@return Requirement[]
+function Helper:getMarkedItems(_which) return {} end
+
+---Its own items, then the marked ones
+---@param which ItemListName
+---@return Requirement[]
+function Helper:getItemList(which)
+  local own = which == "required" and self:getRequiredItems() or self:getRecommendedItems()
+  local marked = self:getMarkedItems(which)
+  if #marked == 0 then return own end
+
+  ---@type Requirement[]
+  local out, listed = { table.unpack(own) }, {}
+  for _, req in ipairs(own) do
+    listed[req] = true
+  end
+  for _, req in ipairs(marked) do
+    if not listed[req] then out[#out + 1] = req end
+  end
+  return out
+end
+
 ---Everything marked :ironman(), skills before items
 ---@return Requirement[]
 function Helper:getIronmanRequirements()
   local out = {}
-  for _, list in ipairs({ self:getGeneralRequirements(), self:getSkillRequirements(), self:getRequiredItems(), self:getRecommendedItems() }) do
+  for _, list in ipairs({
+    self:getGeneralRequirements(),
+    self:getSkillRequirements(),
+    self:getItemList("required"),
+    self:getItemList("recommended"),
+  }) do
     local _, ironmen = IronmanRequirement.split(list)
     table.move(ironmen, 1, #ironmen, #out + 1, out)
   end
   return out
 end
 
----Required items plus unlisted cast items
----@return ItemRequirement[]
-function Helper:getRequiredItemsAndSpellItems()
-  local items, extra = self:getRequiredItems(), self:getSpellItems()
-  if #extra == 0 then return items end
-
-  local listed, out = {}, { table.unpack(items) }
-  for _, item in ipairs(items) do
-    for _, oid in ipairs(item.ids or {}) do
-      listed[oid] = true
-    end
-  end
-  for _, item in ipairs(extra) do
-    local already = false
-    for _, oid in ipairs(item.ids) do
-      if listed[oid] then already = true end
-    end
-    if not already then out[#out + 1] = item end
-  end
-  return out
-end
 ---@return Requirement[]
 function Helper:getCombatRequirements() return {} end
 ---@return Reward[]

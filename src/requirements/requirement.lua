@@ -1,5 +1,7 @@
 local Util = require("src/util")
 
+---@alias ItemListName "required"|"recommended"
+
 ---@class Requirement
 ---@field text string
 ---@field tooltip string
@@ -10,6 +12,8 @@ local Util = require("src/util")
 ---@field icon integer?
 ---@field displayItemId integer? Representative item icon; does not satisfy this requirement
 ---@field gearPreference string? Saved gear or food preference to use for an unspecified item
+---@field listIn ItemListName? The quest item list requireRunes or recommendRunes put it in
+---@field listCasts integer? A spell's casts counted for that list
 ---@field private _mustBeActive boolean?
 ---@field private _talkerName string?
 ---@field private _showConds any[]?
@@ -144,6 +148,26 @@ end
 ---@return T
 function Requirement:setGearPreference(kind)
   self.gearPreference = kind
+  return self
+end
+
+---Puts it in Items Required
+---@generic T: Requirement
+---@param self T
+---@param casts integer? a spell puts in its runes for this many casts
+---@return T
+function Requirement:requireRunes(casts)
+  self.listIn, self.listCasts = "required", casts
+  return self
+end
+
+---Puts it in Items Recommended
+---@generic T: Requirement
+---@param self T
+---@param casts integer? a spell puts in its runes for this many casts
+---@return T
+function Requirement:recommendRunes(casts)
+  self.listIn, self.listCasts = "recommended", casts
   return self
 end
 

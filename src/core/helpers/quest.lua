@@ -1,9 +1,9 @@
 local Helper = require("src/core/helper")
-local ItemRequirement = require("src/requirements/item")
 local Progress = require("src/core/progress")
 local QuestRequirement = require("src/requirements/quest")
 local RuneRequirement = require("src/requirements/rune")
 local SavedRequirement = require("src/requirements/saved")
+local SpellRequirement = require("src/requirements/spell")
 local Types = require("src/types")
 local UI = require("src/ui/main")
 
@@ -26,6 +26,8 @@ local UI = require("src/ui/main")
 ---@field private _keyIndex table<integer, integer> A reverse lookup for _stepKeys
 ---@field private _totalWeight integer The total 'weight' of all the steps, used for showing percentage completion
 ---@field private _cumWeight table<integer, integer> Cumulative weight of all steps before a given key
+---@field private _marked table<ItemListName, Requirement[]>? What requireRunes and recommendRunes marked
+---@field private _markedFor table? The steps _marked was collected from
 local QuestHelper = setmetatable({}, Helper)
 QuestHelper.__index = QuestHelper
 
@@ -189,49 +191,122 @@ function QuestHelper:loadSteps() return {} end
 ---@return Reward[]
 function QuestHelper:getRewards() return {} end
 
----Totals of what the casts use
----@return ItemRequirement[]
-function QuestHelper:getSpellItems()
-  if not self.steps then return {} end
-  if self._spellItems and self._spellItemsFor == self.steps then return self._spellItems end
+---@class MarkedLists
+---@field seen table<table, true>
+---@field lists table<ItemListName, Requirement[]>
+---@field runes table<ItemListName, table<string, integer>>
+---@field casts table<ItemListName, { spell: Spell, times: integer }[]> spells with a tablet, first seen first
 
-  local totals, targets, seen, todo = {}, {}, {}, {}
-  for _, step in pairs(self.steps) do
-    todo[#todo + 1] = step
-  end
-  while #todo > 0 do
-    local step = table.remove(todo)
-    if not seen[step] then
-      seen[step] = true
-      -- a cast shared by steps counts once
-      local cast = step.cast
-      if cast and not seen[cast] then
-        seen[cast] = true
-        for rune, count in pairs(cast.runes or {}) do
-          totals[rune] = (totals[rune] or 0) + count * cast.times
-        end
-        local on = cast.on
-        if on then
-          local key = on.ids[1]
-          targets[key] = targets[key] or { name = on.text, ids = on.ids, qty = 0 }
-          targets[key].qty = targets[key].qty + on.qty
-        end
-      end
-      local children = step:getChildSteps()
-      table.move(children, 1, #children, #todo + 1, todo)
+---Adds casts to the spell's tally
+---@param casts { spell: Spell, times: integer }[]
+---@param spell Spell
+---@param times integer
+local function addCasts(casts, spell, times)
+  for _, cast in ipairs(casts) do
+    if cast.spell == spell then
+      cast.times = cast.times + times
+      return
     end
   end
+  casts[#casts + 1] = { spell = spell, times = times }
+end
 
-  local out = {}
-  for _, t in pairs(targets) do
-    out[#out + 1] = ItemRequirement:new(t.name, t.ids, t.qty)
+---Sorts one requirement into its marked list
+---@param state MarkedLists
+---@param req Requirement
+local function visitMarked(state, req)
+  if state.seen[req] then return end
+  state.seen[req] = true
+  local list, spell = req.listIn, req --[[@as SpellRequirement]]
+  if not list then
+    for _, part in
+      ipairs((req --[[@as Composite]]).parts or {})
+    do
+      visitMarked(state, part)
+    end
+  elseif spell.tablet then
+    addCasts(state.casts[list], spell.spell, req.listCasts or spell.times)
+  elseif spell.spell then
+    local runes = state.runes[list]
+    for rune, count in pairs(spell.runes or {}) do
+      runes[rune] = (runes[rune] or 0) + count * (req.listCasts or spell.times)
+    end
+  else
+    local out = state.lists[list]
+    out[#out + 1] = req
   end
-  table.sort(out, function(a, b) return a.text < b.text end)
-  for _, rune in ipairs(RuneRequirement.forSpell({ runes = totals })) do
-    out[#out + 1] = rune
+end
+
+---@param state MarkedLists
+---@param reqs Requirement[]?
+local function visitAll(state, reqs)
+  for _, req in ipairs(reqs or {}) do
+    visitMarked(state, req)
   end
-  self._spellItems, self._spellItemsFor = out, self.steps
-  return out
+end
+
+---A step's requirements, then its children's
+---@param state MarkedLists
+---@param step Step
+local function walkMarked(state, step)
+  if state.seen[step] then return end
+  state.seen[step] = true
+  visitAll(state, step:getRequirements())
+  visitAll(state, step:getRecommended())
+  for _, child in ipairs(step:getChildSteps()) do
+    walkMarked(state, child)
+  end
+end
+
+---Marked requirements, tablet spells, then runes
+---@param which ItemListName
+---@return Requirement[]
+function QuestHelper:getMarkedItems(which)
+  if not self.steps then return {} end
+  local marked = self._markedFor == self.steps and self._marked or nil
+  if not marked then
+    marked = self:_collectMarked()
+    self._marked, self._markedFor = marked, self.steps
+  end
+  return marked[which]
+end
+
+---Walks sections, then the steps left
+---@return table<ItemListName, Requirement[]>
+---@private
+function QuestHelper:_collectMarked()
+  ---@type MarkedLists
+  local state = {
+    seen = {},
+    lists = { required = {}, recommended = {} },
+    runes = { required = {}, recommended = {} },
+    casts = { required = {}, recommended = {} },
+  }
+  for _, section in ipairs(self:getSections()) do
+    visitAll(state, section.requirements)
+    visitAll(state, section.recommended)
+    for _, step in ipairs(section.steps) do
+      walkMarked(state, step)
+    end
+  end
+  local keys = {}
+  for k in pairs(self.steps) do
+    keys[#keys + 1] = k
+  end
+  table.sort(keys)
+  for _, k in ipairs(keys) do
+    walkMarked(state, self.steps[k])
+  end
+
+  for which, out in pairs(state.lists) do
+    for _, cast in ipairs(state.casts[which]) do
+      out[#out + 1] = SpellRequirement:new(cast.spell, cast.times)
+    end
+    for _, rune in ipairs(RuneRequirement.forSpell({ runes = state.runes[which] })) do
+      out[#out + 1] = rune
+    end
+  end
+  return state.lists
 end
 
 function QuestHelper:getQuestRequirements()

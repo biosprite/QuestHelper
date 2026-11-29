@@ -11,6 +11,7 @@ local SpellbookRequirement = require("src/requirements/spellbook")
 ---@field on ItemRequirement? what the spell is cast on
 ---@field runes table<string, integer>? the runes one cast costs
 ---@field makes table<integer, ItemRequirement>? each product of a multi-cast, by the piece it comes from
+---@field tablet ItemRequirement? tablets that do the casts instead
 local SpellRequirement = {}
 
 ---Pieces one cast uses
@@ -58,6 +59,20 @@ local function products(spell, on)
   return next(makes) and makes or nil
 end
 
+---Its tablets count as casts
+---@param req SpellRequirement
+---@param tablet string the id.Obj name
+local function acceptTablet(req, tablet)
+  local cast = Logic.AND({ table.unpack(req.parts) })
+  req.tablet = ItemRequirement:new(("Or %s tablet"):format(req.spell.name), id.Obj[tablet], req.times)
+  -- tablets still need the target item
+  local broken = req.on and Logic.AND(req.tablet, req.on) or req.tablet
+  local either = Logic.OR(broken, cast)
+  req.parts[#req.parts + 1] = req.tablet
+  req._check = function() return either:check() end
+  req.indeterminate = function() return either:indeterminate() end
+end
+
 ---@param spell Spell from src/data/spells
 ---@param times integer? casts, for the runes and targets; 1 when nil
 ---@param on (integer|ItemRequirement)? the item it is cast on; any the spell takes when nil
@@ -88,7 +103,9 @@ function SpellRequirement:new(spell, times, on)
   local name = times > 1 and ("%s x%d"):format(spell.name, times) or spell.name
   local req = Logic.AND(parts):setName(name) --[[@as SpellRequirement]]
   req.spell, req.times, req.on, req.runes = spell, times, on, runes
+  req.getRunes = SpellRequirement.getRunes
   if times > 1 then req.makes = products(spell, on) end
+  if spell.tablet then acceptTablet(req, spell.tablet) end
   -- no rune icon on a spell's row
   req.getDisplayItemId = function() return nil end
   -- nothing to show for a free spell
@@ -98,5 +115,10 @@ function SpellRequirement:new(spell, times, on)
   end
   return req
 end
+
+---Runes for that many casts
+---@param times integer? casts; its own when nil
+---@return RuneRequirement[]
+function SpellRequirement:getRunes(times) return RuneRequirement.forSpell({ runes = self.runes }, times or self.times) end
 
 return SpellRequirement
