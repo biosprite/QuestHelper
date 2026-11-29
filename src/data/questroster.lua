@@ -198,6 +198,12 @@ return {
     complete = true,
   },
   {
+    name = "Evil Dave's Big Day Out",
+    path = "quests/evil-daves-big-day-out/evil-daves-big-day-out",
+    configName = "DAVE",
+    complete = true,
+  },
+  {
     name = "Field of Screams",
     path = "quests/field-of-screams/field-of-screams",
     configName = "QUEST_HALLOWEEN24",
