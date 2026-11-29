@@ -294,6 +294,12 @@ return {
     complete = true,
   },
   {
+    name = "Glorious Memories",
+    path = "quests/glorious-memories/glorious-memories",
+    configName = "GLORIOUS_MEMORIES",
+    complete = true,
+  },
+  {
     name = "Goblin Diplomacy",
     path = "quests/goblin-diplomacy/goblin-diplomacy",
     configName = "GOBLIN_DIPLOMACY",
