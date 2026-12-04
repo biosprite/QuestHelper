@@ -3,9 +3,16 @@ local DetailedStep = require("src/steps/detailed")
 local NpcStep = require("src/steps/npc")
 local UI = require("src/ui/main")
 
+---@class IceMazeTile
+---@field click CoordGrid?
+---@field land CoordGrid?
+---@field pushFrom CoordGrid?
+---@field pushTo CoordGrid?
+---@field step NpcStep?
+
 ---@class IceMaze: DetailedStep
 ---@field private _i integer
----@field private __path CoordGrid[]
+---@field private __path IceMazeTile[]
 local IceMaze = setmetatable({}, { __index = DetailedStep })
 IceMaze.__index = IceMaze
 
@@ -19,6 +26,23 @@ local function pushedToTarget(tile)
     if npcCoord ~= nil and npcCoord.x == there.x and npcCoord.z == there.z and npcCoord.level == there.level then return true end
   end
   return false
+end
+
+---A compass word for the step from one tile to another, nil when they are the same tile.
+---@param from CoordGrid
+---@param to CoordGrid
+---@return string?
+local function compass(from, to)
+  local dx, dz = to.x - from.x, to.z - from.z
+  local ax, az = math.abs(dx), math.abs(dz)
+  if ax == 0 and az == 0 then return nil end
+  -- a nearly straight run reads better without the minor axis
+  if ax * 3 < az then ax = 0 end
+  if az * 3 < ax then az = 0 end
+  local ns = az == 0 and "" or (dz > 0 and "north" or "south")
+  local ew = ax == 0 and "" or (dx > 0 and "east" or "west")
+  if ns ~= "" and ew ~= "" then return ns .. "-" .. ew end
+  return ns ~= "" and ns or ew
 end
 
 local function sameTile(a, b) return a ~= nil and b ~= nil and a.x == b.x and a.z == b.z and a.level == b.level end
@@ -99,7 +123,14 @@ end
 function IceMaze:getActiveText()
   local want = self:target()
   if want == nil then return "Go back to the marked tile or return to the initial tile to reset." end
-  local text = "Click the marked tile. (" .. self._i .. "/" .. #self.__path .. ")"
+  local where = ""
+  if Player.IsAvailable() and want.click ~= nil then
+    local me = Player.GetEntity().coordGrid
+    local to = Coords.resolve(want.click)
+    local dir = (me ~= nil and to ~= nil) and compass(me, to) or nil
+    if dir ~= nil then where = " to the " .. dir end
+  end
+  local text = "Click the marked tile" .. where .. ". (" .. self._i .. "/" .. #self.__path .. ")"
   if self.__path.start ~= nil then text = text .. "<br>If you return to the starting tile, the path will reset." end --ended up removing starts from 1-steps
   return text
 end

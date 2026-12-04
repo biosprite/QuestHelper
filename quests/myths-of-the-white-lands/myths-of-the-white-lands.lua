@@ -39,7 +39,6 @@ local cavernEntranceLoc = wp(2094, 5795, 0)
 local sixthCavernArchway = id.Loc.MOTWL_ARCHWAY
 local lowerLedgeCrevice = id.Loc.MOTWL_CREVICE_56
 local upperLedgeCrevice = id.Loc.MOTWL_CREVICE_67_2
-local wallPaintingHorn = id.Loc.MOTWL_PAINTING_INSTRUCTION
 local megaphone = {
   id.Loc.MOTWL_MEGAPHONE,
   id.Loc.MOTWL_MEGAPHONE_EXAMINE,
@@ -103,6 +102,7 @@ function MythsOfTheWhiteLands:setupSteps()
   self.ascendBeam = LocStep:new(self, "Ascend the beam.", beam, beamLoc)
   self.talkToWizardIsidor = NpcStep:new(self, "Talk to Wizard Isidor at the Wizards Tower south of Draynor.", wizardIsidor, wizardIsidorLoc)
     :addDialogStep("I'm a friend of Explorer Jack and need teleporting.")
+    :addDialogStep("Can you teleport me to the Land of Snow?")
     :addSubSteps(self.ascendBeam)
 
   self.finishWithJack = NpcStep:new(self, "Talk to Explorer Jack back in Lumbridge.", jack, jackLoc)
@@ -183,16 +183,17 @@ function MythsOfTheWhiteLands:setupSteps()
   )
 
   self.finalPathSolve = PuzzleWrapperStep:new(self, IceMaze:new(self, "Head back west.", paths.finalPath), "Head back west.")
-  self.exitSixthCavern = LocStep:new(self, "Click exit-room on the entry archway.", sixthCavernArchway)
+  self.exitSixthCavern = LocStep:new(self, "Click exit-room on the entry archway.", sixthCavernArchway):addDialogStep("Yes.")
   self.toUpperLedge = LocStep:new(self, "Squeeze through the crevice.", lowerLedgeCrevice)
   self.goToRoomSeven = LocStep:new(self, "Make your way to the crevice on the other side.", upperLedgeCrevice)
-  self.inspectCavePainting = LocStep:new(self, "Study the wall.", wallPaintingHorn)
-  self.shoutInPipe = LocStep:new(self, "Shout in the pipe.", megaphone)
+  self.shoutInPipe = LocStep:new(self, "Study the wall, then blow the horn.", megaphone)
   self.pickUpPoop = LocStep:new(self, "Pick up the stones.", yetiPoop)
   self.exitCave = LocStep:new(self, "Right-click exit-cave on the entry archway.", sixthCavernArchway)
+    :addDialogStep("Yes.")
     :addSubSteps(self.backToSixthWithStones)
   self.finishDialogue = DetailedStep:new(self, "Finish the dialogue with the imps.")
   self.stepsToTroll = ConditionalStep:new(self, self.firstStep)
+    :addStep(Logic.NOT(self.inWhiteLands), self.talkOrAscend)
     :addStep(self.cavernEntranceReq, self.enterCavern)
     :addStep(self.inFirstCavern, self.firstCavernSolve)
     :addStep(self.inSecondCavern, self.secondCavernSolve)
@@ -201,10 +202,10 @@ function MythsOfTheWhiteLands:setupSteps()
     :addStep(self.inFifthCavern, self.fifthCavernSolve)
     :addStep(self.inSixthCavern, self.sixthCavernSolve)
     :addStep(self.outsideCavernsReq, self.firstStep)
-    :addStep(Logic.NOT(self.inWhiteLands), self.talkOrAscend)
 
   self.iceBlockSteps = ConditionalStep:new(self, self.firstIceBlockSolve)
-    :addStep(Logic.AND(self.onUpperLedge, self.inSeventhCavern), self.inspectCavePainting)
+    :addStep(Logic.NOT(self.inWhiteLands), self.talkOrAscend)
+    :addStep(Logic.AND(self.onUpperLedge, self.inSeventhCavern), self.shoutInPipe)
     :addStep(Logic.AND(self.onUpperLedge, self.inSixthCavern), self.goToRoomSeven)
     :addStep(self.atUpperPathEntrance, self.toUpperLedge)
     :addStep(Logic.AND(self.inFifthCavernZone, self.bothIceBlocksSolved), self.upTheLedgeSolve)
@@ -212,6 +213,7 @@ function MythsOfTheWhiteLands:setupSteps()
     :addStep(Logic.AND(self.inSixthCavern, self.bothIceBlocksSolved), self.backToFifthStepsSolve)
     :addStep(self.firstIceBlockSolved, self.secondIceBlockSolve)
   self.pickUpStones = ConditionalStep:new(self, self.backToSixth)
+    :addStep(Logic.NOT(self.inWhiteLands), self.talkOrAscend)
     :addStep(Logic.AND(self.inNoCavern, self.poopPickedUp), self.finishDialogue)
     :addStep(Logic.AND(self.inSixthCavern, self.poopPickedUp), self.exitCave)
     :addStep(Logic.AND(self.inSeventhCavern, self.poopPickedUp), self.finalPathSolve)
@@ -219,6 +221,7 @@ function MythsOfTheWhiteLands:setupSteps()
     :addStep(Logic.AND(self.inSixthCavern, self.onUpperLedge), self.backToFifth)
     :addStep(Logic.AND(self.inFifthCavern, self.poopPickedUp), self.backToSixthWithStones)
     :addStep(Logic.OR(self.inFifthCavern, Logic.AND(self.inSixthCavern, Logic.NOT(self.onUpperLedge))), self.pickUpStonesSolve)
+  self.shoutStep = ConditionalStep:new(self, self.shoutInPipe):addStep(Logic.NOT(self.inWhiteLands), self.talkOrAscend)
   self.finishing = ConditionalStep:new(self, self.finishDialogue):addStep(self.enchantedPoop, self.finishWithJack)
 end
 
@@ -228,7 +231,7 @@ function MythsOfTheWhiteLands:loadSteps()
   steps[5] = self.questStart
   steps[10] = self.stepsToTroll
   steps[20] = self.iceBlockSteps
-  steps[30] = self.shoutInPipe
+  steps[30] = self.shoutStep
   steps[40] = self.pickUpStones
   steps[50] = self.finishing
   return steps
@@ -259,7 +262,6 @@ function MythsOfTheWhiteLands:getSections()
       self.upTheLedgeSolve,
       self.toUpperLedge,
       self.goToRoomSeven,
-      self.inspectCavePainting,
       self.shoutInPipe,
     }),
     Section:new("Fetch quest", {
