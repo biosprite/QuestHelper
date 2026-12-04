@@ -20,15 +20,21 @@ local TEMPLE_DOORS = { id.Loc.FAI_MORYTANIA_DOORL, id.Loc.FAI_MORYTANIA_DOOR }
 local TEMPLE_STAIRS =
   { id.Loc.MYQ7_PATERDOMUS_STAIRS_LVL0_LEFT, id.Loc.MYQ7_PATERDOMUS_STAIRS_LVL0_RIGHT, id.Loc.MYQ7_PATERDOMUS_STAIRS_LVL1 }
 local TRAPDOOR = { id.Loc.PATERDOMUS_MISTHALIN_ENTRY_TRAPDOOR_CLOSED, id.Loc.PATERDOMUS_MISTHALIN_ENTRY_TRAPDOOR_OPEN }
-local UNDERGROUND_DOOR = { id.Loc.PIP_UNDERGROUND_DOOR1 }
+local UNDERGROUND_DOOR = { id.Loc.PIP_UNDERGROUND_DOOR1, id.Loc.PIP_UNDERGROUND_DOOR2 }
 local CELLAR_LADDER = { id.Loc.MYQ4_LADDER_FROM_CELLAR }
 local PRISON_DOOR = { id.Loc.PIP_PRISONDOOR }
 local MONUMENTS = { id.Loc.PRIESTPERIL_GRAVE_BASE3 }
 local WELL = { id.Loc.PRIESTPERIL_WELL }
 local COFFIN = { id.Loc.FAI_MORYTANIA_COFFIN }
 
+-- coords
+local TEMPLE_DOOR_AT = wp(3404, 3486, 0)
+local DREZEL_UPSTAIRS = wp(3414, 3487, 2)
+local MAUSOLEUM_TRAPDOOR = wp(3405, 3505, 0)
+
 -- npcs
-local EVIL_MONKS = { id.NPC.PRIESTPERILEVILMONK1_VISIBLE, id.NPC.PRIESTPERILEVILMONK2_VISIBLE, id.NPC.PRIESTPERILEVILMONK3_VISIBLE }
+local EVIL_MONKS = { id.NPC.PRIESTPERILEVILMONK1, id.NPC.PRIESTPERILEVILMONK2, id.NPC.PRIESTPERILEVILMONK3 }
+local CERBERUS = id.NPC.PRIESTPERILMULTIDOG
 local DREZEL = { id.NPC.PRIESTPERILTRAPPEDMONK_MULTICHILD, id.NPC.PRIESTPERILTRAPPEDMONK, id.NPC.PRIESTPERILTRAPPEDMONK2 }
 
 ---@class PriestInPeril: QuestHelper
@@ -72,29 +78,31 @@ function PriestInPeril:setupSteps()
 
   -- the dupe
   self.goToTheTemple =
-    LocStep:new(self, "Go to the temple east of Varrock by the river and click on the large door.", TEMPLE_DOORS, wp(3404, 3486, 0))
+    LocStep:new(self, "Go to the temple east of Varrock by the river and click on the large door.", TEMPLE_DOORS, TEMPLE_DOOR_AT)
       :addDialogStep("Knock at the door.")
       :addDialogStep("Roald sent me to check on Drezel.")
       :addDialogStep("Yes.")
-  self.killTheTempleGuardian = NpcStep:new(self, "In the mausoleum, Kill Cerberus (level 30).", id.NPC.PRIESTPERILGUARDDOG)
+  self.killTheTempleGuardian = NpcStep:new(self, "In the mausoleum, Kill Cerberus (level 30).", CERBERUS)
   self.returnToKingRoald = NpcStep:new(self, "Return to King Roald.", id.NPC.KING_ROALD):addDialogStep("Talk about Priest in Peril.")
 
   -- getting the golden key
-  self.returnToTheTemple = NpcStep:new(self, "Go to the temple east of Varrock by the river and click on the large door.", EVIL_MONKS)
+  self.returnToTheTemple =
+    NpcStep:new(self, "Go to the temple east of Varrock by the river and click on the large door.", EVIL_MONKS, TEMPLE_DOOR_AT)
   self.killAMonkOf = NpcStep:new(
     self,
     "Kill a Monk of Zamorak (level 23) for a golden key. You can safespot using the pews.",
     EVIL_MONKS,
-    nil,
+    TEMPLE_DOOR_AT,
     self.goldenKey
   )
 
   -- retrieving the iron key
-  self.goToTheMausoleum = LocStep:new(self, "Go outside and north, into the mausoleum.", TRAPDOOR)
+  self.goToTheMausoleum = LocStep:new(self, "Go outside and north, into the mausoleum.", TRAPDOOR, MAUSOLEUM_TRAPDOOR)
   self.enterTheMonumentRoom = LocStep:new(self, "Go through the door into the monument room.", UNDERGROUND_DOOR)
   self.studyTheMonuments =
     LocStep:new(self, "Study the monuments, then use the Golden key on the one holding the iron key.", MONUMENTS, nil, self.goldenKey)
   self.fillTheBucket = LocStep:new(self, "Fill your bucket at the well in the centre of the monument room.", WELL, nil, self.bucket)
+  self.fetchABucket = DetailedStep:new(self, "Fetch an empty bucket and bring it back here - the quest needs one filled at the well.")
   self.climbTheLadder = LocStep:new(self, "Head back out and climb the ladder.", CELLAR_LADDER):addTileMarkers(wp(3405, 9907, 0))
 
   -- freeing drezel
@@ -105,10 +113,10 @@ function PriestInPeril:setupSteps()
   self.useTheKeyOnThe = LocStep:new(self, "Use the Iron key on the cell door.", PRISON_DOOR, nil, self.ironKey)
   self.talkToDrezelTo = NpcStep:new(self, "Talk to Drezel to bless the water.", DREZEL, nil, self.murkyWater)
   self.useTheBlessedWater = LocStep:new(self, "Use the bucket of blessed water on the coffin.", COFFIN, nil, self.blessedWater)
-  self.talkToDrezelAgain = DetailedStep:new(self, "Talk to Drezel again.")
+  self.talkToDrezelAgain = NpcStep:new(self, "Talk to Drezel again.", DREZEL, DREZEL_UPSTAIRS)
 
   -- curing the salve
-  self.returnToTheMausoleum = LocStep:new(self, "Head back to the mausoleum and climb down.", TRAPDOOR)
+  self.returnToTheMausoleum = LocStep:new(self, "Head back to the mausoleum and climb down.", TRAPDOOR, MAUSOLEUM_TRAPDOOR)
   self.talkToDrezelIn = NpcStep:new(self, "Talk to Drezel in the east of the underground temple area.", DREZEL)
   self.bringDrezelUnnotedRune =
     NpcStep:new(self, "Talk to Drezel again to hand over the essence and finish the quest.", DREZEL, nil, self.runeOrPureEssence)
@@ -122,6 +130,7 @@ function PriestInPeril:setupSteps()
   self.getTheGoldenKey:addStep(Logic.AND(self.ironKey, self.murkyWater), self.climbTheStairs)
   self.getTheGoldenKey:addStep(self.blessedWater, self.climbTheStairs)
   self.getTheGoldenKey:addStep(Logic.AND(self.ironKey, self.bucket), self.fillTheBucket)
+  self.getTheGoldenKey:addStep(Logic.AND(self.ironKey, Logic.NOT(self.bucket)), self.fetchABucket)
   self.getTheGoldenKey:addStep(Logic.AND(self.inTheMonumentRoom, self.goldenKey), self.studyTheMonuments)
   self.getTheGoldenKey:addStep(self.inTheMausoleum, self.enterTheMonumentRoom)
   self.getTheGoldenKey:addStep(self.goldenKey, self.goToTheMausoleum)
@@ -168,7 +177,7 @@ function PriestInPeril:getSections()
     Section:new("Getting the Golden key", { s.returnToTheTemple, s.killAMonkOf }),
     Section:new(
       "Retrieving the Iron key",
-      { s.goToTheMausoleum, s.enterTheMonumentRoom, s.studyTheMonuments, s.fillTheBucket, s.climbTheLadder }
+      { s.goToTheMausoleum, s.enterTheMonumentRoom, s.studyTheMonuments, s.fetchABucket, s.fillTheBucket, s.climbTheLadder }
     ),
     Section:new("Freeing Drezel", { s.climbTheStairs, s.useTheKeyOnThe, s.talkThroughTheDoor, s.useTheBlessedWater, s.talkToDrezelAgain }),
     Section:new("Curing the Salve", { s.returnToTheMausoleum, s.talkToDrezelIn, s.bringDrezelUnnotedRune }),
