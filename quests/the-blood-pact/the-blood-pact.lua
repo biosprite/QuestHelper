@@ -5,6 +5,7 @@ local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
+local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
 local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
@@ -30,6 +31,7 @@ function TheBloodPact:setupSteps()
   local kayleCoord = C(1, 60, 86, 37, 39)
   local caitlinCoord = C(1, 60, 86, 23, 35)
   local reeseCoord = C(0, 60, 86, 25, 30)
+  local dragithCoord = C(0, 60, 86, 25, 26)
 
   self.stepStart = NpcStep:new(self, "Talk to Xenia in the Lumbridge cemetery, south of the church.", xenia, xeniaCoord)
     :addDialogStep("What help do you need?")
@@ -74,24 +76,31 @@ function TheBloodPact:setupSteps()
   )
 
   local hasBow = ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):includeWorn()
+  local hasArrows = ItemRequirement:new("Bronze arrows", id.Obj.BRONZE_ARROW, 100):includeWorn()
   local condCaitlinFight = ConditionalStep:new(
     self,
-    DetailedStep:new(self, "Take Kayle's chargebow and equip it.", kayleCoord)
-      :addRequirements(ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):setHighlightInInventory()),
-    "Take and equip Kayle's chargebow, then open the door to the west and defeat Caitlin."
+    DetailedStep:new(self, "Take Kayle's chargebow and bronze arrows, and equip both.", kayleCoord):addRequirements({
+      ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):setHighlightInInventory(),
+      ItemRequirement:new("Bronze arrows", id.Obj.BRONZE_ARROW, 100):setHighlightInInventory(),
+    }),
+    "Take and equip Kayle's chargebow and bronze arrows, then open the door to the west and defeat Caitlin."
   ):addStep(
-    hasBow,
+    Logic.AND(hasBow, hasArrows),
     NpcStep:new(
       self,
       "Open the door to the west and defeat Caitlin. She uses magic, so attack her with the chargebow from range.",
       id.NPC.LUMBCAT_MAGE,
       caitlinCoord
-    ):addRequirements(ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory())
+    ):addRequirements({
+      ItemRequirement:new("Kayle's chargebow", id.Obj.LUMBCAT_BOW):equipped():setHighlightInInventory(),
+      ItemRequirement:new("Bronze arrows", id.Obj.BRONZE_ARROW, 100):equipped():setHighlightInInventory(),
+    })
   )
-  self.condCaitlin =
-    ConditionalStep
-      :new(self, self.routeUpper, "Take and equip Kayle's chargebow, then open the door to the west and defeat Caitlin with it.")
-      :addStep(ZoneRequirement:new(self.crypt), condCaitlinFight)
+  self.condCaitlin = ConditionalStep:new(
+    self,
+    self.routeUpper,
+    "Take and equip Kayle's chargebow and bronze arrows, then open the door to the west and defeat Caitlin with them."
+  ):addStep(ZoneRequirement:new(self.crypt), condCaitlinFight)
 
   self.condWinch = ConditionalStep:new(self, self.routeUpper, "Operate the winch to the south to open the gates."):addStep(
     ZoneRequirement:new(self.crypt),
@@ -106,31 +115,36 @@ function TheBloodPact:setupSteps()
   )
 
   local hasStaff = ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):includeWorn()
+  local hasAirRunes = ItemRequirement:new("Air runes", id.Obj.AIRRUNE, 100)
+  local descendText =
+    "Take and equip Caitlin's staff, take her air runes, then climb down the grand staircase. Any dialogue choice is fine."
   local condDescend = ConditionalStep:new(
     self,
-    DetailedStep:new(self, "Take Caitlin's staff and equip it.", caitlinCoord)
-      :addRequirements(ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):setHighlightInInventory()),
-    "Take and equip Caitlin's staff, then climb down the grand staircase. Any dialogue choice is fine."
-  ):addStep(hasStaff, self.stepStairsDown)
-  self.condStaffDescend =
-    ConditionalStep
-      :new(self, self.routeUpper, "Take and equip Caitlin's staff, then climb down the grand staircase. Any dialogue choice is fine.")
-      :addStep(
-        ZoneRequirement:new(self.cryptLower),
-        DetailedStep:new(self, "Watch the scene play out, then answer Reese - all of the choices work.")
-          :addDialogStep("I'm an adventurer.")
-          :addDialogStep("Don't worry, Ilona, I'm here to rescue you.")
-          :addDialogStep("I'm the one who defeated your lackeys. Think you can do better?")
-          :addDialogStep("I'm your worst nightmare, Zamorakian scum!")
-      )
-      :addStep(ZoneRequirement:new(self.crypt), condDescend)
+    DetailedStep:new(self, "Take Caitlin's staff and air runes, and equip the staff.", caitlinCoord):addRequirements({
+      ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):setHighlightInInventory(),
+      ItemRequirement:new("Air runes", id.Obj.AIRRUNE, 100):setHighlightInInventory(),
+    }),
+    descendText
+  ):addStep(Logic.AND(hasStaff, hasAirRunes), self.stepStairsDown)
+  self.condStaffDescend = ConditionalStep:new(self, self.routeUpper, descendText)
+    :addStep(
+      ZoneRequirement:new(self.cryptLower),
+      DetailedStep:new(self, "Watch the scene play out, then answer Reese - all of the choices work.")
+        :addDialogStep("I'm an adventurer.")
+        :addDialogStep("I'm here to rescue you.")
+        :addDialogStep("lackeys. Think you can do better?")
+        :addDialogStep("I'm your worst nightmare, Zamorakian scum!")
+    )
+    :addStep(ZoneRequirement:new(self.crypt), condDescend)
 
   local reeseText =
-    "Defeat Reese. He fights with melee, so cast Air Strike from range - the staff provides the air runes. If you've lost the chargebow or staff, talk to Xenia upstairs for replacements."
+    "Defeat Reese. He fights with melee, so cast Air Strike from range with Caitlin's staff and air runes. If you've lost the chargebow or staff, talk to Xenia upstairs for replacements."
   self.condFightReese = ConditionalStep:new(self, self.routeLower, reeseText):addStep(
     ZoneRequirement:new(self.cryptLower),
-    NpcStep:new(self, reeseText, id.NPC.LUMBCAT_WARRIOR, reeseCoord)
-      :addRequirements(ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory())
+    NpcStep:new(self, reeseText, id.NPC.LUMBCAT_WARRIOR, reeseCoord):addRequirements({
+      ItemRequirement:new("Caitlin's staff", id.Obj.LUMBCAT_STAFF):equipped():setHighlightInInventory(),
+      ItemRequirement:new("Air runes", id.Obj.AIRRUNE, 100):setHighlightInInventory(),
+    })
   )
 
   self.condTalkReese = ConditionalStep:new(self, self.routeLower, "Talk to the defeated Reese."):addStep(
@@ -139,6 +153,10 @@ function TheBloodPact:setupSteps()
       :addDialogStep("Time for you to die!")
       :addDialogStep("I'm not killing you. Give me your stuff and get out of here.")
   )
+
+  self.condDragith =
+    ConditionalStep:new(self, self.routeLower, "Defeat Dragith Nurn, the necromancer who rises after Reese.")
+      :addStep(ZoneRequirement:new(self.cryptLower), NpcStep:new(self, "Defeat Dragith Nurn.", id.NPC.LUMBCAT_NECROMANCER, dragithCoord))
 
   self.condUntie = ConditionalStep:new(self, self.routeLower, "Untie Ilona and return to the surface with her."):addStep(
     ZoneRequirement:new(self.cryptLower),
@@ -170,6 +188,7 @@ function TheBloodPact:loadSteps()
   steps[40] = self.condStaffDescend
   steps[41] = self.condFightReese
   steps[45] = self.condTalkReese
+  steps[48] = self.condDragith
   steps[50] = self.condUntie
   steps[55] = self.condFinish
   return steps
@@ -198,6 +217,9 @@ function TheBloodPact:getSections()
       self.condFightReese,
       self.condTalkReese,
     }),
+    Section:new("Dragith Nurn", {
+      self.condDragith,
+    }),
     Section:new("Ilona's rescue", {
       self.condUntie,
       self.condFinish,
@@ -210,6 +232,7 @@ function TheBloodPact:getCombatRequirements()
     Combat:new("Kayle", id.NPC.LUMBCAT_RANGER),
     Combat:new("Caitlin", id.NPC.LUMBCAT_MAGE),
     Combat:new("Reese", id.NPC.LUMBCAT_WARRIOR),
+    Combat:new("Dragith Nurn", id.NPC.LUMBCAT_NECROMANCER),
   }
 end
 
@@ -219,7 +242,7 @@ function TheBloodPact:getRewards()
     Reward:item("Combat XP lamp (100 XP each in Attack, Strength, Defence, Ranged and Magic)", 1, id.Obj.LUMBCAT_REWARD_LAMP),
     Reward:item("Kayle's chargebow", 1, id.Obj.LUMBCAT_BOW),
     Reward:item("Caitlin's staff", 1, id.Obj.LUMBCAT_STAFF),
-    Reward:item("Reese's sword", 1),
+    Reward:item("Reese's sword", 1, id.Obj.LUMBCAT_SWORD),
     Reward:new("Access to the Lumbridge Catacombs"),
   }
 end
