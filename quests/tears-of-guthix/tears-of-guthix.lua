@@ -120,6 +120,7 @@ function TearsOfGuthix:setupSteps()
   )
   self.mineRock =
     LocStep:new(self, "Mine the marked rocks to get a magic stone.", id.Loc.TOG_BLUE_STONE_ROCKS3, wp(3227, 9500, 2), self.anyPickaxe)
+      :allowMultipleHighlights(true)
       :addCoords({ wp(3227, 9499, 2), wp(3227, 9500, 2) })
   self.travelWithLightCreature = NpcStep:new(
     self,

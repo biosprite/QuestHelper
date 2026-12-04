@@ -255,7 +255,9 @@ function TheDeathOfChivalry:setupSteps()
     { id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_MELTED, id.Loc.OWEN1_BKF_2013_RITUAL_CANDLE_MELTED_OFFSET },
     NORTH_WEST_CANDLE,
     self.candles
-  ):addDialogStep("Replace the candle.")
+  )
+    :allowMultipleHighlights(true)
+    :addDialogStep("Replace the candle.")
   self.lightTheCandles = LocStep:new(
     self,
     "Light the three candles.",

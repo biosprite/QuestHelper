@@ -279,13 +279,15 @@ end
 ---can chop them. The other activities are named in the text, walking to one switches the step to it.
 ---@return ConditionalStep
 function ThroneOfMiscellania:buildSupportActivities()
-  self.getSupport = LocStep:new(
-    self,
-    "Reach 75% approval by chopping the marked maple trees. Raking weeds east of the castle, mining coal on the north shore (30 Mining), fishing at the southern docks (35 Fishing) or buying mixed flowers from the Flower Girl outside the castle also work.",
-    MAPLE_TREE,
-    MAPLE_TREES_COORD,
-    self.enoughSupport
-  )
+  self.getSupport = LocStep
+    :new(
+      self,
+      "Reach 75% approval by chopping the marked maple trees. Raking weeds east of the castle, mining coal on the north shore (30 Mining), fishing at the southern docks (35 Fishing) or buying mixed flowers from the Flower Girl outside the castle also work.",
+      MAPLE_TREE,
+      MAPLE_TREES_COORD,
+      self.enoughSupport
+    )
+    :allowMultipleHighlights(true)
 
   local mine = LocStep:new(
     self,
@@ -293,14 +295,14 @@ function ThroneOfMiscellania:buildSupportActivities()
     COAL_ROCKS,
     COAL_MINE_COORD,
     self.enoughSupport
-  )
+  ):allowMultipleHighlights(true)
   local rake = LocStep:new(
     self,
     "Reach 75% approval by raking the marked flax or herbs (requires 10 Farming).",
     RAKE_PATCHES,
     RAKING_COORD,
     self.enoughSupport
-  )
+  ):allowMultipleHighlights(true)
   local fish = NpcStep:exact(
     self,
     "Reach 75% approval by fishing at the marked fishing spot (requires 35 Fishing).",
@@ -472,6 +474,7 @@ function ThroneOfMiscellania:setupSteps()
     )
     :setVisibleWhen(self.passingFlowerGirl)
   self.getLogs = LocStep:new(self, "Chop one of the marked trees east of the castle for logs.", NORMAL_TREE, LOG_TREE_COORD)
+    :allowMultipleHighlights(true)
     :setVisibleWhen(self.needsLogsForPen)
   self.talkToDerrik = NpcStep:new(
     self,

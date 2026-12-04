@@ -170,7 +170,9 @@ function PlagueCity:setupSteps()
     "Try to open one of the doors with a black cross on the house in the south-east of West Ardougne.",
     id.Loc.PLAGUEELENADOORSHUT,
     PLAGUE_HOUSE_DOOR
-  ):addDialogStep("I fear not a mere plague")
+  )
+    :allowMultipleHighlights(true)
+    :addDialogStep("I fear not a mere plague")
 
   self.talkToClerk = NpcStep:new(self, "Talk to the Clerk in the town hall, north of the square.", id.NPC.CLERK, CLERK)
     :addDialogStep("I need permission to enter a plague house", "This is urgent though")

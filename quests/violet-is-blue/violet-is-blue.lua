@@ -244,6 +244,7 @@ function VioletIsBlue:setupSteps()
   self.giveTheFireflyToViolet = NpcStep:new(self, "Take the firefly back to Violet.", VIOLET_OUTSIDE, wp(5218, 9624, 0), self.haveFirefly)
   self.syrupTheTrees =
     LocStep:new(self, "Check each leaning tree to cover it in syrup.", id.Loc.XMAS18_QUEST_STUMP, wp(5213, 9638, 0), self.haveSyrup)
+      :allowMultipleHighlights(true)
   self.tellVioletThePlan =
     NpcStep:new(self, "Speak to Violet to let the fireflies out as you run the path.", VIOLET_OUTSIDE, wp(5218, 9624, 0))
 

@@ -315,13 +315,15 @@ function InAidOfTheMyreque:setupSteps()
     self.bucketReq
   )
 
-  self.clearBasementRubble = LocStep:new(
-    self,
-    "Mine all 15 rubble piles, then dig up the debris into buckets. Each bucket holds 3 loads. Keep any nails you find and leave 7-9 inventory spaces free.",
-    { id.Loc.MINING_BURGH_RUBBLE_1, id.Loc.MINING_BURGH_RUBBLE_2, id.Loc.MINING_BURGH_RUBBLE_3, id.Loc.BURGH_RUBBLE_4 },
-    wp(3494, 9627, 1),
-    self.bucketWithSpaceReq
-  )
+  self.clearBasementRubble = LocStep
+    :new(
+      self,
+      "Mine all 15 rubble piles, then dig up the debris into buckets. Each bucket holds 3 loads. Keep any nails you find and leave 7-9 inventory spaces free.",
+      { id.Loc.MINING_BURGH_RUBBLE_1, id.Loc.MINING_BURGH_RUBBLE_2, id.Loc.MINING_BURGH_RUBBLE_3, id.Loc.BURGH_RUBBLE_4 },
+      wp(3494, 9627, 1),
+      self.bucketWithSpaceReq
+    )
+    :allowMultipleHighlights(true)
 
   self.leavePubBasement = LocStep:new(self, "Climb out of the pub basement.", id.Loc.BURGH_INN_BASEMENT_LADDERUP, wp(3490, 9632, 1))
 

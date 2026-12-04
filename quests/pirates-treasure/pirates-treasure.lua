@@ -85,6 +85,7 @@ function PiratesTreasure:setupSteps()
   self.talkToLuthas = NpcStep:new(self, "Ask Luthas for a job in the house by the pier.", id.NPC.LUTHAS, LUTHAS)
     :addDialogStep("Could you offer me employment on your plantation?")
   self.pickBananas = LocStep:new(self, "Pick 10 bananas from the trees west of the bar.", TREES, BANANA_TREES, self.tenBananas)
+    :allowMultipleHighlights(true)
   self.fillTheCrate = LocStep:new(
     self,
     "Use the rum on the crate east of Luthas' house, and right-click Fill to pack the bananas in.",

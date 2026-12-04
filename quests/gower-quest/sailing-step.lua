@@ -33,7 +33,7 @@ function SailingSpotAvailable:_check() return self.step:hasUnsearchedSpot() end
 ---@param bubbles integer
 ---@return SailingStep
 function SailingStep:new(helper, text, island, bubbles)
-  local s = LocStep.new(self, helper, text, { island, bubbles })
+  local s = LocStep.new(self, helper, text, { island, bubbles }):allowMultipleHighlights(true)
   s.island = island
   s.bubbles = bubbles
   s._searched = {}

@@ -156,13 +156,10 @@ function Fortunes:setupSteps()
     fieldScarecrow,
     fieldScarecrowLoc
   )
-  self.placeScarecrows = LocStep:new(
-    self,
-    "Place a scarecrow on each marker by the trees north-west of the Draynor lodestone.",
-    marker,
-    markerLoc,
-    self.scarecrow
-  )
+  self.placeScarecrows =
+    LocStep
+      :new(self, "Place a scarecrow on each marker by the trees north-west of the Draynor lodestone.", marker, markerLoc, self.scarecrow)
+      :allowMultipleHighlights(true)
   self.hideSword = LocStep:new(self, "Hide the sword at the marker just west of the scarecrows.", swordSpot, swordSpotLoc, self.sword)
   self.bankAtChest = LocStep:new(
     self,

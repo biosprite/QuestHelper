@@ -63,7 +63,7 @@ function DwarfCannon:setupSteps()
 
   do
     local damagedRailing = id.Loc.MCANNON_DWARF_RAILING_DAMAGED
-    local default = LocStep:new(self, "Repair from the inside all the damaged railings.", damagedRailing)
+    local default = LocStep:new(self, "Repair from the inside all the damaged railings.", damagedRailing):allowMultipleHighlights(true)
 
     local amtRailings = 6
     local varReqs = {}

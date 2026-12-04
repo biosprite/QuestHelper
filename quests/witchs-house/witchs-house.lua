@@ -209,6 +209,7 @@ function WitchsHouse:setupSteps()
   self.enterTheHouse = LocStep:new(self, "Enter the witch's house.", id.Loc.WITCHHOUSEDOOR, wp(2893, 3373, 0), self.houseKey)
   self.climbDown = LocStep:new(self, "Go down the stairs in the north-east corner.", id.Loc.GRIM_WITCH_LADDER_DOWN, wp(2899, 3375, 0))
   self.searchTheCrates = LocStep:new(self, "Search the crates until you find a pair of leather gloves.", CRATES, wp(2773, 9755, 0))
+    :allowMultipleHighlights(true)
   self.wearTheGloves =
     DetailedStep:new(self, "Wear the leather gloves. Bare or armoured hands get a shock from the gate.", wp(2771, 9756, 0), self.gloves)
   self.openTheGate = LocStep:new(self, "Open the gate with the gloves on.", GATE, wp(2770, 9756, 0), self.glovesWorn)

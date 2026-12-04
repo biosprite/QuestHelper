@@ -239,6 +239,7 @@ function WaterfallQuest:setupSteps()
       self.earthRunes,
       self.amulet
     )
+    :allowMultipleHighlights(true)
     :addLocIcon(id.Loc.STONEPILLAR_SMALL_WATERFALL_QUEST, { id.Obj.AIRRUNE, id.Obj.WATERRUNE, id.Obj.EARTHRUNE })
     :addLocIcon({ id.Loc.STATUE_QUEEN_WATERFALL_QUEST, id.Loc.STATUE_QUEEN_WATERFALL_QUEST_THERE }, id.Obj.GLARIALS_AMULET_WATERFALL_QUEST)
   self.useUrnOnTheChalice = LocStep:new(

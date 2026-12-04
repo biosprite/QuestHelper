@@ -30,7 +30,7 @@ function LocStep:new(helper, text, locIds, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
   s._entityDestination = true
   locIds = type(locIds) == "table" and locIds or { locIds }
-  s._allowMultipleHighlights = true
+  s._allowMultipleHighlights = s.coord == nil
   s._singleArrow = true
   s._maxDistance = 35
   s.locIdMap = {}
@@ -48,7 +48,8 @@ function LocStep:parent(helper, text, locIds, coord, ...)
   return s
 end
 
----Whether multiple locs can be highlighted. Defaults to true.
+---Whether every matching loc is highlighted. Defaults to true for a step with no coord, and to
+---false for one with a coord: only the loc nearest it is, unless addCoords lists several tiles.
 ---@param v boolean?
 function LocStep:allowMultipleHighlights(v)
   self._allowMultipleHighlights = not (v == false)
@@ -222,7 +223,7 @@ function LocStep:_renderLocs(overlay)
   end
 
   ---sort so we always chose the closest one to the given coord
-  if not self._allowMultipleHighlights then
+  if not self._allowMultipleHighlights and not (self.coords and #self.coords > 1) then
     local coord = self.coord
     if Coords.isRegionPoint(coord) then coord = Coords.resolve(coord) end
 

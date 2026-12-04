@@ -349,6 +349,7 @@ function QuestWendleSanguine:setupSteps()
     :makes(id.Obj.HAVENSILVER_BAR)
   self.finishSword =
     LocStep:new(self, "Keep smithing the greatsword at the anvil, heating it at the forge when it cools.", { anvil, forge }, anvilLoc)
+      :allowMultipleHighlights(true)
   self.smithSword = LocStep
     :new(self, "Start the havensilver greatsword at the forge, so it begins heated.", forge, forgeLoc, self.havensilverBars)
     :makes(id.Obj.HAVENSILVER_GREATSWORD_T1)

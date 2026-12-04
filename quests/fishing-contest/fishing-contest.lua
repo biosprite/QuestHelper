@@ -97,7 +97,7 @@ function FishingContest:setupSteps()
     id.Loc.RED_WORM_VINE,
     id.Loc.RED_WORM_DIAGFILLER,
     id.Loc.RED_WORM_END,
-  }, wp(2628, 3495, 0), self.spade)
+  }, wp(2628, 3495, 0), self.spade):allowMultipleHighlights(true)
   self.returnTrophy = NpcStep:new(
     self,
     "Return the fishing trophy to Vestri at the tunnel entrance north-west of Catherby.",

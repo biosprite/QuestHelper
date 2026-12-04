@@ -463,7 +463,7 @@ function OneSmallFavour:setupSteps()
     id.Loc.ICEMT_MINE_LADDER_TOP,
     id.Loc.ICEMT_MINE_STAIRS_TOP,
     id.Loc.MININGGUILDLADDER,
-  }, DWARVEN_MINE)
+  }, DWARVEN_MINE):allowMultipleHighlights(true)
   self.speakToHammerspike = NpcStep
     :new(
       self,
@@ -1105,7 +1105,7 @@ function OneSmallFavour:setupSteps()
     id.Loc.ICEMT_MINE_LADDER_TOP,
     id.Loc.ICEMT_MINE_STAIRS_TOP,
     id.Loc.MININGGUILDLADDER,
-  }, DWARVEN_MINE)
+  }, DWARVEN_MINE):allowMultipleHighlights(true)
 
   -- Speak to Tassie again
   self.speakToTassieAgain = NpcStep:new(self, "Talk to Tassie Slipcast in Barbarian Village", TASSIE, TASSIELOC)

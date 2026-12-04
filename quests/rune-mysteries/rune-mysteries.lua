@@ -295,6 +295,7 @@ function RuneMysteries:setupSteps()
     :addDialogStep("Do you have a better idea?")
   self.crossAndClimbDown =
     LocStep:new(self, "Cross the fallen statue and climb down the staircase.", { STAIRS_DOWN, table.unpack(STATUES) }, SPIRAL_STAIRS)
+      :allowMultipleHighlights(true)
   self.testWithTheGuardian = ConditionalStep:new(self, self.enterTheSeashoreDoor)
     :addStep(self.inTheStairwell, self.climbBehindTheStatue)
     :addStep(Logic.AND(self.inTheRuins, self.orderJoined), self.enterTheGuardiansDoor)

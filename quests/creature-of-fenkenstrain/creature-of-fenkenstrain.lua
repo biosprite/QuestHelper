@@ -155,6 +155,7 @@ function CreatureOfFenkenstrain:setupSteps()
 
   -- Decapitated head
   self.goDownstairs = LocStep:new(self, "Go downstairs with the either staircase.", id.Loc.FENK_STAIRS_LV1_TOP, FENK_FLOOR1)
+    :allowMultipleHighlights(true)
   self.speakToGardener = NpcStep:new(self, "Talk to the gardener and ask about his head.", {
     id.NPC.FENK_GARDENER_MULTI_2,
   }, FENK_FLOOR0):addDialogStep("What happened to your head?")
@@ -238,8 +239,9 @@ function CreatureOfFenkenstrain:setupSteps()
   self.smeltConductor =
     LocStep:new(self, "At any furnace, craft the conductor with a silver bar. Be sure to only craft one.", id.Loc.SMITHING_HUMAN_FURNACE)
 
-  self.goUpEitherStairs =
-    LocStep:new(self, "Return to Fenkenstrain Castle, and go up either set of stairs.", id.Loc.FENK_STAIRS_LV1, FENK_FLOOR0)
+  self.goUpEitherStairs = LocStep
+    :new(self, "Return to Fenkenstrain Castle, and go up either set of stairs.", id.Loc.FENK_STAIRS_LV1, FENK_FLOOR0)
+    :allowMultipleHighlights(true)
 
   self.goUpCastleLadder = LocStep:new(self, "Go up the ladder in the southern room.", id.Loc.LADDER, FENK_FLOOR1)
     :addCoords(wp(3548, 3539, 1))
@@ -250,10 +252,12 @@ function CreatureOfFenkenstrain:setupSteps()
   self.goDownCastleLadder = LocStep:new(self, "Go down the ladder.", id.Loc.LADDERTOP, FENK_FLOOR2):addCoords(wp(3548, 3539, 2))
 
   self.goDownEitherStairs = LocStep:new(self, "Go down either set of stairs.", id.Loc.FENK_STAIRS_LV1_TOP, FENK_FLOOR1)
+    :allowMultipleHighlights(true)
 
   self.talkToDocAgainAgain = NpcStep:new(self, "Talk to Dr. Fenkenstrain.", id.NPC.FENK_FENKENSTRAIN, FENK_FLOOR0)
 
   self.goUpEitherStairsAgain = LocStep:new(self, "Go up either set of stairs.", id.Loc.FENK_STAIRS_LV1, FENK_FLOOR0)
+    :allowMultipleHighlights(true)
 
   self.goUpCentralLadder = LocStep:new(self, "Go up the ladder in the central room.", id.Loc.LADDER, FENK_FLOOR1)
     :addCoords(wp(3548, 3554, 1))
@@ -263,6 +267,7 @@ function CreatureOfFenkenstrain:setupSteps()
   self.goDownCentralLadder = LocStep:new(self, "Go down the ladder.", id.Loc.LADDERTOP, FENK_FLOOR2):addCoords(wp(3548, 3554, 2))
 
   self.goBackDownEitherStairs = LocStep:new(self, "Go down either set of stairs.", id.Loc.FENK_STAIRS_LV1_TOP, FENK_FLOOR1)
+    :allowMultipleHighlights(true)
 
   self.pickpocketDoc = NpcStep:new(self, "Pickpocket Dr. Fenkenstrain.", id.NPC.FENK_FENKENSTRAIN, FENK_FLOOR0)
 

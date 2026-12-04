@@ -182,7 +182,7 @@ function ASoulsBane:setupSteps()
       id.Loc.SOUL_BANE_FWALL_VOID5,
     },
     wp(3046, 5240, 0)
-  )
+  ):allowMultipleHighlights(true)
   self.leaveAngerRoom = LocStep:new(self, "Go to the next room.", id.Loc.SOUL_BANE_AWALL_VOID_EXIT, wp(3038, 5228, 0))
     :addCoords({ wp(3038, 5228, 0) })
   self.secondRoomSteps = ConditionalStep:new(self, self.enterRift)
