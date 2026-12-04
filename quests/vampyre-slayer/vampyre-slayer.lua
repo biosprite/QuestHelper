@@ -20,10 +20,16 @@ local BASEMENT_STAIRS = { id.Loc.FAI_DRAYNOR_SPOOKY_STAIRS_DOWN, id.Loc.VAMPIRE_
 local MORGAN_DRAWERS = { id.Loc.VAMPIRE_SLAYER_QIP_MORGAN_DRAWERS, id.Loc.VAMPIRE_SLAYER_QIP_MORGAN_DRAWERS_OPEN }
 local COFFIN = {
   id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_CLOSED_STAKE,
-  id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_CLOSED_NOSTAKE,
   id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_CLOSED_NOVAMP,
   id.Loc.VAMPIRE_SLAYER_QIP_COFFIN_OPEN,
 }
+local COUNT_PHASES = {
+  id.NPC.VAMPIRE_SLAYER_QIP_COUNT_PHASE_1,
+  id.NPC.VAMPIRE_SLAYER_QIP_COUNT_PHASE_1_NOSTAKE,
+  id.NPC.VAMPIRE_SLAYER_QIP_COUNT_PHASE_2,
+}
+local COUNT_AND_BATS = { table.unpack(COUNT_PHASES) }
+COUNT_AND_BATS[#COUNT_AND_BATS + 1] = id.NPC.VAMPIRE_SLAYER_QIP_BAT
 
 ---@class VampyreSlayer: QuestHelper
 local VampyreSlayer = QuestHelper:new("Vampyre Slayer", "VAMPYRE_SLAYER")
@@ -40,7 +46,9 @@ function VampyreSlayer:setupRequirements()
   self.recommended = { self.garlic, self.combatGear }
 
   self.countIsDead = VarRequirement:new("VAMPIRE_KILLED", 1, ">=")
-  self.countIsOut = NpcRequirement:new("Count Draynor is out", { id.NPC.VAMPIRE_SLAYER_QIP_COUNT })
+  self.countIsOut = NpcRequirement:new("Count Draynor is out", COUNT_PHASES)
+  self.batsAreOut =
+    NpcRequirement:new("Count Draynor has split into bats", { id.NPC.VAMPIRE_SLAYER_QIP_BAT, id.NPC.VAMPIRE_SLAYER_QIP_COUNT_TRANSITION })
   self.drawersAreOpen = LocRequirement:new("The drawers are open", { id.Loc.VAMPIRE_SLAYER_QIP_MORGAN_DRAWERS_OPEN }):addRange(10)
   self.beerGiven = VarRequirement:new("VAMPIRE_BEER_GIVEN", 1, "==")
 
@@ -87,8 +95,14 @@ function VampyreSlayer:setupSteps()
   self.goDownToBasement = LocStep:new(self, "Go down into the manor's basement.", BASEMENT_STAIRS, wp(3115, 3356, 0))
   self.openCoffin = LocStep:new(self, "Open the coffin and kill Count Draynor.", COFFIN, wp(3080, 9785, 0), self.stakeHammer, self.stake)
     :addRequirements(self.combatGear)
-  self.killDraynor =
-    NpcStep:new(self, "Kill Count Draynor.", id.NPC.VAMPIRE_SLAYER_QIP_COUNT, wp(3081, 9778, 0), self.stake, self.combatGear)
+  self.killDraynor = NpcStep:new(
+    self,
+    "Defeat Count Draynor. He will occasionally stun you, and has a middle phase where he turns into bats you must defeat.",
+    COUNT_AND_BATS,
+    wp(3081, 9778, 0),
+    self.stake,
+    self.combatGear
+  )
   self.tellMorgan = NpcStep:new(self, "Return to Morgan in Draynor Village to finish the quest.", id.NPC.MORGAN, wp(3098, 3268, 0))
   self.exitBasement = LocStep:new(self, "Exit the basement or lodestone teleport to Draynor.", id.Loc.VAMPIRE_SLAYER_QIP_BASEMENT_STAIRS)
   self.exitManor =
@@ -102,7 +116,8 @@ function VampyreSlayer:setupSteps()
   -- even though we might have var state 2 we still need the stake and hammer
   -- we consume the stake so ignore this check when the count is out
   -- when we leave and wanna come back, the vampire is in the coffin without a stake and we must get a new one
-  local fightingCount = Logic.AND(self.inTheBasement, self.countIsOut)
+  -- the bat phase counts as the fight: the stake is spent by then, so without it the branch below sends us for another
+  local fightingCount = Logic.AND(self.inTheBasement, Logic.OR(self.countIsOut, self.batsAreOut))
   self.theCount:addStep(Logic.NOR(fightingCount, Logic.AND(self.stake, self.stakeHammer, self.garlic)), self.getReady)
   self.theCount:addStep(fightingCount, self.killDraynor)
   self.theCount:addStep(self.inTheBasement, self.openCoffin)
@@ -121,7 +136,7 @@ end
 function VampyreSlayer:getRequiredItems() return self.itemReqs end
 function VampyreSlayer:getRecommendedItems() return self.recommended end
 function VampyreSlayer:getSkillRequirements() return {} end
-function VampyreSlayer:getGeneralRequirements() return {} end
+function VampyreSlayer:getGeneralRequirements() return { Requirement:new("10 Quest Points") } end
 
 function VampyreSlayer:getSections()
   return {
