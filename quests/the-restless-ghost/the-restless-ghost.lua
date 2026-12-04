@@ -48,6 +48,7 @@ function TheRestlessGhost:setupZones() end
 
 function TheRestlessGhost:setupSteps()
   self.talkToAereck = NpcStep:new(self, "Talk to Father Aereck in Lumbridge church.", id.NPC.FATHER_AERECK, wp(3246, 3205, 0))
+    :addDialogStep("Talk about 'The Restless Ghost'.")
     :addDialogStep("I'm looking for a quest!")
     :addDialogStep("Yes.")
 
@@ -58,8 +59,10 @@ function TheRestlessGhost:setupSteps()
     id.NPC.FATHER_URHNEY,
     wp(3208, 3150, 0)
   )
+    :addDialogStep("Talk about 'The Restless Ghost'.")
     :addDialogStep("Father Aereck sent me to talk to you.")
     :addDialogStep("A ghost is haunting his graveyard.")
+    :addDialogStep("You mean he gets into lots of problems?")
 
   self.openCoffin = LocStep:new(self, "Open the coffin in the Lumbridge graveyard.", COFFIN_SHUT, COFFIN)
 
@@ -84,6 +87,8 @@ function TheRestlessGhost:setupSteps()
   self.openThenTalk:addStep(self.ghostIsUp, self.speakToGhost)
   self.openThenFill = ConditionalStep:new(self, self.reopenCoffin)
   self.openThenFill:addStep(self.ghostIsUp, self.putSkullInCoffin)
+  self.searchOrReturn = ConditionalStep:new(self, self.searchRocks)
+  self.searchOrReturn:addStep(self.skull, self.openThenFill)
 end
 
 function TheRestlessGhost:loadSteps()
@@ -92,7 +97,7 @@ function TheRestlessGhost:loadSteps()
   steps[0] = self.talkToAereck
   steps[1] = self.talkToUrhney
   steps[2] = self.openThenTalk
-  steps[3] = self.searchRocks
+  steps[3] = self.searchOrReturn
   steps[4] = self.openThenFill
 
   return steps
