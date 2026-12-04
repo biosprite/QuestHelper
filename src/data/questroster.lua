@@ -168,6 +168,12 @@ return {
     complete = true,
   },
   {
+    name = "Dragon Slayer",
+    path = "quests/dragon-slayer/dragon-slayer",
+    configName = "DRAGON_SLAYER",
+    complete = true,
+  },
+  {
     name = "Druidic Ritual",
     path = "quests/druidic-ritual/druidic-ritual",
     configName = "DRUIDIC_RITUAL",
