@@ -44,7 +44,8 @@ local BLACKARM_UPSTAIRS = Zone:new(wp(3180, 3380, 1), wp(3193, 3393, 1))
 local ShieldOfArrav = QuestHelper:new("Shield of Arrav", "SHIELD_OF_ARRAV")
 
 function ShieldOfArrav:setupRequirements()
-  self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 20)
+  self.coins = ItemRequirement:new("Coins", id.Obj.COINS, 20):includeMoneyPouch()
+  self.coins10 = ItemRequirement:new("Coins", id.Obj.COINS, 10):includeMoneyPouch()
   self.book = ItemRequirement:new("The Shield of Arrav book", id.Obj.THE_SHIELD_OF_ARRAV):setHighlightInInventory(true)
   self.report = ItemRequirement:new("Intel report", id.Obj.INTELLIGENCE_REPORT):setHighlightInInventory(true)
   self.crossbows = ItemRequirement:new("Phoenix crossbow", id.Obj.PHOENIX_CROSSBOW, 2):setHighlightInInventory(true)
@@ -63,6 +64,10 @@ function ShieldOfArrav:setupRequirements()
   self.blackArmMember =
     Logic.ONCEOR(VarRequirement:new("BLACKARMGANG", 3, ">=", "VarPlayer", "A Black Arm Gang member"), self.katrineTookThem)
 
+  self.stravenToldOfLoot = VarRequirement:new("QUEST_SHIELD_OF_ARRAV", 1, ">=", "VarPlayer", "Straven has mentioned the gang's treasures")
+  self.stravenToldWhereTheyAre =
+    VarRequirement:new("QUEST_SHIELD_OF_ARRAV", 2, ">=", "VarPlayer", "Straven has said where the treasures are kept")
+
   self.inHideout = ZoneRequirement:new(HIDEOUT, false, "In the Phoenix Gang hideout")
   self.inStash = ZoneRequirement:new(STASH, false, "In the weapon stash")
   self.inBlackArmUpstairs = ZoneRequirement:new(BLACKARM_UPSTAIRS, false, "Upstairs in the Black Arm hideout")
@@ -70,20 +75,35 @@ end
 
 function ShieldOfArrav:setupSteps()
   self.talkToReldo = NpcStep:new(self, "Talk to Reldo in the Varrock Palace library.", RELDOS, RELDO)
-    :addDialogStep("I'm in search of a quest", "Accept Quest")
+    :addDialogStep("Talk about 'Shield of Arrav'.", "I'm in search of a quest", "Accept Quest")
   self.searchTheBookcase =
     LocStep:new(self, "Search the east side of the centre bookcase for the dark blue and white book.", id.Loc.QUESTBOOKCASE, BOOKCASE)
   self.readTheBook = DetailedStep:new(self, "Read the book.", nil, self.book)
-  self.talkToReldoAgain = NpcStep:new(self, "Ask Reldo where to find the Phoenix Gang.", RELDOS, RELDO)
-    :addDialogStep("Do you know where I can find the Phoenix Gang")
+  self.talkToReldoAgain =
+    NpcStep:new(self, "Ask Reldo where to find the Phoenix Gang.", RELDOS, RELDO)
+      :addDialogStep("Talk about 'Shield of Arrav'.", "Do you know where I can find the Phoenix Gang", "the Phoenix Gang hideout.")
   self.talkToBaraek = NpcStep:new(self, "Give Baraek 10 coins at his fur stall in Varrock square.", id.NPC.BARAEK, BARAEK, self.coins)
-    :addDialogStep("Can you tell me where I can find the Phoenix Gang", "Alright. Have 10 gold coins", "Thanks!")
+    :addDialogStep(
+      "Can you tell me where I can find the Phoenix Gang",
+      "the Phoenix Gang hideout.",
+      "Alright. Have 10 gold coins",
+      "Thanks!"
+    )
 
-  self.talkToStraven = NpcStep:new(self, "Talk to Straven.", id.NPC.STRAVEN, STRAVEN)
-    :addDialogStep("I know who you are!", "I'd like to offer you my services")
-  self.killJonny = NpcStep:new(
+  self.talkToStraven = NpcStep:new(
     self,
-    "Kill Jonny the beard in the Blue Moon Inn, north of Varrock's south gate, and take the intel report he drops.",
+    "Talk to Straven in the Phoenix Gang basement, down a ladder in a house on the south Varrock wall.",
+    id.NPC.STRAVEN,
+    STRAVEN
+  ):addDialogStep("I know who you are!", "I'd like to offer you my services")
+  self.askStravenAboutLoot = NpcStep:new(self, "Ask Straven about the gang's treasures.", id.NPC.STRAVEN, STRAVEN)
+    :addDialogStep("I've heard you've got some cool treasures in this place.")
+  self.askStravenWhereToFind = NpcStep:new(self, "Ask Straven where to find the Black Arm Gang.", id.NPC.STRAVEN, STRAVEN)
+    :addDialogStep("Where can I find the Black Arm Gang?")
+
+  self.pickpocketJonny = NpcStep:new(
+    self,
+    "Pickpocket Jonny the beard in the Blue Moon Inn, north of Varrock's south gate, for his intel.",
     id.NPC.JONNY_THE_BEARD,
     JONNY,
     self.report
@@ -101,8 +121,8 @@ function ShieldOfArrav:setupSteps()
   )
   self.takeTheCrossbows = ObjStep:new(self, "Pick up both Phoenix crossbows off the floor.", id.Obj.PHOENIX_CROSSBOW, CROSSBOWS)
   self.talkToCharlie = NpcStep
-    :new(self, "Give Charlie the Tramp 10 coins, north of Varrock's south gate.", id.NPC.TRAMPPG, CHARLIE, self.coins)
-    :addDialogStep("Do you know where I can find the Black Arm Gang hideout", "That sounds fair")
+    :new(self, "Give Charlie the Tramp 10 coins, north of Varrock's south gate.", id.NPC.TRAMPPG, CHARLIE, self.coins10)
+    :addDialogStep("Do you know where I can find the Black Arm Gang hideout", "That sounds fair", "I guess I don't have a choice.")
   self.talkToKatrine = NpcStep:new(self, "Talk to Katrine, down the alley west of Charlie.", id.NPC.KATRINE, KATRINE):addDialogStep(
     "I've heard you're the Black Arm Gang",
     "It was Charlie, the tramp outside.",
@@ -150,6 +170,8 @@ end
 function ShieldOfArrav:joinTheBlackArm()
   local AND = Logic.AND
   return ConditionalStep:new(self, self:aboveGround(self.climbToTheStash, "to fetch the crossbows"))
+    :addStep(Logic.NOT(self.stravenToldOfLoot), self:inTheHideout(self.askStravenAboutLoot, "back to Straven"))
+    :addStep(Logic.NOT(self.stravenToldWhereTheyAre), self:inTheHideout(self.askStravenWhereToFind, "back to Straven"))
     :addStep(AND(self.blackArmMember, self.inBlackArmUpstairs), self.searchTheCupboard)
     :addStep(self.blackArmMember, self.climbTheStairs)
     :addStep(AND(self.crossbows, self.katrineWantsCrossbows), self:aboveGround(self.giveKatrineTheCrossbows, "to reach Katrine"))
@@ -164,7 +186,7 @@ function ShieldOfArrav:loadSteps()
   local meetStraven = self:inTheHideout(self.talkToStraven, "south-east of Varrock, between the two pubs")
 
   local handItOver = self:inTheHideout(self.returnToStraven, "back to Straven")
-  local proveYourLoyalty = ConditionalStep:new(self, self:aboveGround(self.killJonny, "to reach the Blue Moon Inn"))
+  local proveYourLoyalty = ConditionalStep:new(self, self:aboveGround(self.pickpocketJonny, "to reach the Blue Moon Inn"))
     :addStep(self.report, handItOver)
 
   local toTheKing = self:aboveGround(self.talkToRoald, "to reach the palace")
@@ -207,11 +229,13 @@ function ShieldOfArrav:getSections()
     }),
     Section:new("The Phoenix Gang", {
       self.talkToStraven,
-      self.killJonny,
+      self.pickpocketJonny,
       self.returnToStraven,
       self.searchTheChest,
     }),
     Section:new("The Black Arm Gang", {
+      self.askStravenAboutLoot,
+      self.askStravenWhereToFind,
       self.climbToTheStash,
       self.takeTheCrossbows,
       self.talkToCharlie,
