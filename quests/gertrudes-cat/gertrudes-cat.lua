@@ -14,6 +14,8 @@ local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
+local FLUFFS = id.NPC.GERTRUDESCAT
+
 ---@class GertrudesCat: QuestHelper
 local GertrudesCat = QuestHelper:new("Gertrude's Cat", "GERTRUDES_CAT")
 
@@ -69,7 +71,7 @@ function GertrudesCat:setupSteps()
   self.giveMilk = NpcStep:new(
     self,
     "Use a bucket of milk on Fluffs. Continue the dialogue without skipping it.",
-    id.NPC.GERTRUDESCAT_MULTI,
+    FLUFFS,
     wp(3187, 3414, 1),
     self.bucketOfMilk:copy():setHighlightInInventory(true)
   ):addIcon(id.Obj.BUCKET_MILK)
@@ -84,7 +86,7 @@ function GertrudesCat:setupSteps()
   self.giveSardine = NpcStep:new(
     self,
     "Use the doogle sardine on Fluffs. Continue the dialogue without skipping it.",
-    id.NPC.GERTRUDESCAT_MULTI,
+    FLUFFS,
     wp(3185, 3413, 1),
     self.doogleSardine:copy():setHighlightInInventory(true)
   ):addIcon(id.Obj.SEASONED_SARDINE)
@@ -114,9 +116,16 @@ function GertrudesCat:setupSteps()
     id.Loc.QIP_GERTRUDE_CRATE2,
     wp(3196, 3411, 0)
   ):addCoords(wp(3196, 3411, 0))
+  self.searchThirdCrate = LocStep:new(
+    self,
+    "Search the jiggling crate in the ruins east of Fluffs' house for the three little kittens.",
+    id.Loc.QIP_GERTRUDE_CRATE3,
+    wp(3194, 3414, 0)
+  ):addCoords(wp(3194, 3414, 0))
   self.findCrate = ConditionalStep:new(self, self.searchCrates)
     :addStep(VarRequirement:new("FLUFFS_CRATE_TRACKER", 1), self.searchFirstCrate)
     :addStep(VarRequirement:new("FLUFFS_CRATE_TRACKER", 2), self.searchSecondCrate)
+    :addStep(VarRequirement:new("FLUFFS_CRATE_TRACKER", 3), self.searchThirdCrate)
   self.climbWithKittens = LocStep:new(
     self,
     "Climb the ladder in Fluffs' house with the three little kittens.",
@@ -127,7 +136,7 @@ function GertrudesCat:setupSteps()
   self.giveKittens = NpcStep:new(
     self,
     "Use the three little kittens on Fluffs. You may need to use them twice. Watch the full cutscene and continue all dialogue.",
-    id.NPC.GERTRUDESCAT_MULTI,
+    FLUFFS,
     wp(3187, 3413, 1),
     self.kittens:copy():setHighlightInInventory(true)
   ):addIcon(id.Obj.QIP_GERTRUDE_MULTIPLE_KITTENS)
@@ -145,7 +154,7 @@ function GertrudesCat:setupSteps()
   self.talkToFluffsAgain = NpcStep:new(
     self,
     "Talk to Fluffs again, then search the jiggling crate for her kittens and repeat the reunion without skipping the cutscene.",
-    id.NPC.GERTRUDESCAT_MULTI,
+    FLUFFS,
     wp(3188, 3414, 1)
   ):setVisibleWhen(self.needsNewCrate)
   self.reuniteKittens = ConditionalStep:new(self, self.findCrate)
@@ -168,7 +177,7 @@ function GertrudesCat:setupSteps()
   self.finishUp = ConditionalStep:new(self, self.finishQuest)
     :addStep(self.reunionCutscene, self.watchReunion)
     :addStep(self.upstairs, self.climbDownToFinish)
-  self.searchCrates:addSubSteps(self.searchFirstCrate, self.searchSecondCrate)
+  self.searchCrates:addSubSteps(self.searchFirstCrate, self.searchSecondCrate, self.searchThirdCrate)
 end
 
 ---@return table<integer, Step>
