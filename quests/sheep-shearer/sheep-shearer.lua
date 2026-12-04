@@ -10,16 +10,14 @@ local QuestHelper = require("src/core/helpers/quest")
 local Reward = require("src/rewards")
 local Section = require("src/section")
 local WidgetTextRequirement = require("src/requirements/widgettext")
-local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
-local Zone = Coords.Zone
 local HAND_IN_DIALOG = "I have some balls of wool for you."
 
 ---@class SheepShearer: QuestHelper
 local SheepShearer = QuestHelper:new("Sheep Shearer", "SHEEP_SHEARER")
 
 ---@return nil
-function SheepShearer:setupZones() self.castleSecond = Zone:new(wp(3200, 3205, 1), wp(3220, 3232, 1)) end
+function SheepShearer:setupZones() end
 
 ---@return nil
 function SheepShearer:setupRequirements()
@@ -44,11 +42,7 @@ end
 function SheepShearer:setupSteps()
   self.startQuest = NpcStep
     :new(self, "Talk to Fred the Farmer north of Lumbridge to start the quest.", id.NPC.FRED_THE_FARMER, wp(3206, 3291, 0))
-    :addDialogStep("I'm looking for a quest.", "Yes, okay. I can do that.", "Yes.")
-  self.climbStairsDown =
-    LocStep:new(self, "Climb down the staircase.", id.Loc.FAI_LUMBRIDGE_SPIRAL_STAIRS_MIDDLE, wp(3204, 3207, 1), self.ballsOfWool20)
-      :addCoords({ wp(3204, 3207, 1) })
-      :addDialogStep("Climb down the stairs.")
+    :addDialogStep("Talk about 'Sheep Shearer'.", "I'm looking for a quest.", "Yes, okay. I can do that.", "Yes.")
   self.turnInBalls = NpcStep:new(
     self,
     "Bring Fred your balls of wool (UNNOTED) to progress the quest.",
@@ -56,26 +50,19 @@ function SheepShearer:setupSteps()
     wp(3206, 3291, 0),
     self.ballsOfWool20
   ):addDialogStep(HAND_IN_DIALOG)
-  self.spinBalls = LocStep:new(self, "Spin your wool into balls.", id.Loc.SPINNINGWHEEL_UPDATE, wp(3209, 3212, 1), self.wool20)
-    :addCoords({ wp(3209, 3212, 1) })
-  self.climbStairsUp = LocStep:new(
+  self.spinBalls = LocStep:new(
     self,
-    "Climb the Lumbridge Castle staircase to spin your wool into balls.",
-    id.Loc.FAI_LUMBRIDGE_SPIRAL_STAIRS_BOTTOM,
-    wp(3204, 3207, 0),
+    "Spin your wool into balls at the spinning wheel east of Fred's farmhouse.",
+    id.Loc.SPINNINGWHEEL_UPDATE,
+    wp(3210, 3291, 0),
     self.wool20
-  ):addCoords({ wp(3204, 3207, 0) })
+  ):addCoords({ wp(3210, 3291, 0) })
   self.shearSheep = NpcStep:new(self, "Shear sheep in the nearby field.", id.NPC.SHEEP, wp(3194, 3291, 0), self.shears, self.wool20)
   self.getSheers = ObjStep:new(self, "Pick up the shears in Fred's house.", id.Obj.SHEARS, wp(3190, 3273, 0), self.shears)
   self.craftingBalls = ConditionalStep:new(self, self.getSheers)
     :addStep(Logic.AND(self.ballOfWool, self.handingIn), self.turnInBalls)
-    :addStep(
-      Logic.AND(Logic.OR(self.ballsOfWool20, Logic.AND(Logic.NOT(self.rawWool), self.ballOfWool)), ZoneRequirement:new(self.castleSecond)),
-      self.climbStairsDown
-    )
     :addStep(Logic.OR(self.ballsOfWool20, Logic.AND(Logic.NOT(self.rawWool), self.ballOfWool)), self.turnInBalls)
-    :addStep(Logic.AND(self.rawWool, ZoneRequirement:new(self.castleSecond)), self.spinBalls)
-    :addStep(Logic.OR(self.wool20, Logic.AND(self.items, Logic.NOT(FreeInventorySlotRequirement:new(1)))), self.climbStairsUp)
+    :addStep(Logic.OR(self.wool20, Logic.AND(self.items, Logic.NOT(FreeInventorySlotRequirement:new(1)))), self.spinBalls)
     :addStep(self.shears, self.shearSheep)
   self:updateWoolNeeded()
 end
@@ -121,7 +108,7 @@ function SheepShearer:getSections()
   return {
     Section:new(
       "Bring Fred Some Wool",
-      { self.startQuest, self.getSheers, self.shearSheep, self.climbStairsUp, self.spinBalls, self.climbStairsDown, self.turnInBalls },
+      { self.startQuest, self.getSheers, self.shearSheep, self.spinBalls, self.turnInBalls },
       { self.ballsOfWool20 },
       {}
     ),
