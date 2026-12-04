@@ -73,7 +73,7 @@ end
 ---@return nil
 function CooksAssistant:setupSteps()
   self.startQuest = NpcStep:new(self, "Talk to the Cook in the Lumbridge Castle kitchen to start the quest.", id.NPC.COOK, COOK)
-    :addDialogStep("What's wrong?", "Help you with what?", "Accept quest")
+    :addDialogStep("Talk about 'Cook's Assistant'.", "What's wrong?", "Help you with what?", "Accept quest")
 
   self.getEgg = ObjStep:new(self, "Pick up an egg from the farm north of Lumbridge.", id.Obj.EGG, EGG)
 
@@ -130,6 +130,7 @@ function CooksAssistant:setupSteps()
 
   self.handIn = NpcStep:new(self, "Bring the ingredients to the Cook in Lumbridge Castle.", id.NPC.COOK, COOK)
     :addRequirements(self.itemReqs)
+    :addDialogStep("Talk about 'Cook's Assistant'.")
 
   self.gatherIngredients = ConditionalStep:new(self, self.pickWheat)
     :addStep(Logic.AND(self.hasEgg, self.hasMilk, self.hasFlour), self.handIn)
