@@ -13,7 +13,7 @@ local Section = require("src/section")
 local VarRequirement = require("src/requirements/var")
 local wp = Coords.worldPoint
 
-local VARROCK_PORTAL = { id.Loc.QUEST_FORT_INTRO_START_MULTI, id.Loc.QUEST_FORT_INTRO_START_LOC }
+local VARROCK_START_GUARD = id.NPC.QUEST_FORT_INTRO_START_GUARD_MULTI
 local FORT_PORTAL = { id.Loc.QUEST_FORT_INTRO_START_ZOMBIE_EVENT_MULTI, id.Loc.QUEST_FORT_INTRO_ZOMBIE_EVENT_START_LOC }
 local BILL_AT_THE_FORT = { id.NPC.QUEST_FORT_INTRO_BILL_EVENT_SAVED, id.NPC.PLAYER_FORT_MANAGEMENT_NPC }
 
@@ -178,16 +178,13 @@ function NewFoundations:setupSteps()
   local blueprints = wp(3287, 3555, 0)
   local bill = wp(3285, 3557, 0)
 
-  self.enterThePortal = LocStep:new(
-    self,
-    "Enter the New Foundations portal outside the throne room in Varrock Palace and listen in.",
-    VARROCK_PORTAL,
-    wp(3218, 3473, 0)
-  ):addDialogStep("Yes")
+  self.talkToTheGuard =
+    NpcStep:new(self, "Talk to the guard outside the throne room in Varrock Palace and listen in.", VARROCK_START_GUARD, wp(3218, 3473, 0))
+      :addDialogStep("Yes")
   self.talkToRoald =
     NpcStep:new(self, "Go through the door and talk to King Roald.", id.NPC.QUEST_FORT_INTRO_KING_ROALD_CUTSCENE, wp(3221, 3471, 0))
       :addDialogStep("Accept Quest")
-  self.startTheQuest = ConditionalStep:new(self, self.enterThePortal)
+  self.startTheQuest = ConditionalStep:new(self, self.talkToTheGuard)
   self.startTheQuest:addStep(self.inTheThroneRoom, self.talkToRoald)
   self.signUp = NpcStep:new(self, "After the cutscene, talk to King Roald.", id.NPC.QUEST_FORT_INTRO_KING_ROALD_CUTSCENE, wp(3221, 3471, 0))
     :addDialogStep("No.")
@@ -306,7 +303,7 @@ function NewFoundations:getSections()
   fortifying[#fortifying + 1] = self.questComplete
 
   return {
-    Section:new("Starting off", { self.enterThePortal, self.talkToRoald, self.signUp }),
+    Section:new("Starting off", { self.talkToTheGuard, self.talkToRoald, self.signUp }),
     Section:new("Saving Bill", { self.goToTheFort, self.defeatTheZombies, self.talkToBill }),
     Section:new("Building the Workshop", {
       self.planTheWorkshop,
