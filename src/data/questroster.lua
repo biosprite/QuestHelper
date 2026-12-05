@@ -306,6 +306,12 @@ return {
     complete = true,
   },
   {
+    name = "Horror from the Deep",
+    path = "quests/horror-from-the-deep/horror-from-the-deep",
+    configName = "HORROR_FROM_THE_DEEP",
+    complete = true,
+  },
+  {
     name = "In Aid of the Myreque",
     path = "quests/in-aid-of-the-myreque/in-aid-of-the-myreque",
     configName = "IN_AID_OF_THE_MYREQUE",
