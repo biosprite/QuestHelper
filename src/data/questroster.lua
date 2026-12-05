@@ -66,6 +66,12 @@ return {
     complete = true,
   },
   {
+    name = "Call of the Ancestors",
+    path = "quests/call-of-the-ancestors/call-of-the-ancestors",
+    configName = "GOEBIE1",
+    complete = true,
+  },
+  {
     name = "Chef's Assistant",
     path = "quests/chefs-assistant/chefs-assistant",
     configName = "CHEESECAKE",
