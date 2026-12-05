@@ -696,6 +696,12 @@ return {
     complete = true,
   },
   {
+    name = "The Vault of Shadows",
+    path = "quests/the-vault-of-shadows/the-vault-of-shadows",
+    configName = "TRINDINE",
+    complete = true,
+  },
+  {
     name = "There's No Place Like Home...",
     path = "quests/theres-no-place-like-home/theres-no-place-like-home",
     configName = "QUEST_CONSTRUCTION_TUTORIAL",
