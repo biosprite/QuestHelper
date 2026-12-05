@@ -132,6 +132,12 @@ return {
     complete = true,
   },
   {
+    name = "Desperate Creatures",
+    path = "quests/desperate-creatures/desperate-creatures",
+    configName = "QUEST_RUNEPASS_3",
+    complete = true,
+  },
+  {
     name = "Devious Minds",
     path = "quests/devious-minds/devious-minds",
     configName = "DEVIOUS_MINDS",
