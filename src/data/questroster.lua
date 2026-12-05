@@ -792,6 +792,12 @@ return {
     complete = true,
   },
   {
+    name = "Wiz Kid",
+    path = "quests/wiz-kid/wiz-kid",
+    configName = "QUEST_WIZARD_CHILD",
+    complete = true,
+  },
+  {
     name = "Wolf Whistle",
     path = "quests/wolf-whistle/wolf-whistle",
     configName = "WOLF_WHISTLE",
