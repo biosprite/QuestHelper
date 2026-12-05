@@ -1,3 +1,4 @@
+local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
 ---@class GroundItemRequirement: Requirement
@@ -20,7 +21,16 @@ end
 function GroundItemRequirement:_check()
   for _, itemId in ipairs(self.ids) do
     for _, item in ipairs(ObjStackList.ByConfigID(itemId) or {}) do
-      if item.isValid and (not self.zone or self.zone:contains(item.coordGrid)) then return true end
+      if not item.isValid then goto continue end
+      if not self.zone then return true end
+
+      -- instanced items map back to source coords
+      ---@type CoordGrid?
+      local coord = item.coordGrid
+      if RegionMap.isRegion() then coord = RegionMap.toSource(coord) end
+      if self.zone:contains(coord) then return true end
+
+      ::continue::
     end
   end
   return false

@@ -1,0 +1,62 @@
+local test = require("tests/harness")
+
+local ITEM_ID = 526
+
+-- zone round source tile 32,34
+---@param t TestContext
+local function zoneRequirement(t)
+  t:boot()
+  t:login()
+  local Coords = t.env.require("src/coords")
+  local GroundItemRequirement = t.env.require("src/requirements/grounditem")
+  local zone = Coords.Zone:new(Coords.worldPoint(28, 30, 0), Coords.worldPoint(36, 38, 0))
+  return GroundItemRequirement:new(ITEM_ID, zone), Coords
+end
+
+-- item and player on one tile
+---@param t TestContext
+---@param coord CoordGrid
+local function itemAt(t, coord)
+  t.player.coord = coord
+  rawset(t.env.ObjStackList, "ByConfigID", function(id) return id == ITEM_ID and { { isValid = true, coordGrid = coord } } or {} end)
+end
+
+-- instance tile 6432,6434 maps back to 32,34
+---@param t TestContext
+local function itemInInstance(t)
+  t.world.region = true
+  itemAt(t, t.env.CoordGrid.new(0, 100, 100, 32, 34))
+end
+
+test("an item in an instance matches a zone in source tiles", function(t)
+  local item = zoneRequirement(t)
+  itemInInstance(t)
+  t:expect(item:_check(), "the item in the instance missed the zone")
+end)
+
+test("an item in an instance still loading doesn't count", function(t)
+  local item = zoneRequirement(t)
+  itemInInstance(t)
+  rawset(t.env.World, "GetRegionSourceForCoordGrid", function() return nil end)
+  t:expect(not item:_check(), "an unmapped item counted as inside")
+end)
+
+test("outside an instance the item's own tile is checked", function(t)
+  local item, Coords = zoneRequirement(t)
+  itemAt(t, Coords.worldPoint(32, 34, 0))
+  t:expect(item:_check(), "the item on its own tile missed the zone")
+
+  itemAt(t, Coords.worldPoint(6432, 6434, 0))
+  t:expect(not item:_check(), "an item far outside matched the zone")
+end)
+
+test("without a zone any item counts", function(t)
+  t:boot()
+  t:login()
+  local Coords = t.env.require("src/coords")
+  local GroundItemRequirement = t.env.require("src/requirements/grounditem")
+  itemAt(t, Coords.worldPoint(6432, 6434, 0))
+  t:expect(GroundItemRequirement:new(ITEM_ID):_check(), "an item with no zone given was missed")
+end)
+
+test:run()
