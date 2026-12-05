@@ -6,6 +6,7 @@ local DialogRequirement = require("src/requirements/dialog")
 local GroundItemRequirement = require("src/requirements/grounditem")
 local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
+local Lodestones = require("src/data/lodestones")
 local Logic = require("src/requirements/logic")
 local NpcRequirement = require("src/requirements/npc")
 local NpcStep = require("src/steps/npc")
@@ -201,6 +202,7 @@ end
 function ShiloVillage:setupZones()
   self.ahZaRhoonSecondCavZone = Zone:new(wp(2880, 9280, 0), wp(2943, 9335, 0))
   self.rashTombZone = Zone:new(wp(2884, 9472, 0), wp(2942, 9535, 0))
+  self.fissureZone = Zone:new(wp(2880, 9280, 0), wp(2943, 9336, 0))
   self.climbRockZone = Zone:new(wp(2927, 9514, 0), wp(2930, 9515, 0))
   self.finishClimbRockZone = Zone:new(wp(2881, 9472, 0), wp(2943, 9512, 0))
   self.berviriusTombZone = Zone:new(wp(2755, 9358, 0), wp(2773, 9393, 0))
@@ -210,6 +212,7 @@ function ShiloVillage:setupSteps()
   -- Zone Requirements
   self.inAhZaRhoonSecondCave = ZoneRequirement:new(self.ahZaRhoonSecondCavZone)
   self.inRashTombZone = ZoneRequirement:new(self.rashTombZone)
+  self.inFissureZone = ZoneRequirement:new(self.fissureZone)
   self.inClimbRockZone = ZoneRequirement:new(self.climbRockZone)
   self.inFinishClimbRockZone = ZoneRequirement:new(self.finishClimbRockZone)
   self.inBerviriusTombZone = ZoneRequirement:new(self.berviriusTombZone)
@@ -307,6 +310,8 @@ function ShiloVillage:setupSteps()
     :new(self, "Read the crumpled scroll.", nil, self.crumpledScroll:copy():setHighlightInInventory(true))
     :addDialogStep("Yes please.")
 
+  self.leaveFissure = DetailedStep:new(self, "Leave the fissure."):addTele(Lodestones.Karamja)
+
   self.useCorpseOnTrufitus = NpcStep:new(
     self,
     "Using the Karamja lodestone, return to Trufitus and use Zadimus's corpse on him.",
@@ -354,12 +359,15 @@ function ShiloVillage:setupSteps()
     :addStep(tatteredScrollRead, self.readCrumpledScroll)
 
   self.caveInSteps = ConditionalStep:new(self, self.searchCaveIn)
+    :addStep(bothScrollsRead, self.leaveFissure)
+    :addStep(self.zadimusCorpse, self.readScrollSteps)
+    :addStep(self.inAhZaRhoonSecondCave, self.secondCaveSteps)
+
+  self.buryCorpseStep = ConditionalStep:new(self, self.useCorpseOnTrufitus)
     :addStep(trufitusExplainedBerviriusTomb, self.searchCairnRocks)
     :addStep(trufitusExaminedBoneShard, self.trufitusHelpBervirius)
     :addStep(self.boneShard, self.useBoneShardOnTrufitus)
     :addStep(trufitusExplainedBurial, self.buryZadimusCorpse)
-    :addStep(self.zadimusCorpse, self.readScrollSteps)
-    :addStep(self.inAhZaRhoonSecondCave, self.secondCaveSteps)
 
   self.searchTombDolmen = LocStep:new(
     self,
@@ -535,6 +543,7 @@ function ShiloVillage:loadSteps()
     [5] = self.useRopeOnFissure,
     [6] = self.searchFissureAndEnter,
     [7] = self.caveInSteps,
+    [8] = self.buryCorpseStep,
     [9] = self.tombDolmenSteps,
     [10] = self.enterRashiliyiasTomb,
     [11] = self.bonesAndRocks,
@@ -567,11 +576,15 @@ function ShiloVillage:getSections()
       self.searchGallows,
       self.readTatteredScroll,
       self.readCrumpledScroll,
+      self.leaveFissure,
     }),
-    Section:new(
-      "Burial",
-      { self.useCorpseOnTrufitus, self.buryZadimusCorpse, self.useBoneShardOnTrufitus, self.trufitusHelpBervirius, self.searchCairnRocks }
-    ),
+    Section:new("Burial", {
+      self.useCorpseOnTrufitus,
+      self.buryZadimusCorpse,
+      self.useBoneShardOnTrufitus,
+      self.trufitusHelpBervirius,
+      self.searchCairnRocks,
+    }),
     Section:new("Cairn Island", { self.searchTombDolmen, self.readBerviriusNotes, self.makeBoneBeads, self.makeBeadsOfTheDead }),
     Section:new("Rashiliyia's Tomb", {
       self.searchPalmTrees,
