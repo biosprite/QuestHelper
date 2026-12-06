@@ -60,7 +60,10 @@ function WhatsMineIsYours:setupZones()
   self.rimmingtonMine = Zone:new(wp(2960, 3224, 0), wp(2988, 3246, 0))
   self.varrockWestMine = Zone:new(wp(3168, 3360, 0), wp(3190, 3385, 0))
   self.varrockEastMine = Zone:new(wp(3276, 3354, 0), wp(3297, 3376, 0))
-  self.undergroundWorkshop = Zone:new(wp(1556, 5995, 0), wp(1583, 5980, 0))
+  self.undergroundWorkshop = {
+    Zone:new(wp(1610, 5973, 0), wp(1650, 5999, 0)),
+    Zone:new(wp(1546, 5973, 0), wp(1586, 5999, 0)),
+  }
   self.workshop = Zone:new(wp(2963, 3434), wp(2952, 3444))
 end
 
@@ -182,7 +185,8 @@ function WhatsMineIsYours:setupSteps()
   self.returnToDoric = NpcStep:new(self, "Return to Doric with the four ores. The Falador lodestone is close.", id.NPC.DORIC, DORIC)
   self.findTheOres:addStep(self.allOres, self.returnToDoric)
 
-  self.withdrawTheOres = DetailedStep:new(self, "Withdraw the ores from the ore bag.", DORIC, self.oreBag)
+  self.withdrawTheOres = DetailedStep
+    :new(self, "Withdraw the ores from the ore bag.", nil, self.oreBag:copy():setHighlightInInventory(true))
     :addRequirements(FreeInvSlotReq:new(4))
     :addDialogStep("Ore")
   self.smeltTheBars = LocStep:new(
@@ -193,13 +197,10 @@ function WhatsMineIsYours:setupSteps()
     self.copperOre,
     self.tinOre
   ):addDialogStep("Yes")
-  self.smithTheWeapons = LocStep:new(
-    self,
-    "Smith a high-quality bronze sword and a high-quality bronze dagger on Doric's anvil.",
-    ANVIL,
-    wp(2962, 3439, 0),
-    self.bar
-  )
+  local function smithOnTheAnvil(text, product) return LocStep:new(self, text, ANVIL, wp(2962, 3439, 0), self.bar):makes(product) end
+
+  self.smithTheSword = smithOnTheAnvil("Smith a high-quality bronze sword on Doric's anvil.", id.Obj.PNR_BRONZE_SWORD)
+  self.smithTheDagger = smithOnTheAnvil("Smith a high-quality bronze dagger on Doric's anvil.", id.Obj.PNR_BRONZE_DAGGER)
   self.showDoricTheWeapons = NpcStep:new(self, "Show Doric the weapons.", id.NPC.DORIC, DORIC, self.hqSword, self.hqDagger)
 
   self.talkToAksel = NpcStep:new(
@@ -233,7 +234,8 @@ function WhatsMineIsYours:setupSteps()
   self.smithSwords = ConditionalStep:new(self, self.withdrawTheOres)
   self.smithSwords:addStep(Logic.NOT(self.inTheWorkshop), self.returnToDoric)
   self.smithSwords:addStep(Logic.AND(self.hqSword, self.hqDagger), self.showDoricTheWeapons)
-  self.smithSwords:addStep(self.bar, self.smithTheWeapons)
+  self.smithSwords:addStep(Logic.AND(self.bar, Logic.NOT(self.hqSword)), self.smithTheSword)
+  self.smithSwords:addStep(self.bar, self.smithTheDagger)
   self.smithSwords:addStep(Logic.AND(self.copperOre, self.tinOre), self.smeltTheBars)
 
   self.watchCutscene = self.talkToCerlyn:copy():setText("Watch the cutscene")
@@ -259,13 +261,13 @@ function WhatsMineIsYours:setupSteps()
     FreeInvSlotReq:new(8)
   ):addDialogStep("Yes.")
 
-  self.smithTheItems = LocStep:new(
-    self,
-    "Smith the ornamental platebody, the ornamental chainbody and the shop sign on the anvil. Boric has more bars if you need them.",
-    ANVIL,
-    wp(2962, 3439, 0),
-    self.bar
-  )
+  local moreBars = " Boric has more bars if you need them."
+  self.smithThePlatebody = smithOnTheAnvil("Smith the ornamental platebody on the anvil." .. moreBars, id.Obj.PNR_ARMOUR_1)
+  self.smithTheChainbody = smithOnTheAnvil("Smith the ornamental chainbody on the anvil." .. moreBars, id.Obj.PNR_ARMOUR_2)
+  self.smithTheSign = smithOnTheAnvil("Smith the shop sign on the anvil." .. moreBars, id.Obj.PNR_SIGN)
+  self.smithTheItems = ConditionalStep:new(self, self.smithTheSign)
+  self.smithTheItems:addStep(Logic.NOT(self.platebody), self.smithThePlatebody)
+  self.smithTheItems:addStep(Logic.NOT(self.chainbody), self.smithTheChainbody)
 
   self.giveDoricTheItems = NpcStep:new(self, "Give Doric the three items.", id.NPC.DORIC, DORIC, self.platebody, self.chainbody, self.sign)
     :addDialogStep("Yes, I have them here.")
@@ -274,7 +276,7 @@ function WhatsMineIsYours:setupSteps()
   self.mineTheCaveIn = LocStep:new(self, "Mine the rocks blocking the workshop.", CAVE_IN, wp(1633, 5985, 0)):allowMultipleHighlights(true)
   self.clearTheWorkshop = ConditionalStep:new(self, self.climbDownToTheWorkshop)
   self.clearTheWorkshop:addStep(self.inTheUndergroundWorkshop, self.mineTheCaveIn)
-  self.climbUpToDoric = LocStep:new(self, "Climb the stairs back up to Doric.", id.Loc.PNR_LADDER_DUMMY, wp(1635, 5988, 0))
+  self.climbUpToDoric = LocStep:new(self, "Climb the stairs back up to Doric.", id.Loc.PNR_LADDER_DUMMY)
   self.openingCeremony = NpcStep:new(self, "Talk to Doric for the opening ceremony.", id.NPC.DORIC, DORIC)
   self.openingCeremony:addSubSteps(self.climbUpToDoric)
 
@@ -344,7 +346,8 @@ function WhatsMineIsYours:getSections()
     Section:new("Doric's order", {
       self.withdrawTheOres,
       self.smeltTheBars,
-      self.smithTheWeapons,
+      self.smithTheSword,
+      self.smithTheDagger,
       self.showDoricTheWeapons,
       self.talkToAksel,
       self.reclaimAksel,
@@ -355,7 +358,9 @@ function WhatsMineIsYours:getSections()
       self.reconcile,
       self.becomePartners,
       self.getTheBars,
-      self.smithTheItems,
+      self.smithThePlatebody,
+      self.smithTheChainbody,
+      self.smithTheSign,
       self.giveDoricTheItems,
       self.climbDownToTheWorkshop,
       self.mineTheCaveIn,
