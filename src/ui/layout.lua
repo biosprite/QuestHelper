@@ -1,6 +1,7 @@
 local Settings = require("src/core/settings")
 
 local fontSizeMapping = {
+  ["11"] = { detail = "11", sub = "13", head = "17", height = 16 },
   ["13"] = { detail = "13", sub = "15", head = "19", height = 17 },
   ["15"] = { detail = "15", sub = "17", head = "21", height = 20 },
   ["17"] = { detail = "17", sub = "19", head = "24", height = 23 },
