@@ -23,7 +23,7 @@ local DAIRY_CHURN = wp(3038, 3367, 0)
 local GUILD_STAIRS = wp(3144, 3447, 0)
 local GUILD_STAIRS_FIRST_FLOOR = wp(3144, 3447, 1)
 local GUILD_RANGE = wp(3144, 3453, 1) -- between the two first-floor ranges
-local RAMSEY = wp(2896, 3442, 0)
+local RAMSEY = wp(3231, 3398, 0)
 local LUMBRIDGE_COOK = wp(3209, 3215, 0)
 local JOLLY_BOAR_COOK = wp(3285, 3489, 0)
 
@@ -254,7 +254,7 @@ function ChefsAssistant:setupSteps()
   -- deliveries
   self.deliverRamsey = NpcStep:new(
     self,
-    "Deliver the cheesecake to Mess Sergeant Ramsey in the Pick and Lute pub, east of the Taverley lodestone.",
+    "Deliver the cheesecake to Cook Ramsey in the Blue Moon Inn, north of the Varrock lodestone.",
     id.NPC.OMGE_SKILL_MASTER_COOKING,
     RAMSEY,
     self.cheesecake
