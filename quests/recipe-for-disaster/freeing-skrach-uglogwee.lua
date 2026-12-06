@@ -283,7 +283,7 @@ function FreeingSkrachUglogwee:setupSteps()
     "Light a fire on the marked tile, south of the Karamja lodestone.",
     fireLoc,
     self.logs:copy():setHighlightInInventory(),
-    self.skeweredChompy
+    self.anyChompy
   )
     :addTele()
     :addHighlightZones(self.fireTile, { item = id.Obj.LOGS })
@@ -331,7 +331,7 @@ function FreeingSkrachUglogwee:setupSteps()
 
   self.cookChompy = ConditionalStep:new(self, self.lightFire, "Find the arrow on Karamja and cook a chompy at it.")
     :addStep(Logic.AND(self.skeweredChompy, self.fireLit), self.cookOnFire)
-    :addStep(Logic.AND(self.rawChompy, Logic.NOT(self.skeweredChompy)), self.skewer)
+    :addStep(Logic.AND(self.rawChompy, Logic.NOT(self.skeweredChompy), self.fireLit), self.skewer)
     :addStep(Logic.NOT(self.anyChompy), self.gather)
     :addStep(Logic.AND(Logic.NOT(self.logs), Logic.NOT(self.fireLit)), self.chopKaramjaTree)
 
