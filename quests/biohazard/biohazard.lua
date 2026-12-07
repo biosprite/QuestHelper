@@ -586,7 +586,7 @@ function Biohazard:getSections()
       self.goToVarrock,
       self.talkToAsyffBuy,
       self.talkToGuidor,
-    }, { self.plagueSample, self.liquidHoney, self.ethenea, self.sulphuricBroline, self.touchPaper }, {}),
+    }, { self.plagueSample, self.liquidHoney, self.ethenea, self.sulphuricBroline }, {}),
     Section:new("Revealing the truth", { self.returnToElenaAfterSampling, self.informTheKing }, {}, {}),
   }
 end
