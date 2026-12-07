@@ -172,7 +172,7 @@ function ASoulsBane:setupSteps()
   self.killReaper = NpcStep:new(self, "Kill the Fear Reaper.", id.NPC.SOULBANE_FEAR_REAPER, wp(3058, 5230, 0))
   self.lookInsideHoles = LocStep:new(
     self,
-    "Look inside the Dark Holes to cause fear reapers to appear. Kill 5 of them. You cannot search the same hole over and over again.",
+    "Look inside a dark hole. If a fear reaper does not appear, move clockwise to the next hole. Kill 5 fear reapers.",
     {
       id.Loc.SOUL_BANE_FWALL_VOID6,
       id.Loc.SOUL_BANE_FWALL_VOID,
