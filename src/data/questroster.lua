@@ -48,6 +48,12 @@ return {
     complete = true,
   },
   {
+    name = "Between a Rock...",
+    path = "quests/between-a-rock/between-a-rock",
+    configName = "BETWEEN_A_ROCK",
+    complete = true,
+  },
+  {
     name = "Biohazard",
     path = "quests/biohazard/biohazard",
     configName = "BIOHAZARD",

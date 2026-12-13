@@ -2,7 +2,7 @@
 
 [![status-badge](https://ci.codeberg.org/api/badges/18067/status.svg?events=push%2Ctag%2Crelease)](https://ci.codeberg.org/repos/18067)
 
-This plugin is instended to assist in completing quests and more.
+This plugin is intended to assist in completing quests and more.
 
 The plugin is still in active development by Zoinkwiz, Techpure and JosTheFarmer. Not all quests have been implemented yet; to see an overview of the quest implementation status, see [this project](https://codeberg.org/QuestHelper/QuestHelper/projects/63380).
 
