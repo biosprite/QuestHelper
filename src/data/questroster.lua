@@ -240,6 +240,12 @@ return {
     complete = true,
   },
   {
+    name = "Eye of Het I",
+    path = "quests/eye-of-het-i/eye-of-het-i",
+    configName = "DUEL_ARENA_REMOVAL_PART1",
+    complete = true,
+  },
+  {
     name = "Field of Screams",
     path = "quests/field-of-screams/field-of-screams",
     configName = "QUEST_HALLOWEEN24",
