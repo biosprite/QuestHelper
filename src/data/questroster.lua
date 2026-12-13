@@ -222,6 +222,12 @@ return {
     complete = true,
   },
   {
+    name = "Elemental Workshop II",
+    path = "quests/elemental-workshop-ii/elemental-workshop-ii",
+    configName = "ELEMENTAL_WORKSHOP_II",
+    complete = true,
+  },
+  {
     name = "Ernest the Chicken",
     path = "quests/ernest-the-chicken/ernest-the-chicken",
     configName = "ERNEST_THE_CHICKEN",
