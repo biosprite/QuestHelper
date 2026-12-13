@@ -372,6 +372,12 @@ return {
     complete = true,
   },
   {
+    name = "Meeting History",
+    path = "quests/meeting-history/meeting-history",
+    configName = "MEETING_HISTORY",
+    complete = true,
+  },
+  {
     name = "Merlin's Crystal",
     path = "quests/merlins-crystal/merlins-crystal",
     configName = "MERLINS_CRYSTAL",
