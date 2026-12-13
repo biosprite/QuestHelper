@@ -684,6 +684,12 @@ return {
     complete = true,
   },
   {
+    name = "The Fremennik Isles",
+    path = "quests/the-fremennik-isles/the-fremennik-isles",
+    configName = "FREMENNIK_ISLES",
+    complete = true,
+  },
+  {
     name = "The Fremennik Trials",
     path = "quests/the-fremennik-trials/the-fremennik-trials",
     configName = "FREMENNIK_TRIALS",
