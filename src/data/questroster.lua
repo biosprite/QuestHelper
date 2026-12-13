@@ -810,6 +810,12 @@ return {
     complete = true,
   },
   {
+    name = "Within the Light",
+    path = "quests/within-the-light/within-the-light",
+    configName = "WITHIN_THE_LIGHT",
+    complete = true,
+  },
+  {
     name = "Wiz Kid",
     path = "quests/wiz-kid/wiz-kid",
     configName = "QUEST_WIZARD_CHILD",
