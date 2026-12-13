@@ -528,20 +528,32 @@ function ItemRequirement:getQuantityText()
 end
 
 -- category to its lowest item id
-local categoryIcons ---@type table<integer, integer>?
+local categoryIcons = {} ---@type table<integer, integer|false>
+local highestObj ---@type integer?
 
 ---@param categoryId integer
 ---@return integer?
 local function categoryIcon(categoryId)
-  if not categoryIcons then
-    categoryIcons = {}
-    for objectID in pairs(id.Obj) do
-      local category = config.Obj.FromID(objectID).category
-      local lowest = categoryIcons[category]
-      if not lowest or objectID < lowest then categoryIcons[category] = objectID end
+  local found = categoryIcons[categoryId]
+  if found == nil then
+    if not highestObj then
+      highestObj = 0
+      for objectID in pairs(id.Obj) do
+        if objectID > highestObj then highestObj = objectID end
+      end
     end
+    found = false
+    -- first match counting up
+    for objectID = 0, highestObj do
+      local obj = config.Obj.FromID(objectID)
+      if obj and obj.category == categoryId then
+        found = objectID
+        break
+      end
+    end
+    categoryIcons[categoryId] = found
   end
-  return categoryIcons[categoryId]
+  return found or nil
 end
 
 ---@return integer?

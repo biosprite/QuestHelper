@@ -1,3 +1,6 @@
+local WidgetTracker = require("src/ui/widget_tracker")
+prettyui = WidgetTracker.wrap(prettyui)
+
 require("src/core/settings").load()
 require("src/core/gear_preferences").load()
 local APIHost = require("src/core/api")
@@ -15,6 +18,7 @@ function PluginShutdown()
   APIHost.stop()
   bankFilter:stop()
   manager:stop()
+  WidgetTracker.release()
 end
 
 manager:start()

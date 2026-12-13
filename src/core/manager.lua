@@ -47,6 +47,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field private _drawTick integer
 ---@field private _questInfos table<string, HelperInfo>
 ---@field private _questStateVars table<string, boolean>
+---@field private _questConfigs table<string, QuestTypeConfig>
 ---@field private _questStatesDirty boolean
 ---@field private _questStatesReady boolean
 ---@field private _questStateTicks integer
@@ -343,7 +344,7 @@ end
 
 ---@private
 function Manager:_resetQuestStates()
-  self._questInfos, self._questStateVars = {}, {}
+  self._questInfos, self._questStateVars, self._questConfigs = {}, {}, {}
   self._questStatesDirty = false
   self._questStatesReady, self._questStateTicks = Player.IsAvailable(), 0
 end
@@ -425,7 +426,7 @@ end
 
 ---Check which vars we have to check for in a VarTransmit, taking into
 ---account var bits
----@param quest QuestTypeConfig
+---@param quest QuestTypeConfig?
 ---@param out table<string, boolean>
 ---@private
 function Manager:_collectStateVars(quest, out)
@@ -447,8 +448,10 @@ function Manager:_trackQuests(entries)
     local info = QuestHelper.getHelperInfo(e.configName, e.name)
     infos[#infos + 1] = info
     if e.configName then
+      local q = config.Quest[e.configName] --[[@as QuestTypeConfig?]]
       self._questInfos[e.configName] = info
-      self:_collectStateVars(config.Quest[e.configName], self._questStateVars)
+      self._questConfigs[e.configName] = q
+      self:_collectStateVars(q, self._questStateVars)
     end
   end
   return infos
@@ -615,12 +618,13 @@ function Manager:_refreshQuestStates()
 
   local changed, newlyStarted = false, {}
   for name, info in pairs(self._questInfos) do
-    local current = QuestHelper.getHelperInfo(name, info.name)
-    if current.state ~= info.state then
-      if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and current.state == Types.HelperState.IN_PROGRESS then
+    local q = self._questConfigs[name]
+    local state = q and QuestHelper.stateOf(q) or Types.HelperState.UNKNOWN
+    if state ~= info.state then
+      if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and state == Types.HelperState.IN_PROGRESS then
         newlyStarted[#newlyStarted + 1] = info.name
       end
-      info.state = current.state
+      info.state = state
       changed = true
     end
   end

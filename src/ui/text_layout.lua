@@ -9,7 +9,9 @@ local function measureParagraph(font, text, availableW)
   while leftover > availableW do
     local last_split = nil
     for pos in remaining:gmatch("()%s") do
-      if utils.CalcTextWidth(font, remaining:sub(1, pos - 1)) <= availableW then last_split = pos end
+      -- a longer prefix is never narrower
+      if utils.CalcTextWidth(font, remaining:sub(1, pos - 1)) > availableW then break end
+      last_split = pos
     end
 
     if not last_split then

@@ -158,21 +158,22 @@ function QuestHelper.getHelperInfo(configName, fallbackName)
     state = Types.HelperState.UNKNOWN,
   }
 
-  local q = config.Quest[configName or ""]
+  local q = config.Quest[configName or ""] --[[@as QuestTypeConfig?]]
   if not q then return info end
 
   info.alphabeticName = q.sortName or "alphabeticName error"
   info.name = q.name or "name error"
 
-  if q.hasFinishedQuest then
-    info.state = Types.HelperState.COMPLETED
-  elseif q.hasStartedQuest then
-    info.state = Types.HelperState.IN_PROGRESS
-  else
-    info.state = Types.HelperState.NOT_STARTED
-  end
-
+  info.state = QuestHelper.stateOf(q)
   return info
+end
+
+---@param q QuestTypeConfig
+---@return HelperState
+function QuestHelper.stateOf(q)
+  if q.hasFinishedQuest then return Types.HelperState.COMPLETED end
+  if q.hasStartedQuest then return Types.HelperState.IN_PROGRESS end
+  return Types.HelperState.NOT_STARTED
 end
 
 function QuestHelper:getAlphabeticName()
