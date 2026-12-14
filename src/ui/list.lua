@@ -194,7 +194,8 @@ function ListUI:initList()
     },
   }
   self:relayout()
-  self._currY = self._currY + Layout.ddHeight + MARGIN_Y
+  -- a little more room before the list
+  self._currY = self._currY + Layout.ddHeight + MARGIN_Y * 2
 
   -- ui.List drops clicks after hiding rows
   self.list = QuestRows.new(self.root, {
@@ -225,7 +226,6 @@ end
 ---@param labels string[]
 ---@param room number
 ---@return string[] labels the prefixed labels if they all fit, else the bare ones cut short to fit
----@return boolean prefixed
 local function fitLabels(prefix, labels, room)
   local fits = true
   for _, label in ipairs(labels) do
@@ -238,15 +238,14 @@ local function fitLabels(prefix, labels, room)
   for i, label in ipairs(labels) do
     out[i] = fits and prefix .. label or TextLayout.truncate(DROPDOWN_FONT, label, room)
   end
-  return out, fits
+  return out
 end
 
 ---@private
 ---@param d ListDropdown
 ---@param labels string[]
----@param prefixed boolean the labels name the dropdown, so it needs no tooltip
 ---@return table combo prettyui.ComboBox
-function ListUI:newDropdown(d, labels, prefixed)
+function ListUI:newDropdown(d, labels)
   return prettyui.ComboBox.new(self.root, {
     x = d.x,
     y = d.y,
@@ -259,7 +258,7 @@ function ListUI:newDropdown(d, labels, prefixed)
     entries = labels,
     selectedID = self[d.field],
     font = DROPDOWN_FONT,
-    tooltip = not prefixed and d.tooltip or nil,
+    tooltip = d.tooltip,
     onChange = function(_, entryID, _, eventType)
       if eventType ~= ui.SelectionChangeEvent.SELECTED or not labels[entryID] then return end
       self[d.field] = entryID
@@ -274,13 +273,13 @@ function ListUI:relayout()
   local room = self.root.width / 2 - DROPDOWN_TRIM - DROPDOWN_CHROME_W
   if room == self._dropdownRoom then return end
   for _, d in ipairs(self._dropdowns) do
-    local labels, prefixed = fitLabels(d.prefix, d.labels, room)
+    local labels = fitLabels(d.prefix, d.labels, room)
     local shown = table.concat(labels, "\n")
     if shown ~= d.shown then
       d.shown = shown
       -- A dropdown already on screen does not redraw when its entries change, so replace it.
       if d.combo then d.combo:Destroy() end
-      d.combo = self:newDropdown(d, labels, prefixed)
+      d.combo = self:newDropdown(d, labels)
     end
   end
   self._dropdownRoom = room

@@ -11,7 +11,8 @@ local fontSizeMapping = {
 ---@class Layout
 local Layout = {
   goldAccent = Vector4.new(0.78, 0.62, 0.25, 1.0),
-  ddHeight = 20,
+  -- the game's combo art breaks at 20
+  ddHeight = 24,
 }
 
 ---@type table<string, fun()>
