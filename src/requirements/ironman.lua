@@ -20,7 +20,7 @@ function IronmanRequirement:new(text)
 end
 
 ---@return boolean
-function IronmanRequirement.isIronman()
+function IronmanRequirement._check()
   for _, flag in ipairs(FLAGS) do
     local v = var.VarPlayer[flag]
     if v and v.value == 1 then return true end
@@ -53,7 +53,7 @@ function IronmanRequirement.forEveryone(reqs) return (IronmanRequirement.split(r
 ---@param reqs R[]
 ---@return R[]
 function IronmanRequirement.forAccount(reqs)
-  if IronmanRequirement.isIronman() then return reqs end
+  if IronmanRequirement._check() then return reqs end
   return IronmanRequirement.forEveryone(reqs)
 end
 

@@ -5,6 +5,8 @@ local NativeFilter = require("src/game/bankfilter/native_filter")
 local Requirements = require("src/game/bankfilter/requirements")
 local Settings = require("src/core/settings")
 
+local BankReq = require("src/requirements/bank")
+
 ---@class BankFilter
 ---@field started boolean
 ---@field enabled boolean
@@ -303,6 +305,11 @@ function BankFilter:_attach(interface, bank, slots)
   self:_status("")
   self:_updateModel()
   self:_updateAvailability()
+
+  -- when we see the bank; we likely saw the bank contents so also update the bankreq
+  -- otherwise we have to assume an ItemRequirement is checking the bank to fill the cache
+
+  BankReq.setSeen(config.Inv.BANK)
 end
 
 ---@return nil

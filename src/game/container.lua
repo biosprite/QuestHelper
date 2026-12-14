@@ -1,5 +1,5 @@
 ---@class Container
----@field invType InvType
+---@field inv InvType
 local Container = {}
 Container.__index = Container
 
@@ -11,22 +11,24 @@ function Container:new(invTypeName)
   local t = config.Inv[invTypeName]
   if not t then
     log("[Inventory] initialised with an invalid invType:", invTypeName)
-    c.invType = config.Inv["INV"] -- fallback to inventory
+    c.inv = config.Inv["INV"] -- fallback to inventory
   else
-    c.invType = t
+    c.inv = t --[[@as InvType]]
   end
 
   return c
 end
 
----@return Inventory?
+---@return Inv?
 ---@private
 function Container:get()
-  local i = Inventory.Find(self.invType)
+  local i = Inventory.Find(self.inv)
   if i and i.isValid then return i end
   return nil
 end
 
+---@param objId integer
+---@return integer?
 function Container:count(objId)
   local i = self:get()
   if not i then return nil end

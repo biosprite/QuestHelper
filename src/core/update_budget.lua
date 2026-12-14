@@ -1,3 +1,4 @@
+---A small class to prevent updating interfaces every single tick, improving performance
 ---@class Budget
 ---@field jobs table<string, { tick: integer, identity: any }>
 local Budget = {}

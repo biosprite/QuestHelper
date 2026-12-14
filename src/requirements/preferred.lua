@@ -1,4 +1,4 @@
-local BankSlotIcons = require("src/requirements/bank_slot_icons")
+local BankSlotIcons = require("src/data/bank_slot_icons")
 local Gear = require("src/core/gear_preferences")
 ---@class Preferred
 local Preferred = {}

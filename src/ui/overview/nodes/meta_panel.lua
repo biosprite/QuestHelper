@@ -70,7 +70,7 @@ function MetaPanel:build(helper)
   self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended) })
 
   -- ironmen, or everyone with the setting on
-  local ironman = IronmanRequirement.isIronman()
+  local ironman = IronmanRequirement._check()
   if helper ~= self.helper or ironman ~= self._wasIronman then self._ironman.opened = ironman end
   self._wasIronman = ironman
   local ironmanRows = {}

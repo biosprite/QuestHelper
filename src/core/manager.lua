@@ -12,6 +12,7 @@ local Subquests = require("src/game/subquests")
 local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
+local BankReq = require("src/requirements/bank")
 local Container = require("src/game/container")
 local Cutscene = require("src/game/cutscene")
 local IfaceWalk = require("src/render/ifacewalk")
@@ -379,18 +380,43 @@ function Manager:_setupProviders()
   })
 
   -- the bank only answers while it is open
-  local bankSeen = {}
+  local bankSeen = { ids = {}, categories = {} }
+  local metalBankSeen = { ids = {}, categories = {} }
   ItemReq.setBankProvider({
     byId = function(objId)
       local c = self.bank:count(objId)
-      if c ~= nil then bankSeen[objId] = c end
-      return bankSeen[objId]
+      if c ~= nil then
+        bankSeen.ids[objId] = c
+        BankReq.setSeen(config.Inv.BANK)
+      end
+      return bankSeen.ids[objId]
     end,
-    byCategory = function(id) return self.bank:countCategory(id) end,
+    byCategory = function(id)
+      local c = self.bank:countCategory(id)
+      if c ~= nil then
+        bankSeen.categories[id] = c
+        BankReq.setSeen(config.Inv.BANK)
+      end
+      return bankSeen.categories[id]
+    end,
   })
   ItemReq.setMetalBankProvider({
-    byId = function(objId) return self.metalBank:count(objId) end,
-    byCategory = function(id) return self.metalBank:countCategory(id) end,
+    byId = function(objId)
+      local c = self.metalBank:count(objId)
+      if c ~= nil then
+        metalBankSeen.ids[objId] = c
+        BankReq.setSeen(config.Inv.METAL_BANK)
+      end
+      return metalBankSeen.ids[objId]
+    end,
+    byCategory = function(id)
+      local c = self.metalBank:countCategory(id)
+      if c ~= nil then
+        metalBankSeen.categories[id] = c
+        BankReq.setSeen(config.Inv.METAL_BANK)
+      end
+      return metalBankSeen.categories[id]
+    end,
   })
 
   FreeInvSlot.setProvider(function() return self.inventory:emptySlots() end)
