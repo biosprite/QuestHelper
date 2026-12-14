@@ -64,7 +64,7 @@ end
 ---@param tablet string the id.Obj name
 local function acceptTablet(req, tablet)
   local cast = Logic.AND({ table.unpack(req.parts) })
-  req.tablet = ItemRequirement:new(("Or %s tablet"):format(req.spell.name), id.Obj[tablet], req.times)
+  req.tablet = ItemRequirement:new(("%s tablet"):format(req.spell.name), id.Obj[tablet], req.times)
   -- tablets still need the target item
   local broken = req.on and Logic.AND(req.tablet, req.on) or req.tablet
   local either = Logic.OR(broken, cast)
@@ -100,10 +100,12 @@ function SpellRequirement:new(spell, times, on)
     parts[#parts + 1] = rune
   end
 
-  local name = times > 1 and ("%s x%d"):format(spell.name, times) or spell.name
-  local req = Logic.AND(parts):setName(name) --[[@as SpellRequirement]]
+  -- the count shows the casts
+  local req = Logic.AND(parts):setName(spell.name) --[[@as SpellRequirement]]
   req.spell, req.times, req.on, req.runes = spell, times, on, runes
   req.getRunes = SpellRequirement.getRunes
+  req.getCasts = SpellRequirement.getCasts
+  req.getQuantityText = SpellRequirement.getQuantityText
   if times > 1 then req.makes = products(spell, on) end
   if spell.tablet then acceptTablet(req, spell.tablet) end
   -- no rune icon on a spell's row
@@ -120,5 +122,29 @@ end
 ---@param times integer? casts; its own when nil
 ---@return RuneRequirement[]
 function SpellRequirement:getRunes(times) return RuneRequirement.forSpell({ runes = self.runes }, times or self.times) end
+
+---Casts the runes, target and tablets cover
+---@return integer? casts nil when unknown or not limited
+function SpellRequirement:getCasts()
+  local casts
+  for _, part in ipairs(self.parts) do
+    local item = part --[[@as RuneRequirement]]
+    if item.rune or item == self.on then
+      if not item.lastCount then return nil end
+      local covers = item.lastCount // (item.qty // self.times)
+      casts = math.min(casts or covers, covers)
+    end
+  end
+  if casts and self.tablet then casts = casts + (self.tablet.lastCount or 0) end
+  return casts
+end
+
+---[casts/needed], as an item shows its count
+---@return string?
+function SpellRequirement:getQuantityText()
+  local casts = self:getCasts()
+  if not casts then return nil end
+  return formatStr("[{}/{}]", ItemRequirement.abbreviate(casts), self.times)
+end
 
 return SpellRequirement

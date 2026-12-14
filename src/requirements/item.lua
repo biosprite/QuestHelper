@@ -532,6 +532,8 @@ local function abbreviate(n)
   return formatStr("{}{}", n, QUANTITY_SUFFIXES[i])
 end
 
+ItemRequirement.abbreviate = abbreviate
+
 function ItemRequirement:getQuantityText()
   if self.qty == 1 and not self.countOfOne then return nil end
   if not self.lastCount then return formatStr("[?/{}]", abbreviate(self.qty)) end

@@ -66,19 +66,52 @@ function RequirementsData.isVisible(req)
   return req:shouldDisplay()
 end
 
----A named composite's shown parts
+---A named composite's parts, as built
 ---@param req Requirement
 ---@return Requirement[]?
-function RequirementsData.dropdownParts(req)
+local function shownParts(req)
   local composite = req --[[@as Composite]]
   if not (composite.parts and composite.label) then return nil end
   -- a negated part reads backwards
   if composite.logic == "NOR" or composite.logic == "NAND" then return nil end
+  -- a spell counts its own tablets
+  local tablets = {}
+  for _, part in ipairs(composite.parts) do
+    local tablet = (part --[[@as SpellRequirement]]).tablet
+    if tablet then tablets[tablet.ids[1]] = true end
+  end
   local parts = {}
   for _, part in ipairs(composite.parts) do
-    if RequirementsData.isVisible(part) then parts[#parts + 1] = part end
+    local ids = (part --[[@as ItemRequirement]]).ids
+    local repeated = ids and #ids == 1 and tablets[ids[1]]
+    if RequirementsData.isVisible(part) and not repeated then parts[#parts + 1] = part end
   end
   return #parts > 0 and parts or nil
+end
+
+---A dropdown's only part, if a spell
+---@param req Requirement
+---@return SpellRequirement?
+local function loneSpell(req)
+  local parts = shownParts(req)
+  local only = parts and #parts == 1 and parts[1] --[[@as SpellRequirement]]
+  return only and only.spell and only or nil
+end
+
+---A named composite's shown parts
+---@param req Requirement
+---@return Requirement[]?
+function RequirementsData.dropdownParts(req)
+  -- a lone spell's parts stand in for it
+  return shownParts(loneSpell(req) or req)
+end
+
+---[have/need], or a lone spell's for its dropdown
+---@param req Requirement
+---@return string?
+function RequirementsData.countText(req)
+  local item = (loneSpell(req) or req) --[[@as ItemRequirement]]
+  return item.getQuantityText and item:getQuantityText() or nil
 end
 
 ---@param reqs (Requirement|Requirement[])[]
@@ -102,16 +135,9 @@ function RequirementsData.rows(reqs, dim, opts)
     if dim then met = nil end
 
     local icon = req.icon or skillIcon(req)
-    local rightAlign
-    if
-      (req--[[@as ItemRequirement]]).getQuantityText
-    then
-      rightAlign = (req--[[@as ItemRequirement]]):getQuantityText()
-    elseif
-      (req--[[@as CombatEncounter]]).getLevel
-    then
-      rightAlign = (req--[[@as CombatEncounter]]):getLevel()
-    end
+    local rightAlign = RequirementsData.countText(req)
+    local combat = req --[[@as CombatEncounter]]
+    if not rightAlign and combat.getLevel then rightAlign = combat:getLevel() end
     local banked, label = RequirementsData.bankState(req)
     if label then rightAlign = rightAlign and rightAlign .. " · " .. label or label end
     local item = not icon and req:getDisplayItemId() or nil
@@ -129,10 +155,12 @@ function RequirementsData.rows(reqs, dim, opts)
     }
     into[#into + 1] = row
 
-    local parts = not flat and RequirementsData.dropdownParts(req)
+    -- a spell keeps its runes one level down
+    local spell = (req --[[@as SpellRequirement]]).spell
+    local parts = (not flat or spell) and RequirementsData.dropdownParts(req)
     if not parts then return end
     row.composite = req --[[@as Composite]]
-    row.open, row.parts = open, {}
+    row.open, row.parts = open and not flat, {}
     for _, part in ipairs(parts) do
       consider(part, row.parts, true)
     end

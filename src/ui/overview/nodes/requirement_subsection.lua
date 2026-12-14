@@ -101,7 +101,8 @@ function RequirementSubsection:_addRows(owner, rows, data)
       icon = row.icon,
       item = row.item,
       itemQty = row.itemQty,
-      note = row.note,
+      -- an open dropdown's rows say it
+      note = not open and row.note or nil,
     })
     if row.parts then
       node:addOnClick(function()

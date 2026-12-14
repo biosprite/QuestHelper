@@ -44,6 +44,22 @@ test("a tablet still needs the item it is cast on", function(t)
   t:expect(spell(t, "LVL_1_ENCHANT"):check(), "the tablet and a sapphire ring did not meet it")
 end)
 
+test("a spell counts the casts its runes and tablets cover", function(t)
+  t:boot()
+  t:login()
+  for _, rune in ipairs({ { "AIRRUNE", 7 }, { "FIRERUNE", 3 }, { "LAWRUNE", 2 } }) do
+    t.game.inventory:give("INV", t.env.id.Obj[rune[1]], rune[2])
+  end
+  local varrock = spell(t, "VARROCK_TELEPORT", 4)
+  varrock:check()
+  t:expect(varrock:getQuantityText() == "[2/4]", "two casts of air and law, got " .. tostring(varrock:getQuantityText()))
+  t.game.inventory:give("INV", t.env.id.Obj.POH_TABLET_VARROCKTELEPORT, 1)
+  varrock = spell(t, "VARROCK_TELEPORT", 4)
+  varrock:check()
+  t:expect(varrock:getQuantityText() == "[3/4]", "a tablet is one more cast, got " .. tostring(varrock:getQuantityText()))
+  t:expect(varrock:getDisplayText() == "Varrock Teleport", "the name still carries the casts")
+end)
+
 test("the tablet is a part, last", function(t)
   t:boot()
   local varrock = spell(t, "VARROCK_TELEPORT", 3)

@@ -64,9 +64,39 @@ test("a dropdown's parts get none of their own", function(t)
   t:expect(row.parts and #row.parts == 2 and not row.parts[2].parts, "nested a dropdown inside a dropdown")
 end)
 
-test("clicking a dropdown in the main panel folds its parts away", function(t)
+---Three Varrock Teleport casts
+---@param t TestContext
+---@return SpellRequirement
+local function varrock(t) return t.env.require("src/requirements/spell"):new(t.env.require("src/data/spells").VARROCK_TELEPORT, 3) end
+
+test("a dropdown of only a spell lists the spell's parts, not its tablets twice", function(t)
   start(t)
-  local composite = tools(t, "AND", "Tools")
+  local tablets = t.env.require("src/requirements/item"):new("Varrock tablet", t.env.id.Obj.POH_TABLET_VARROCKTELEPORT, 3)
+  local Logic = t.env.require("src/requirements/logic")
+  local row = rows(t, { Logic.OR(tablets, varrock(t)):setName("3 Varrock teleports") })[1]
+  local texts, repeated = {}, false
+  for _, part in ipairs(row.parts or {}) do
+    texts[#texts + 1] = part.text
+    repeated = repeated or part.text == "Varrock Teleport" or part.text == "Varrock tablet"
+  end
+  local shown = table.concat(texts, "|")
+  t:expect(not repeated, "the spell or the tablets showed twice: " .. shown)
+  t:expect(texts[#texts] == "Varrock Teleport tablet", "the spell's own parts are not listed: " .. shown)
+  t:expect(row.rightAlign == "[0/3]", "the casts are not on the dropdown: " .. tostring(row.rightAlign))
+end)
+
+test("a spell beside other parts drops down on its own, closed", function(t)
+  start(t)
+  local Logic = t.env.require("src/requirements/logic")
+  local row = rows(t, { Logic.OR(part(t, "Rope", true), varrock(t)):setName("Kit") })[1]
+  local cast = row.parts and row.parts[2]
+  t:expect(cast and cast.text == "Varrock Teleport" and cast.parts, "the spell did not drop down")
+  t:expect(cast and cast.open == false and cast.rightAlign == "[0/3]", "not closed with its casts counted")
+end)
+
+test("clicking a dropdown in the main panel folds its parts away, and shows its note", function(t)
+  start(t)
+  local composite = tools(t, "AND", "Tools"):setNote("Bring both")
   local drawn, clicks = {}, {}
   local TextLayout = t.env.require("src/ui/text_layout")
   local drawWrapped = TextLayout.drawWrapped
@@ -83,9 +113,11 @@ test("clicking a dropdown in the main panel folds its parts away", function(t)
   local shown = table.concat(drawn, "|")
   t:expect(shown:find("- Tools", 1, true) and shown:find("Bucket", 1, true), "the open dropdown did not show its parts: " .. shown)
   t:expect(#clicks == 1, ("%d clickable rows, expected the dropdown alone"):format(#clicks))
+  t:expect(not shown:find("Bring both", 1, true), "the open dropdown showed its note: " .. shown)
 
   drawn = {}
   clicks[1]()
   shown = table.concat(drawn, "|")
   t:expect(shown:find("+ Tools", 1, true) and not shown:find("Bucket", 1, true), "the click did not fold it: " .. shown)
+  t:expect(shown:find("Bring both", 1, true), "the folded dropdown lost its note: " .. shown)
 end)

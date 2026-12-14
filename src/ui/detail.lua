@@ -204,7 +204,7 @@ end
 ---@return string
 local function requirementText(req)
   local text = req:getDisplayText()
-  local quantity = (req--[[@as ItemRequirement]]).getQuantityText and (req--[[@as ItemRequirement]]):getQuantityText()
+  local quantity = RequirementsData.countText(req)
 
   if quantity then text = formatStr("{} {}", text, quantity) end
   local _, label = RequirementsData.bankState(req)
@@ -215,9 +215,10 @@ end
 ---@param req Requirement
 ---@param x number
 ---@param prefix string?
+---@param open boolean? an open dropdown, whose rows say its note
 ---@return number height
 ---@private
-function DetailUI:_reqRow(req, x, prefix)
+function DetailUI:_reqRow(req, x, prefix, open)
   local met = req:check()
   local col = RequirementsData.bankState(req) and Style.NOTE or Style.metColour(met)
   local swatch = ui.Rectangle.new(self.scroll.content)
@@ -237,7 +238,7 @@ function DetailUI:_reqRow(req, x, prefix)
     col,
     Style.LINE_H
   )
-  local note = not met and req:getNote()
+  local note = not (met or open) and req:getNote()
   if note then
     height = height
       + TextLayout.drawWrapped(
@@ -257,14 +258,16 @@ end
 ---A composite as a dropdown of its parts
 ---@param req Requirement
 ---@param parts Requirement[]
+---@param nested boolean? a spell inside another dropdown
 ---@private
-function DetailUI:_dropdown(req, parts)
+function DetailUI:_dropdown(req, parts, nested)
   self._opened = self._opened or setmetatable({}, { __mode = "k" })
-  local top = self.y
+  local top, x = self.y, nested and 28 or 12
   local open = self._opened[req]
-  if open == nil then open = not req:check() end
+  -- a nested spell starts closed
+  if open == nil then open = not nested and not req:check() end
 
-  local height = self:_reqRow(req, 12, open and "- " or "+ ")
+  local height = self:_reqRow(req, x, open and "- " or "+ ", open)
   local hover = ui.Rectangle.new(self.scroll.content)
   hover:SetPos(0, top)
   hover:SetSize(0, height, 1)
@@ -284,7 +287,12 @@ function DetailUI:_dropdown(req, parts)
 
   if not open then return end
   for _, part in ipairs(parts) do
-    self.y = self.y + self:_reqRow(part, 28)
+    local inner = not nested and (part --[[@as SpellRequirement]]).spell and RequirementsData.dropdownParts(part)
+    if inner then
+      self:_dropdown(part, inner, true)
+    else
+      self.y = self.y + self:_reqRow(part, x + 16)
+    end
   end
 end
 
