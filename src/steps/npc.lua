@@ -13,6 +13,7 @@ local Shapes = require("src/render/shapes")
 ---@field coords CoordGrid[]?
 ---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field allowMultipleHighlights boolean
+---@field varRequirements table<integer, VarRequirement>
 ---@field private _snapToGrid boolean
 ---@field private _removeRoofIDs table<integer, {key: string, x: integer, z: integer, level: integer, seen: boolean}>
 ---@field private _warned boolean?
@@ -39,6 +40,7 @@ function NpcStep:new(helper, text, npcIds, coord, ...)
   s.maxRoamRange = 48
   s.mustBeFocusedOnPlayer = false
   s.npcName = nil
+  s.varRequirements = {}
 
   s._removeRoofIDs = {}
   s._snapToGrid = false
@@ -109,6 +111,17 @@ function NpcStep:setRightClick(v)
   return self
 end
 
+---This function allows you to map NPC IDs to VarRequirements
+---NPCs will only be highlighted if the mapped VarRequirement is NOT fulfilled
+---@generic T: NpcStep
+---@param self T
+---@param mapping table<integer, VarRequirement>?
+---@return T
+function NpcStep:setVarRequirements(mapping)
+  self.varRequirements = mapping or {}
+  return self
+end
+
 ---@param coords CoordGrid|CoordGrid[]
 ---@return NpcStep
 function NpcStep:addCoords(coords)
@@ -153,6 +166,12 @@ function NpcStep:_findEntities()
   if self._exact then func = NPCList.ByConfigID end
 
   for _, cfgId in ipairs(self.npcIds) do
+    local varReq = self.varRequirements[cfgId]
+    if varReq then
+      varReq:isDirty() -- kind of a hacky way; we should prob improve dirtiness checking
+      if varReq:check() ~= false then goto nextNpc end
+    end
+
     local found = func(cfgId) or {}
     for _, npc in ipairs(found) do
       local d = origin and Distance.chebyshev(npc.coordGrid, origin) or 0
@@ -160,6 +179,8 @@ function NpcStep:_findEntities()
         out[#out + 1] = { npc = npc, d = d }
       end
     end
+
+    ::nextNpc::
   end
 
   table.sort(out, function(a, b) return a.d < b.d end)
@@ -213,10 +234,21 @@ function NpcStep:_clearRoofRemovals(all)
   end
 end
 
+function NpcStep:startUp()
+  DetailedStep.startUp(self)
+  for _, v in pairs(self.varRequirements) do
+    v:register()
+  end
+end
+
 ---@return nil
 function NpcStep:shutDown()
   DetailedStep.shutDown(self)
   self:_clearRoofRemovals(true)
+
+  for _, v in pairs(self.varRequirements) do
+    v:unregister()
+  end
 end
 
 ---@return nil
