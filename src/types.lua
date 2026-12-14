@@ -14,5 +14,7 @@ Types.HelperState = {
 ---@field name string
 ---@field alphabeticName string
 ---@field state HelperState
+---@field members boolean
+---@field canStart boolean
 
 return Types

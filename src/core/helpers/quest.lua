@@ -156,6 +156,8 @@ function QuestHelper.getHelperInfo(configName, fallbackName)
     name = fallbackName or "Unknown",
     alphabeticName = fallbackName or "Unknown",
     state = Types.HelperState.UNKNOWN,
+    members = false,
+    canStart = true,
   }
 
   local q = config.Quest[configName or ""] --[[@as QuestTypeConfig?]]
@@ -163,6 +165,8 @@ function QuestHelper.getHelperInfo(configName, fallbackName)
 
   info.alphabeticName = q.sortName or "alphabeticName error"
   info.name = q.name or "name error"
+  info.canStart = q.canStartQuest
+  info.members = q.isMembers
 
   info.state = QuestHelper.stateOf(q)
   return info

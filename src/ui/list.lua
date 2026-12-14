@@ -9,6 +9,8 @@ local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 local Types = require("src/types")
 
+local FilterOption = Filter.FilterOption
+
 local MARGIN_X = 14
 local MARGIN_Y = 5
 local HEADER_OFFSET = 2
@@ -29,13 +31,16 @@ local StateRank = {
   [HelperState.UNKNOWN] = 4,
 }
 
----@enum (key) FilterOption
-local FilterOption = { "ALL", HelperState.IN_PROGRESS, HelperState.NOT_STARTED, HelperState.COMPLETED }
-local FilterLabel = {
-  ALL = "All",
-  [HelperState.IN_PROGRESS] = "Active",
-  [HelperState.NOT_STARTED] = "Not Started",
-  [HelperState.COMPLETED] = "Done",
+-- list for indexing by nb
+---@type {value: FilterOption, label: string}[]
+local FILTER_OPTIONS = {
+  { value = FilterOption.ALL, label = "All" },
+  { value = FilterOption.IN_PROGRESS, label = "Active" },
+  { value = FilterOption.NOT_STARTED, label = "Not Started" },
+  { value = FilterOption.COMPLETED, label = "Done" },
+  { value = FilterOption.CANSTART, label = "Requirements met" },
+  { value = FilterOption.MEMBERS, label = "Members" },
+  { value = FilterOption.FREE, label = "Free-to-Play" },
 }
 
 ---@enum SortOption
@@ -97,8 +102,6 @@ function ListUI:init(root, helpers, onSelectHelper, query)
   self._filterIdx = PersistentDB:GetInt("ui-list-filter") or 1
   self._hideMini = PersistentDB:GetBool("ui-list-hidemini") or false
   self._series = QuestGroups.resolve(Series, config.Quest)
-  -- The window title bar (prettyui.Window) now supplies the "Quest Helper" header,
-  -- so the list content starts straight at the search field.
   self._currY = MARGIN_Y
 
   self:initSearch()
@@ -162,8 +165,8 @@ end
 
 function ListUI:initList()
   local filterLabels, sortLabels = {}, {}
-  for _, f in ipairs(FilterOption) do
-    filterLabels[#filterLabels + 1] = FilterLabel[f]
+  for _, f in ipairs(FILTER_OPTIONS) do
+    filterLabels[#filterLabels + 1] = f.label
   end
   for _, o in ipairs(SortOption) do
     sortLabels[#sortLabels + 1] = SortLabel[o]
@@ -303,8 +306,8 @@ end
 ---@param filterIdx integer
 ---@param hideMini boolean
 local function filterHelpers(helpers, query, filterIdx, hideMini)
-  local filter = FilterOption[filterIdx]
-  helpers = Filter.byStatus(helpers, filter)
+  local filter = FILTER_OPTIONS[filterIdx]
+  helpers = Filter.byOption(helpers, filter.value)
 
   --TODO: add hide miniquest (perhaps also locked) to UI
   helpers = Filter.byMiniquest(helpers, hideMini)
