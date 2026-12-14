@@ -12,6 +12,8 @@ local function questConfig(row)
     configName = row.name,
     hasStartedQuest = false,
     hasFinishedQuest = false,
+    canStartQuest = true,
+    isMembers = false,
     preReqQuests = {},
     masterQuestVars = { progress },
   })

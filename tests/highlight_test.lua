@@ -6,6 +6,8 @@ local EMPTY = -1
 
 -- an inventory highlight is a layer with a rectangle in it
 local PER_SLOT = 2
+-- right-click icons go here; none drawn
+local OVERLAY = { drawTopIcon = function() end }
 
 local function inventoryHighlighter(t) return t.env.require("src/render/invhighlight"):new() end
 local function dialogueHighlighter(t) return t.env.require("src/render/widgethighlight"):new({ interfaceIds = { DIALOGUE } }) end
@@ -39,7 +41,7 @@ end
 test("inventory: one highlight per wanted slot, however many frames", function(t)
   t.ui:openInventory(INVENTORY, { LOGS, EMPTY, TINDERBOX, LOGS, COINS })
   local hl = inventoryHighlighter(t)
-  local draw = function() hl:highlight(INVENTORY, { [LOGS] = true }) end
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end
 
   frames(t, 300, draw)
 
@@ -51,7 +53,7 @@ end)
 test("inventory: hiding and showing again reuses the same highlights", function(t)
   t.ui:openInventory(INVENTORY, { LOGS, LOGS })
   local hl = inventoryHighlighter(t)
-  local draw = function() hl:highlight(INVENTORY, { [LOGS] = true }) end
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end
 
   frames(t, 10, draw)
   local before = t.ui:alive()
@@ -67,7 +69,7 @@ test("inventory: destroy removes every highlight", function(t)
   t.ui:openInventory(INVENTORY, { LOGS, TINDERBOX, LOGS })
   local hl = inventoryHighlighter(t)
 
-  frames(t, 20, function() hl:highlight(INVENTORY, { [LOGS] = true, [TINDERBOX] = true }) end)
+  frames(t, 20, function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false, [TINDERBOX] = false }) end)
   hl:destroy()
 
   t:expect(t.ui:alive() == 0, ("%d components left after destroy"):format(t.ui:alive()))
@@ -84,7 +86,7 @@ test("inventory: an item moving through every slot", function(t)
   for slot = 1, 28 do
     t.ui:setSlot(INVENTORY, slot - 1, EMPTY)
     t.ui:setSlot(INVENTORY, slot, LOGS)
-    frames(t, 5, function() hl:highlight(INVENTORY, { [LOGS] = true }) end)
+    frames(t, 5, function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end)
   end
 
   local total, visible = t.ui:alive()
@@ -98,7 +100,7 @@ test("inventory: the client rebuilding the inventory, 50 times", function(t)
   for _ = 1, 50 do
     t.ui:close(INVENTORY)
     t.ui:openInventory(INVENTORY, { LOGS, TINDERBOX })
-    frames(t, 3, function() hl:highlight(INVENTORY, { [LOGS] = true }) end)
+    frames(t, 3, function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end)
   end
 
   t:expect(t.ui:alive() == PER_SLOT, ("%d components alive, expected only the current slot's"):format(t.ui:alive()))
@@ -108,7 +110,7 @@ end)
 test("inventory: an unchanged highlight makes no client calls", function(t)
   t.ui:openInventory(INVENTORY, { LOGS, EMPTY, LOGS })
   local hl = inventoryHighlighter(t)
-  local draw = function() hl:highlight(INVENTORY, { [LOGS] = true }) end
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end
 
   frames(t, 10, draw)
   local calls = callsOver(t, 100, draw)
@@ -161,8 +163,8 @@ test("each interface is walked at most once per frame", function(t)
   local inventory, dialogue = inventoryHighlighter(t), dialogueHighlighter(t)
 
   frames(t, 100, function()
-    inventory:highlight(INVENTORY, { [LOGS] = true })
-    inventory:highlight(INVENTORY, { [LOGS] = true })
+    inventory:highlight(OVERLAY, INVENTORY, { [LOGS] = false })
+    inventory:highlight(OVERLAY, INVENTORY, { [LOGS] = false })
     dialogue:highlightDialogue({ "Yes." })
   end)
 
