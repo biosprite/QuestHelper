@@ -189,7 +189,7 @@ end
 
 function MaskRequirement:indeterminate() return false end
 
----@class WindowOpen: Requirement
+---@class AQWindowOpen: Requirement
 ---@field componentId integer
 local WindowOpen = setmetatable({}, { __index = Requirement })
 WindowOpen.__index = WindowOpen
@@ -456,10 +456,10 @@ end
 
 function AzzanadrasQuest:setupSteps()
   self.tradeSpria = NpcStep:new(self, "Right-click Spria in Burthorpe and choose Trade.", npc.slayerMaster.id, npc.slayerMaster.loc)
-    :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+    :setRightClick()
     :addTele()
   self.tradeTurael = NpcStep:new(self, "Right-click Turael in Burthorpe and choose Trade.", npc.slayerMaster.id, npc.slayerMaster.loc)
-    :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+    :setRightClick()
     :addTele()
   self.buyBell = ShopStep:new(self, "Buy a slayer bell.", id.Obj.MOLANISK_BELL, npc.slayerMaster.loc)
   self.buyMask = ShopStep:new(self, "Buy a face mask.", id.Obj.SLAYER_FACEMASK, npc.slayerMaster.loc)
@@ -749,13 +749,13 @@ function AzzanadrasQuest:setupSteps()
   self.searchBookcase4 = LocStep:new(self, "Search the bookcase.", loc.bookcase4.id, loc.bookcase4.loc)
   self.talkToTrindyInLibrary = NpcStep:new(self, "Talk to Wizard Trindy in the library.", npc.trindyLibrary.id, npc.trindyLibrary.loc)
   self.leaveTowerRoof = LocStep:new(self, "Right-click the beam and choose Bottom floor.", loc.towerRoofBeam.id, loc.towerRoofBeam.loc)
-    :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+    :setRightClick()
   self.leaveTowerSecondFloor =
     LocStep:new(self, "Right-click the beam and choose Bottom floor.", loc.towerSecondFloorBeam.id, loc.towerSecondFloorBeam.loc)
-      :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+      :setRightClick()
   self.leaveTowerFirstFloor =
     LocStep:new(self, "Right-click the beam and choose Bottom floor.", loc.towerFirstFloorBeam.id, loc.towerFirstFloorBeam.loc)
-      :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+      :setRightClick()
   self.walkIntoTower =
     DetailedStep:new(self, "Walk into the Wizards' Tower entrance. If the talk breaks off, step out and back in.", npc.trindyEntrance.loc)
       :addRecommended(self.wickedHood)
@@ -765,7 +765,7 @@ function AzzanadrasQuest:setupSteps()
   self.goThroughShantayGate = LocStep:new(self, "Go through the Shantay Pass gate.", loc.shantayGate.id, loc.shantayGate.loc)
   self.talkToRugMerchant = NpcStep
     :new(self, "Take the magic carpet from Shantay.", npc.rugMerchant.id, npc.rugMerchant.loc, self.carpetFare)
-    :addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+    :setRightClick()
     :addRecommended(self.heartTeleportRow)
     :addTele(Lodestones.AlKharid)
   self.flyToNardah = WidgetStep:new(self, "Fly to Nardah.", { id.Component.MAGIC_CARPET__NARDAH_BUTTON_ACTIVE_LAYER })

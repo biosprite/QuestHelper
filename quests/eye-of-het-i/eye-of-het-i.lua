@@ -262,7 +262,7 @@ function DuelArenaRemovalPart1:setupSteps()
     loc.hiddenDoor.id,
     loc.hiddenDoor.loc,
     self.oneSlot
-  ):addIcon({ sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT })
+  ):setRightClick()
   self.pryDoor = LocStep:new(
     self,
     "Pry open the hidden door on the ground behind the Statue of Het.",

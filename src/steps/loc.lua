@@ -15,6 +15,7 @@ local Shapes = require("src/render/shapes")
 ---@field private _aabb AABB?
 ---@field private _isParent boolean?
 ---@field private _heightOffset integer?
+---@field private _rightClick boolean?
 ---@field private _locIcons table<integer, integer|MarkerIcon|(integer|MarkerIcon)[]>?
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
@@ -85,25 +86,41 @@ function LocStep:addLocIcon(locIds, itemIds)
   return self
 end
 
+---@generic T: LocStep
+---@param self T
 ---@param i integer
----@return LocStep self
+---@return T
 function LocStep:setHeightOffset(i)
   self._heightOffset = i
   return self
 end
 
 ---Set the distance from your current player
+---@generic T: LocStep
+---@param self T
 ---@param d integer
+---@return T
 function LocStep:setMaxDistance(d)
   self._maxDistance = d
   return self
 end
 
 ---Set the distance from the coord
+---@generic T: LocStep
+---@param self T
 ---@param r integer
----@return LocStep self
+---@return T
 function LocStep:setMaxRange(r)
   self._maxRange = r
+  return self
+end
+
+---@generic T: LocStep
+---@param self T
+---@param v boolean?
+---@return T
+function LocStep:setRightClick(v)
+  self._rightClick = v ~= false
   return self
 end
 
@@ -222,7 +239,7 @@ function LocStep:_renderLocs(overlay)
     end
   end
 
-  ---sort so we always chose the closest one to the given coord
+  --- sort so we always chose the closest one to the given coord
   if not self._allowMultipleHighlights and not (self.coords and #self.coords > 1) then
     local coord = self.coord
     if Coords.isRegionPoint(coord) then coord = Coords.resolve(coord) end
@@ -237,6 +254,11 @@ function LocStep:_renderLocs(overlay)
     locs = { best }
   end
 
+  -- iterate all the locs, for each we
+  -- 1. check distance and show guidance if applicable
+  -- 2. draw tiles if in screen
+  -- 3. draw arrow above if on screen
+  -- 4. if _rightClick is set, draw the right click icon
   for _, l in ipairs(locs) do
     if not l.isValid then goto continue end
 
@@ -268,6 +290,7 @@ function LocStep:_renderLocs(overlay)
     if l.aabb then
       local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
       local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
+      height = h + 50
 
       self._boxInstances:update(
         key,
@@ -296,6 +319,8 @@ function LocStep:_renderLocs(overlay)
         { drawDistFar = self._maxRenderDistance }
       )
     end
+
+    if self._rightClick then overlay:drawIconMarker(l.coordGrid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
     ::continue::
   end
 end

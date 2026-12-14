@@ -23,7 +23,7 @@ NpcStep.__index = NpcStep
 ---This uses the parent NPC config ID.
 ---@see NpcStep.exact to match by the exact config ID.
 ---
----@generic T
+---@generic T: NpcStep
 ---@param self T
 ---@param helper Helper
 ---@param text string
@@ -53,21 +53,28 @@ function NpcStep:exact(helper, text, npcIds, coord, ...)
   return s
 end
 
+---@generic T: NpcStep
+---@param self T
 ---@param name string
----@return NpcStep
+---@return T
 function NpcStep:setNpcName(name)
   if name and name ~= "" then self.npcName = name end
   return self
 end
 
+---@generic T: NpcStep
+---@param self T
 ---@param v boolean?
+---@return T
 function NpcStep:snapToGrid(v)
   self._snapToGrid = v ~= false
   return self
 end
 
+---@generic T: NpcStep
+---@param self T
 ---@param ... integer
----@return NpcStep
+---@return T
 function NpcStep:addAlternateNpcs(...)
   for _, id in ipairs({ ... }) do
     self.npcIds[#self.npcIds + 1] = id
@@ -75,17 +82,30 @@ function NpcStep:addAlternateNpcs(...)
   return self
 end
 
+---@generic T: NpcStep
+---@param self T
 ---@param v boolean?
----@return NpcStep
+---@return T
 function NpcStep:setAllowMultipleHighlights(v)
   self.allowMultipleHighlights = v ~= false
   return self
 end
 
+---@generic T: NpcStep
+---@param self T
 ---@param v integer
----@return NpcStep
+---@return T
 function NpcStep:setMaxRoamRange(v)
   self.maxRoamRange = v
+  return self
+end
+
+---@generic T: NpcStep
+---@param self T
+---@param v boolean?
+---@return T
+function NpcStep:setRightClick(v)
+  self._rightClick = v ~= false
   return self
 end
 
@@ -236,6 +256,8 @@ function NpcStep:_renderNpcs(overlay)
 
     ::continue::
     if Settings.get("removeRoof") then self:_addRoofRemoval(e.npc.uid, e.npc.coordGrid) end
+
+    if self._rightClick then overlay:drawIconMarker(e.npc.coordGrid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
 
     if not self.allowMultipleHighlights then break end
   end

@@ -383,7 +383,7 @@ end
 
 function CombatLevel:_check() return Player.GetCombatLevel() >= self.level end
 
----@class WindowOpen: Requirement
+---@class AQWindowOpen: Requirement
 ---@field componentId integer
 local WindowOpen = setmetatable({}, { __index = Requirement })
 WindowOpen.__index = WindowOpen
