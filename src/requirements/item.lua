@@ -29,6 +29,7 @@ local ABBREVIATE_FROM = 10000
 ---@field lastCount integer?
 ---@field lastBankCount integer?
 ---@field lastIndeterminate boolean
+---@field rightClick boolean
 ---@field private _dirty boolean?
 ---@field private _shownCount integer? the count isDirty last reported
 ---@field private _shownBankCount integer?
@@ -84,6 +85,7 @@ function ItemRequirement:new(name, ids, quantity)
   i.equippedOnly = false
   i.tooltip = nil
   i.lastIndeterminate = false
+  i.rightClick = false
 
   return i
 end
@@ -233,6 +235,15 @@ end
 function ItemRequirement:setName(name)
   if name ~= nil and name ~= self.text then self._dirty = true end
   Requirement.setName(self, name)
+  return self
+end
+
+---@generic T: ItemRequirement
+---@param self T
+---@param v boolean?
+---@return T
+function ItemRequirement:setRightClick(v)
+  self.rightClick = v ~= false
   return self
 end
 

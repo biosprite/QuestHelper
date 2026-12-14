@@ -675,7 +675,7 @@ function Manager:_drawFrame()
   self.widgethl:animate(0.02)
 
   wanted = InvHighlight.wantedFor(leaf, (self.activeHelper:getActiveRequirements()))
-  self.invhl:highlight(id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
+  self.invhl:highlight(self.overlay, id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
   -- an open production window replaces the spell's box
   do
     local products = leaf:productsNow()

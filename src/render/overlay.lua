@@ -2,9 +2,6 @@ local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
 
-local FINE = 512
-local HALF = FINE / 2
-
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
 ---Additionally, it keeps track of things such as the bouncing of opacities, which can be utilize by other highlights.
 ---
@@ -12,22 +9,25 @@ local HALF = FINE / 2
 ---sprites each frame would be costly, and the overlay lacks direct references to its callers to keep a list of 'active' sprites.
 ---@class Overlay
 ---@field layer ui.Layer?
+---@field topLayer ui.Layer?
 ---@field canvas ui.Canvas?
 ---@field arrows ui.Sprite[]
 ---@field labels ui.Text[]
 ---@field itemIcons ui.Sprite[]
+---@field icons ui.Sprite[]
+---@field topIcons ui.Sprite[]
 ---@field note ui.Text? the step's note, from setOverlayText
 ---@field tileLabels ui.Text[]? text written on marked tiles, built with the layer
 ---@field tileLabelIndex integer?
 ---@field bubbles ui.Canvas[]? one per item bubble, built with the layer
 ---@field bubbleIndex integer?
 ---@field bubbleLooks table<integer, string>? what each bubble canvas has drawn on it
----@field private _noteText string?
----@field private _noteShown boolean?
 ---@field index integer
 ---@field arrowIndex integer
 ---@field labelIndex integer
+---@field iconIndex integer
 ---@field itemIconIndex integer
+---@field topIconIndex integer
 ---@field disabled boolean
 ---@field hints NativeHints
 ---@field showTiles boolean Whether tile markers are drawn
@@ -47,6 +47,8 @@ local HALF = FINE / 2
 ---@field bobY number?
 ---@field gameAreaW integer?
 ---@field gameAreaH integer?
+---@field private _noteText string?
+---@field private _noteShown boolean?
 ---@field private _diag boolean?
 ---@field private _probeKey any?
 ---@field private _warned boolean
@@ -61,6 +63,9 @@ local BUBBLE_SHADOW_DROP = 3
 -- bubbles drawn once each, then moved
 local BUBBLE_POOL = 4
 local BUBBLE_MARGIN = 3
+
+local FINE = 512
+local HALF = FINE / 2
 
 local POOL_SIZE = 16
 local MARKER_PX = 28
@@ -101,16 +106,16 @@ function Overlay:new()
   o.labels = {}
   o.itemIcons = {}
   o.icons = {}
+  o.topIcons = {}
   o.index = 0
   o.arrowIndex = 0
   o.labelIndex = 0
   o.itemIconIndex = 0
   o.iconIndex = 0
+  o.topIconIndex = 0
   o.disabled = false
   o.hints = NativeHints.new()
   o._hintArrowIndex = 0
-  -- Highlight kinds, on unless something turns them off. They live here rather than on the step so
-  -- one place answers for the whole overlay, and so a settings panel has somewhere to write to.
   o.showTiles = true
   o.showGroundItems = true
   o._warned = false
@@ -184,6 +189,7 @@ end
 ---@return boolean
 function Overlay:ensureLayer()
   if self.disabled then return false end
+  if self.layer then return true end
 
   -- sized by the game view
   local area = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
@@ -192,14 +198,14 @@ function Overlay:ensureLayer()
     return false
   end
   self.gameAreaW, self.gameAreaH = area.width, area.height
-  if self.layer then return true end
+
   -- drawn under plugin windows
   local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_BOTTOM)
   if not parent then return false end
   self.layer = ui.Layer.new(parent --[[@as ui.ComponentCollection]])
-
   self.layer:SetPos(0, 0)
   self.layer:SetSize(0, 0, 1.0, 1.0)
+
   local m = ui.Canvas.new(self.layer)
   m:SetSize(0, 0, 1, 1)
   self.canvas = m
@@ -269,6 +275,21 @@ function Overlay:ensureLayer()
 
   self.layer:MoveToBack()
 
+  -- Some icon highlights we want ABOVE, such as an icon above an item in inv
+  local topParent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP)
+  if not topParent then return false end
+  self.topLayer = ui.Layer.new(topParent --[[@as ui.ComponentCollection]])
+  self.topLayer:SetPos(0, 0)
+  self.topLayer:SetSize(0, 0, 1.0, 1.0)
+
+  for i = 1, POOL_SIZE do
+    local s = ui.Sprite.new(self.topLayer)
+    s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
+    s.clickthrough = true
+    s.hidden = true
+    self.topIcons[i] = s
+  end
+
   return true
 end
 
@@ -301,6 +322,7 @@ function Overlay:beginFrame(dt)
   self.labelIndex = 0
   self.itemIconIndex = 0
   self.iconIndex = 0
+  self.topIconIndex = 0
   self.tileLabelIndex = 0
   self.bubbleIndex = 0
   self.iconItem = nil
@@ -356,10 +378,17 @@ function Overlay:setIconItem(icon) self.iconItem = icon end
 ---@param tiles integer? nil for the default range
 function Overlay:setArrowRange(tiles) self.arrowRange = tiles end
 
+---@return ui.Sprite?
 function Overlay:nextIcon()
   if not self:ensureLayer() then return nil end
   self.iconIndex = self.iconIndex + 1
   return self.icons[self.iconIndex]
+end
+
+function Overlay:nextTopIcon()
+  if not self:ensureLayer() then return nil end
+  self.topIconIndex = self.topIconIndex + 1
+  return self.topIcons[self.topIconIndex]
 end
 
 ---A tile marked with an arbitrary sprite floating above it.
@@ -379,6 +408,18 @@ function Overlay:drawIconMarker(coord, spriteId, height)
   s.spriteID = spriteId
   s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
   s.hidden = false
+end
+
+---Draws an icon on the top layer
+---@param screen {x: integer, y: integer}
+---@param spriteId integer
+function Overlay:drawTopIcon(screen, spriteId)
+  local s = self:nextTopIcon()
+  if not s then return end
+  s.spriteID = spriteId
+  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
+  s.hidden = false
+  s:MoveToFront()
 end
 
 ---A tile marked with an item floating above it.
@@ -401,6 +442,7 @@ end
 
 ---@param icon integer|MarkerIcon a bare number is an item
 ---@return ui.Sprite?, number, number
+---@private
 function Overlay:_iconSprite(icon)
   local item, sprite = icon, nil
   if type(icon) == "table" then
@@ -885,6 +927,7 @@ end
 ---@param coords CoordGrid[]
 ---@param colour number[]?
 ---@return nil
+---@private
 function Overlay:_drawCanvasRoute(coords, colour)
   local cr, cg, cb = rgb(colour)
   local col = Vector4.new(cr, cg, cb, 0.9)
@@ -1155,6 +1198,10 @@ function Overlay:endFrame()
     local s = self.icons[i]
     if s then s.hidden = true end
   end
+  for i = self.topIconIndex + 1, POOL_SIZE do
+    local s = self.topIcons[i]
+    if s then s.hidden = true end
+  end
   for i = (self.tileLabelIndex or 0) + 1, POOL_SIZE do
     local t = self.tileLabels and self.tileLabels[i]
     if t then t.hidden = true end
@@ -1163,6 +1210,7 @@ function Overlay:endFrame()
     local b = self.bubbles and self.bubbles[i]
     if b then b.hidden = true end
   end
+
   if self.note and not self._noteShown then self.note.hidden = true end
 end
 

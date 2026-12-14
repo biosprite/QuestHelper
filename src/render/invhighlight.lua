@@ -1,4 +1,3 @@
--- Inventory item highlighter — the "use THIS item" cue.
 local IfaceWalk = require("src/render/ifacewalk")
 local Settings = require("src/core/settings")
 
@@ -154,11 +153,12 @@ function InvHighlight:ensureHl(parent, comp, key, x, y, w, h)
   return rec
 end
 
+---@param overlay Overlay
 ---@param interfaceId integer
----@param wanted any
+---@param wanted table<integer, boolean> ItemID -> rightClick
 ---@param dt any
 ---@return integer # The amount of components that were drawn
-function InvHighlight:highlight(interfaceId, wanted, dt)
+function InvHighlight:highlight(overlay, interfaceId, wanted, dt)
   if Settings.get("inventoryStyle") == "none" then
     self:hideAll()
     return 0
@@ -177,21 +177,27 @@ function InvHighlight:highlight(interfaceId, wanted, dt)
 
   local want, shown, filled = {}, 0, 0
   local loaded = IfaceWalk.walk(interfaceId, function(comp, parent)
+    ---@cast comp ui.Sprite | ui.Component
     if not comp then return end
     local oid = comp.associatedObjectID
     if type(oid) ~= "number" or oid < 0 then return end
+
     filled = filled + 1
-    if wanted[oid] then
-      -- The walk reaches a backpack slot from each static above it, three times. Keyed by its own
-      -- ids, every visit lands on one layer, and an item landing in front does not move it to a new one.
+    if wanted[oid] ~= nil then
       local key = interfaceId .. ":" .. comp.staticID .. ":" .. comp.categoryID .. ":" .. comp.dynamicID
       if want[key] then return end -- first fisit wins
 
+      local rightClick = wanted[oid] == true
+
+      local glob = comp.xyGlobal
       local x = comp.x
       local y = comp.y
       local w = comp.width
       local h = comp.height
       local rec = self:ensureHl(parent, comp, key, x, y, w, h)
+
+      if rightClick then overlay:drawTopIcon({ x = glob.x + w, y = glob.y + h - 15 }, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT) end
+
       if rec then
         local tofill = Settings.get("inventoryStyle") == "filled"
         rec.rect.fill = tofill
@@ -246,7 +252,7 @@ end
 
 ---@param step Step
 ---@param reqs Requirement[] the active path's, parents included
----@return table
+---@return table<integer, bool> # Mapping of item -> rightclick or not
 function InvHighlight.wantedFor(step, reqs)
   local wanted = {}
   for _, r in ipairs(reqs) do
@@ -259,12 +265,12 @@ function InvHighlight.wantedFor(step, reqs)
     if (item:inventoryCount() or 0) == 0 then goto continue end
 
     for _, oid in ipairs(item.ids) do
-      wanted[oid] = true
+      wanted[oid] = item.rightClick
     end
     ::continue::
   end
 
-  if step.iconItemId then wanted[step.iconItemId] = true end
+  if step.iconItemId then wanted[step.iconItemId] = false end
   return wanted
 end
 
