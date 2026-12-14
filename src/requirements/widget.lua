@@ -97,7 +97,7 @@ function WidgetRequirement:_check()
   end
 
   for _, c in ipairs(comps) do
-    if not c.hidden and c.visible and c.alpha ~= 0 then
+    if not c.hidden and c.visible and c.alpha ~= 0 and c.width > 0 and c.height > 0 then
       self._seen = true
       return true
     end
