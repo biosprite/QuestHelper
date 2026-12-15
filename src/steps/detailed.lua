@@ -5,6 +5,7 @@ local EntitySet = require("src/render/entity_set")
 local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
+local RouteGuide = require("src/render/route_guide")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
@@ -14,10 +15,22 @@ local TILE_FILL = 0x000000
 local TILE_FILL_ALPHA = 0x60
 local NO_OPTS = {}
 
+---@class StepRoute
+---@field [integer] CoordGrid
+---@field pathArrows boolean?
+---@field pathGuides CoordGrid[][]?
+---@field drawn StepRouteDrawn?
+
+---@class StepRouteDrawn
+---@field epoch integer the region map's, when resolved
+---@field blocked table? the walls walked around
+---@field pts (CoordGrid|false)[]
+---@field guides RouteGuides?
+
 ---@class DetailedStep: Step
 ---@field coord (CoordGrid | RegionRelativePoint)? This specific-given coord is a destination coord. Usually, when no other entities are marked (such as NPCs)
 ---@field tileMarkers (CoordGrid | RegionRelativePoint)[]
----@field routes (CoordGrid)[][]?
+---@field routes StepRoute[]
 ---@field iconMarkers { coord: CoordGrid | RegionRelativePoint, sprite: integer, height: integer? }[]?
 ---@field markedTiles { coord: CoordGrid | RegionRelativePoint, opts: TileMarkOpts }[]
 ---@field groundItemIds integer[]? Explicit ground items to find when no entity is marked
@@ -131,11 +144,52 @@ end
 ---A routing line drawn through the given tiles, in authoring order.
 ---@generic T: DetailedStep
 ---@param self T
----@param ... CoordGrid
+---@param ... CoordGrid|CoordGrid[]|boolean|nil Coordinate list and optional pathArrows flag, or legacy coordinate arguments
 ---@return T
 function DetailedStep:addRoute(...)
+  local args = { ... }
+  ---@type StepRoute
+  local route = {}
+  if type(args[1]) == "table" and args[1].x == nil then
+    local coords = args[1]
+    ---@cast coords CoordGrid[]
+    for i, coord in ipairs(coords) do
+      route[i] = coord
+    end
+    route.pathArrows = args[2] == true
+  else
+    for _, coord in ipairs(args) do
+      if type(coord) == "boolean" then
+        route.pathArrows = coord
+      else
+        ---@cast coord CoordGrid
+        route[#route + 1] = coord
+      end
+    end
+  end
   ---@diagnostic disable-next-line:undefined-field
-  self.routes[#self.routes + 1] = { ... }
+  self.routes[#self.routes + 1] = route
+  return self
+end
+
+---Guide a section of the most recently added route, in travel order.
+---Endpoints may be route vertices or tiles on a straight route leg.
+---Omit both endpoints to guide the whole route.
+---@generic T: DetailedStep
+---@param self T
+---@param startCoord CoordGrid?
+---@param endCoord CoordGrid?
+---@return T
+function DetailedStep:addPathGuide(startCoord, endCoord)
+  ---@diagnostic disable-next-line:undefined-field
+  local route = self.routes[#self.routes]
+  assert(route, "addPathGuide() requires addRoute() first")
+  assert((startCoord == nil) == (endCoord == nil), "addPathGuide(): provide both coordinates or neither")
+  if startCoord == nil and #route < 2 then return self end
+  route.pathGuides = route.pathGuides or {}
+  local points = RouteGuide.section(route, startCoord or route[1], endCoord or route[#route])
+  route.pathGuides[#route.pathGuides + 1] = points
+  route.pathArrows = false
   return self
 end
 
@@ -370,19 +424,48 @@ end
 ---@private
 function DetailedStep:_renderExtras(overlay)
   for _, r in ipairs(self.routes) do
-    local pts = {}
-    if self._blockedTiles then
-      for i = 1, #r - 1 do
-        appendLeg(pts, r[i], r[i + 1], self._blockedTiles)
-      end
-      pts[#pts + 1] = Coords.resolve(r[#r]) or false
-    else
-      for i, c in ipairs(r) do
-        pts[i] = Coords.resolve(c) or false
-      end
-    end
-    overlay:drawRoute(pts)
+    local drawn = self:_drawnRoute(r)
+    overlay:drawRoute(drawn.pts, nil, drawn.guides)
   end
+end
+
+---A route's points and guide ends, cached
+---@param r StepRoute
+---@return StepRouteDrawn
+---@private
+function DetailedStep:_drawnRoute(r)
+  local drawn = r.drawn
+  if drawn and drawn.epoch == RegionMap.epoch and drawn.blocked == self._blockedTiles then return drawn end
+  ---@type RouteGuides?
+  local guides = r.pathArrows or nil
+  if r.pathGuides then
+    guides = {}
+    for i, guide in ipairs(r.pathGuides) do
+      guides[i] = { first = Coords.resolve(guide[1]), last = Coords.resolve(guide[#guide]) }
+    end
+  end
+  drawn = { epoch = RegionMap.epoch, blocked = self._blockedTiles, pts = self:_routePoints(r), guides = guides }
+  r.drawn = drawn
+  return drawn
+end
+
+---World points to draw a route through
+---@param coords CoordGrid[]
+---@return (CoordGrid|false)[]
+---@private
+function DetailedStep:_routePoints(coords)
+  local pts = {}
+  if not self._blockedTiles then
+    for i, c in ipairs(coords) do
+      pts[i] = Coords.resolve(c) or false
+    end
+    return pts
+  end
+  for i = 1, #coords - 1 do
+    appendLeg(pts, coords[i], coords[i + 1], self._blockedTiles)
+  end
+  pts[#pts + 1] = Coords.resolve(coords[#coords]) or false
+  return pts
 end
 
 ---@param overlay Overlay

@@ -1,5 +1,6 @@
 local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
+local RouteGuide = require("src/render/route_guide")
 local Settings = require("src/core/settings")
 
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
@@ -88,6 +89,9 @@ local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
 local ROUTE_ARC_STEPS = 5
 local ROUTE_MAX_WALK = 128
+local ROUTE_CHEVRON_SPACING_TILES = 3
+local ROUTE_CHEVRON_LENGTH_TILES = 0.35
+local ROUTE_CHEVRON_HALF_WIDTH_TILES = 0.32
 -- step notes, from setOverlayText
 local NOTE_W, NOTE_H = 300, 60
 local NOTE_CLEARANCE = 96
@@ -896,90 +900,240 @@ local function farthestPlaced(a, b)
   return best
 end
 
----Polyline through world coords. A leg to a vertex that will not place stops at the last tile that does.
----@param coords (CoordGrid|false)[]?
----@param colour number[]? {r,g,b}
-function Overlay:drawRoute(coords, colour)
-  if not Settings.get("routes") or self.inWorldmap then return end
-  if coords == nil or #coords < 2 then return end
-  if not self:ensureLayer() then return end
-  local run = {}
-  ---@return nil
-  local function flush()
-    if #run >= 2 then self:_drawCanvasRoute(run, colour) end
-    run = {}
-  end
-  for _, coord in ipairs(coords) do
-    if not coord then
-      flush()
-    else
-      local prev = run[#run]
-      if prev and prev.level ~= coord.level then
-        flush()
-        prev = nil
+---A polyline, joints overlapped to fill notches
+---@param canvas any
+---@param pts {x: number, y: number}[]
+---@param px number
+---@param tint Vector4
+local function polyline(canvas, pts, px, tint)
+  local half = px * 0.5
+  for i = 1, #pts - 1 do
+    local p, q = pts[i], pts[i + 1]
+    local dx, dy = q.x - p.x, q.y - p.y
+    local len = math.sqrt(dx * dx + dy * dy)
+    if len > 0 then
+      local ex, ey = dx / len * half, dy / len * half
+      local sx, sy = p.x, p.y
+      local tx, ty = q.x, q.y
+      if i > 1 then
+        sx, sy = sx - ex, sy - ey
       end
-      if not prev or prev.x ~= coord.x or prev.z ~= coord.z then run[#run + 1] = coord end
+      if i < #pts - 1 then
+        tx, ty = tx + ex, ty + ey
+      end
+      canvas:AddLine(sx, sy, tx, ty, px, tint)
+    end
+  end
+end
+
+---Runs split at gaps and floor changes
+---@param coords (CoordGrid|false)[]
+---@return CoordGrid[][]
+local function worldRuns(coords)
+  local runs, run = {}, {}
+  for _, coord in ipairs(coords) do
+    local prev = run[#run]
+    if not coord or (prev and prev.level ~= coord.level) then
+      if #run >= 2 then runs[#runs + 1] = run end
+      run, prev = {}, nil
+    end
+    if coord and (not prev or prev.x ~= coord.x or prev.z ~= coord.z) then run[#run + 1] = coord end
+  end
+  if #run >= 2 then runs[#runs + 1] = run end
+  return runs
+end
+
+---Screen distance between two points, 0 without q
+---@param p {x: number, y: number}
+---@param q {x: number, y: number}?
+---@return number
+local function screenGap(p, q)
+  if not q then return 0 end
+  return math.sqrt((q.x - p.x) ^ 2 + (q.y - p.y) ^ 2)
+end
+
+---Length of a world leg, in tiles
+---@param a CoordGrid
+---@param b CoordGrid
+---@return number
+local function legTiles(a, b) return math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2) end
+
+---Tiles along run to p
+---@param run CoordGrid[]
+---@param starts number[] tiles to each leg's start
+---@param p CoordGrid?
+---@return number?
+local function locate(run, starts, p)
+  if not p then return nil end
+  for i = 1, #run - 1 do
+    local into = RouteGuide.onLeg(p, run[i], run[i + 1])
+    if into then return starts[i] + into end
+  end
+end
+
+---Chevron spots as leg -> fractions along it
+---@param run CoordGrid[]
+---@param guides RouteGuides?
+---@return table<integer, number[]>
+local function spotsFor(run, guides)
+  local starts, total = {}, 0
+  for i = 1, #run - 1 do
+    starts[i] = total
+    total = total + legTiles(run[i], run[i + 1])
+  end
+  local ranges = {}
+  if guides == true then
+    ranges[1] = { 0, total }
+  else
+    for _, g in ipairs(guides or {}) do
+      local from, to = locate(run, starts, g.first), locate(run, starts, g.last)
+      if from or to then ranges[#ranges + 1] = { from or 0, to or total } end
+    end
+  end
+
+  local spots = {}
+  for _, range in ipairs(ranges) do
+    local leg = 1
+    for d = range[1] + ROUTE_CHEVRON_SPACING_TILES / 2, range[2], ROUTE_CHEVRON_SPACING_TILES do
+      while leg < #run - 1 and d >= starts[leg + 1] do
+        leg = leg + 1
+      end
+      local len, into = legTiles(run[leg], run[leg + 1]), d - starts[leg]
+      -- keep clear of the rounded corners
+      if into >= ROUTE_CHEVRON_LENGTH_TILES and len - into >= ROUTE_CHEVRON_LENGTH_TILES then
+        spots[leg] = spots[leg] or {}
+        table.insert(spots[leg], into / len)
+      end
+    end
+  end
+  for _, ts in pairs(spots) do
+    table.sort(ts)
+  end
+  return spots
+end
+
+-- route plans by points table
+local routePlans = setmetatable({}, { __mode = "k" })
+
+---Runs and chevron spots, cached
+---@param coords (CoordGrid|false)[]
+---@param guides RouteGuides?
+---@return { coords: CoordGrid[], spots: table<integer, number[]> }[]
+local function routePlan(coords, guides)
+  local cached = routePlans[coords]
+  if cached and cached.guides == guides then return cached.plan end
+  local plan = {}
+  for _, run in ipairs(worldRuns(coords)) do
+    plan[#plan + 1] = { coords = run, spots = spotsFor(run, guides) }
+  end
+  routePlans[coords] = { guides = guides, plan = plan }
+  return plan
+end
+
+---Cuts one leg's line for its chevrons
+---@param a CoordGrid
+---@param b CoordGrid
+---@param p {x: number, y: number} a on screen
+---@param q {x: number, y: number} b on screen
+---@param ts number[] fractions along the leg
+---@param piece {x: number, y: number}[] the line so far
+---@param line {x: number, y: number}[][]
+---@param chevrons {x: number, y: number}[][]
+---@return {x: number, y: number}[] piece the line after the last chevron
+local function cutLeg(a, b, p, q, ts, piece, line, chevrons)
+  local seg, tiles = screenGap(p, q), legTiles(a, b)
+  if seg == 0 or tiles == 0 then return piece end
+  local ux, uy = (q.x - p.x) / seg, (q.y - p.y) / seg
+  local fa, fb = a:ToCoordFine(true), b:ToCoordFine(true)
+  local sx, sz = -(fb.z - fa.z) / tiles, (fb.x - fa.x) / tiles
+  local done = 0
+  for _, t in ipairs(ts) do
+    local x, z = fa.x + (fb.x - fa.x) * t, fa.z + (fb.z - fa.z) * t
+    local tip = ScreenConvert.CoordFineToScreen(CoordFine.new(a.level, math.floor(x), math.floor(z)), 0)
+    local side = ScreenConvert.CoordFineToScreen(CoordFine.new(a.level, math.floor(x + sx), math.floor(z + sz)), 0)
+    if tip and side then
+      -- larger axis, never the foreshortened one
+      local tile = math.max(screenGap(tip, side), seg / tiles)
+      local length = ROUTE_CHEVRON_LENGTH_TILES * tile
+      -- only where this leg is drawn
+      local s = (tip.x - p.x) * ux + (tip.y - p.y) * uy
+      if s <= seg and s - length > done then
+        local front = { x = p.x + ux * s, y = p.y + uy * s }
+        local back = { x = front.x - ux * length, y = front.y - uy * length }
+        piece[#piece + 1] = back
+        if #piece > 1 then line[#line + 1] = roundCorners(piece) end
+        local wx, wy = -uy * ROUTE_CHEVRON_HALF_WIDTH_TILES * tile, ux * ROUTE_CHEVRON_HALF_WIDTH_TILES * tile
+        chevrons[#chevrons + 1] = { { x = back.x + wx, y = back.y + wy }, front, { x = back.x - wx, y = back.y - wy } }
+        piece, done = { front }, s
+      end
+    end
+  end
+  return piece
+end
+
+---One run's line pieces and chevrons on screen
+---@param run CoordGrid[]
+---@param spots table<integer, number[]>
+---@param line {x: number, y: number}[][]
+---@param chevrons {x: number, y: number}[][]
+local function drawRun(run, spots, line, chevrons)
+  -- corners round within a run, never across gaps
+  local piece = {}
+  local function flush()
+    if #piece > 1 then line[#line + 1] = roundCorners(piece) end
+    piece = {}
+  end
+  ---Extends the line along leg i - 1
+  ---@param i integer
+  ---@param to {x: number, y: number}?
+  local function extend(i, to)
+    if not to then return end
+    if #piece > 0 and spots[i - 1] then piece = cutLeg(run[i - 1], run[i], piece[#piece], to, spots[i - 1], piece, line, chevrons) end
+    piece[#piece + 1] = to
+  end
+  for i = 1, #run do
+    local pt = routePoint(run[i])
+    if pt then
+      -- resume from the nearest placed tile
+      if #piece == 0 and i > 1 then piece[1] = farthestPlaced(run[i], run[i - 1]) end
+      extend(i, pt)
+    else
+      if #piece > 0 then extend(i, farthestPlaced(run[i - 1], run[i])) end
+      flush()
     end
   end
   flush()
 end
 
----@param coords CoordGrid[]
----@param colour number[]?
----@return nil
----@private
-function Overlay:_drawCanvasRoute(coords, colour)
+---@alias RouteGuides true|{ first: CoordGrid?, last: CoordGrid? }[]
+
+---The route line, with chevrons woven in
+---@param coords (CoordGrid|false)[]? keep the same table between frames
+---@param colour number[]? {r,g,b}
+---@param guides RouteGuides? chevrons along the whole route, or between each guide's ends
+function Overlay:drawRoute(coords, colour, guides)
+  if not Settings.get("routes") or self.inWorldmap then return end
+  if coords == nil or #coords < 2 then return end
+  if not self:ensureLayer() then return end
+  local line, chevrons = {}, {}
+  for _, run in ipairs(routePlan(coords, guides)) do
+    drawRun(run.coords, run.spots, line, chevrons)
+  end
+
   local cr, cg, cb = rgb(colour)
   local col = Vector4.new(cr, cg, cb, 0.9)
   local edge = Vector4.new(0, 0, 0, 0.55)
-
-  -- Corners are rounded per unbroken run: a point that will not project breaks the line, and
-  -- smoothing across the gap would bend the two halves towards each other.
-  -- Lines are butt-capped, so two of them meeting at an angle leave a notch on the outside of the
-  -- joint. Running each segment half a width past both of its inner ends fills them in.
-  local function polyline(pts, px, tint)
-    local half = px * 0.5
-    for i = 1, #pts - 1 do
-      local p, q = pts[i], pts[i + 1]
-      local dx, dy = q.x - p.x, q.y - p.y
-      local len = math.sqrt(dx * dx + dy * dy)
-      if len > 0 then
-        local ex, ey = dx / len * half, dy / len * half
-        local sx, sy = p.x, p.y
-        local tx, ty = q.x, q.y
-        if i > 1 then
-          sx, sy = sx - ex, sy - ey
-        end
-        if i < #pts - 1 then
-          tx, ty = tx + ex, ty + ey
-        end
-        self.canvas:AddLine(sx, sy, tx, ty, px, tint)
-      end
+  -- every outline first
+  for _, strokes in ipairs({ line, chevrons }) do
+    for _, pts in ipairs(strokes) do
+      polyline(self.canvas, pts, ROUTE_PX + 2, edge)
     end
   end
-
-  local run = {}
-  local function flush()
-    if #run > 1 then
-      local pts = roundCorners(run)
-      polyline(pts, ROUTE_PX + 2, edge)
-      polyline(pts, ROUTE_PX, col)
-    end
-    run = {}
-  end
-
-  for i = 1, #coords do
-    local pt = routePoint(coords[i])
-    if pt then
-      -- coming back from a point that would not place: start from as close to it as places
-      if #run == 0 and i > 1 then run[1] = farthestPlaced(coords[i], coords[i - 1]) end
-      run[#run + 1] = pt
-    else
-      if #run > 0 then run[#run + 1] = farthestPlaced(coords[i - 1], coords[i]) end
-      flush()
+  for _, strokes in ipairs({ line, chevrons }) do
+    for _, pts in ipairs(strokes) do
+      polyline(self.canvas, pts, ROUTE_PX, col)
     end
   end
-  flush()
 end
 
 ---A cross on the canvas at a world tile. Canvas draws in screen space, so it stays visible
