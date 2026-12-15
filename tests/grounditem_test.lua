@@ -59,4 +59,57 @@ test("without a zone any item counts", function(t)
   t:expect(GroundItemRequirement:new(ITEM_ID):_check(), "an item with no zone given was missed")
 end)
 
+---A pile on the ground
+---@param t TestContext
+---@param x integer
+---@param z integer
+---@param level integer
+---@param ... integer item ids, top first
+local function pile(t, x, z, level, ...)
+  local ids = { ... }
+  return {
+    isValid = true,
+    coordGrid = t.env.require("src/coords").worldPoint(x, z, level),
+    HasObjID = function(_, id)
+      for _, held in ipairs(ids) do
+        if held == id then return true end
+      end
+      return false
+    end,
+  }
+end
+
+-- player on tile 32,34
+---@param t TestContext
+---@return DetailedStep
+local function dropStep(t)
+  t:boot()
+  t:login()
+  t.player.coord = t.env.require("src/coords").worldPoint(32, 34, 0)
+  return t.env.require("src/steps/detailed"):new({}, "Pick it up")
+end
+
+test("a step finds the nearest dropped item it wants", function(t)
+  local step = dropStep(t):addGroundItems(ITEM_ID)
+  local near = pile(t, 35, 34, 0, 995, ITEM_ID)
+  local piles = { pile(t, 33, 34, 0, 995), pile(t, 33, 35, 1, ITEM_ID), pile(t, 40, 34, 0, ITEM_ID), near }
+  rawset(t.env.ObjStackList, "ByDistance", function() return piles end)
+  t:expect(step:groundItemTile(nil) == near, "the nearest wanted pile was not found")
+
+  near.isValid = false
+  t:expect(step:groundItemTile(nil) == piles[3], "a pile that is gone was still picked")
+end)
+
+test("a step finds a dropped item it requires until you hold it", function(t)
+  local step = dropStep(t)
+  local item = t.env.require("src/requirements/item"):new("Bones", ITEM_ID)
+  step:addRequirements(item)
+  local bones = pile(t, 33, 34, 0, ITEM_ID)
+  rawset(t.env.ObjStackList, "ByDistance", function() return { pile(t, 32, 34, 0, 995), bones } end)
+  t:expect(step:groundItemTile(nil) == bones, "the missing item was not found")
+
+  t.game.inventory:give("INV", ITEM_ID, 1)
+  t:expect(step:groundItemTile(nil) == nil, "an item already held was still looked for")
+end)
+
 test:run()

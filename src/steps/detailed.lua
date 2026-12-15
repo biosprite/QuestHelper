@@ -46,7 +46,6 @@ local NO_OPTS = {}
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
----@field protected _groundItemMax integer? The max amount of ground items highlighted, defaults to 1
 ---@field protected _hideArrow boolean?
 ---@field protected _guidanceTarget GuidanceTarget?
 ---@field protected _arrowHeight number?
@@ -76,7 +75,6 @@ function DetailedStep:new(helper, text, coord, ...)
   s._highlightZones = {}
   s._zoneIcons = {}
 
-  s._groundItemMax = 1
   s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- Each step owns distinct shape instances.
   s._tileFillInstances = InstanceSet.new("tilefills_" .. tostring(s))
   s._boxInstances = InstanceSet.new("box_" .. tostring(s))
@@ -355,19 +353,15 @@ function DetailedStep:groundItemTile(coord)
 
   local lvl = origin.level or 0
   local best, bestD
-  for i, e in ipairs(found) do
-    if i > self._groundItemMax or 1 then break end
-
-    local c = e.isValid and e.coordGrid or nil
-    if c and (c.level or 0) == lvl then
-      for _, id in ipairs(wanted) do
-        if e:HasObjID(id) then
-          local d = Distance.chebyshev(c, origin)
-          if not bestD or d < bestD then
-            best, bestD = e, d
-          end
-          break
+  for _, e in ipairs(found) do
+    for _, id in ipairs(wanted) do
+      if e.isValid and e:HasObjID(id) then
+        local c = e.coordGrid
+        local d = c and (c.level or 0) == lvl and Distance.chebyshev(c, origin)
+        if d and (not bestD or d < bestD) then
+          best, bestD = e, d
         end
+        break
       end
     end
   end
