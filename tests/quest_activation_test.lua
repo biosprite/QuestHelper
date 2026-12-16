@@ -1,6 +1,9 @@
 ---Difference with quests_test.lua is that this one actually activates the quests and sets each step as active for a few ticks
+local StepCost = require("tests/harness/cost")
 local test = require("tests/harness")
 
+-- for one frame; the garbage counts the fake game's too
+local MS_LIMIT, KB_LIMIT = 3, 250
 local WARNINGS = { "invalid top step", "failed to start entry", "no named entry" }
 
 local function sortedKeys(steps)
@@ -56,6 +59,22 @@ local function stepNames(q)
   return names
 end
 
+---Ticks the active step, which must stay cheap
+local function tick(t, name)
+  local frames = t.game.LOGIC_PER_SERVER_TICK
+  local function run() t:step(name .. ": tick", t.game.tick, 1) end
+  local ms, kb = t.cost:measure(frames, run)
+  if ms <= MS_LIMIT and kb <= KB_LIMIT then return end
+
+  -- the first frames load things
+  ms, kb = t.cost:measure(frames, run)
+  if ms > MS_LIMIT then
+    t:fail(("costs the client %.1f ms a frame, the limit is %g\n%s"):format(ms, MS_LIMIT, t.cost:explain(frames, run)))
+  elseif kb > KB_LIMIT then
+    t:fail(("makes %.0f KB of garbage a frame, the limit is %g"):format(kb, KB_LIMIT))
+  end
+end
+
 ---Starts every step starting from 'step', ticks it.
 local function activateBranches(t, q, step, label, names, seen)
   local list = {}
@@ -67,13 +86,14 @@ local function activateBranches(t, q, step, label, names, seen)
   for _, child in ipairs(list) do
     seen[child.step] = true
     t:step("start " .. child.name, activate, q, child.step)
-    t:step(child.name .. ": tick", t.game.tick, 1)
+    tick(t, child.name)
     activateBranches(t, q, child.step, child.name, names, seen)
   end
 end
 
 for _, entry in ipairs(test:roster()) do
   test(entry.name, function(t)
+    t.cost = StepCost.watch(t)
     t:restore(entry.name)
     t:boot()
     t:login()
@@ -85,12 +105,13 @@ for _, entry in ipairs(test:roster()) do
     if q.masterQuestVar then
       for _, key in ipairs(sortedKeys(q.steps)) do
         t:setProgress(q, key)
-        t:tick()
         t:expect(q.topStep, ("progress %s shows no step"):format(tostring(key)))
 
         local top = q.topStep
+        local name = names[top] or ("progress " .. tostring(key))
+        tick(t, name)
         seen[top] = true
-        activateBranches(t, q, top, names[top] or ("progress " .. tostring(key)), names, seen)
+        activateBranches(t, q, top, name, names, seen)
       end
     end
 

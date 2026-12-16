@@ -43,6 +43,12 @@ The following elements are checked by the CI and your PR will be ignored until a
 9. Create PR. One of the contributors will review it when they find the time, no need to ping anyone.
 10. If no changes are required, the PR will be merged. If changes are required, perform the changes on your machine, make a new commit and push it to your (forked) repository. The PR will auto-update.
 
+## Keeping it fast
+The steps and requirements in `src/` are made to be cheap, so using them is enough. `lua tests/run.lua` runs every step and fails one that is too slow, with the line to look at. If you write your own:
+
+- To find what is around the player, use [Nearby](./src/game/nearby.lua) instead of `LocList`, `NPCList` or `ObjStackList`. It shares one search between everyone who asks.
+- Answer a requirement in `_check`, not `check`. The engine then asks once a frame.
+
 ## Detailed information
 This section covers explanation of the most common steps and requirements in order to improve your quest implmenetations.
 

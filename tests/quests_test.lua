@@ -20,8 +20,19 @@ local function strict(q)
   })
 end
 
+---Fails a requirement that overrides check, not _check
+local function expectCachedChecks(t, path)
+  local n = 0
+  for line in io.lines(path .. ".lua") do
+    n = n + 1
+    local overrides = line:find("[%.:]check%s*=%s*function") or line:find("^%s*function%s.*[%.:]check%s*%(")
+    t:expect(not overrides, ("%s.lua:%d: name it _check, check is asked many times a frame"):format(path, n))
+  end
+end
+
 for _, quest in ipairs(test:quests()) do
   test(quest.name, function(t)
+    expectCachedChecks(t, quest.path)
     local q = t:quest(quest.path)
     if type(q) ~= "table" then return end -- helper modules have to be skipped (e.g. a function)
 

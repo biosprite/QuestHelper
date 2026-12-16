@@ -10,6 +10,7 @@ local sandbox = require("tests/fake/sandbox")
 ---@field saved table<string, any> # the PersistentDB contents
 ---@field ui FakeInterfaces
 ---@field current string? # the step running now, named when the test fails
+---@field cost StepCost? # set by the tests that price a step
 local Context = {}
 Context.__index = Context
 
