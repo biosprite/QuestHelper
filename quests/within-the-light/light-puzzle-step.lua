@@ -10,6 +10,7 @@
 -- tests/within_the_light_test.lua). That showed three drawings that do not work (marked below), and cores the
 -- drawings leave out that can still send a stray beam in when a visit starts with them turned: the cores leave
 -- the room as you left them. Those are added at 0, the start position, so a first visit costs no extra turns.
+local Nearby = require("src/game/nearby")
 local NpcStep = require("src/steps/npc")
 local TextWatch = require("quests/within-the-light/text-watch")
 
@@ -215,13 +216,8 @@ end
 ---@return LightPuzzleCoord[]
 local function liveCores(here, cores)
   local out = {}
-  for _, npcId in ipairs(cores) do
-    for _, npc in ipairs(NPCList.ByConfigID(npcId) or {}) do
-      local c = npc.coordGrid
-      if c.level == here.level and math.abs(c.x - here.x) <= SEARCH_RANGE and math.abs(c.z - here.z) <= SEARCH_RANGE then
-        out[#out + 1] = { x = c.x, z = c.z, level = c.level }
-      end
-    end
+  for _, core in ipairs(Nearby.npcs(cores, { exact = true, range = SEARCH_RANGE, from = here })) do
+    if core.level == here.level then out[#out + 1] = core end
   end
   return out
 end
@@ -229,16 +225,20 @@ end
 ---@param here CoordGrid
 ---@return table<string, integer> colour -> z
 local function liveReceivers(here)
-  local parents = {
-    [id.Loc.WTL_YELLOW_SWITCH_MULTI] = "yellow",
-    [id.Loc.WTL_GREEN_SWITCH_MULTI] = "green",
-    [id.Loc.WTL_RED_SWITCH_MULTI] = "red",
-    [id.Loc.WTL_BLACK_SWITCH_MULTI] = "colourless",
+  local receivers = {
+    yellow = id.Loc.WTL_YELLOW_SWITCH_MULTI,
+    green = id.Loc.WTL_GREEN_SWITCH_MULTI,
+    red = id.Loc.WTL_RED_SWITCH_MULTI,
+    colourless = id.Loc.WTL_BLACK_SWITCH_MULTI,
   }
   local out = {}
-  for _, loc in ipairs(LocList.ByDistance(here, SEARCH_RANGE, true) or {}) do
-    local colour = parents[loc.parentConfigID] or parents[loc.configID]
-    if colour then out[colour] = loc.coordGrid.z end
+  for colour, locId in pairs(receivers) do
+    for _, parent in ipairs({ false, true }) do
+      local opts = { hidden = true, parent = parent, range = SEARCH_RANGE, from = here }
+      for _, loc in ipairs(Nearby.locs(locId, opts)) do
+        if loc.level == here.level then out[colour] = loc.z end
+      end
+    end
   end
   return out
 end

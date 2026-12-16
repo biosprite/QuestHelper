@@ -18,6 +18,10 @@ end
 ---@param coord CoordGrid
 local function itemAt(t, coord)
   t.player.coord = coord
+  -- the last answer has run out
+  for _ = 1, 5 do
+    t.env.require("src/requirements/requirement").beginTick()
+  end
   rawset(t.env.ObjStackList, "ByConfigID", function(id) return id == ITEM_ID and { { isValid = true, coordGrid = coord } } or {} end)
 end
 

@@ -2,6 +2,7 @@
 local Coords = require("src/coords")
 local Distance = require("src/game/distance")
 local EntitySet = require("src/render/entity_set")
+local Ground = require("src/game/ground")
 local InstanceSet = require("src/render/instance_set")
 local ItemRequirement = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
@@ -57,6 +58,7 @@ local LOOK_TICKS = 5
 ---@field protected _tileFillInstances InstanceSet? Tile fills for markers and live entities
 ---@field protected _boxInstances InstanceSet? Shape Instances for 3d objects such as Locs that are coloured using 'boxes'. This cannot
 ---be an EntitySet cause (atm) it always auto-aligns with ground height, not what we want
+---@field private _marks SeenMark[]
 ---@field protected _zoneEntities EntitySet? Shape Entity for static elements such as zones
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
 ---@field protected _groundItem SeenPile? the pile drawn this frame
@@ -102,6 +104,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s._tileFillInstances = InstanceSet.new()
   s._boxInstances = InstanceSet.new()
   s._zoneEntities = EntitySet.new()
+  s._marks = {}
 
   return s
 end
@@ -625,6 +628,30 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, co
   end
 end
 
+---@class SeenMark
+---@field tile integer
+---@field height number
+---@field at CoordFine
+---@field key string
+---@field sig string
+
+---A marked tile's shape, kept while it stays put
+---@param n integer the mark's place on the step
+---@param tile CoordGrid
+---@param height number
+---@return SeenMark
+---@private
+function DetailedStep:_mark(n, tile, height)
+  local num, mark = tileNum(tile.level, tile.x, tile.z), self._marks[n]
+  if mark and mark.tile == num and mark.height == height then return mark end
+
+  local key = formatStr("mark{}:{}", n, tileKey(tile))
+  local at = CoordFine.new(tile.level, tile.x * Shapes.TILE_SIZE, height, tile.z * Shapes.TILE_SIZE)
+  mark = { tile = num, height = height, at = at, key = key, sig = formatStr("{}:{}", key, height) }
+  self._marks[n] = mark
+  return mark
+end
+
 ---@param overlay Overlay
 ---@param n integer the mark's place on the step
 ---@param coord StepCoord
@@ -635,16 +662,19 @@ function DetailedStep:_drawMark(overlay, n, coord, opts)
   if not res or not self:_inRenderDistance(res) then return end
 
   local rgb = opts.colour or (Settings.get("tileColour") >> 8)
-  local x, z = res.x * Shapes.TILE_SIZE, res.z * Shapes.TILE_SIZE
-  local height = World.GetGroundHeight(res.level, x, z, HeightOffsetType.GROUND_DECOR)
+  local height = Ground.height(res.level, res.x * Shapes.TILE_SIZE, res.z * Shapes.TILE_SIZE)
   if not height then return end
-  local fine = CoordFine.new(res.level, x, height, z)
-  local key = formatStr("mark{}:{}", n, tileKey(res))
-  local sig = formatStr("{}:{}", key, height)
+  local mark = self:_mark(n, res, height)
   local border = (rgb << 8) | math.floor(overlay.boxAlpha * 255)
   local borderOpts = opts.lineWidth and { lineWidth = opts.lineWidth } or BORDER_OPTS
-  self._tileBorderInstances:update(key, sig, Shapes.buildTileInstanceBorder, fine, border, borderOpts)
-  self._tileFillInstances:update(key, sig, Shapes.buildTileInstanceShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
+  self._tileBorderInstances:update(mark.key, mark.sig, Shapes.buildTileInstanceBorder, mark.at, border, borderOpts)
+  self._tileFillInstances:update(
+    mark.key,
+    mark.sig,
+    Shapes.buildTileInstanceShape,
+    mark.at,
+    ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
+  )
 
   if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
   if not (opts.hideWhenInside and playerIn(self:_playerTile(), res, 1, 1)) then drawIcon(overlay, res, opts) end

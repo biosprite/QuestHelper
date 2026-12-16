@@ -1,10 +1,9 @@
 -- A LocRequirement is the absense or presense of a certain LocType.
-local Coords = require("src/coords")
-local LocLookup = require("src/game/loclookup")
+local Nearby = require("src/game/nearby")
 local Requirement = require("src/requirements/requirement")
 
 ---@class LocRequirement: Requirement
----@field locIdMap table<integer, boolean>
+---@field locIds integer[]
 ---@field coords CoordGrid[]?
 ---@field range integer?
 ---@field rangeFrom CoordGrid? If provided, checks the range from the given coord
@@ -18,14 +17,7 @@ LocRequirement.__index = LocRequirement
 ---@return T
 function LocRequirement:new(text, locIds)
   local l = Requirement.new(self, text or "")
-  l.locIdMap = {}
-
-  locIds = type(locIds) == "table" and locIds or { locIds }
-
-  for _, loc in ipairs(locIds) do
-    l.locIdMap[loc] = true
-  end
-
+  l.locIds = type(locIds) == "table" and locIds or { locIds }
   return l
 end
 
@@ -48,23 +40,12 @@ function LocRequirement:addCoords(coords)
 end
 
 function LocRequirement:_check()
-  local near
-  if self.range then
-    near = { range = self.range, coordGrid = self.rangeFrom }
-    if not near.coordGrid then
-      if not Player.IsAvailable() then return false end
-      near.coordGrid = Player.GetEntity().coordGrid
-    end
-  end
-
-  local locs = LocLookup.find(self.locIdMap, "configID", near)
+  local locs = Nearby.locs(self.locIds, { range = self.range, from = self.rangeFrom })
   if not self.coords then return #locs > 0 end
 
-  for _, l in ipairs(locs) do
-    local ec = l.coordGrid
+  for _, loc in ipairs(locs) do
     for _, c in ipairs(self.coords) do
-      local rc = Coords.resolve(c) or c
-      if rc.level == ec.level and rc.x == ec.x and rc.z == ec.z then return true end
+      if Nearby.isAt(loc, c) then return true end
     end
   end
   return false

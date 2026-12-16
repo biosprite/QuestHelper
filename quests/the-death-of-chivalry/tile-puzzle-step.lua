@@ -1,5 +1,6 @@
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
+local Nearby = require("src/game/nearby")
 local wp = Coords.worldPoint
 
 ---@alias TilePair { loc: integer, at: CoordGrid[] }
@@ -17,8 +18,8 @@ local TILE_PAIRS = {
 local TILE_NAMES = { "centaur", "lion", "owl", "rabbit", "unicorn", "icyene", "star", "knight" }
 
 local TILE_LOCS = {}
-for _, pair in ipairs(TILE_PAIRS) do
-  TILE_LOCS[pair.loc] = true
+for i, pair in ipairs(TILE_PAIRS) do
+  TILE_LOCS[i] = pair.loc
 end
 
 ---@class TilePuzzleStep: DetailedStep
@@ -43,8 +44,8 @@ end
 ---@return table<string, boolean>
 function TilePuzzleStep:faceUp()
   local up = {}
-  for _, e in ipairs(LocList.Filter({ func = function(e) return TILE_LOCS[e.configID] == true and not e.isHidden end })) do
-    up[e.coordGrid.x .. "," .. e.coordGrid.z] = true
+  for _, tile in ipairs(Nearby.locs(TILE_LOCS)) do
+    up[tile.x .. "," .. tile.z] = true
   end
   return up
 end

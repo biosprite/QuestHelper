@@ -18,6 +18,10 @@ end
 ---@param coord CoordGrid
 local function npcAt(t, coord)
   t.player.coord = coord
+  -- the last answer has run out
+  for _ = 1, 5 do
+    t.env.require("src/requirements/requirement").beginTick()
+  end
   rawset(t.env.NPCList, "ByParentConfigID", function(id) return id == NPC_ID and { { coordGrid = coord } } or {} end)
 end
 

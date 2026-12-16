@@ -1,4 +1,4 @@
-local RegionMap = require("src/game/regionmap")
+local Nearby = require("src/game/nearby")
 local Requirement = require("src/requirements/requirement")
 
 ---@class GroundItemRequirement: Requirement
@@ -19,19 +19,11 @@ end
 
 ---@return boolean
 function GroundItemRequirement:_check()
-  for _, itemId in ipairs(self.ids) do
-    for _, item in ipairs(ObjStackList.ByConfigID(itemId) or {}) do
-      if not item.isValid then goto continue end
-      if not self.zone then return true end
+  local piles = Nearby.piles(self.ids)
+  if not self.zone then return #piles > 0 end
 
-      -- instanced items map back to source coords
-      ---@type CoordGrid?
-      local coord = item.coordGrid
-      if RegionMap.isRegion() then coord = RegionMap.toSource(coord) end
-      if self.zone:contains(coord) then return true end
-
-      ::continue::
-    end
+  for _, pile in ipairs(piles) do
+    if self.zone:contains(Nearby.written(pile)) then return true end
   end
   return false
 end

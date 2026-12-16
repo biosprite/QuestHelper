@@ -1,3 +1,4 @@
+local BoardSolved = require("quests/the-death-of-chivalry/board-solved")
 local ChantStep = require("quests/the-death-of-chivalry/chant-step")
 local ChoiceStep = require("quests/the-death-of-chivalry/choice-step")
 local ConditionalStep = require("src/steps/conditional")
@@ -364,9 +365,7 @@ function TheDeathOfChivalry:setupSteps()
   self.takeTheWand = LocStep:new(self, "Try to take the wand, then offer your own blood to the ward.", WANDS, WAND)
     :addDialogStep("I shall sacrifice my own blood.")
     :addDialogStep("Yes.")
-  self.boardSolved = Requirement:new("Every pair of tiles matched")
-  local board = self.matchTheTiles.solvingStep
-  function self.boardSolved.check() return board:nextPair() == nil end
+  self.boardSolved = BoardSolved:new(self.matchTheTiles.solvingStep --[[@as TilePuzzleStep]])
   self.solveTheTiles = ConditionalStep:new(self, self.matchTheTiles):addStep(self.boardSolved, self.takeTheWand)
   self.watchDawnTakeTheWand = NpcStep:new(self, "Finish the conversation as Dawn takes the wand.", DAWN_WITH_THE_WAND, WAND)
   self.confrontDawn = NpcStep:new(self, "Go back north to where you fought Fern and talk to Dawn.", DAWN_WITH_THE_WAND, FERN)

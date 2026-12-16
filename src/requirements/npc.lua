@@ -1,5 +1,5 @@
 -- NPC presence requirement.
-local RegionMap = require("src/game/regionmap")
+local Nearby = require("src/game/nearby")
 local Requirement = require("src/requirements/requirement")
 
 ---@class NpcRequirement: Requirement
@@ -7,6 +7,7 @@ local Requirement = require("src/requirements/requirement")
 ---@field zone Zone?
 ---@field private _exact boolean?
 local NpcRequirement = setmetatable({}, Requirement)
+local EXACT = { exact = true }
 NpcRequirement.__index = NpcRequirement
 
 ---An NPC requirement is met when the NPC is currently being drawn.
@@ -45,25 +46,12 @@ end
 
 ---@return boolean
 function NpcRequirement:_check()
-  for _, id in ipairs(self.ids) do
-    local found
-    if self._exact then
-      found = NPCList.ByConfigID(id)
-    else
-      found = NPCList.ByParentConfigID(id)
-    end
+  local npcs = Nearby.npcs(self.ids, self._exact and EXACT or nil)
+  if not self.zone then return #npcs > 0 end
 
-    for _, npc in ipairs(found or {}) do
-      if not self.zone then return true end
-
-      -- instanced npcs map back to source coords
-      ---@type CoordGrid?
-      local coord = npc.coordGrid
-      if RegionMap.isRegion() then coord = RegionMap.toSource(coord) end
-      if self.zone:contains(coord) then return true end
-    end
+  for _, npc in ipairs(npcs) do
+    if self.zone:contains(Nearby.written(npc)) then return true end
   end
-
   return false
 end
 
