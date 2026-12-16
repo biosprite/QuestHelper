@@ -1,5 +1,10 @@
+local Requirement = require("src/requirements/requirement")
+
 ---@class Container
 ---@field inv InvType
+---@field private _open Inv? the last one found
+---@field private _wasValid boolean?
+---@field private _foundAt integer? its tick
 local Container = {}
 Container.__index = Container
 
@@ -22,9 +27,15 @@ end
 ---@return Inv?
 ---@private
 function Container:get()
-  local i = Inventory.Find(self.inv)
-  if i and i.isValid then return i end
-  return nil
+  local i = self._open
+  local valid = i ~= nil and i.isValid
+  local now = Requirement.tick()
+  if self._foundAt ~= now or valid ~= self._wasValid then
+    i = Inventory.Find(self.inv)
+    valid = i ~= nil and i.isValid
+    self._open, self._wasValid, self._foundAt = i, valid, now
+  end
+  return valid and i or nil
 end
 
 ---@param objId integer

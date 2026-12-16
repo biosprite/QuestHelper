@@ -1,5 +1,6 @@
 -- A LocRequirement is the absense or presense of a certain LocType.
 local Coords = require("src/coords")
+local LocLookup = require("src/game/loclookup")
 local Requirement = require("src/requirements/requirement")
 
 ---@class LocRequirement: Requirement
@@ -47,41 +48,25 @@ function LocRequirement:addCoords(coords)
 end
 
 function LocRequirement:_check()
-  local filter = {}
-
-  if self.coords then
-    filter.func = function(entity)
-      if entity.isHidden then return false end
-      if not self.locIdMap[entity.configID] then return false end
-      local ec = entity.coordGrid
-
-      for _, c in ipairs(self.coords) do
-        local rc = Coords.resolve(c) or c
-        if rc.level == ec.level and rc.x == ec.x and rc.z == ec.z then return true end
-      end
-      return false
-    end
-  else
-    filter.func = function(entity)
-      if entity.isHidden then return false end
-      if self.locIdMap[entity.configID] then return true end
-      return false
-    end
-  end
-
+  local near
   if self.range then
-    if self.rangeFrom then
-      filter.coordGrid = self.rangeFrom
-    else
+    near = { range = self.range, coordGrid = self.rangeFrom }
+    if not near.coordGrid then
       if not Player.IsAvailable() then return false end
-      local srcCoord = Player.GetEntity().coordGrid
-      filter.coordGrid = srcCoord
+      near.coordGrid = Player.GetEntity().coordGrid
     end
-    filter.range = self.range
   end
 
-  local locs = LocList.Filter(filter)
-  if locs and #locs > 0 then return true end
+  local locs = LocLookup.find(self.locIdMap, "configID", near)
+  if not self.coords then return #locs > 0 end
+
+  for _, l in ipairs(locs) do
+    local ec = l.coordGrid
+    for _, c in ipairs(self.coords) do
+      local rc = Coords.resolve(c) or c
+      if rc.level == ec.level and rc.x == ec.x and rc.z == ec.z then return true end
+    end
+  end
   return false
 end
 

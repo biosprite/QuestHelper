@@ -1,7 +1,10 @@
 local Cutscene = {}
 
+local status ---@type VarType?
+
 function Cutscene.isActive()
-  local current = var.VarPlayer.CUTSCENE_STATUS
+  status = status or var.VarPlayer.CUTSCENE_STATUS
+  local current = status
   if current and type(current.value) == "boolean" then return current.value end
   if current and type(current.value) == "number" then return current.value ~= 0 end
   -- CUTSCENE_STATUS is bit zero of CUTSCENE_VAR.

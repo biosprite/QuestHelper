@@ -369,13 +369,23 @@ function Settings.rgba(key, alpha)
   return (colour & 0xFFFFFF00) | math.floor((colour & 0xFF) * (alpha or 1))
 end
 
+local vectors = {} ---@type table<integer, Vector4>
+
+---@param rgba integer
+---@return Vector4 # shared, not to be written to
+function Settings.vectorOf(rgba)
+  local v = vectors[rgba]
+  if not v then
+    v = Vector4.new(((rgba >> 24) & 255) / 255, ((rgba >> 16) & 255) / 255, ((rgba >> 8) & 255) / 255, (rgba & 255) / 255)
+    vectors[rgba] = v
+  end
+  return v
+end
+
 ---@param key string
 ---@param alpha number?
----@return Vector4
-function Settings.vector(key, alpha)
-  local colour = Settings.rgba(key, alpha)
-  return Vector4.new(((colour >> 24) & 255) / 255, ((colour >> 16) & 255) / 255, ((colour >> 8) & 255) / 255, (colour & 255) / 255)
-end
+---@return Vector4 # shared, not to be written to
+function Settings.vector(key, alpha) return Settings.vectorOf(Settings.rgba(key, alpha)) end
 
 ---@return boolean
 function Settings.showsTargetMarkers() return values.arrows or values.itemIcons or values.distance end

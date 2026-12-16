@@ -112,4 +112,48 @@ test("a step finds a dropped item it requires until you hold it", function(t)
   t:expect(step:groundItemTile(nil) == nil, "an item already held was still looked for")
 end)
 
+test("a dropped item lights and goes within five frames, and is not kept", function(t)
+  local step = dropStep(t)
+  step:addGroundItems(ITEM_ID)
+  local Coords = t.env.require("src/coords")
+  local there, handed, asked = true, {}, 0
+  rawset(t.env.ObjStackList, "ByDistance", function()
+    asked = asked + 1
+    if not there then return {} end
+    local fields = pile(t, 33, 34, 0, ITEM_ID)
+    fields.position = t.env.Vector3.new(33 * 512 + 256, 0, 34 * 512 + 256)
+    fields.aabb = { minX = 16900, minY = 0, minZ = 17400, maxX = 17100, maxY = 90, maxZ = 17600 }
+    local live = { on = true }
+    handed[#handed + 1] = live
+    return {
+      setmetatable({}, {
+        __index = function(_, k)
+          if not live.on then error("a pile from an earlier frame was read", 2) end
+          return fields[k]
+        end,
+      }),
+    }
+  end)
+  local marks
+  local overlay =
+    { boxAlpha = 1, origin = Coords.worldPoint(32, 34, 0), guideTo = function() end, markTarget = function() marks = marks + 1 end }
+  local function frames(n)
+    for _ = 1, n do
+      marks = 0
+      step:render(overlay)
+      for _, live in ipairs(handed) do
+        live.on = false
+      end
+    end
+  end
+
+  frames(51)
+  t:expect(marks == 1, "the pile is not marked")
+  t:expect(asked <= 11, ("%d searches in 51 frames"):format(asked))
+  there = false
+  frames(5)
+  t:expect(marks == 0, "the pile was still marked five frames after it went")
+  step:clearRender()
+end)
+
 test:run()

@@ -381,6 +381,7 @@ function WidgetHighlight:animate(dt)
   local outline = Settings.get("dialogueStyle") == "outline"
   local alpha = self:_pulseAlpha(dt)
   if outline then alpha = math.min(1, alpha * 2) end
+  if not next(self.byKey) then return end
 
   local colour = Settings.vector("dialogueColour", alpha)
   for key, rec in pairs(self.byKey) do

@@ -20,4 +20,37 @@ function Util.copy(t, seen)
   return c
 end
 
+---Cuts a list back to its first n.
+---@param list any[]
+---@param n integer
+function Util.trim(list, n)
+  for i = #list, n + 1, -1 do
+    list[i] = nil
+  end
+end
+
+---Same data; class instances by identity.
+---@param a any
+---@param b any
+---@return boolean
+function Util.same(a, b)
+  if a == b then return true end
+  if type(a) ~= "table" or type(b) ~= "table" or getmetatable(a) or getmetatable(b) then return false end
+  for k, v in pairs(a) do
+    if not Util.same(v, b[k]) then return false end
+  end
+  for k in pairs(b) do
+    if a[k] == nil then return false end
+  end
+  return true
+end
+
+---Empties a table to fill again.
+---@param t table
+function Util.clear(t)
+  for k in pairs(t) do
+    t[k] = nil
+  end
+end
+
 return Util

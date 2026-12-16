@@ -58,8 +58,11 @@ local function fromCoordFine(f)
   return fromFine(f.level, f.position)
 end
 
-local function newFine(level, position)
-  return core.object("CoordFine", { level = level, position = position, x = position.x, z = position.z, y = level })
+---Takes (level, Vector3), (level, x, z) or (level, x, y, z)
+local function newFine(level, a, b, c)
+  local position = a
+  if kinds[a] ~= "Vector3" then position = vectors.vector3(a, c and b or 0, c or b) end
+  return core.object("CoordFine", { level = level, position = position, x = position.x, y = position.y, z = position.z })
 end
 
 function methods:ToPacked() return (self.level << 28) | (self.x << 14) | self.z end

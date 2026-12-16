@@ -27,6 +27,7 @@ Requirement.__index = Requirement
 local Gear = require("src/core/gear_preferences")
 local Preferred = require("src/requirements/preferred")
 
+local NONE = {}
 local currentTick = 0
 
 ---@generic T
@@ -175,7 +176,7 @@ function Requirement:getDisplayText() return self.text end
 
 function Requirement:shouldDisplay()
   if self.conditionToHide ~= nil and self.conditionToHide:check() then return false end
-  for _, c in ipairs(self._hideConds or {}) do
+  for _, c in ipairs(self._hideConds or NONE) do
     if c and c.check and c:check() then return false end
   end
   return true

@@ -7,6 +7,7 @@ local RequirementsData = require("src/ui/overview/requirements_data")
 local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
+local Util = require("src/util")
 
 local MARGIN_X = 12
 -- tiles before a teleport is worth it
@@ -123,6 +124,7 @@ end
 ---@field private _currSig string?
 ---@field private _y integer
 ---@field private _lodestone Lodestone? the one the panel names
+---@field private _shown any[]? what the built step reads, from describe
 ---@field onContentHeight fun(height: integer)? told how tall a built step is
 local DetailUI = {}
 
@@ -164,6 +166,13 @@ function DetailUI:relayout()
   local position = self.scroll.scrollY
   self:refresh()
   self.scroll:SetScrollPosition(position)
+end
+
+---Redraws when the step changed or reads differently
+function DetailUI:onRequirementsChanged()
+  local shown = self:_describe()
+  if shown and Util.same(shown, self._shown) then return end
+  self:refresh()
 end
 
 ---Redraws when moving changed the lodestone hint.
@@ -209,6 +218,33 @@ local function requirementText(req)
   if quantity then text = formatStr("{} {}", text, quantity) end
   local _, label = RequirementsData.bankState(req)
   return label and text .. " (" .. label .. ")" or text
+end
+
+---Adds what each requirement's row shows, then its dropdown's
+---@param reqs Requirement[]
+---@param out any[]
+local function describe(reqs, out)
+  for _, req in ipairs(reqs) do
+    local n = #out
+    out[n + 1], out[n + 2], out[n + 3] = req, requirementText(req), req:check() or false
+    out[n + 4], out[n + 5] = RequirementsData.bankState(req), req:getNote() or false
+    out[n + 6] = req:getDisplayItemId() or false
+    describe(RequirementsData.dropdownParts(req) or {}, out)
+  end
+end
+
+---Everything the step shows, nil without one
+---@return any[]?
+---@private
+function DetailUI:_describe()
+  local leaf = self.helper and self.helper:getCurrentLeaf()
+  if not leaf then return nil end
+  local reqs, recommended = self.helper:getActiveRequirements()
+  local out = { leaf, leaf:getActiveText() or false, self.helper:getWarning() or false }
+  describe(visibleOnly(reqs), out)
+  out[#out + 1] = "recommended"
+  describe(visibleOnly(recommended), out)
+  return out
 end
 
 ---A requirement's row, and its note while unmet
@@ -407,6 +443,7 @@ function DetailUI:buildBody()
 
   self.y = 0
   self._lodestone = nil
+  self._shown = self:_describe()
   if not self.helper then
     TextLayout.drawWrapped(
       self.scroll.content,

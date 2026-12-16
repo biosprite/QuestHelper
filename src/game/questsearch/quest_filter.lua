@@ -1,7 +1,13 @@
 local Constants = require("src/game/questsearch/constants")
+local Util = require("src/util")
 
 ---@class NativeQuestFilter
 ---@field components QuestSearchComponents
+---@field helpers table<string, boolean> names of the quests with a helper
+---@field original table<integer, table> each row as the game had it
+---@field private _lastOriginal table<integer, table> the pass before's, emptied and filled again
+---@field private _entries table[] refilled every pass
+---@field private _starred table[] the rows starred by the last pass
 local QuestFilter = {}
 QuestFilter.__index = QuestFilter
 
@@ -32,11 +38,10 @@ end
 ---@return string
 local function readContent(component) return component.type == ui.ComponentType.LABEL and (component.content or "") or "" end
 
+---A row's three ids packed in one number
 ---@param component ui.Component
----@return string
-local function componentKey(component)
-  return tostring(component.staticID) .. ":" .. tostring(component.categoryID) .. ":" .. tostring(component.dynamicID)
-end
+---@return integer
+local function componentKey(component) return component.staticID << 32 | (component.categoryID + 1) << 16 | (component.dynamicID + 1) end
 
 ---@param component ui.Component
 ---@param content string
@@ -75,6 +80,9 @@ function QuestFilter.new(components, helperNames)
     lastVisible = 0,
     laidOut = false,
     original = {},
+    _lastOriginal = {},
+    _entries = {},
+    _starred = {},
     contentScroll = nil,
     status = nil,
     appliedStatus = nil,
@@ -89,19 +97,23 @@ function QuestFilter:_Filtering() return self.query ~= "" or self.helperOnly end
 
 ---@param component ui.Component
 ---@param visible boolean
+---@param key integer
 ---@return table
-function QuestFilter:_Remember(component, visible)
-  local key = componentKey(component)
+function QuestFilter:_Remember(component, visible, key)
   local remembered = self.original[key]
-  local content = unmarkedContent(readContent(component))
+  local shown = readContent(component)
+  local content = remembered and shown == remembered.appliedContent and remembered.content or unmarkedContent(shown)
 
   if remembered == nil or remembered.component ~= component then
     remembered = {
       component = component,
+      -- a nil one crashes the client
+      ids = { component.interfaceID, component.staticID, component.categoryID, component.dynamicID },
       x = component.x,
       y = component.y,
       hidden = component.hidden == true,
       nativeVisible = visible == true,
+      shown = shown,
       content = content,
       searchText = normalise(content),
       appliedX = nil,
@@ -113,6 +125,7 @@ function QuestFilter:_Remember(component, visible)
     return remembered
   end
 
+  remembered.shown = shown
   local nativeVisible = visible == true
   if remembered.appliedHidden ~= nil and component.hidden == remembered.appliedHidden then
     local appliedHidden = component.hidden
@@ -147,29 +160,31 @@ function QuestFilter:_Collect()
   local quests = self.components:Get("QUESTS")
   if quests == nil then return nil, {}, nil end
 
-  local entries, current = {}, {}
-  local firstY = nil
+  local entries, current = self._entries, self._lastOriginal
+  local count, firstY = 0, nil
+  Util.clear(current)
   ---@param component ui.Component
   ---@param visible boolean
   ---@param dynamic boolean
   ---@return boolean
   local function collect(component, visible, dynamic)
-    local remembered = self:_Remember(component, visible)
-    current[componentKey(component)] = remembered
+    local key = componentKey(component)
+    local remembered = self:_Remember(component, visible, key)
+    current[key] = remembered
     local questRow = dynamic and isQuestRow(component, remembered.content)
-    entries[#entries + 1] = {
-      component = component,
-      remembered = remembered,
-      isQuestRow = questRow,
-      isHelper = questRow and self.helpers[remembered.searchText] == true,
-      searchText = questRow and remembered.searchText or "",
-    }
+    count = count + 1
+    local entry = entries[count] or {}
+    entry.component, entry.remembered, entry.isQuestRow = component, remembered, questRow
+    entry.isHelper = questRow and self.helpers[remembered.searchText] == true
+    entry.searchText = questRow and remembered.searchText or ""
+    entries[count] = entry
     if remembered.nativeVisible and remembered.y >= 0 and (firstY == nil or remembered.y < firstY) then firstY = remembered.y end
     return false
   end
   quests:IterateStaticComponents(function(component, visible) return collect(component, visible, false) end)
   quests:IterateDynamicComponents(function(component, visible) return collect(component, visible, true) end)
-  self.original = current
+  self.original, self._lastOriginal = current, self.original
+  Util.trim(entries, count)
 
   table.sort(entries, function(left, right) return left.remembered.y < right.remembered.y end)
   return quests, entries, firstY or 0
@@ -212,7 +227,10 @@ function QuestFilter:_SetMarker(entry, marked)
   local remembered = entry.remembered
   local desired = marked and (Constants.HELPER_MARKER .. remembered.content) or remembered.content
 
-  if entry.component.content ~= desired then entry.component.content = desired end
+  if remembered.shown ~= desired then
+    entry.component.content = desired
+    remembered.shown = desired
+  end
   remembered.appliedContent = desired
 end
 
@@ -282,7 +300,7 @@ function QuestFilter:Apply()
   -- their layout otherwise, and writing positions back would pin them where we found them
   local filtering = self:_Filtering()
   local restoring = self.laidOut and not filtering
-  local visibleCount = 0
+  local visibleCount, starred = 0, 0
 
   for _, entry in ipairs(entries) do
     local remembered = entry.remembered
@@ -292,6 +310,10 @@ function QuestFilter:Apply()
       and (not self.helperOnly or entry.isHelper)
 
     if entry.isQuestRow then self:_SetMarker(entry, entry.isHelper) end
+    if entry.isHelper then
+      starred = starred + 1
+      self._starred[starred] = remembered
+    end
 
     if not filtering then
       if restoring then
@@ -308,6 +330,7 @@ function QuestFilter:Apply()
     end
   end
 
+  Util.trim(self._starred, starred)
   if filtering or restoring then self:_UpdateScroll(quests, visibleCount, firstY) end
   self.lastVisible = visibleCount
   self:_UpdateStatus(visibleCount)
@@ -349,9 +372,24 @@ function QuestFilter:SetHelperOnly(helperOnly)
   return true
 end
 
----Always true: the helper marks have to be rewritten whenever the game rebuilds a row.
+---Whether a starred row still reads as it was left
+---@param remembered table
 ---@return boolean
-function QuestFilter:NeedsUpdate() return true end
+local function stillStarred(remembered)
+  local ids = remembered.ids
+  if not (ids[1] and ids[2] and ids[3] and ids[4]) then return false end
+  local row = ui.Interfaces:GetComponent(ids[1], ids[2], ids[3], ids[4])
+  return row ~= nil and readContent(row) == remembered.appliedContent
+end
+
+---Due once a second, or when stars went missing
+---@param tick integer
+---@return boolean
+function QuestFilter:NeedsUpdate(tick)
+  local starred = self._starred
+  if self.dirty or self:_Filtering() or #starred == 0 or tick % Constants.FULL_FILTER_INTERVAL == 0 then return true end
+  return not (stillStarred(starred[1]) and stillStarred(starred[(#starred + 1) // 2]) and stillStarred(starred[#starred]))
+end
 
 ---@return nil
 function QuestFilter:Restore()
@@ -367,6 +405,7 @@ function QuestFilter:Restore()
   local status = self.components:Get("LABEL_STATUS")
   if status ~= nil and self.status ~= nil then status.content = self.status end
   self.original, self.contentScroll, self.status, self.appliedStatus = {}, nil, nil, nil
+  self._lastOriginal, self._entries, self._starred = {}, {}, {}
 end
 
 return QuestFilter

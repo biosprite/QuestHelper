@@ -116,6 +116,7 @@ end
 ---@param cards ui.Text[] the panel's part texts
 ---@return string?
 function Subquests:partAt(component, cards)
+  if #cards == 0 then return nil end
   local node = component
   while node do
     local found

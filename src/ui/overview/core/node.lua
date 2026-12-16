@@ -1,3 +1,5 @@
+local Util = require("src/util")
+
 local SCROLL_OFFSET = 0
 
 ---@class Node
@@ -6,6 +8,7 @@ local SCROLL_OFFSET = 0
 ---@field hidden boolean
 ---@field onHeightChanged fun(self: Node)?
 ---@field private _bg ui.Rectangle? Only available when there is an onHover or onClick
+---@field private _drawn any the data last built
 local Node = {}
 Node.__index = Node
 
@@ -23,18 +26,22 @@ function Node:new(parent)
 end
 
 ---@param _data any
-function Node:build(_data) error("Node:build must be overridden (called on " .. tostring(self) .. ")") end
+---@param _changedOnly boolean? passed on to the children's rebuild
+function Node:build(_data, _changedOnly) error("Node:build must be overridden (called on " .. tostring(self) .. ")") end
 
 function Node:clear() self.layer:DeleteAll() end
 
 ---Clears this node and rebuilds its content from scratch.
 ---@param data any
+---@param changedOnly boolean? leaves it be when data is what it already shows
 ---@see Node.clear
 ---@return boolean heightChanged
-function Node:rebuild(data)
+function Node:rebuild(data, changedOnly)
+  if changedOnly and Util.same(data, self._drawn) then return false end
+  self._drawn = data
   local prevHeight = self.height
   self:clear()
-  self:build(data)
+  self:build(data, changedOnly)
   self:_syncLayerHeight()
   local changed = self.height ~= prevHeight
   if changed and self.onHeightChanged then self:onHeightChanged() end

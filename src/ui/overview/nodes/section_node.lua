@@ -50,25 +50,26 @@ function SectionNode:new(parent)
 end
 
 ---@param data SectionNodeData
-function SectionNode:build(data)
+---@param changedOnly boolean?
+function SectionNode:build(data, changedOnly)
   self.lastData = data
 
-  self._header:rebuild({ text = data.header, status = data.status })
+  self._header:rebuild({ text = data.header, status = data.status }, changedOnly)
 
   local open = self.opened or data.sectionActive
 
   if data.showRequirements then
     self._itemsNeeded:setVisible(open)
-    self._itemsNeeded:rebuild({ label = "Items needed:", rows = data.itemsNeeded, bg = true })
+    self._itemsNeeded:rebuild({ label = "Items needed:", rows = data.itemsNeeded, bg = true }, changedOnly)
     self._recommended:setVisible(open)
-    self._recommended:rebuild({ label = "Recommended:", rows = data.recommended, bg = true })
+    self._recommended:rebuild({ label = "Recommended:", rows = data.recommended, bg = true }, changedOnly)
   else
     self._itemsNeeded:setVisible(false)
     self._recommended:setVisible(false)
   end
 
   self._stepList:setVisible(open)
-  self._stepList:rebuild(data.steps)
+  self._stepList:rebuild(data.steps, changedOnly)
 
   self:restack()
 end

@@ -103,7 +103,7 @@ function QuestSearch:_updateView(view, event)
       return
     end
     view.searchUI:Update()
-    if view.filter:NeedsUpdate() and event.logicTick % Constants.FILTER_INTERVAL == 0 then view.filter:Apply() end
+    if event.logicTick % Constants.FILTER_INTERVAL == 0 and view.filter:NeedsUpdate(event.logicTick) then view.filter:Apply() end
   end
 end
 

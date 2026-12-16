@@ -9,9 +9,14 @@ local function points(t)
   return t.env.require("src/requirements/distance"), wp(3232, 3232, 0), wp(3300, 3300, 0)
 end
 
+-- the player is read once a tick
+---@param t TestContext
+local function nextTick(t) t.env.require("src/requirements/requirement").beginTick() end
+
 -- an instance not mapped yet
 ---@param t TestContext
 local function enterUnmappedInstance(t)
+  nextTick(t)
   t.world.region = true
   rawset(t.env.World, "GetRegionSourceForCoordGrid", function() return nil end)
   t.player.coord = t.env.CoordGrid.new(0, 100, 100, 32, 32)
@@ -64,6 +69,7 @@ test("a placed player always gets a fresh answer", function(t)
   t:expect(near:_check(), "the player starts in reach")
 
   t.player.coord = far
+  nextTick(t)
   t:expect(not near:_check(), "still in reach after walking away")
 end)
 

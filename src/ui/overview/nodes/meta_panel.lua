@@ -49,7 +49,8 @@ function MetaPanel:new(parent, onSelect)
 end
 
 ---@param helper Helper?
-function MetaPanel:build(helper)
+---@param changedOnly boolean?
+function MetaPanel:build(helper, changedOnly)
   helper = helper or self.helper
   if not helper then return end
 
@@ -63,29 +64,31 @@ function MetaPanel:build(helper)
   local generalReqs = forEveryone(helper:getGeneralRequirements())
   local combatReqs = helper:getCombatRequirements()
 
-  self._quests:rebuild({ label = "Quest Requirements", rows = RequirementsData.rows(questReqs) })
-  self._skill:rebuild({ label = "Skill Requirements", rows = RequirementsData.rows(skillReqs) })
-  self._general:rebuild({ label = "General Requirements", rows = RequirementsData.rows(generalReqs) })
-  self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) })
-  self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended) })
+  self._quests:rebuild({ label = "Quest Requirements", rows = RequirementsData.rows(questReqs) }, changedOnly)
+  self._skill:rebuild({ label = "Skill Requirements", rows = RequirementsData.rows(skillReqs) }, changedOnly)
+  self._general:rebuild({ label = "General Requirements", rows = RequirementsData.rows(generalReqs) }, changedOnly)
+  self._items:rebuild({ label = "Items Required", rows = RequirementsData.rows(itemReqs) }, changedOnly)
+  self._recommended:rebuild({ label = "Items Recommended", rows = RequirementsData.rows(itemRecommended) }, changedOnly)
 
   -- ironmen, or everyone with the setting on
   local ironman = IronmanRequirement._check()
-  if helper ~= self.helper or ironman ~= self._wasIronman then self._ironman.opened = ironman end
+  local flipped = helper ~= self.helper or ironman ~= self._wasIronman
+  if flipped then self._ironman.opened = ironman end
   self._wasIronman = ironman
   local ironmanRows = {}
   if ironman or Settings.get("ironmanForAll") then
     ironmanRows = RequirementsData.rows(helper:getIronmanRequirements(), false, { skillNames = true })
   end
-  self._ironman:rebuild({ label = "Ironman Requirements", rows = ironmanRows })
-  self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" })
-  self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true), variant = "reward" })
+  self._ironman:rebuild({ label = "Ironman Requirements", rows = ironmanRows }, changedOnly and not flipped)
+  self._combat:rebuild({ label = "Enemies to Defeat", rows = RequirementsData.rows(combatReqs), variant = "combat" }, changedOnly)
+  self._rewards:rebuild({ label = "Rewards", rows = RequirementsData.rows(rewards, true), variant = "reward" }, changedOnly)
 
   self:restack()
 
   self.helper = helper
 end
 
-function MetaPanel:onRequirementsChanged() self:rebuild() end
+---@param refreshText boolean? rebuilds every list, changed or not
+function MetaPanel:onRequirementsChanged(refreshText) self:build(nil, not refreshText) end
 
 return MetaPanel

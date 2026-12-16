@@ -2,8 +2,24 @@
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local Distance = require("src/game/distance")
+local LocLookup = require("src/game/loclookup")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
+
+---A loc as last seen, never the entity
+---@class SeenLoc
+---@field id integer
+---@field key string
+---@field grid CoordGrid
+---@field at CoordFine where its arrow points
+---@field height number the arrow's
+---@field corner CoordFine its box's, its own position without one
+---@field sig string? its box's size, nil without one
+---@field shape (ShapeData|string)?
+---@field boxHeight number?
+---@field width integer
+---@field length integer
+---@field tiles table[]? its ground tile, made when first drawn
 
 ---@class LocStep: DetailedStep
 ---@field locIdMap table<integer, boolean> the loc ids this step highlights
@@ -17,6 +33,8 @@ local Shapes = require("src/render/shapes")
 ---@field private _heightOffset integer?
 ---@field private _rightClick boolean?
 ---@field private _locIcons table<integer, integer|MarkerIcon|(integer|MarkerIcon)[]>?
+---@field private _seen SeenLoc[]? the locs last found
+---@field private _arrowElsewhere boolean? another matching loc is nearer the player than the one lit
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -146,31 +164,24 @@ end
 ---@protected
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
-  local filter = {
-    ---@param locEntity LocEntity
-    func = function(locEntity)
-      if locEntity.isHidden then return false end
-      local id = locEntity.configID
-      if self._isParent then id = locEntity.parentConfigID end
-
-      if not self.locIdMap[id] then return false end
-      if self.coords then return self:_onCoords(locEntity.coordGrid) end
-      return true
-    end,
-  }
-
   -- coord's floor, otherwise the player's.
-  filter.sameLevel = true
-
+  local near = { sameLevel = true }
   if self.coord and self._maxRange then
-    filter.range = self._maxRange
-    filter.coordGrid = Coords.resolve(self.coord)
+    near.range = self._maxRange
+    near.coordGrid = Coords.resolve(self.coord)
   else
-    filter.range = self._maxDistance
-    filter.coordGrid = Player.GetEntity().coordGrid
+    near.range = self._maxDistance
+    near.coordGrid = Player.GetEntity().coordGrid
   end
 
-  return LocList.Filter(filter)
+  local locs = LocLookup.find(self.locIdMap, self._isParent and "parentConfigID" or "configID", near)
+  if not self.coords then return locs end
+
+  local onCoords = {}
+  for _, l in ipairs(locs) do
+    if self:_onCoords(l.coordGrid) then onCoords[#onCoords + 1] = l end
+  end
+  return onCoords
 end
 
 ---Bit better than sorting
@@ -200,129 +211,193 @@ function LocStep:minimapTarget()
   return self:resolvedCoord()
 end
 
----@param l LocEntity
-local function locKey(l)
+---@param configId integer
+---@param pos Vector3
+---@param level integer
+local function locKey(configId, pos, level)
   -- using string.format instead of formatStr for the float options etc
-  return string.format("%d:%.0f:%.0f:%.0f:%d", l.configID, l.position.x, l.position.y, l.position.z, l.coordGrid.level)
+  return string.format("%d:%.0f:%.0f:%.0f:%d", configId, pos.x, pos.y, pos.z, level)
 end
 
+local boxOpts = {}
+
 -- Possible fix for individual Loc Arrow placements
----@param l LocEntity
+---@param lvl integer
+---@param pos Vector3
+---@param box AABB?
 ---@return CoordFine
----@protected
-function LocStep:_arrowOver(l)
-  local lvl = l.coordGrid.level
-  local box = l.aabb
-  if not box then return CoordFine.new(lvl, l.position.x, l.position.y, l.position.z) end
+local function arrowOver(lvl, pos, box)
+  if not box then return CoordFine.new(lvl, pos.x, pos.y, pos.z) end
 
   local cx, cz = box.minX + box.width / 2, box.minZ + box.length / 2
   return CoordFine.new(lvl, cx, box.minY + box.height / 2, cz)
 end
 
----@param overlay Overlay
----@protected
-function LocStep:_renderLocs(overlay)
-  if Settings.get("objectStyle") == "none" and not Settings.anyGuidance() then return end
-  local locs = self:resolve()
+---@param l LocEntity
+---@return SeenLoc
+---@private
+function LocStep:_see(l)
+  ---@diagnostic disable-next-line: undefined-field
+  local grid, pos, box = l.coordGrid, l.position, l.aabb
+  local level = grid.level
+  local at = arrowOver(level, pos, box)
+  local seen = { ---@type SeenLoc
+    id = l.configID,
+    key = locKey(l.configID, pos, level), -- unfortunately LocEntities don't have a uid
+    grid = Coords.worldPoint(grid.x, grid.z, level),
+    at = at,
+    height = self:arrowHeight(at, box and box.maxY),
+    corner = CoordFine.new(level, pos.x, pos.y, pos.z),
+    width = l.width,
+    length = l.length,
+  }
+  if box then
+    local w, h, d = box.width + 4, box.height + 4, box.length + 4
+    seen.corner = CoordFine.new(level, box.minX - 2, box.minY - 2, box.minZ - 2)
+    seen.sig, seen.shape, seen.boxHeight = formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), h
+  end
+  return seen
+end
 
-  local arrowLoc
-  if self._singleArrow then
-    local playerCoord = Player.GetEntity().coordGrid
-    local nearest
-    for _, l in ipairs(locs) do
-      if l.isValid then
-        local d = Distance.squared(l.coordGrid, playerCoord)
-        if not nearest or d < nearest then
-          nearest, arrowLoc = d, l
-        end
-      end
+---Whether another loc wins the single arrow
+---@param best LocEntity
+---@param locs LocEntity[]
+---@return boolean
+---@private
+function LocStep:_nearerThan(best, locs)
+  local here = self._singleArrow and self:_playerTile()
+  if not here then return false end
+  local nearest, winner
+  for _, l in ipairs(locs) do
+    local d = l.isValid and Distance.squared(l.coordGrid, here)
+    if d and (not nearest or d < nearest) then
+      nearest, winner = d, l
     end
   end
+  return winner ~= best
+end
+
+---Finds the locs again
+---@return SeenLoc[]
+---@private
+function LocStep:_look()
+  local locs = self:resolve()
+  self._arrowElsewhere = false
 
   --- sort so we always chose the closest one to the given coord
   if not self._allowMultipleHighlights and not (self.coords and #self.coords > 1) then
     local coord = self.coord
     if Coords.isRegionPoint(coord) then coord = Coords.resolve(coord) end
 
-    if not coord then
-      if not Player.IsAvailable() then return end
-      coord = Player.GetEntity().coordGrid
-    end
+    coord = coord or self:_playerTile()
+    if not coord then return {} end
     ---@cast coord CoordGrid
     local best = closestLoc(locs, coord)
-
+    self._arrowElsewhere = best ~= nil and self:_nearerThan(best, locs)
     locs = { best }
   end
 
-  -- iterate all the locs, for each we
+  local seen = {}
+  for _, l in ipairs(locs) do
+    if l.isValid then seen[#seen + 1] = self:_see(l) end
+  end
+  return seen
+end
+
+---The one the arrow goes to, nil for all
+---@param seen SeenLoc[]
+---@return SeenLoc?
+---@private
+function LocStep:_arrowLoc(seen)
+  local here = self._singleArrow and self:_playerTile()
+  if not here then return nil end
+  local best, nearest
+  for _, l in ipairs(seen) do
+    local d = Distance.squared(l.grid, here)
+    if not nearest or d < nearest then
+      nearest, best = d, l
+    end
+  end
+  return best
+end
+
+---A loc's ground tile
+---@param l SeenLoc
+---@return table[]
+local function locTiles(l)
+  local x, z = l.grid.x * Shapes.TILE_SIZE, l.grid.z * Shapes.TILE_SIZE
+  local height = World.GetGroundHeight(l.grid.level, x, z, HeightOffsetType.GROUND_DECOR)
+  if not height then return {} end
+  local c = { level = l.grid.level, x = x, y = height, z = z }
+  return { { c = c, id = l.key .. ":tile", w = l.width * Shapes.TILE_SIZE, l = l.length * Shapes.TILE_SIZE } }
+end
+
+---@param overlay Overlay
+---@protected
+function LocStep:_renderLocs(overlay)
+  if Settings.get("objectStyle") == "none" and not Settings.anyGuidance() then return end
+  local seen = self._seen
+  if self._looking ~= false or not seen then
+    seen = self:_look()
+    self._seen = seen
+  end
+  local arrowLoc = self:_arrowLoc(seen)
+  local col = Settings.rgba("targetColour", overlay.boxAlpha * 100 / 255)
+
+  -- for each of the locs we
   -- 1. check distance and show guidance if applicable
   -- 2. draw tiles if in screen
   -- 3. draw arrow above if on screen
   -- 4. if _rightClick is set, draw the right click icon
-  for _, l in ipairs(locs) do
-    if not l.isValid then goto continue end
-
+  for _, l in ipairs(seen) do
     self._entityMarked = true
-    local at = self:_arrowOver(l)
-    local height = self:arrowHeight(at, l.aabb and l.aabb.maxY)
-    self:_offerGuidanceTarget(l.coordGrid, at, nil, height)
+    local height = l.height
+    self:_offerGuidanceTarget(l.grid, l.at, nil, height)
 
-    if not self._hideArrow and (not arrowLoc or l == arrowLoc) then
-      overlay:markTarget(at, { arrowHeight = height, iconItem = self._locIcons and self._locIcons[l.configID] })
+    if not self._hideArrow and not self._arrowElsewhere and (not arrowLoc or l == arrowLoc) then
+      self:_markTarget(overlay, l.at, height, nil, self._locIcons and self._locIcons[l.id])
     end
 
-    local key = locKey(l) -- unfortunately LocEntities don't have a uid
-    local col = Settings.rgba("targetColour", overlay.boxAlpha * 100 / 255)
-    local style = self:_inRenderDistance(l.coordGrid) and Settings.get("objectStyle") or "none"
+    local style = self:_inRenderDistance(l.grid) and Settings.get("objectStyle") or "none"
     if style == "none" then goto continue end
     if style == "tile" then
-      local corner = l.coordGrid:ToCoordFine(false)
-      local groundY = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
-      if groundY then
-        corner.position = Vector3.new(corner.x, groundY, corner.z)
-        self:_renderDynamicTiles(overlay, {
-          { c = corner, id = key .. ":tile", w = l.width * Shapes.TILE_SIZE, l = l.length * Shapes.TILE_SIZE },
-        }, true, "outline")
-      end
+      l.tiles = l.tiles or locTiles(l)
+      self:_renderDynamicTiles(overlay, l.tiles, true, "outline")
       goto continue
     end
 
-    if l.aabb then
-      local p = CoordFine.new(l.coordGrid.level, l.aabb.minX - 2, l.aabb.minY - 2, l.aabb.minZ - 2)
-      local w, h, d = l.aabb.width + 4, l.aabb.height + 4, l.aabb.length + 4
-      height = h + 50
-
-      self._boxInstances:update(
-        key,
-        formatStr("{}:{}:{}", w, h, d),
-        Shapes.buildBox(w, h, d),
-        p,
-        col,
-        { heightOffset = self._heightOffset }
-      )
+    if l.shape then
+      height = l.boxHeight + 50
+      boxOpts.heightOffset = self._heightOffset
+      self._boxInstances:update(l.key, l.sig, l.shape, l.corner, col, boxOpts)
     else
-      local p = CoordFine.new(l.coordGrid.level, l.position.x, l.position.y, l.position.z)
       local tileW, tileH = math.ceil(l.width / Shapes.TILE_SIZE), math.ceil(l.length / Shapes.TILE_SIZE)
 
       self._zoneEntities:update(
-        key .. ":b",
+        l.key .. ":b",
         Shapes.buildTileEntityBorder(tileW, tileH),
-        p,
+        l.corner,
         col,
         { drawDistFar = self._maxRenderDistance, lineWidth = 2 }
       )
       self._zoneEntities:update(
-        key .. ":f",
+        l.key .. ":f",
         Shapes.buildTileEntityShape(tileW, tileH),
-        p,
+        l.corner,
         0x00000060,
         { drawDistFar = self._maxRenderDistance }
       )
     end
 
-    if self._rightClick then overlay:drawIconMarker(l.coordGrid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
+    if self._rightClick then overlay:drawIconMarker(l.grid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
     ::continue::
   end
+end
+
+---@return nil
+function LocStep:shutDown()
+  DetailedStep.shutDown(self)
+  self._seen = nil
 end
 
 ---@param overlay Overlay

@@ -1,32 +1,34 @@
+local ShapePool = require("src/render/shape_pool")
 local Shapes = require("src/render/shapes")
+local Util = require("src/util")
+
+local NONE = {}
 
 ---@class EntitySet
 ---@field private _lastName string?
----@field private _prefix string
 ---@field private _active table<string, { instance: ShapeEntity, lastName: string?}>
 ---@field private _used table<string, boolean>
 local EntitySet = {}
 EntitySet.__index = EntitySet
 
----@param prefix string unique so instance names can't collide with other Sets
-function EntitySet.new(prefix) return setmetatable({ _prefix = prefix, _active = {}, _used = {} }, EntitySet) end
+---@return EntitySet
+function EntitySet.new() return setmetatable({ _active = {}, _used = {} }, EntitySet) end
 
-function EntitySet:beginFrame() self._used = {} end
+function EntitySet:beginFrame() Util.clear(self._used) end
 
----@param key string Should be unique accross the entire plugin
+---Draws a shape, a new one on a later frame when many are wanted
+---@param key string
 ---@param shapeData ShapeData|string If a string, it's a registered name and we should set it by name instead
 ---@param coord CoordFine
 ---@param colour integer
 ---@param opts {ignoreDepth: boolean?, lineWidth: integer?, drawDistNear: integer?, drawDistFar: integer?}?
 function EntitySet:update(key, shapeData, coord, colour, opts)
-  opts = opts or {}
+  opts = opts or NONE
   local entry = self._active[key]
-  if not entry or not entry.instance.isValid then
-    local instance = ShapeList.CreateEntity(self._prefix .. ":" .. key)
-    if not instance then
-      log("[EntitySet] creating a shape instance returned nil")
-      return
-    end
+  local new = not entry or not entry.instance.isValid
+  if new then
+    local instance = ShapePool.entities:take() --[[@as ShapeEntity?]]
+    if not instance then return end
     entry = { instance = instance, lastName = nil }
     self._active[key] = entry
   end
@@ -55,6 +57,7 @@ function EntitySet:update(key, shapeData, coord, colour, opts)
   entry.instance.alignType = ShapeEntityAlignType.MODEL
   entry.instance.lineWidth = opts.lineWidth or 1
   entry.instance.ignoreDepth = opts.ignoreDepth or false
+  if new then entry.instance.visible = true end
   self._used[key] = true
 end
 
@@ -62,7 +65,7 @@ end
 function EntitySet:endFrame()
   for key, entry in pairs(self._active) do
     if not self._used[key] then
-      entry.instance:Destroy()
+      ShapePool.entities:release(entry.instance)
       self._active[key] = nil
     end
   end
@@ -71,7 +74,7 @@ end
 ---Full teardown, should only be called when step becomes inactive
 function EntitySet:clear()
   for _, entry in pairs(self._active) do
-    entry.instance:Destroy()
+    ShapePool.entities:release(entry.instance)
   end
   self._active, self._used = {}, {}
 end

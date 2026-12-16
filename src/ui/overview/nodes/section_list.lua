@@ -188,7 +188,6 @@ end
 ---@field private _helper Helper
 ---@field private _sections Section[]
 ---@field private _sectionNodes SectionNode[]
----@field private _sectionStatus SectionStatus[]
 ---@field private _curStepIdx integer?
 local SectionsList = setmetatable({}, Container)
 SectionsList.__index = SectionsList
@@ -198,7 +197,6 @@ SectionsList.__index = SectionsList
 function SectionsList:new(parent)
   local s = Container.new(self, parent)
   s._sectionNodes = {}
-  s._sectionStatus = {}
   return s
 end
 
@@ -209,7 +207,6 @@ function SectionsList:build(helper)
   self._sections = helper:getSections()
   self:clearChildren()
   self._sectionNodes = {}
-  self._sectionStatus = {}
 
   if #self._sections == 0 then
     self:restack()
@@ -233,7 +230,6 @@ function SectionsList:build(helper)
     node:rebuild(data)
 
     self._sectionNodes[si] = node
-    self._sectionStatus[si] = data.status
   end
 
   self._curStepIdx = curStepIdx
@@ -259,13 +255,7 @@ function SectionsList:onStepChanged()
     local data = buildSectionData(section, si, stepOffset, curSectionIdx, curStepIdx, showRequirements)
     stepOffset = stepOffset + #section.steps
 
-    local statusChanged = data.status ~= self._sectionStatus[si]
-    local containsStepBoundary = si == prevStepSection or si == newStepSection
-
-    if statusChanged or containsStepBoundary then
-      self._sectionNodes[si]:rebuild(data)
-      self._sectionStatus[si] = data.status
-    end
+    self._sectionNodes[si]:rebuild(data, true)
   end
 
   self._curStepIdx = curStepIdx
@@ -274,8 +264,8 @@ function SectionsList:onStepChanged()
   return newStepSection ~= nil and newStepSection ~= prevStepSection
 end
 
----Requirement state feeds the item rows, so every section showing them has to be rebuilt.
----@param refreshText boolean?
+---Rebuilds the sections whose rows read differently.
+---@param refreshText boolean? rebuilds every section, its steps too
 ---@return nil
 function SectionsList:onRequirementsChanged(refreshText)
   if not self._helper then return end
@@ -294,8 +284,7 @@ function SectionsList:onRequirementsChanged(refreshText)
     local data = buildSectionData(section, si, stepOffset, curSectionIdx, curStepIdx, showRequirements)
     stepOffset = stepOffset + #section.steps
 
-    self._sectionNodes[si]:rebuild(data)
-    self._sectionStatus[si] = data.status
+    self._sectionNodes[si]:rebuild(data, not refreshText)
   end
 
   self:restack()

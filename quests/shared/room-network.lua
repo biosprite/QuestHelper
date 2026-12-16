@@ -1,3 +1,7 @@
+local Util = require("src/util")
+
+local NONE = {}
+
 ---@class RoomEdge
 ---@field to string
 ---@field step Step
@@ -43,22 +47,26 @@ function RoomNetwork:currentRoom()
   return nil
 end
 
+-- reused by every search
+local queue, firstStep = {}, {}
+
 ---@param from string
 ---@param destination string
 ---@return Step?
 function RoomNetwork:nextStep(from, destination)
   if from == destination then return nil end
-  local queue, seen = { { room = from } }, { [from] = true }
-  local index = 1
-  while index <= #queue do
-    local entry = queue[index]
+  Util.clear(firstStep)
+  queue[1], firstStep[from] = from, false
+  local index, count = 1, 1
+  while index <= count do
+    local room = queue[index]
     index = index + 1
-    for _, edge in ipairs(self.edges[entry.room] or {}) do
-      if not seen[edge.to] and (not edge.available or edge.available:check()) then
-        local first = entry.first or edge.step
+    for _, edge in ipairs(self.edges[room] or NONE) do
+      if firstStep[edge.to] == nil and (not edge.available or edge.available:check()) then
+        local first = firstStep[room] or edge.step
         if edge.to == destination then return first end
-        seen[edge.to] = true
-        queue[#queue + 1] = { room = edge.to, first = first }
+        count = count + 1
+        queue[count], firstStep[edge.to] = edge.to, first
       end
     end
   end

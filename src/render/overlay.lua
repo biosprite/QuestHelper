@@ -2,6 +2,7 @@ local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local RouteGuide = require("src/render/route_guide")
 local Settings = require("src/core/settings")
+local Util = require("src/util")
 
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
 ---Additionally, it keeps track of things such as the bouncing of opacities, which can be utilize by other highlights.
@@ -40,7 +41,6 @@ local Settings = require("src/core/settings")
 ---@field WARN number[]
 ---
 ---@field origin CoordGrid?
----@field originFine CoordFine?
 ---@field iconItem any?
 ---@field time integer?
 ---@field boxAlpha number?
@@ -97,6 +97,8 @@ local NOTE_W, NOTE_H = 300, 60
 local NOTE_CLEARANCE = 96
 local NOTE_HEIGHT_FINE = 700
 local NOTE_COLOUR = "FF8C00"
+local ROUTE_COLOUR, ROUTE_EDGE = Vector4.new(0.0, 1.0, 1.0, 0.9), Vector4.new(0, 0, 0, 0.55)
+local NONE = {}
 local TILE_LABEL_W, TILE_LABEL_H = 160, 18
 
 ---@generic T
@@ -132,9 +134,6 @@ end
 ---@param coord CoordGrid
 function Overlay:setOrigin(coord) self.origin = coord end
 
----@param coord CoordFine
-function Overlay:setOriginFine(coord) self.originFine = coord end
-
 ---@param inWorldMap boolean
 function Overlay:setInWorldmap(inWorldMap) self.inWorldmap = inWorldMap end
 
@@ -169,8 +168,8 @@ function Overlay.edgePoint(ox, oy, tx, ty, w, h, m)
 end
 
 ---Chebychev distance
----@param a CoordGrid
----@param b CoordGrid
+---@param a {x: integer, z: integer}
+---@param b {x: integer, z: integer}
 function Overlay.tileDistance(a, b) return math.max(math.abs((a.x or 0) - (b.x or 0)), math.abs((a.z or 0) - (b.z or 0))) end
 
 function Overlay.angleTo(ax, ay, bx, by)
@@ -773,7 +772,7 @@ end
 
 ---@param x integer Screen X
 ---@param y integer Screen Y
----@param targetCoord CoordGrid
+---@param targetCoord {x: integer, z: integer}
 function Overlay:drawDistanceLabel(x, y, targetCoord)
   if not Settings.get("distance") or self.inWorldmap then return end
   x = x or 0
@@ -793,6 +792,11 @@ function Overlay:drawDistanceLabel(x, y, targetCoord)
   t.hidden = false
 end
 
+---White, as see-through as the pulse has it
+---@return Vector4
+---@private
+function Overlay:_arrowColour() return Settings.vectorOf(0xFFFFFF00 | math.floor((self.arrowAlpha or 1.0) * 255 + 0.5)) end
+
 ---@param cx number screen x to center the arrow on
 ---@param cy number screen y to center the arrow on
 ---@param angle number rotation in radians
@@ -803,7 +807,7 @@ function Overlay:drawEdgeArrow(cx, cy, angle)
 
   arrow:SetPos(cx - ARROW_W / 2, cy - ARROW_H / 2)
   arrow.rotationRadians = angle
-  arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
+  arrow.colour = self:_arrowColour()
   arrow.hidden = false
   return true
 end
@@ -817,14 +821,41 @@ function Overlay:drawArrow(screen)
 
   arrow:SetPos(screen.x - ARROW_W / 2, screen.y - ARROW_H - (self.bobY or 0))
   arrow.rotationRadians = 0
-  arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
+  arrow.colour = self:_arrowColour()
   arrow.hidden = false
   return true
 end
 
-local function rgb(c)
-  c = c or { 0.0, 1.0, 1.0 }
-  return c[1], c[2], c[3]
+-- reused by the next route
+local points, pointsUsed = {}, 0
+local lists, listsUsed = {}, 0
+
+---@param x number
+---@param y number
+---@return {x: number, y: number}
+local function point(x, y)
+  pointsUsed = pointsUsed + 1
+  local p = points[pointsUsed]
+  if not p then
+    p = {}
+    points[pointsUsed] = p
+  end
+  p.x, p.y = x, y
+  return p
+end
+
+---@param first any?
+---@return any[]
+local function list(first)
+  listsUsed = listsUsed + 1
+  local l = lists[listsUsed]
+  if not l then
+    l = {}
+    lists[listsUsed] = l
+  end
+  Util.trim(l, 0)
+  l[1] = first
+  return l
 end
 
 ---Replace each corner with a short arc, so a right-angled route reads as a drawn line rather than
@@ -835,7 +866,7 @@ end
 local function roundCorners(pts)
   if #pts < 3 then return pts end
 
-  local out = { pts[1] }
+  local out = list(pts[1])
   for i = 2, #pts - 1 do
     local a, b, c = pts[i - 1], pts[i], pts[i + 1]
     local back = math.sqrt((b.x - a.x) ^ 2 + (b.y - a.y) ^ 2)
@@ -850,15 +881,12 @@ local function roundCorners(pts)
     else
       -- quadratic through the corner: leave the incoming leg at p0, arrive on the outgoing at p2,
       -- with the corner itself as the control point
-      local p0 = { x = b.x + (a.x - b.x) / back * r, y = b.y + (a.y - b.y) / back * r }
-      local p2 = { x = b.x + (c.x - b.x) / fwd * r, y = b.y + (c.y - b.y) / fwd * r }
+      local p0 = point(b.x + (a.x - b.x) / back * r, b.y + (a.y - b.y) / back * r)
+      local p2 = point(b.x + (c.x - b.x) / fwd * r, b.y + (c.y - b.y) / fwd * r)
       for s = 0, ROUTE_ARC_STEPS do
         local t = s / ROUTE_ARC_STEPS
         local u = 1 - t
-        out[#out + 1] = {
-          x = u * u * p0.x + 2 * u * t * b.x + t * t * p2.x,
-          y = u * u * p0.y + 2 * u * t * b.y + t * t * p2.y,
-        }
+        out[#out + 1] = point(u * u * p0.x + 2 * u * t * b.x + t * t * p2.x, u * u * p0.y + 2 * u * t * b.y + t * t * p2.y)
       end
     end
   end
@@ -876,7 +904,7 @@ local function routePoint(c)
   -- a point behind the camera still projects, mirrored; its raised copy then lands below it
   local up = ScreenConvert.CoordGridToScreen(c, ROUTE_PROBE_FINE)
   if up == nil or up.y >= pt.y then return nil end
-  return { x = pt.x, y = pt.y }
+  return point(pt.x, pt.y)
 end
 
 ---Last tile from a towards b that places
@@ -923,6 +951,16 @@ local function polyline(canvas, pts, px, tint)
       end
       canvas:AddLine(sx, sy, tx, ty, px, tint)
     end
+  end
+end
+
+---@param canvas any
+---@param strokes {x: number, y: number}[][]
+---@param px number
+---@param tint Vector4
+local function strokeAll(canvas, strokes, px, tint)
+  for _, pts in ipairs(strokes) do
+    polyline(canvas, pts, px, tint)
   end
 end
 
@@ -1058,13 +1096,15 @@ local function cutLeg(a, b, p, q, ts, piece, line, chevrons)
       -- only where this leg is drawn
       local s = (tip.x - p.x) * ux + (tip.y - p.y) * uy
       if s <= seg and s - length > done then
-        local front = { x = p.x + ux * s, y = p.y + uy * s }
-        local back = { x = front.x - ux * length, y = front.y - uy * length }
+        local front = point(p.x + ux * s, p.y + uy * s)
+        local back = point(front.x - ux * length, front.y - uy * length)
         piece[#piece + 1] = back
         if #piece > 1 then line[#line + 1] = roundCorners(piece) end
         local wx, wy = -uy * ROUTE_CHEVRON_HALF_WIDTH_TILES * tile, ux * ROUTE_CHEVRON_HALF_WIDTH_TILES * tile
-        chevrons[#chevrons + 1] = { { x = back.x + wx, y = back.y + wy }, front, { x = back.x - wx, y = back.y - wy } }
-        piece, done = { front }, s
+        local chevron = list(point(back.x + wx, back.y + wy))
+        chevron[2], chevron[3] = front, point(back.x - wx, back.y - wy)
+        chevrons[#chevrons + 1] = chevron
+        piece, done = list(front), s
       end
     end
   end
@@ -1078,10 +1118,10 @@ end
 ---@param chevrons {x: number, y: number}[][]
 local function drawRun(run, spots, line, chevrons)
   -- corners round within a run, never across gaps
-  local piece = {}
+  local piece = list()
   local function flush()
     if #piece > 1 then line[#line + 1] = roundCorners(piece) end
-    piece = {}
+    piece = list()
   end
   ---Extends the line along leg i - 1
   ---@param i integer
@@ -1115,25 +1155,18 @@ function Overlay:drawRoute(coords, colour, guides)
   if not Settings.get("routes") or self.inWorldmap then return end
   if coords == nil or #coords < 2 then return end
   if not self:ensureLayer() then return end
-  local line, chevrons = {}, {}
+  pointsUsed, listsUsed = 0, 0
+  local line, chevrons = list(), list()
   for _, run in ipairs(routePlan(coords, guides)) do
     drawRun(run.coords, run.spots, line, chevrons)
   end
 
-  local cr, cg, cb = rgb(colour)
-  local col = Vector4.new(cr, cg, cb, 0.9)
-  local edge = Vector4.new(0, 0, 0, 0.55)
+  local col = colour and Vector4.new(colour[1], colour[2], colour[3], 0.9) or ROUTE_COLOUR
   -- every outline first
-  for _, strokes in ipairs({ line, chevrons }) do
-    for _, pts in ipairs(strokes) do
-      polyline(self.canvas, pts, ROUTE_PX + 2, edge)
-    end
-  end
-  for _, strokes in ipairs({ line, chevrons }) do
-    for _, pts in ipairs(strokes) do
-      polyline(self.canvas, pts, ROUTE_PX, col)
-    end
-  end
+  strokeAll(self.canvas, line, ROUTE_PX + 2, ROUTE_EDGE)
+  strokeAll(self.canvas, chevrons, ROUTE_PX + 2, ROUTE_EDGE)
+  strokeAll(self.canvas, line, ROUTE_PX, col)
+  strokeAll(self.canvas, chevrons, ROUTE_PX, col)
 end
 
 ---A cross on the canvas at a world tile. Canvas draws in screen space, so it stays visible
@@ -1172,7 +1205,7 @@ function Overlay:drawDisc(cx, cy, r, colour, canvas)
 end
 
 ---In range, and not on a nearby floor
----@param grid CoordGrid
+---@param grid {level: integer, x: integer, z: integer}
 ---@param near integer
 ---@return boolean
 ---@private
@@ -1181,6 +1214,9 @@ function Overlay:_wantsArrow(grid, near)
   return distance <= (self.arrowRange or ARROW_RANGE) and (grid.level == self.origin.level or distance > near)
 end
 
+-- the marked target's tile, refilled for each
+local targetTile = {}
+
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
 ---@param coord CoordFine
 ---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|MarkerIcon|(integer|MarkerIcon)[]?, npcUID: integer?, arrowHeight: number?}?
@@ -1188,9 +1224,10 @@ function Overlay:markTarget(coord, opts)
   if not Settings.showsTargetMarkers() or self.inWorldmap then return end
   if not coord or not self.origin then return end
   if not self:ensureLayer() then return end
-  opts = opts or {}
+  opts = opts or NONE
 
-  local grid = coord:ToCoordGrid()
+  local grid = targetTile
+  grid.level, grid.x, grid.z = coord.level, math.floor(coord.x / FINE), math.floor(coord.z / FINE)
   self._hintArrowIndex = self._hintArrowIndex + 1
   if not self:_wantsArrow(grid, opts.maxDistance or MAX_ARROW_DISTANCE) then return end
   -- items replace the arrow on screen
@@ -1248,19 +1285,19 @@ function Overlay:drawNavigationPointer(target)
   if not Settings.get("pointer") or self.inWorldmap then return end
   if not self:_wantsArrow(target.coord, MAX_ARROW_DISTANCE) then return end
 
-  local originFine = self.originFine
-  if not originFine then return end
+  if not self.origin or not Player.IsAvailable() then return end
+  local level, from = self.origin.level, Player.GetEntity().position
 
-  local dx = target.coord.x * FINE - originFine.x + HALF
-  local dz = target.coord.z * FINE - originFine.z + HALF
+  local dx = target.coord.x * FINE - from.x + HALF
+  local dz = target.coord.z * FINE - from.z + HALF
   local length = math.sqrt(dx * dx + dz * dz)
   if length <= 5 * FINE then return end -- don't show it when we get too close
 
   local ux, uz = dx / length, dz / length
   local r = math.min(FINE, length)
 
-  local edge = CoordFine.new(originFine.level, originFine.x + ux * r, originFine.z + uz * r)
-  local ahead = CoordFine.new(originFine.level, originFine.x + ux * (r + 2 * FINE), originFine.z + uz * (r + 2 * FINE))
+  local edge = CoordFine.new(level, from.x + ux * r, from.z + uz * r)
+  local ahead = CoordFine.new(level, from.x + ux * (r + 2 * FINE), from.z + uz * (r + 2 * FINE))
 
   local edgeScreen = ScreenConvert.CoordFineToScreen(edge, 0)
   local aheadScreen = ScreenConvert.CoordFineToScreen(ahead, 0)
@@ -1272,7 +1309,7 @@ function Overlay:drawNavigationPointer(target)
   if not arrow then return end
   arrow:SetPos(edgeScreen.x - ARROW_W / 2, edgeScreen.y - ARROW_H / 2)
   arrow.rotationRadians = angle
-  arrow.colour = Vector4.new(1.0, 1.0, 1.0, self.arrowAlpha or 1.0)
+  arrow.colour = self:_arrowColour()
   arrow.hidden = false
 end
 
@@ -1282,7 +1319,7 @@ function Overlay:guideTo(target)
   if not Settings.showsNavigation() then return end
   if not target or not self.origin or not self:ensureLayer() then return end
   local mapCoord = RegionMap.toSource(target.coord)
-  if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord) end
+  if mapCoord and Settings.get("worldMap") then self.hints:worldMapTarget("map-target", mapCoord, self.inWorldmap) end
   self:drawNavigationPointer(target)
 end
 

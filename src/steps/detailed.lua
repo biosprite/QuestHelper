@@ -9,11 +9,26 @@ local RouteGuide = require("src/render/route_guide")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 local Step = require("src/steps/step")
+local Util = require("src/util")
 
 local REMOVE_ROOF_MARGIN = 4
 local TILE_FILL = 0x000000
 local TILE_FILL_ALPHA = 0x60
 local NO_OPTS = {}
+local BORDER_OPTS = { lineWidth = 2 }
+-- ticks between lookups of what stands still
+local LOOK_TICKS = 5
+
+---A pile as last seen, never the entity
+---@class SeenPile
+---@field grid CoordGrid
+---@field key string? nil without a box, and so are the rest
+---@field at CoordFine? middle of its base
+---@field top CoordFine? middle of its top
+---@field height number? the arrow's, over top
+---@field sig string?
+---@field shape (ShapeData|string)?
+---@field tiles table[]? its ground tile, made when first drawn
 
 ---@class StepRoute
 ---@field [integer] CoordGrid
@@ -44,10 +59,17 @@ local NO_OPTS = {}
 ---be an EntitySet cause (atm) it always auto-aligns with ground height, not what we want
 ---@field protected _zoneEntities EntitySet? Shape Entity for static elements such as zones
 ---@field protected _entityMarked boolean? A subclass marked a live entity this frame, so the coord arrow is skipped
----@field protected _groundItem ObjStackEntity? Tracked ground item found this frame
+---@field protected _groundItem SeenPile? the pile drawn this frame
+---@field private _pile SeenPile? the pile last found
+---@field protected _looking boolean? whether this frame looks for entities again
+---@field protected _lookEvery integer? frames between two looks, nil to look at once
+---@field private _sinceLook integer? ticks, nil to look at once
+---@field private _lookEpoch integer? the region map's at the last look
 ---@field protected _groundItemRange integer? Overrides GROUND_ITEM_RADIUS for this step
 ---@field protected _hideArrow boolean?
 ---@field protected _guidanceTarget GuidanceTarget?
+---@field private _target GuidanceTarget the table _guidanceTarget points at, refilled each frame
+---@field private _here CoordGrid? the player's tile while drawing
 ---@field protected _arrowHeight number?
 ---@field protected _entityDestination boolean?
 ---@field protected _forceArrow boolean?
@@ -71,14 +93,15 @@ function DetailedStep:new(helper, text, coord, ...)
   s.markedTiles = {}
   s.routes = {}
   s._roofKeys = {}
+  s._target = {}
 
   s._highlightZones = {}
   s._zoneIcons = {}
 
-  s._tileBorderInstances = InstanceSet.new("tileborders_" .. tostring(s)) -- Each step owns distinct shape instances.
-  s._tileFillInstances = InstanceSet.new("tilefills_" .. tostring(s))
-  s._boxInstances = InstanceSet.new("box_" .. tostring(s))
-  s._zoneEntities = EntitySet.new("zones_" .. tostring(s))
+  s._tileBorderInstances = InstanceSet.new()
+  s._tileFillInstances = InstanceSet.new()
+  s._boxInstances = InstanceSet.new()
+  s._zoneEntities = EntitySet.new()
 
   return s
 end
@@ -259,30 +282,63 @@ function DetailedStep:minimapTarget() return self:resolvedCoord() end
 ---@param fine CoordFine?
 ---@param npcUID integer?
 ---@param arrowHeight number?
+---@param sceneLoaded boolean?
+---@return GuidanceTarget
+---@private
+function DetailedStep:_fillTarget(coord, fine, npcUID, arrowHeight, sceneLoaded)
+  local t = self._target
+  t.coord, t.fine, t.npcUID, t.arrowHeight, t.sceneLoaded = coord, fine, npcUID, arrowHeight, sceneLoaded
+  return t
+end
+
+local markOpts = {}
+
+---Puts the target arrow at a point
+---@param overlay Overlay
+---@param at CoordFine
+---@param height number?
+---@param npcUID integer?
+---@param iconItem integer|MarkerIcon|(integer|MarkerIcon)[]?
+---@protected
+function DetailedStep:_markTarget(overlay, at, height, npcUID, iconItem)
+  markOpts.arrowHeight, markOpts.npcUID, markOpts.iconItem = height, npcUID, iconItem
+  overlay:markTarget(at, markOpts)
+end
+
+---@return CoordGrid?
+local function playerTile() return Player.IsAvailable() and Player.GetEntity().coordGrid or nil end
+
+---The player's tile, read once a frame
+---@return CoordGrid?
+---@protected
+function DetailedStep:_playerTile() return self._here or playerTile() end
+
+---@param coord CoordGrid
+---@param fine CoordFine?
+---@param npcUID integer?
+---@param arrowHeight number?
 ---@return nil
 function DetailedStep:_offerGuidanceTarget(coord, fine, npcUID, arrowHeight)
   local previous = self._guidanceTarget
   if previous then
-    local origin = Player.IsAvailable() and Player.GetEntity().coordGrid
+    local origin = self:_playerTile()
     if not origin then return end
     local oldDistance = Distance.squared(previous.coord, origin)
     local distance = Distance.squared(coord, origin)
     if distance >= oldDistance then return end
   end
-  self._guidanceTarget = { coord = coord, fine = fine, npcUID = npcUID, arrowHeight = arrowHeight, sceneLoaded = true }
+  self._guidanceTarget = self:_fillTarget(coord, fine, npcUID, arrowHeight, true)
 end
 
 ---@return GuidanceTarget?
 function DetailedStep:guidanceTarget()
   if self._guidanceTarget then return self._guidanceTarget end
-  if not self._forceArrow and self._groundItem and self._groundItem.isValid then
-    return { coord = self._groundItem.coordGrid, arrowHeight = self._arrowHeight, sceneLoaded = true }
-  end
+  if not self._forceArrow and self._groundItem then return self:_fillTarget(self._groundItem.grid, nil, nil, self._arrowHeight, true) end
   local coord = self:resolvedCoord()
   if coord then
     local loaded = nil
     if self._entityDestination and not self._forceArrow then loaded = false end
-    return { coord = coord, arrowHeight = self._arrowHeight, sceneLoaded = loaded }
+    return self:_fillTarget(coord, nil, nil, self._arrowHeight, loaded)
   end
   return nil
 end
@@ -307,8 +363,8 @@ end
 ---@protected
 function DetailedStep:_inRenderDistance(coord)
   local max = self._maxRenderDistance
-  if not max or not Player.IsAvailable() then return true end
-  return Distance.chebyshev(coord, Player.GetEntity().coordGrid) <= max
+  local here = max and self:_playerTile()
+  return not here or Distance.chebyshev(coord, here) <= max
 end
 
 ---@param ... integer
@@ -321,11 +377,17 @@ function DetailedStep:addGroundItems(...)
   return self
 end
 
+local wanted = {} ---@type integer[]
+
 ---Find explicit targets and missing required items near the player.
 ---@param coord CoordGrid? the step's resolved coord, in the current world's space
 ---@return ObjStackEntity?
 function DetailedStep:groundItemTile(coord)
-  local wanted = { table.unpack(self.groundItemIds or {}) }
+  local n = 0
+  for _, itemId in ipairs(self.groundItemIds or NO_OPTS) do
+    n = n + 1
+    wanted[n] = itemId
+  end
   for _, req in ipairs(self.requirements) do
     if
       getmetatable(req) == ItemRequirement
@@ -337,14 +399,15 @@ function DetailedStep:groundItemTile(coord)
       for _, itemId in
         ipairs(req--[[@as ItemRequirement]].ids)
       do
-        wanted[#wanted + 1] = itemId
+        n = n + 1
+        wanted[n] = itemId
       end
     end
   end
-  if #wanted == 0 then return nil end
+  if n == 0 then return nil end
+  Util.trim(wanted, n)
 
-  local origin = coord
-  if Player.IsAvailable() then origin = Player.GetEntity().coordGrid end
+  local origin = self:_playerTile() or coord
   if not origin then return nil end
 
   local range = self._groundItemRange or GROUND_ITEM_RADIUS
@@ -471,24 +534,24 @@ local function drawIcon(overlay, coord, icon)
 end
 
 ---The tile of a w by l area that is nearest the player
+---@param p CoordGrid? the player's
 ---@param sw CoordGrid
 ---@param w integer
 ---@param l integer
 ---@return {x: integer, z: integer}
-local function nearestTile(sw, w, l)
-  if not Player.IsAvailable() then return sw end
-  local p = Player.GetEntity().coordGrid
+local function nearestTile(p, sw, w, l)
+  if not p then return sw end
   return { x = math.max(sw.x, math.min(p.x, sw.x + w - 1)), z = math.max(sw.z, math.min(p.z, sw.z + l - 1)) }
 end
 
 ---Whether the player stands in the w by l area from sw
+---@param p CoordGrid? the player's
 ---@param sw CoordGrid
 ---@param w integer
 ---@param l integer
 ---@return boolean
-local function playerIn(sw, w, l)
-  if not Player.IsAvailable() then return false end
-  local p = Player.GetEntity().coordGrid
+local function playerIn(p, sw, w, l)
+  if not p then return false end
   return p.level == sw.level and p.x >= sw.x and p.x < sw.x + w and p.z >= sw.z and p.z < sw.z + l
 end
 
@@ -507,14 +570,14 @@ function DetailedStep:_renderZones(overlay)
     if not res then goto nextZone end
     local fine = res:ToCoordFine(true)
     local w, l = zone:dimensions()
-    local shown = self:_inRenderDistance(nearestTile(res, w, l))
+    local shown = self:_inRenderDistance(nearestTile(self:_playerTile(), res, w, l))
 
     if shown then self._zoneEntities:update(zoneKey(zone), Shapes.buildTileEntityShape(w, l), fine, col) end
 
     local icon = shown and self._zoneIcons[zone] or nil
     local centre = (zone.drawArrow or icon) and Coords.resolve(zone:centre())
-    if centre and zone.drawArrow then overlay:markTarget(centre:ToCoordFine(true), { r = 0, g = 1, b = 1 }) end
-    if centre and icon and not (icon.hideWhenInside and playerIn(res, w, l)) then drawIcon(overlay, centre, icon) end
+    if centre and zone.drawArrow then overlay:markTarget(centre:ToCoordFine(true)) end
+    if centre and icon and not (icon.hideWhenInside and playerIn(self:_playerTile(), res, w, l)) then drawIcon(overlay, centre, icon) end
 
     ::nextZone::
   end
@@ -540,7 +603,7 @@ end
 ---It's important that these require an ID, otherwise we cannot know if
 ---a previous tile still needs to be rendered or not
 ---@param overlay Overlay
----@param tiles {c: CoordFine, id: string, w: integer, l: integer, rot: integer}[]
+---@param tiles {c: FinePoint, id: string, w: integer, l: integer, sig: string?}[]
 ---@param hideMarkers boolean?
 ---@param style string?
 ---@param colourKey string?
@@ -549,27 +612,43 @@ function DetailedStep:_renderDynamicTiles(overlay, tiles, hideMarkers, style, co
   if style == "none" then return end
   local col = Settings.rgba(colourKey or "targetColour", overlay.boxAlpha)
 
-  tiles = tiles or {}
-
-  for _, t in ipairs(tiles) do
+  for _, t in ipairs(tiles or NO_OPTS) do
     local c = t.c
+    local sig = t.sig or Shapes.tileSignature(c, t.w, t.l)
 
-    local sig = formatStr("{}:{}:{}:{}:{}:{}", c.level, c.x, c.y, c.z, t.w, t.l)
+    self._tileBorderInstances:update(t.id, sig, Shapes.buildTileInstanceBorder, c, col, BORDER_OPTS, t.w, t.l)
+    if style ~= "outline" then self._tileFillInstances:update(t.id, sig, Shapes.buildTileInstanceShape, c, 0x00000060, nil, t.w, t.l) end
 
-    self._tileBorderInstances:update(
-      t.id,
-      sig,
-      function() return Shapes.buildTileInstanceBorder(c, t.w, t.l) end,
-      c,
-      col,
-      { lineWidth = 2 }
-    )
-    if style ~= "outline" then
-      self._tileFillInstances:update(t.id, sig, function() return Shapes.buildTileInstanceShape(c, t.w, t.l) end, c, 0x00000060)
+    if not hideMarkers then
+      overlay:markTarget(c --[[@as CoordFine]])
     end
-
-    if not hideMarkers then overlay:markTarget(c) end
   end
+end
+
+---@param overlay Overlay
+---@param n integer the mark's place on the step
+---@param coord StepCoord
+---@param opts TileMarkOpts
+---@private
+function DetailedStep:_drawMark(overlay, n, coord, opts)
+  local res = Coords.resolve(coord)
+  if not res or not self:_inRenderDistance(res) then return end
+
+  local rgb = opts.colour or (Settings.get("tileColour") >> 8)
+  local x, z = res.x * Shapes.TILE_SIZE, res.z * Shapes.TILE_SIZE
+  local height = World.GetGroundHeight(res.level, x, z, HeightOffsetType.GROUND_DECOR)
+  if not height then return end
+  local fine = CoordFine.new(res.level, x, height, z)
+  local key = formatStr("mark{}:{}", n, tileKey(res))
+  local sig = formatStr("{}:{}", key, height)
+  local border = (rgb << 8) | math.floor(overlay.boxAlpha * 255)
+  local borderOpts = opts.lineWidth and { lineWidth = opts.lineWidth } or BORDER_OPTS
+  self._tileBorderInstances:update(key, sig, Shapes.buildTileInstanceBorder, fine, border, borderOpts)
+  self._tileFillInstances:update(key, sig, Shapes.buildTileInstanceShape, fine, ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA)
+
+  if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
+  if not (opts.hideWhenInside and playerIn(self:_playerTile(), res, 1, 1)) then drawIcon(overlay, res, opts) end
+  if opts.label then overlay:drawTileLabel(res, opts.label, rgb) end
 end
 
 ---Draws every marked tile: the plain markers, icon markers, and anything from addTiles.
@@ -579,60 +658,57 @@ function DetailedStep:_renderMarkedTiles(overlay)
   self._blockedTiles = nil
   if overlay.showTiles == false or not Settings.get("tiles") then return end
 
-  local alpha = math.floor(overlay.boxAlpha * 255)
-  local blocked, n = nil, 0
-
-  ---@param coord StepCoord
-  ---@param opts TileMarkOpts
-  local function draw(coord, opts)
+  local n = 0
+  for _, c in ipairs(self.tileMarkers or NO_OPTS) do
     n = n + 1
-    if opts.blocksRoute then
-      blocked = blocked or {}
-      blocked[tileNum(coord.level, coord.x, coord.z)] = true
-    end
-
-    local res = Coords.resolve(coord)
-    if not res or not self:_inRenderDistance(res) then return end
-
-    local rgb = opts.colour or (Settings.get("tileColour") >> 8)
-    local fine = res:ToCoordFine(false)
-    local height = World.GetGroundHeight(res.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
-    if not height then return end
-    fine.position = Vector3.new(fine.x, height, fine.z)
-    local key = formatStr("mark{}:{}", n, tileKey(res))
-    local sig = formatStr("{}:{}", key, height)
-    self._tileBorderInstances:update(
-      key,
-      sig,
-      function() return Shapes.buildTileInstanceBorder(fine) end,
-      fine,
-      (rgb << 8) | alpha,
-      { lineWidth = opts.lineWidth or 2 }
-    )
-    self._tileFillInstances:update(
-      key,
-      sig,
-      function() return Shapes.buildTileInstanceShape(fine) end,
-      fine,
-      ((opts.fill or TILE_FILL) << 8) | TILE_FILL_ALPHA
-    )
-
-    if opts.cross then overlay:drawCross(res, nil, opts.colour and rgbVector(rgb) or nil) end
-    if not (opts.hideWhenInside and playerIn(res, 1, 1)) then drawIcon(overlay, res, opts) end
-    if opts.label then overlay:drawTileLabel(res, opts.label, rgb) end
+    self:_drawMark(overlay, n, c, NO_OPTS)
+  end
+  for _, im in ipairs(self.iconMarkers or NO_OPTS) do
+    n = n + 1
+    self:_drawMark(overlay, n, im.coord, im --[[@as TileMarkOpts]])
   end
 
-  for _, c in ipairs(self.tileMarkers or {}) do
-    draw(c, NO_OPTS)
-  end
-  for _, im in ipairs(self.iconMarkers or {}) do
-    draw(im.coord, { sprite = im.sprite, height = im.height })
-  end
+  local blocked = nil
   for _, m in ipairs(self.markedTiles) do
-    draw(m.coord, m.opts)
+    if m.opts.blocksRoute then
+      blocked = blocked or {}
+      blocked[tileNum(m.coord.level, m.coord.x, m.coord.z)] = true
+    end
+    n = n + 1
+    self:_drawMark(overlay, n, m.coord, m.opts)
   end
-
   self._blockedTiles = blocked
+end
+
+---@param item ObjStackEntity
+---@return SeenPile
+---@private
+function DetailedStep:_seePile(item)
+  local grid, bb = item.coordGrid, item.aabb
+  local level = grid.level
+  local pile = { grid = Coords.worldPoint(grid.x, grid.z, level) } ---@type SeenPile
+  if not bb or not (bb.minX <= bb.maxX and bb.minY <= bb.maxY and bb.minZ <= bb.maxZ) then return pile end
+
+  local pos = item.position
+  local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
+  local w, h, l = bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ
+  pile.key = formatStr("{}:{}:{}", pos.x, pos.y, pos.z)
+  pile.at, pile.top = CoordFine.new(level, cx, bb.minY, cz), CoordFine.new(level, cx, bb.maxY, cz)
+  pile.height = self:arrowHeight(pile.top, bb.maxY)
+  pile.sig, pile.shape = formatStr("{}:{}:{}", w, h, l), Shapes.buildCentredBox(w, h, l)
+  return pile
+end
+
+---A pile's ground tile
+---@param pile SeenPile
+---@return table[]
+local function pileTiles(pile)
+  local x, z = pile.grid.x * Shapes.TILE_SIZE, pile.grid.z * Shapes.TILE_SIZE
+  local height = World.GetGroundHeight(pile.grid.level, x, z, HeightOffsetType.GROUND_DECOR)
+  if not height then return NO_OPTS end
+  return {
+    { c = { level = pile.grid.level, x = x, y = height, z = z }, id = pile.key .. ":tile", w = Shapes.TILE_SIZE, l = Shapes.TILE_SIZE },
+  }
 end
 
 ---@param overlay Overlay
@@ -640,42 +716,31 @@ end
 ---@return boolean # Whether the item was drawn
 ---@protected
 function DetailedStep:_renderGroundItem(overlay, coord)
-  if overlay.showGroundItems == false or self._groundItem then return false end
+  if overlay.showGroundItems == false or self._groundItem then
+    self._pile = nil
+    return false
+  end
 
-  local item = self:groundItemTile(coord)
-  self._groundItem = item
+  if self._looking then
+    local item = self:groundItemTile(coord)
+    self._pile = item and item.isValid and self:_seePile(item) or nil
+  end
+  local pile = self._pile
+  self._groundItem = pile
+  if not pile or not pile.key then return false end
 
-  if not (item and item.isValid) then return false end
-  local bb = item.aabb
-  if not bb or not (bb.minX <= bb.maxX and bb.minY <= bb.maxY and bb.minZ <= bb.maxZ) then return false end
-
-  local key = formatStr("{}:{}:{}", item.position.x, item.position.y, item.position.z)
-  local cx, cz = (bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2
-  local at = CoordFine.new(item.coordGrid.level, cx, bb.minY, cz)
-  local style = self:_inRenderDistance(item.coordGrid) and Settings.get("groundStyle") or "none"
+  local style = self:_inRenderDistance(pile.grid) and Settings.get("groundStyle") or "none"
   if style == "box" then
-    self._boxInstances:update(
-      key .. ":fill",
-      formatStr("{}:{}:{}", bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ), --keyed on size instead of constant
-      Shapes.buildCentredBox(bb.maxX - bb.minX, bb.maxY - bb.minY, bb.maxZ - bb.minZ),
-      at,
-      Settings.rgba("groundColour", overlay.boxAlpha * FILL_ALPHA / 255),
-      GROUND_ITEM_OPTS
-    )
+    local colour = Settings.rgba("groundColour", overlay.boxAlpha * FILL_ALPHA / 255)
+    self._boxInstances:update(pile.key .. ":fill", pile.sig, pile.shape, pile.at, colour, GROUND_ITEM_OPTS)
   elseif style == "tile" then
-    local fine = item.coordGrid:ToCoordFine(false)
-    local height = World.GetGroundHeight(fine.level, fine.x, fine.z, HeightOffsetType.GROUND_DECOR)
-    if height then
-      fine.position = Vector3.new(fine.x, height, fine.z)
-      self:_renderDynamicTiles(overlay, { { c = fine, id = key .. ":tile", w = 512, l = 512 } }, true, "outline", "groundColour")
-    end
+    pile.tiles = pile.tiles or pileTiles(pile)
+    self:_renderDynamicTiles(overlay, pile.tiles, true, "outline", "groundColour")
   end
 
   if not self._entityMarked and not self._hideArrow then
-    local target = CoordFine.new(item.coordGrid.level, cx, bb.maxY, cz)
-    local height = self:arrowHeight(target, bb.maxY)
-    overlay:markTarget(target, { arrowHeight = height })
-    if not self._forceArrow then self:_offerGuidanceTarget(item.coordGrid, target, nil, height) end
+    self:_markTarget(overlay, pile.top, pile.height)
+    if not self._forceArrow then self:_offerGuidanceTarget(pile.grid, pile.top, nil, pile.height) end
   end
 
   return true
@@ -694,7 +759,22 @@ function DetailedStep:_renderContent(overlay)
   local ok = self:_renderGroundItem(overlay, coord)
   if self._entityMarked or ok or not coord then return end
 
-  if not self._hideArrow then overlay:markTarget(coord:ToCoordFine(true), { arrowHeight = self._arrowHeight }) end
+  if not self._hideArrow then self:_markTarget(overlay, coord:ToCoordFine(true), self._arrowHeight) end
+end
+
+---Every few frames, and when the world changed
+---@return boolean
+---@private
+function DetailedStep:_lookDue()
+  local every = math.max(1, LOOK_TICKS // Settings.get("tickRate"))
+  local since = (self._sinceLook or every) + 1
+  self._lookEvery = self._lookEpoch == RegionMap.epoch and every or nil
+  if since < every and self._lookEvery then
+    self._sinceLook = since
+    return false
+  end
+  self._sinceLook, self._lookEpoch = 0, RegionMap.epoch
+  return true
 end
 
 ---The single primary arrow: a live entity marked by a subclass wins, then a
@@ -704,15 +784,19 @@ function DetailedStep:render(overlay)
   self._entityMarked = false
   self._groundItem = nil
   self._guidanceTarget = nil
+  self._here = overlay.origin or playerTile()
+  self._looking = self:_lookDue()
   Step.render(self, overlay)
 
   if not self._hideArrow then overlay:guideTo(self:guidanceTarget()) end
 
   self:_endFrames()
+  self._here, self._looking, self._lookEvery = nil, nil, nil
 end
 
 ---Begin and end a frame without drawing, so every shape from the last frame is destroyed.
 function DetailedStep:clearRender()
+  self._sinceLook = nil
   self:_beginFrames()
   self:_endFrames()
   self:_clearTileRoofs()
@@ -736,49 +820,50 @@ function DetailedStep:_clearTileRoofs()
   self._roofEpoch = nil
 end
 
+---Keeps the roof off a tile on the player's floor or above.
+---@param t StepCoord
+---@param level integer the player's
+---@private
+function DetailedStep:_removeRoofOver(t, level)
+  local c = Coords.resolve(t)
+  if not c or c.level < level then return end
+
+  local key = self:getTileKey(c)
+  if self._roofKeys[key] == nil then
+    local min = CoordGrid.new(c)
+    local max = CoordGrid.new(c)
+    min.x = min.x - REMOVE_ROOF_MARGIN / 2
+    min.z = min.z - REMOVE_ROOF_MARGIN / 2
+    max.x = max.x + REMOVE_ROOF_MARGIN / 2
+    max.z = max.z + REMOVE_ROOF_MARGIN / 2
+    World.RemoveRoof.Add(key, min, max)
+  end
+  self._roofKeys[key] = true
+end
+
 ---@return nil
 function DetailedStep:_updateRoofRemovals()
   local enabled = Settings.get("removeRoof") == true
-  local player = Player.IsAvailable() and Player.GetEntity() or nil
-  if not enabled or not player then
+  local here = enabled and self:_playerTile()
+  if not here then
     self:_clearTileRoofs()
     return
   end
-  local level = player.coordGrid.level
+  local level = here.level
   if self._roofEpoch ~= RegionMap.epoch then
     self:_clearTileRoofs()
     self._roofEpoch = RegionMap.epoch
   end
 
-  local tiles = {}
-  if self.coord then tiles[#tiles + 1] = self.coord end
+  if self.coord then self:_removeRoofOver(self.coord, level) end
   for _, t in ipairs(self.tileMarkers) do
-    tiles[#tiles + 1] = t
+    self:_removeRoofOver(t, level)
   end
   for _, t in ipairs(self.iconMarkers) do
-    tiles[#tiles + 1] = t.coord
+    self:_removeRoofOver(t.coord, level)
   end
   for _, m in ipairs(self.markedTiles) do
-    tiles[#tiles + 1] = m.coord
-  end
-
-  for _, t in ipairs(tiles) do
-    local c = Coords.resolve(t)
-    if not c or c.level < level then goto continue end
-
-    local key = self:getTileKey(c)
-    if self._roofKeys[key] == nil then
-      local min = CoordGrid.new(c)
-      local max = CoordGrid.new(c)
-      min.x = min.x - REMOVE_ROOF_MARGIN / 2
-      min.z = min.z - REMOVE_ROOF_MARGIN / 2
-      max.x = max.x + REMOVE_ROOF_MARGIN / 2
-      max.z = max.z + REMOVE_ROOF_MARGIN / 2
-      World.RemoveRoof.Add(key, min, max)
-    end
-    self._roofKeys[key] = true
-
-    ::continue::
+    self:_removeRoofOver(m.coord, level)
   end
 
   for _, t in ipairs(self._highlightZones or {}) do
@@ -814,6 +899,7 @@ end
 ---@protected
 function DetailedStep:shutDown()
   Step.shutDown(self)
+  self._sinceLook, self._pile, self._groundItem = nil, nil, nil
 
   self._tileBorderInstances:clear()
   self._tileFillInstances:clear()

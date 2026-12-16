@@ -212,33 +212,61 @@ local function tileFillTris(tilesW, tilesL, stride)
   return tris
 end
 
----@param source CoordFine fine coordinate of the SW/BL corner
+-- over corners TL, TR, BL, BR
+local TILE_LINES, TILE_TRIS = tileBorderLines(1, 1, 2), tileFillTris(1, 1, 2)
+-- ground heights are rounded to this, 512 a tile
+local HEIGHT_STEP = 4
+
+---A point in fine units, the client's or our own
+---@alias FinePoint CoordFine|{level: integer, x: number, y: number, z: number}
+
+---Ground at a corner, from the tile's height
+---@param source FinePoint
+---@param lx number
+---@param lz number
+---@return integer
+local function cornerHeight(source, lx, lz)
+  local ground = World.GetGroundHeight(source.level, source.x + lx, source.z + lz, HeightOffsetType.GROUND_DECOR) or source.y
+  return math.floor((ground - source.y) / HEIGHT_STEP + 0.5) * HEIGHT_STEP
+end
+
+---The same for two tiles that take the same shape
+---@param source FinePoint the SW/BL corner
 ---@param width integer in fine units
----@param length integer in fine units
----@return number[] positions
+---@param length integer
+---@return string
+function Shapes.tileSignature(source, width, length)
+  local w, l = width - 1, length - 1
+  return formatStr(
+    "{}:{}:{}:{}:{}:{}",
+    width,
+    length,
+    cornerHeight(source, 0, 0),
+    cornerHeight(source, w, 0),
+    cornerHeight(source, 0, l),
+    cornerHeight(source, w, l)
+  )
+end
+
+local corners = {}
+
+---@param source FinePoint the SW/BL corner
+---@param width integer in fine units
+---@param length integer
+---@return Vector3[] # refilled by the next call
 local function tileInstancePositions(source, width, length)
-  local corners = {
-    { 0, 0 }, -- TL
-    { width - 1, 0 }, -- TR
-    { 0, length - 1 }, -- BL
-    { width - 1, length - 1 }, --BR
-  }
-
-  local positions = {}
-  for _, c in ipairs(corners) do
-    local lx, lz = c[1], c[2]
-    local wx, wz = source.x + lx, source.z + lz
-    local groundHeight = World.GetGroundHeight(source.level, wx, wz, HeightOffsetType.GROUND_DECOR) or source.y
-
-    positions[#positions + 1] = Vector3.new(lx, groundHeight - source.y, lz)
-  end
-  return positions
+  local w, l = width - 1, length - 1
+  corners[1] = Vector3.new(0, cornerHeight(source, 0, 0), 0)
+  corners[2] = Vector3.new(w, cornerHeight(source, w, 0), 0)
+  corners[3] = Vector3.new(0, cornerHeight(source, 0, l), l)
+  corners[4] = Vector3.new(w, cornerHeight(source, w, l), l)
+  return corners
 end
 
 ---This builds a shape to be used in a ShapeInstance. In case the tiles provided are static, prefer to use
 ---the ShapeEntity version as it is more performand and easier to work with
 ---@see Shapes.buildTileEntityBorder
----@param source CoordFine coordinate of the SW/BL corner
+---@param source FinePoint coordinate of the SW/BL corner
 ---@param width integer?
 ---@param length integer?
 ---@return ShapeData
@@ -246,11 +274,11 @@ function Shapes.buildTileInstanceBorder(source, width, length)
   width, length = width or Shapes.TILE_SIZE, length or Shapes.TILE_SIZE
   local s = ShapeData.new()
   s.positions = tileInstancePositions(source, width, length)
-  s.lines = tileBorderLines(1, 1, 2)
+  s.lines = TILE_LINES
   return s
 end
 
----@param source CoordFine coordinate of the SW/BL corner
+---@param source FinePoint coordinate of the SW/BL corner
 ---@param width integer?
 ---@param length integer?
 ---@return ShapeData
@@ -258,7 +286,7 @@ function Shapes.buildTileInstanceShape(source, width, length)
   width, length = width or Shapes.TILE_SIZE, length or Shapes.TILE_SIZE
   local s = ShapeData.new()
   s.positions = tileInstancePositions(source, width, length)
-  s.tris = tileFillTris(1, 1, 2)
+  s.tris = TILE_TRIS
   return s
 end
 

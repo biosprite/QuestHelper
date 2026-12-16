@@ -16,17 +16,19 @@ end
 ---@param top Step
 ---@return table<integer, Step>
 function Crafting.makersUnder(top)
-  local makers, seen, todo = {}, {}, { top }
-  while #todo > 0 do
-    local step = table.remove(todo, 1)
-    if not seen[step] then
-      seen[step] = true
-      for oid in pairs(step.products or {}) do
-        makers[oid] = makers[oid] or step
-      end
-      local children = step:getChildSteps()
-      table.move(children, 1, #children, #todo + 1, todo)
+  local makers, queue, queued = {}, { top }, { [top] = true }
+  local i = 1
+  while queue[i] do
+    local step = queue[i]
+    for oid in pairs(step.products or {}) do
+      makers[oid] = makers[oid] or step
     end
+    for _, child in ipairs(step:getChildSteps()) do
+      if not queued[child] then
+        queue[#queue + 1], queued[child] = child, true
+      end
+    end
+    i = i + 1
   end
   return makers
 end

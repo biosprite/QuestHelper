@@ -40,6 +40,7 @@ local FIT_PAD = 8
 ---@field overview OverviewUI?
 ---@field private _pendingHelper Helper?
 ---@field private _detailDirty boolean
+---@field private _overviewDirty boolean? requirements changed while the main window was closed
 ---@field private _mountTries integer
 ---@field private _relayoutWait integer?
 ---@field private _onRelayoutTick fun()
@@ -538,6 +539,7 @@ function UI:setWindowVisible(which, visible)
     if visible and self._detailDirty then self:refreshDetail() end
   else
     self.mainVisible = visible
+    self:_catchUpOverview()
   end
   setHidden(win, not visible)
   if which == "main" and visible and self.settingsPage then self:watchSettings() end
@@ -556,6 +558,7 @@ function UI:onHelperStarted()
   elseif Settings.get("openCurrentStepOnStart") then
     self.detailVisible = true
   end
+  self:_catchUpOverview()
   setHidden(self.mainWindow, not self.mainVisible)
   setHidden(self.detailWindow, not self.detailVisible)
   if self.detailVisible and self._detailDirty then self:refreshDetail() end
@@ -610,22 +613,53 @@ function UI:refreshLodestone()
   if self.mounted and self.detailVisible then Detail:refreshLodestone() end
 end
 
-function UI:onStepChanged()
+---The step moved on, shown with the next drawn frame
+function UI:onStepChanged() self._stepChanged = true end
+
+---Redraws the windows once, however often the step moved on
+function UI:redrawStep()
+  if not self._stepChanged then return end
+  self._stepChanged = false
   if not self.mounted then return end
   if Detail.helper and Detail.helper:isComplete() then self:setWindowVisible("detail", false) end
   if self.overview then self.overview:onStepChanged() end
-  self:refreshDetail()
+  if self.detailVisible then
+    Detail:onRequirementsChanged()
+  else
+    self._detailDirty = true
+  end
 end
 
 function UI:onRequirementsChanged()
   if not self.mounted then return end
-  if self.overview then self.overview:onRequirementsChanged() end
-  self:refreshDetail()
+  if self.mainVisible and self.overview then
+    self.overview:onRequirementsChanged()
+  else
+    self._overviewDirty = true
+  end
+  if self.detailVisible then
+    Detail:onRequirementsChanged()
+  else
+    self._detailDirty = true
+  end
 end
 
 ---A sidebar row came or went; the current step is untouched
 function UI:onRowsChanged()
-  if self.mounted and self.overview then self.overview:onRowsChanged() end
+  if not self.mounted or not self.overview then return end
+  if self.mainVisible then
+    self.overview:onRowsChanged()
+  else
+    self._overviewDirty = true
+  end
+end
+
+---Redraws what changed while it was closed
+---@private
+function UI:_catchUpOverview()
+  if not (self.mainVisible and self.overview and self._overviewDirty) then return end
+  self._overviewDirty = false
+  self.overview:onRequirementsChanged(true)
 end
 
 function UI:onQuestStatesChanged()
@@ -648,6 +682,7 @@ function UI:selectHelper(helper)
     function() self:setWindowVisible("detail", true) end
   )
   self.overview.scroll.isVisible = function() return not self.main.hidden end
+  self._overviewDirty = false
   Detail:activateHelper(helper)
   self._detailDirty = false
   if helper:isComplete() then self:setWindowVisible("detail", false) end

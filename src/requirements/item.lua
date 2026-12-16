@@ -6,6 +6,7 @@ local VarRequirement = require("src/requirements/var")
 
 local QUANTITY_SUFFIXES = { "", "k", "m", "b" } -- first one deliberately empty
 local ABBREVIATE_FROM = 10000
+local NONE = {}
 
 ---@class ItemRequirement: Requirement
 ---@field notConsumed boolean
@@ -381,7 +382,7 @@ end
 ---@return integer?
 ---@return boolean toolbelt
 function ItemRequirement:totalCount(includeInventory, sources)
-  sources = sources or {}
+  sources = sources or NONE
   local inventory = sources.inventory or inventoryProvider
   local worn = sources.worn or wornProvider
   local bank = sources.bank == nil and bankProvider or sources.bank
@@ -390,7 +391,7 @@ function ItemRequirement:totalCount(includeInventory, sources)
   local countInv = includeInventory or not self.equippedOnly
   local countWorn = self.checkWorn ~= false or self.equippedOnly
 
-  for _, id in ipairs(self.ids or {}) do
+  for _, id in ipairs(self.ids or NONE) do
     local c = countInv and inventory.byId(id) or nil
     if c then
       anyKnown = true
@@ -430,7 +431,7 @@ function ItemRequirement:totalCount(includeInventory, sources)
     end
 
     if countInv and ground then
-      for _, coord in ipairs(self.tiles or {}) do
+      for _, coord in ipairs(self.tiles or NONE) do
         local g = ground(id, coord)
         if g then
           anyKnown = true

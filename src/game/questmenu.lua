@@ -64,15 +64,18 @@ function QuestMenu:setEntries(entries)
   end
 end
 
+local function textOf(comp) return comp.content or comp.label end
+
 -- Match a right-clicked journal row to a quest by the text the row renders.
 function QuestMenu:_resolve(entry)
   if entry.actionEntryType ~= INTERFACE_ENTRY then return nil end
 
-  local comp = entry.componentData and entry.componentData.component
+  local data = entry.componentData
+  local comp = data and data.component
   if comp == nil then return nil end
 
   ---the component may not be a text one, hence the guarded read
-  local ok, txt = pcall(function() return comp.content or comp.label end)
+  local ok, txt = pcall(textOf, comp)
   if not ok then txt = nil end
 
   local hit = txt and self.index[norm(txt)]

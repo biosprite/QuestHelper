@@ -15,15 +15,20 @@ local WidgetHighlight = require("src/render/widgethighlight")
 local BankReq = require("src/requirements/bank")
 local Container = require("src/game/container")
 local Cutscene = require("src/game/cutscene")
+local FrameGate = require("src/core/frame_gate")
+local Here = require("src/game/here")
 local IfaceWalk = require("src/render/ifacewalk")
 local ItemReq = require("src/requirements/item")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
+local ShapePool = require("src/render/shape_pool")
 local UpdateBudget = require("src/core/update_budget")
 
 local Settings = require("src/core/settings")
 local Types = require("src/types")
+local Util = require("src/util")
 
+local TICK_SECONDS = 0.02
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
 local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "RegionUpdated" }
@@ -45,7 +50,10 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field worn Container
 ---@field bank Container
 ---@field metalBank Container
----@field private _drawTick integer
+---@field private _drawTick integer ticks since the last draw
+---@field private _frames FrameGate
+---@field private _stepReqs Requirement[] the active steps', refilled each frame
+---@field private _wanted table<integer, boolean> backpack items to light, refilled each frame
 ---@field private _questInfos table<string, HelperInfo>
 ---@field private _questStateVars table<string, boolean>
 ---@field private _questConfigs table<string, QuestTypeConfig>
@@ -60,7 +68,7 @@ Manager.__index = Manager
 ---@param self T
 ---@return T
 function Manager:new()
-  local m = setmetatable({ spellhl = SpellHighlight:new() }, self)
+  local m = setmetatable({ spellhl = SpellHighlight:new() }, self) ---@type Manager
 
   m.entries = {}
   m.activeHelper = nil
@@ -96,6 +104,9 @@ function Manager:new()
   m.metalBank = Container:new("METAL_BANK")
 
   m._drawTick = 0
+  m._frames = FrameGate.new()
+  m._stepReqs = {}
+  m._wanted = {}
 
   m:_setupProviders()
 
@@ -483,30 +494,32 @@ function Manager:_trackQuests(entries)
   return infos
 end
 
----Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
----@private
-function Manager:_checkRequirementsRefresh()
-  ---@type Requirement[]
-  local reqs = {}
-  local helperReqs = self.activeHelper:getAllRequirements()
-  table.move(helperReqs, 1, #helperReqs, 1, reqs)
-  local sectionReqs = self.activeHelper:getSectionRequirements()
-  table.move(sectionReqs, 1, #sectionReqs, #reqs + 1, reqs)
-
-  if self.started and self.activeHelper.topStep then self.activeHelper.topStep:collectActiveReqs(reqs) end
-
+---Asks every one, so each refreshes
+---@param reqs Requirement[]
+---@return boolean
+local function anyDirty(reqs)
   local dirty = false
   for _, req in ipairs(reqs) do
     if req:isDirty() then dirty = true end
   end
+  return dirty
+end
+
+---Check if any reqs have refreshed their state, we only consider those that can often change, such as item reqs
+---@private
+function Manager:_checkRequirementsRefresh()
+  local helper = self.activeHelper --[[@as Helper]]
+  local stepReqs = self._stepReqs
+  Util.trim(stepReqs, 0)
+  if self.started and helper.topStep then helper.topStep:collectActiveReqs(stepReqs) end
+
+  local dirty = anyDirty(helper:getAllRequirements())
+  dirty = anyDirty(helper:getSectionRequirements()) or dirty
+  dirty = anyDirty(stepReqs) or dirty
   if dirty then UI:onRequirementsChanged() end
 
   -- a row coming or going only changes the sidebar
-  local rowsDirty = false
-  for _, req in ipairs(self.activeHelper:getRowRequirements()) do
-    if req:isDirty() then rowsDirty = true end
-  end
-  if rowsDirty then UI:onRowsChanged() end
+  if anyDirty(helper:getRowRequirements()) then UI:onRowsChanged() end
 end
 
 ---For each type of helper, build the info to be displayed in the overview page
@@ -592,6 +605,8 @@ function Manager:_registerEvents()
     end
   end)
 
+  Event.Draw.Subscribe("questhelper:frame", function() self._frames:drawn() end)
+
   --TODO (maybe):  originally this was a `Draw` event, but since we
   --are doing `ShapeInstance:SetShapeData` regularly, it will prevent
   --the shape from being drawn that frame. Using Logic works, but
@@ -614,9 +629,11 @@ function Manager:_registerEvents()
     local tickrate = Settings.get("tickRate")
 
     self._drawTick = self._drawTick + 1
-    if self._drawTick < tickrate then return end
+    if self._drawTick < tickrate or not self._frames:open() then return end
 
     Requirement.beginTick()
+    ShapePool.beginFrame()
+    local dt = self._drawTick * TICK_SECONDS
     self._drawTick = 0
 
     if not Player.IsAvailable() or not self.activeHelper then
@@ -625,16 +642,19 @@ function Manager:_registerEvents()
         self.overlay:endFrame()
         self._drewLastFrame = false
       end
+      UI:redrawStep()
       return
     end
     if inCutscene then
       -- Hidden guidance still needs fresh conditions, including transient and latched quest state.
       self:_checkRequirementsRefresh()
+      UI:redrawStep()
       return
     end
     self._drewLastFrame = true
 
-    self:_drawFrame()
+    self:_drawFrame(dt)
+    UI:redrawStep()
   end)
 end
 
@@ -664,11 +684,10 @@ end
 ---@return Step?
 function Manager:_currentLeaf() return self.activeHelper and self.started and self.activeHelper:getCurrentLeaf() or nil end
 
-function Manager:_drawFrame()
-  self.overlay:beginFrame(0.02)
-  local pe = Player.GetEntity()
-  self.overlay:setOrigin(pe.coordGrid)
-  self.overlay:setOriginFine(CoordFine.new(pe.coordGrid.level, pe.position))
+---@param dt number seconds since the last one
+function Manager:_drawFrame(dt)
+  self.overlay:beginFrame(dt)
+  self.overlay:setOrigin(Here.tile() --[[@as CoordGrid]])
 
   local wanted -- needed for goto
 
@@ -698,17 +717,17 @@ function Manager:_drawFrame()
   self.overlay:setArrowRange((leaf --[[@as DetailedStep]]).arrowRange)
   self.activeHelper:render(self.overlay)
 
-  self.widgethl:animate(0.02)
+  self.widgethl:animate(dt)
 
-  wanted = InvHighlight.wantedFor(leaf, (self.activeHelper:getActiveRequirements()))
-  self.invhl:highlight(self.overlay, id.Interface.TOPLEVEL_V2_INVENTORY, wanted, 0.02 or nil)
+  wanted = InvHighlight.wantedFor(leaf, self.activeHelper:getActiveRequirements(), self._wanted)
+  self.invhl:highlight(self.overlay, id.Interface.TOPLEVEL_V2_INVENTORY, wanted, dt)
   -- an open production window replaces the spell's box
   do
     local products = leaf:productsNow()
-    if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), 0.02, leaf.makeCount) then
+    if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), dt, leaf.makeCount) then
       self.spellhl:hideAll()
     else
-      self.spellhl:highlight(leaf.cast and leaf.cast.spell, 0.02)
+      self.spellhl:highlight(leaf.cast and leaf.cast.spell, dt)
     end
   end
 
@@ -724,6 +743,7 @@ function Manager:stop()
   Event.VarTransmit.Unsubscribe("questhelper:quest-states")
   Event.VarTransmit.Unsubscribe("questhelper:check-worldmap")
   Event.Logic.Unsubscribe("questhelper:fasttick")
+  Event.Draw.Unsubscribe("questhelper:frame")
   Event.Logic.Unsubscribe("questhelper:draw") -- TODO: In case we move the 'draw' event back to a real Draw event, move this also back
   for _, name in ipairs(HINT_WORLD_EVENTS) do
     if Event[name] then Event[name].Unsubscribe("questhelper:hints") end
@@ -735,6 +755,7 @@ function Manager:stop()
   self.invhl:destroy()
   self.makehl:hideAll()
   self.spellhl:hideAll()
+  ShapePool.clear()
 end
 
 return Manager

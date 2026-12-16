@@ -1,5 +1,6 @@
 -- How far the player is from a point, and which of two points is closer.
 local Distance = require("src/game/distance")
+local Here = require("src/game/here")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
@@ -44,8 +45,7 @@ end
 ---@return boolean placed false while the player or their instance is still loading
 function DistanceRequirement:playerCoord()
   if not Player.IsAvailable() then return nil, false end
-  local entity = Player.GetEntity()
-  local coord = entity and entity.coordGrid or nil
+  local coord = Here.tile()
   if coord == nil then return nil, false end
   if not RegionMap.isRegion() then return coord, true end
   -- The points are authored in source space, so a region coord has to come back before measuring

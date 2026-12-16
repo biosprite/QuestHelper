@@ -80,7 +80,7 @@ end
 ---@param refreshText boolean?
 function ContentRoot:onRequirementsChanged(refreshText)
   self:beginBatch()
-  self._metaPanel:onRequirementsChanged()
+  self._metaPanel:onRequirementsChanged(refreshText)
   if self._body then self._body:onRequirementsChanged(refreshText) end
   self:endBatch()
 end

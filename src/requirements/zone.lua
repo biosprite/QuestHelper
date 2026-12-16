@@ -1,4 +1,5 @@
 -- Zone presence requirement.
+local Here = require("src/game/here")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 
@@ -33,8 +34,7 @@ end
 ---@return boolean placed false while the player or their instance is still loading
 function ZoneRequirement:playerCoord()
   if not Player.IsAvailable() then return nil, false end
-  local entity = Player.GetEntity()
-  local coord = entity and entity.coordGrid or nil
+  local coord = Here.tile()
   if coord == nil then return nil, false end
   if not RegionMap.isRegion() then return coord, true end
   -- zones are source-space; translate the player's region coord back before the check

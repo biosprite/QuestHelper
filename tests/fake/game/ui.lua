@@ -93,7 +93,6 @@ local function addChild(parent, child)
   child._parent = parent
   child.parent = parent
   table.insert(parent._dynamics, child)
-  parent._next = #parent._dynamics
 end
 
 local function root(c)
@@ -124,15 +123,36 @@ end
 local Interfaces = {}
 Interfaces.__index = Interfaces
 
---- a dynamic child of parent.
+-- the client finds dynamics nested under dynamics too
+local function findDynamic(list, category, dynamic)
+  for _, c in ipairs(list) do
+    if c.categoryID == category and c.dynamicID == dynamic then return c end
+    local nested = findDynamic(c._dynamics, category, dynamic)
+    if nested then return nested end
+  end
+end
+
+---A dynamic child of parent. Left out, the ids are the parent's category and the next free id after the parent's;
+---one id is used once under a static component, at any depth.
 function Interfaces:_attach(kind, parent, category, dynamic)
   if getmetatable(parent) ~= mt then return core.lenient() end
   if parent._dead then return nil end
+  local siblings = root(parent)._dynamics
+  category = category or math.max(parent.categoryID, 0)
+  if not dynamic then
+    dynamic = parent.dynamicID + 1
+    while findDynamic(siblings, category, dynamic) do
+      dynamic = dynamic + 1
+    end
+  elseif findDynamic(siblings, category, dynamic) then
+    local message = "Failed to create %s (category=%d ID=%d) - a component with this category and ID already exists."
+    error(message:format(kind, category, dynamic), 2)
+  end
   local c = newComponent({
     interfaceID = parent.interfaceID,
     staticID = parent.staticID,
-    categoryID = category or 0,
-    dynamicID = dynamic or parent._next or 0,
+    categoryID = category,
+    dynamicID = dynamic,
     x = 0,
     y = 0,
     width = 0,
@@ -142,15 +162,6 @@ function Interfaces:_attach(kind, parent, category, dynamic)
   addChild(parent, c)
   table.insert(self._created, c)
   return c
-end
-
--- the client finds dynamics nested under dynamics too
-local function findDynamic(list, category, dynamic)
-  for _, c in ipairs(list) do
-    if c.categoryID == category and c.dynamicID == dynamic then return c end
-    local nested = findDynamic(c._dynamics, category, dynamic)
-    if nested then return nested end
-  end
 end
 
 function Interfaces:_getComponent(a, b, category, dynamic)
@@ -300,7 +311,9 @@ local function newUi(state, owners)
       end,
       GetComponent = function(_, ...) return state:_getComponent(...) end,
     }),
-    Layer = core.object("ui.Layer table", { new = function(host) return state:_attach("Layer", host) end }),
+    Layer = core.object("ui.Layer table", {
+      new = function(parent, category, dynamic) return state:_attach("Layer", parent, category, dynamic) end,
+    }),
     Rectangle = core.object("ui.Rectangle table", {
       new = function(parent, category, dynamic) return state:_attach("Rectangle", parent, category, dynamic) end,
     }),

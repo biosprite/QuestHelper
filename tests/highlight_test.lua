@@ -118,6 +118,81 @@ test("inventory: an unchanged highlight makes no client calls", function(t)
   t:expect(calls == 0, ("100 unchanged frames made %d SetPos/SetSize/MoveToFront calls"):format(calls))
 end)
 
+test("inventory: a lit slot is not searched for every frame", function(t)
+  t.ui:openInventory(INVENTORY, { LOGS, EMPTY, TINDERBOX })
+  local hl, walk = inventoryHighlighter(t), t.env.require("src/render/ifacewalk")
+  local wanted = { [LOGS] = false }
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, wanted) end
+  frames(t, 10, draw)
+  local before = walk.stats().scans
+  frames(t, 100, draw)
+  t:expect(walk.stats().scans - before <= 2, ("%d walks in 100 unchanged frames"):format(walk.stats().scans - before))
+
+  wanted = { [LOGS] = false, [TINDERBOX] = false }
+  frames(t, 1, draw)
+  local _, visible = t.ui:alive()
+  t:expect(visible == 2 * PER_SLOT, ("%d components visible a frame after a second item was wanted"):format(visible))
+end)
+
+test("inventory: a right-click icon is drawn every frame, where the slot is", function(t)
+  local iface = t.ui:openInventory(INVENTORY, { EMPTY, LOGS })
+  local slot = iface._byStatic[0]._dynamics[2]
+  slot.xyGlobal = { x = 100, y = 200 }
+  local hl, drawn = inventoryHighlighter(t), {}
+  local overlay = { drawTopIcon = function(_, at) drawn[#drawn + 1] = at.x .. "," .. at.y end }
+  local draw = function() hl:highlight(overlay, INVENTORY, { [LOGS] = true }) end
+  frames(t, 10, draw)
+  t:expect(#drawn == 10, ("%d icons over 10 frames"):format(#drawn))
+  t:expect(drawn[10] == "136,217", "the icon was drawn at " .. tostring(drawn[10]))
+
+  -- the window dragged between scans
+  slot.xyGlobal = { x = 300, y = 200 }
+  frames(t, 1, draw)
+  t:expect(drawn[11] == "336,217", "the icon stayed behind at " .. tostring(drawn[11]))
+end)
+
+test("inventory: an item turning up in another layer is lit within a second", function(t)
+  local iface = t.ui:open(INVENTORY, {
+    { staticID = 0, dynamics = { { objectID = LOGS } } },
+    { staticID = 1, dynamics = { { objectID = EMPTY }, { objectID = EMPTY } } },
+  })
+  local hl = inventoryHighlighter(t)
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end
+  frames(t, 10, draw)
+  iface._byStatic[1]._dynamics[2].associatedObjectID = LOGS
+  frames(t, 50, draw)
+  local _, visible = t.ui:alive()
+  t:expect(visible == 2 * PER_SLOT, ("%d components visible with the item in two layers"):format(visible))
+end)
+
+test("inventory: a rebuilt inventory is lit on the next frame", function(t)
+  local hl = inventoryHighlighter(t)
+  local draw = function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end
+  t.ui:openInventory(INVENTORY, { LOGS })
+  frames(t, 6, draw)
+  t.ui:close(INVENTORY)
+  t.ui:openInventory(INVENTORY, { EMPTY, LOGS })
+  frames(t, 1, draw)
+  local _, visible = t.ui:alive()
+  t:expect(visible == PER_SLOT, ("%d components visible after the rebuild"):format(visible))
+end)
+
+test("inventory: with nothing wanted the hidden boxes are left alone", function(t)
+  t.ui:openInventory(INVENTORY, { LOGS, LOGS })
+  local hl = inventoryHighlighter(t)
+  frames(t, 10, function() hl:highlight(OVERLAY, INVENTORY, { [LOGS] = false }) end)
+  local none = function() hl:highlight(OVERLAY, INVENTORY, {}) end
+  frames(t, 1, none)
+  local _, visible = t.ui:alive()
+  t:expect(visible == 0, ("%d still visible with nothing wanted"):format(visible))
+
+  local calls = t.ui.calls
+  local before = calls.GetComponent + calls.GetInterface
+  frames(t, 100, none)
+  local made = calls.GetComponent + calls.GetInterface - before
+  t:expect(made == 0, ("%d lookups over 100 frames with nothing wanted"):format(made))
+end)
+
 --
 -- dialogue
 --

@@ -3,6 +3,20 @@ local IronmanRequirement = require("src/requirements/ironman")
 local Requirement = require("src/requirements/requirement")
 local Section = require("src/section")
 local Types = require("src/types")
+local Util = require("src/util")
+
+local NONE = {}
+
+---The active path's requirements
+---@class ActivePath
+---@field path Step[] top first
+---@field seen table<Requirement, boolean> true for the leaf's own
+---@field reqs Requirement[]
+---@field recs Requirement[]
+---@field tick integer?
+---@field top Step?
+---@field leaf Step?
+---@field needed StillNeeded[]?
 
 ---@class Helper
 ---@field name string
@@ -11,7 +25,7 @@ local Types = require("src/types")
 ---@field private _allReqs Requirement[]
 ---@field private _makersTop Step?
 ---@field private _makers table<integer, Step>?
----@field private _active {tick: integer, top: Step?, leaf: Step?, reqs: Requirement[], recs: Requirement[], needed: StillNeeded[]?}?
+---@field private _active ActivePath?
 local Helper = {}
 Helper.__index = Helper
 
@@ -171,63 +185,75 @@ function Helper:getMakers()
 end
 
 ---@param list Requirement[]
----@param own table<Requirement, boolean> the leaf's
+---@param own table<Requirement, boolean> true for the leaf's
 ---@param credit table<ItemRequirement, number>
----@return Requirement[]
-local function withoutUsedUp(list, own, credit)
-  local out = {}
+local function dropUsedUp(list, own, credit)
+  local n = 0
   for _, r in ipairs(list) do
     local item = r:asItem()
-    if own[r] or not item or (credit[item] or 0) < item.qty then out[#out + 1] = r end
+    if own[r] or not item or (credit[item] or 0) < item.qty then
+      n = n + 1
+      list[n] = r
+    end
   end
-  return out
+  Util.trim(list, n)
 end
 
----@param path Step[] top first
----@param makers table<integer, Step>
----@return Requirement[] requirements
----@return Requirement[] recommended
-local function collect(path, makers)
-  local reqs, recs, seen = {}, {}, {}
-  for i = #path, 1, -1 do
-    for _, r in ipairs(path[i]:getRequirements()) do
-      if not seen[r] then
-        reqs[#reqs + 1], seen[r] = r, true
-      end
-    end
-    for _, r in ipairs(path[i]:getRecommended()) do
-      if not seen[r] then
-        recs[#recs + 1], seen[r] = r, true
-      end
+---@param list Requirement[]
+---@param out Requirement[]
+---@param seen table<Requirement, boolean>
+---@param own boolean
+local function addUnseen(list, out, seen, own)
+  for _, r in ipairs(list) do
+    if seen[r] == nil then
+      out[#out + 1], seen[r] = r, own
     end
   end
-  if #path < 2 then return reqs, recs end
+end
 
-  local leaf, own = path[#path], {}
-  for _, list in ipairs({ leaf:getRequirements(), leaf:getRecommended() }) do
-    for _, r in ipairs(list) do
-      own[r] = true
-    end
+---@param active ActivePath
+---@param makers table<integer, Step>
+local function collect(active, makers)
+  local path, reqs, recs, seen = active.path, active.reqs, active.recs, active.seen
+  Util.trim(reqs, 0)
+  Util.trim(recs, 0)
+  Util.clear(seen)
+  for i = #path, 1, -1 do
+    addUnseen(path[i]:getRequirements(), reqs, seen, i == #path)
+    addUnseen(path[i]:getRecommended(), recs, seen, i == #path)
   end
-  local credit = Crafting.usedUp(Crafting.itemsOf(reqs), makers)
-  return withoutUsedUp(reqs, own, credit), withoutUsedUp(recs, own, credit)
+  if #path < 2 then return end
+
+  local credit = next(makers) and Crafting.usedUp(Crafting.itemsOf(reqs), makers) or NONE
+  dropUsedUp(reqs, seen, credit)
+  dropUsedUp(recs, seen, credit)
 end
 
 ---Requirements along the active path, leaf first. Worked out once a tick.
+---The next tick refills these lists.
 ---@return Requirement[] requirements
 ---@return Requirement[] recommended
 function Helper:getActiveRequirements()
-  local path, step = {}, self.topStep
-  while step do
-    path[#path + 1] = step
-    step = step:getActiveChild()
+  local active = self._active
+  if not active then
+    active = { path = {}, seen = {}, reqs = {}, recs = {} }
+    self._active = active
   end
 
-  local memo, tick, leaf = self._active, Requirement.tick(), path[#path]
-  if memo and memo.tick == tick and memo.top == self.topStep and memo.leaf == leaf then return memo.reqs, memo.recs end
-  local reqs, recs = collect(path, self:getMakers())
-  self._active = { tick = tick, top = self.topStep, leaf = leaf, reqs = reqs, recs = recs }
-  return reqs, recs
+  local path, n, step = active.path, 0, self.topStep
+  while step do
+    n = n + 1
+    path[n] = step
+    step = step:getActiveChild()
+  end
+  Util.trim(path, n)
+
+  local tick, leaf = Requirement.tick(), path[n]
+  if active.tick ~= tick or active.top ~= self.topStep or active.leaf ~= leaf then
+    collect(active, self:getMakers())
+    active.tick, active.top, active.leaf, active.needed = tick, self.topStep, leaf, nil
+  end
+  return active.reqs, active.recs
 end
 
 ---Items the active path still needs, summed. Shared by the slot and cost rows.

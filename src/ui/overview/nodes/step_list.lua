@@ -3,29 +3,25 @@ local StepRow = require("src/ui/overview/nodes/step_row")
 
 ---A wrapper around the a collection of steps
 ---@class StepList: ContainerUI
----@field private _stepToComp table<integer, StepRow>
 local StepList = setmetatable({}, Container)
 StepList.__index = StepList
 
----@param parent ui.ComponentCollection
----@return StepList
-function StepList:new(parent)
-  local c = Container.new(self, parent)
-  c._stepToComp = {}
-  return c
-end
-
 ---@param data StepRowData[]
-function StepList:build(data)
-  self._stepToComp = {}
-  self:clearChildren()
+---@param changedOnly boolean? keeps the rows that read the same
+function StepList:build(data, changedOnly)
+  if not changedOnly then self:clearChildren() end
 
   self:beginBatch()
   for i, stepData in ipairs(data) do
-    local row = StepRow:new(self.layer)
-    self:addChild(row)
-    row:rebuild(stepData)
-    self._stepToComp[i] = row
+    local row = self._children[i]
+    if not row then
+      row = StepRow:new(self.layer)
+      self:addChild(row)
+    end
+    row:rebuild(stepData, changedOnly)
+  end
+  for i = #self._children, #data + 1, -1 do
+    self:removeChild(self._children[i])
   end
   self:endBatch()
 end
@@ -34,7 +30,7 @@ end
 ---@param i integer
 ---@param y integer
 function StepList:scrollToActive(scroll, i, y, height)
-  local r = self._stepToComp[i]
+  local r = self._children[i]
   if r then r:scrollToActive(scroll, y + self.layer.y, height) end
 end
 

@@ -2,6 +2,8 @@
 -- In general this should be considered as a last resort to rely on. If a quest is heavily relying on this,
 -- it might be worth asking the developers to expose more Vars we can instead rely on.
 
+local Here = require("src/game/here")
+
 local Progress = {}
 
 local SAVE_KEY = "questhelper-progress"
@@ -22,7 +24,7 @@ local function write() PersistentDB:SetStructuredData(SAVE_KEY, load()) end
 ---@return string?
 function Progress.character()
   if not Player.IsAvailable() then return nil end
-  return Player.GetEntity().displayName
+  return Here.name()
 end
 
 ---@param quest string?

@@ -3,6 +3,7 @@ local Gear = require("src/core/gear_preferences")
 ---@class Preferred
 local Preferred = {}
 local cache = setmetatable({}, { __mode = "k" })
+local NONE = {}
 local names = {
   ["combat equipment"] = "combat",
   ["combat gear"] = "combat",
@@ -25,14 +26,28 @@ local names = {
   ["combat gear + food"] = "combat_food",
 }
 
+-- requirement text to its kind, false for none
+local kinds = {} ---@type table<string, string|false>
+
+---@param text string
+---@return string?
+local function kindOfText(text)
+  local kind = kinds[text]
+  if kind == nil then
+    kind = names[text:lower()] or false
+    kinds[text] = kind
+  end
+  return kind or nil
+end
+
 ---@param req table
 ---@return string?
 function Preferred.kind(req)
   if req.categoryId or req.logic or req.objIds then return nil end
-  for _, objectID in ipairs(req.ids or {}) do
+  for _, objectID in ipairs(req.ids or NONE) do
     if type(objectID) == "number" and objectID >= 0 then return nil end
   end
-  return req.gearPreference or names[(req.text or ""):lower()]
+  return req.gearPreference or kindOfText(req.text or "")
 end
 
 ---@param kind string
@@ -78,16 +93,19 @@ local function resolve(req)
   local kind = Preferred.kind(req)
   if not kind then return nil end
 
-  local signature = table.concat({
-    kind,
-    tostring(req.qty),
-    tostring(req.equippedOnly),
-    tostring(req.displayItemId),
-    req.tooltip or "",
-    req.note or "",
-  }, "\n")
   local entry = cache[req]
-  if entry and entry.revision == Gear.revision and entry.signature == signature then return entry end
+  if
+    entry
+    and entry.revision == Gear.revision
+    and entry.kind == kind
+    and entry.qty == req.qty
+    and entry.equippedOnly == req.equippedOnly
+    and entry.displayItemId == req.displayItemId
+    and entry.tooltip == req.tooltip
+    and entry.note == req.note
+  then
+    return entry
+  end
 
   local ItemRequirement = require("src/requirements/item")
   local items, groups, complete = {}, {}, true
@@ -140,7 +158,17 @@ local function resolve(req)
   end
 
   -- Partial groups remain useful to the bank UI; only complete preferences satisfy a requirement.
-  entry = { revision = Gear.revision, signature = signature, items = complete and items or nil, groups = groups }
+  entry = {
+    revision = Gear.revision,
+    kind = kind,
+    qty = req.qty,
+    equippedOnly = req.equippedOnly,
+    displayItemId = req.displayItemId,
+    tooltip = req.tooltip,
+    note = req.note,
+    items = complete and items or nil,
+    groups = groups,
+  }
   cache[req] = entry
   return entry
 end

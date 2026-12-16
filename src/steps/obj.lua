@@ -78,9 +78,9 @@ function ObjStep:_findObjs()
   return ObjStackList.Filter(filter) or {}
 end
 
----@param o ObjStackEntity
+---@param grid CoordGrid
 ---@return string
-local function objKey(o) return formatStr("{}:{}:{}", o.coordGrid.level, o.coordGrid.x, o.coordGrid.z) end
+local function objKey(grid) return formatStr("{}:{}:{}", grid.level, grid.x, grid.z) end
 
 ---@param overlay Overlay
 ---@return nil
@@ -92,26 +92,27 @@ function ObjStep:_renderContent(overlay)
   local tiles = {}
 
   for _, o in ipairs(objs) do
-    local near = self:_inRenderDistance(o.coordGrid)
-    if near and style == "box" and o.aabb then
-      local p = CoordFine.new(o.coordGrid.level, o.aabb.minX - 2, o.aabb.minY - 2, o.aabb.minZ - 2)
-      local w, h, d = o.aabb.width + 4, o.aabb.height + 4, o.aabb.length + 4
-      self._boxInstances:update(objKey(o), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
+    local grid, box = o.coordGrid, o.aabb
+    local near = self:_inRenderDistance(grid)
+    if near and style == "box" and box then
+      local p = CoordFine.new(grid.level, box.minX - 2, box.minY - 2, box.minZ - 2)
+      local w, h, d = box.width + 4, box.height + 4, box.length + 4
+      self._boxInstances:update(objKey(grid), formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), p, col)
     end
 
     if near and (style == "tile" or (style == "box" and overlay.showTiles ~= false and Settings.get("tiles"))) then
-      local corner = o.coordGrid:ToCoordFine(false)
+      local corner = grid:ToCoordFine(false)
       local height = World.GetGroundHeight(corner.level, corner.x, corner.z, HeightOffsetType.GROUND_DECOR)
       if height then
         corner.position = Vector3.new(corner.x, height, corner.z)
-        tiles[#tiles + 1] = { c = corner, id = "obj:" .. objKey(o), w = Shapes.TILE_SIZE, l = Shapes.TILE_SIZE }
+        tiles[#tiles + 1] = { c = corner, id = "obj:" .. objKey(grid), w = Shapes.TILE_SIZE, l = Shapes.TILE_SIZE }
       end
     end
     if not self._forceArrow then
-      local at = o.coordGrid:ToCoordFine(true)
-      local height = self:arrowHeight(at, o.aabb and o.aabb.maxY)
-      self:_offerGuidanceTarget(o.coordGrid, at, nil, height)
-      if not self._hideArrow then overlay:markTarget(at, { arrowHeight = height }) end
+      local at = grid:ToCoordFine(true)
+      local height = self:arrowHeight(at, box and box.maxY)
+      self:_offerGuidanceTarget(grid, at, nil, height)
+      if not self._hideArrow then self:_markTarget(overlay, at, height) end
       self._entityMarked = true
     end
     if not self._allowMultiple then break end

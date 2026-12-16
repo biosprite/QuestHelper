@@ -28,6 +28,8 @@ end
 
 ---@param data {label: string, rows: SkillRequirementRowData}
 function SkillRequirementRow:build(data)
+  -- clear() already deleted the last ones
+  self.sprites = {}
   if not data.rows or #data.rows == 0 then
     self.height = 0
     return
