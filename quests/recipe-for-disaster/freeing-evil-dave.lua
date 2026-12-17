@@ -57,7 +57,6 @@ local evilDave = id.NPC.HUNDRED_EVIL_DAVE
 local evilDaveLoc = wp(3076, 9889, 0)
 local doris = id.NPC.HUNDRED_DAVE_MUM
 local dorisLoc = wp(3078, 3495, 0)
-local hellRats = id.NPC.DAVE_POSTQUEST_HELLRAT_MULTI
 
 local frozenDave = id.Loc.HUNDRED_DAVE_BASE
 local frozenDaveLoc = wp(1865, 5323, 0)
@@ -193,14 +192,15 @@ function FreeingEvilDave:setupRequirements()
   self.spicyStewHighlighted = ItemRequirement:new("Spicy stew", id.Obj.HUNDRED_DAVE_STEW):setHighlightInInventory()
 
   self.catCarried = ItemRequirement:new("Cat", cats)
-  self.catToDrop = ItemRequirement:new("Cat", cats):setHighlightInInventory()
+  self.catToDrop = ItemRequirement:new("Cat", cats):setHighlightInInventory():setRightClick()
   local following = {}
+  self.catNpcs = {}
   for _, catId in ipairs(cats) do
     following[#following + 1] = FollowerRequirement:new("Cat following you", catId)
+    self.catNpcs[#self.catNpcs + 1] = config.Obj.FromID(catId):GetParamValue(config.Param.FOLLOWER_NPC).id
   end
   self.catFollowing = Logic.OR("Cat following you", table.unpack(following))
   self.cat = Logic.OR("A cat (not overgrown)", self.catFollowing, self.catCarried)
-
   self.gatherSlots = FreeSlotsRequirement:new(self)
   self.coins = CostRequirement:new(self)
   self.freeSlot = FreeInventorySlotRequirement:new(1)
@@ -270,12 +270,14 @@ function FreeingEvilDave:setupSteps()
   self.chaseRats = NpcStep
     :new(
       self,
-      "Right-click your cat, choose Interact, then Chase-Vermin.<br>If Interact is missing, turn off Hide familiar options in the Summoning settings.",
-      hellRats,
+      "Right-click Interact on your cat to make it chase vermin.<br><br>If Interact is missing, turn off Hide familiar options in the Summoning settings or right-click the summoning symbol next to your prayer points.",
+      self.catNpcs,
       nil,
       self.cat
     )
-    :addDialogStep("Chase-Vermin")
+    :setAllowMultipleHighlights(false)
+    :setRightClick()
+    :addDialogStep("Chase vermin")
   self.tasteStew = NpcStep:new(self, "Use the spicy stew on Evil Dave to let him taste it.", evilDave, evilDaveLoc, self.spicyStew)
     :addIcon(id.Obj.HUNDRED_DAVE_STEW)
   self.discardStew =
