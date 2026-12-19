@@ -49,6 +49,12 @@ for kind in pairs(METHODS) do
   kept[kind], joined[kind] = {}, setmetatable({}, { __mode = "k" })
 end
 
+-- frame each live id was last missing
+local missing, missingEpoch = {}, nil
+for kind in pairs(METHODS) do
+  missing[kind] = {}
+end
+
 local frame, searches = nil, 0
 
 -- what the last search read
@@ -65,6 +71,19 @@ local function same(spots, n)
   return true
 end
 
+---@param kind string
+---@return table
+local function listOf(kind)
+  if kind == "pile" then return ObjStackList end
+  return kind:find("^npc") and NPCList or LocList
+end
+
+---Valid, and visible for plain locs
+---@param kind string
+---@param e table
+---@return boolean
+local function counts(kind, e) return e.isValid ~= false and not ((kind == "loc" or kind == "locParent") and e.isHidden) end
+
 ---Searches again, keeping the list when nothing moved
 ---@param kind string
 ---@param key integer|string
@@ -72,12 +91,10 @@ end
 ---@return Spot[]
 local function search(kind, key, last)
   local pile, npc = kind == "pile", kind:find("^npc") ~= nil
-  local list = pile and ObjStackList or npc and NPCList or LocList
-  local visibleOnly = kind == "loc" or kind == "locParent"
 
   local n = 0
-  for _, e in ipairs(list[METHODS[kind]](key) or NONE) do
-    if e.isValid ~= false and not (visibleOnly and e.isHidden) then
+  for _, e in ipairs(listOf(kind)[METHODS[kind]](key) or NONE) do
+    if counts(kind, e) then
       n = n + 1
       local c = e.coordGrid
       xs[n], zs[n], levels[n] = c.x, c.z, c.level
@@ -172,20 +189,83 @@ local function within(list, opts)
   return out
 end
 
+---Nobody with the id was there lately
+---@param kind string
+---@param key integer
+---@return boolean
+local function stillMissing(kind, key)
+  local now = thisFrame()
+  if missingEpoch ~= RegionMap.epoch then
+    for k in pairs(METHODS) do
+      Util.clear(missing[k])
+    end
+    missingEpoch = RegionMap.epoch
+  end
+  local at = missing[kind][key]
+  if at and now - at < LOOK_FRAMES then return true end
+  local entry = kept[kind][key]
+  return entry ~= nil and #entry.spots == 0 and not ranOut(kind, key)
+end
+
+---Searches one id now, unless nobody was there
+---@param kind string
+---@param key integer
+---@param into table
+local function liveOf(kind, key, into)
+  if stillMissing(kind, key) then return end
+
+  local n = #into
+  local found = n
+  for _, e in ipairs(listOf(kind)[METHODS[kind]](key) or NONE) do
+    if counts(kind, e) then
+      found = found + 1
+      into[found] = e
+    end
+  end
+  if found > n then
+    missing[kind][key] = nil
+    return
+  end
+  -- first misses spread over frames
+  local now = thisFrame()
+  missing[kind][key] = missing[kind][key] and now or now - key % LOOK_FRAMES
+end
+
+---@param kind string
+---@param keys integer|integer[]
+---@param into table
+---@return table
+local function live(kind, keys, into)
+  Util.trim(into, 0)
+  if type(keys) ~= "table" then
+    liveOf(kind, keys, into)
+    return into
+  end
+  for _, key in ipairs(keys) do
+    liveOf(kind, key, into)
+  end
+  return into
+end
+
+---@param opts NearbyOptions?
+---@return string
+local function locKind(opts) return "loc" .. (opts and opts.hidden and "Hidden" or "") .. (opts and opts.parent and "Parent" or "") end
+
+---@param opts NearbyOptions?
+---@return string
+local function npcKind(opts) return opts and opts.exact and "npcExact" or "npc" end
+
 ---Locs with these ids
 ---@param locIds integer|integer[]
 ---@param opts NearbyOptions?
 ---@return Spot[]
-function Nearby.locs(locIds, opts)
-  local kind = "loc" .. (opts and opts.hidden and "Hidden" or "") .. (opts and opts.parent and "Parent" or "")
-  return within(spots(kind, locIds), opts)
-end
+function Nearby.locs(locIds, opts) return within(spots(locKind(opts), locIds), opts) end
 
 ---Npcs with these parent ids
 ---@param npcIds integer|integer[]
 ---@param opts NearbyOptions?
 ---@return Spot[]
-function Nearby.npcs(npcIds, opts) return within(spots(opts and opts.exact and "npcExact" or "npc", npcIds), opts) end
+function Nearby.npcs(npcIds, opts) return within(spots(npcKind(opts), npcIds), opts) end
 
 ---@param names string|string[]
 ---@param opts NearbyOptions?
@@ -197,6 +277,26 @@ function Nearby.npcsNamed(names, opts) return within(spots("npcNamed", names), o
 ---@param opts NearbyOptions?
 ---@return Spot[]
 function Nearby.piles(objIds, opts) return within(spots("pile", objIds), opts) end
+
+---Live locs to draw this frame
+---@param locIds integer|integer[]
+---@param opts NearbyOptions? parent and hidden, never range
+---@param into LocEntity[] emptied and filled
+---@return LocEntity[]
+function Nearby.liveLocs(locIds, opts, into) return live(locKind(opts), locIds, into) end
+
+---Live npcs to draw this frame
+---@param npcIds integer|integer[]
+---@param opts NearbyOptions? exact, never range
+---@param into NPCEntity[] emptied and filled
+---@return NPCEntity[]
+function Nearby.liveNpcs(npcIds, opts, into) return live(npcKind(opts), npcIds, into) end
+
+---Live piles to draw this frame
+---@param objIds integer|integer[]
+---@param into ObjStackEntity[] emptied and filled
+---@return ObjStackEntity[]
+function Nearby.livePiles(objIds, into) return live("pile", objIds, into) end
 
 ---Whether it stands on a tile, as a quest writes it
 ---@param spot Spot

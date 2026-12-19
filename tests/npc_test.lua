@@ -128,4 +128,99 @@ test("drawing an npc reads its position, tile and box once", function(t)
   step:clearRender()
 end)
 
+---Npcs that come and go, drawn each frame
+---@param t TestContext
+---@param ids integer[]
+local function npcScene(t, ids)
+  t:boot()
+  t:login()
+  local Coords = t.env.require("src/coords")
+  local Requirement = t.env.require("src/requirements/requirement")
+  t.player.coord = Coords.worldPoint(32, 34, 0)
+  local s = { here = {}, searches = 0, marked = 0 }
+  rawset(t.env.NPCList, "ByParentConfigID", function(id)
+    s.searches = s.searches + 1
+    return s.here[id] and { s.here[id] } or {}
+  end)
+  function s.put(id)
+    local x, z = 33 * 512 + 256, 34 * 512 + 256
+    s.here[id] = {
+      isValid = true,
+      uid = id,
+      coordGrid = Coords.worldPoint(33, 34, 0),
+      position = t.env.Vector3.new(x, 0, z),
+      aabb = { width = 600, length = 600, maxY = 400 },
+    }
+  end
+  s.step = t.env.require("src/steps/npc"):new({}, "Talk to them.", ids)
+  local overlay = { boxAlpha = 1, origin = t.player.coord, guideTo = function() end, markTarget = function() s.marked = s.marked + 1 end }
+  function s.frame()
+    Requirement.beginTick()
+    s.marked = 0
+    s.step:render(overlay)
+    return s.marked > 0
+  end
+  return s
+end
+
+test("an npc that turns up is drawn within ten frames", function(t)
+  local s = npcScene(t, { 1, 2, 3 })
+  for _ = 1, 20 do
+    s.frame()
+  end
+  s.put(2)
+  local frames = 0
+  repeat
+    frames = frames + 1
+  until s.frame() or frames > 10
+  t:expect(frames <= 10, ("drawn after %d frames"):format(frames))
+end)
+
+test("ids with nobody there are not searched every frame", function(t)
+  local ids = {}
+  for i = 1, 20 do
+    ids[i] = i
+  end
+  local s = npcScene(t, ids)
+  s.put(5)
+  for _ = 1, 10 do
+    s.frame()
+  end
+  s.searches = 0
+  for frame = 1, 30 do
+    t:expect(s.frame(), ("frame %d lost the npc that is there"):format(frame))
+  end
+  local perFrame = s.searches / 30
+  t:expect(perFrame < 6, ("%.1f searches a frame for 20 ids and one npc"):format(perFrame))
+end)
+
+test("an npc that stays is not read more than on main", function(t)
+  local s = npcScene(t, { 1, 2 })
+  s.put(1)
+  local fields, tiles = s.here[1], 0
+  s.here[1] = setmetatable({}, {
+    __index = function(_, k)
+      if k == "coordGrid" then tiles = tiles + 1 end
+      return fields[k]
+    end,
+  })
+  for _ = 1, 50 do
+    s.frame()
+  end
+  t:expect(tiles <= 11, ("its tile was read %d times in 50 frames"):format(tiles))
+end)
+
+test("ids swapped by a quest are looked for", function(t)
+  local s = npcScene(t, { 1 })
+  s.put(1)
+  t:expect(s.frame(), "the first npc was not drawn")
+  s.step.npcIds = { 9 }
+  s.put(9)
+  local frames = 0
+  repeat
+    frames = frames + 1
+  until s.frame() or frames > 10
+  t:expect(frames <= 10, ("the swapped in npc was drawn after %d frames"):format(frames))
+end)
+
 test:run()

@@ -2,11 +2,13 @@
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local Distance = require("src/game/distance")
+local Nearby = require("src/game/nearby")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 local Util = require("src/util")
 
-local NONE = {}
+local EXACT = { exact = true }
+local LIVE = {} ---@type NPCEntity[]
 -- smaller box changes are animation, in fine units
 local STEADY = 32
 
@@ -279,8 +281,7 @@ function NpcStep:_findEntities()
   local origin = self:_playerTile() or self:resolvedCoord()
   self._frame = self._frame + 1
 
-  local func = NPCList.ByParentConfigID
-  if self._exact then func = NPCList.ByConfigID end
+  local opts = self._exact and EXACT or nil
 
   for _, cfgId in ipairs(self.npcIds) do
     local varReq = self.varRequirements[cfgId]
@@ -289,7 +290,7 @@ function NpcStep:_findEntities()
       if varReq:check() ~= false then goto nextNpc end
     end
 
-    for _, npc in ipairs(func(cfgId) or NONE) do
+    for _, npc in ipairs(Nearby.liveNpcs(cfgId, opts, LIVE)) do
       local seen = self:_see(npc)
       local grid = seen.grid
       local d = origin and Distance.chebyshev(grid, origin) or 0

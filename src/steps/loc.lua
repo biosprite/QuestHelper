@@ -2,9 +2,12 @@
 local Coords = require("src/coords")
 local DetailedStep = require("src/steps/detailed")
 local Distance = require("src/game/distance")
-local LocLookup = require("src/game/loclookup")
+local Nearby = require("src/game/nearby")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
+
+local LIVE = {} ---@type LocEntity[]
+local PARENT = { parent = true }
 
 ---A loc as last seen, never the entity
 ---@class SeenLoc
@@ -35,6 +38,8 @@ local Shapes = require("src/render/shapes")
 ---@field private _locIcons table<integer, integer|MarkerIcon|(integer|MarkerIcon)[]>?
 ---@field private _seen SeenLoc[]? the locs last found
 ---@field private _arrowElsewhere boolean? another matching loc is nearer the player than the one lit
+---@field private _ids integer[]? locIdMap's keys
+---@field private _idsOf table<integer, boolean>? the map _ids was made from
 local LocStep = setmetatable({}, DetailedStep)
 LocStep.__index = LocStep
 
@@ -90,6 +95,7 @@ function LocStep:addAlternateObjects(...)
   for _, loc in ipairs({ ... }) do
     self.locIdMap[loc] = true
   end
+  self._idsOf = nil
   return self
 end
 
@@ -150,6 +156,13 @@ function LocStep:addCoords(coords)
   return self
 end
 
+---Square tile range on one floor
+---@param c CoordGrid
+---@param at CoordGrid
+---@param range integer
+---@return boolean
+local function inRange(c, at, range) return c.level == at.level and math.abs(c.x - at.x) <= range and math.abs(c.z - at.z) <= range end
+
 ---@param ec CoordGrid
 ---@return boolean
 ---@private
@@ -165,23 +178,34 @@ end
 function LocStep:resolve()
   if not Player.IsAvailable() then return {} end
   -- coord's floor, otherwise the player's.
-  local near = { sameLevel = true }
-  if self.coord and self._maxRange then
-    near.range = self._maxRange
-    near.coordGrid = Coords.resolve(self.coord)
+  local maxRange, at, range = self._maxRange, nil, self._maxDistance
+  if self.coord and maxRange then
+    at, range = Coords.resolve(self.coord), maxRange
   else
-    near.range = self._maxDistance
-    near.coordGrid = Player.GetEntity().coordGrid
+    at = Player.GetEntity().coordGrid
   end
 
-  local locs = LocLookup.find(self.locIdMap, self._isParent and "parentConfigID" or "configID", near)
-  if not self.coords then return locs end
-
-  local onCoords = {}
-  for _, l in ipairs(locs) do
-    if self:_onCoords(l.coordGrid) then onCoords[#onCoords + 1] = l end
+  local found = {}
+  for _, l in ipairs(Nearby.liveLocs(self:_locIds(), self._isParent and PARENT or nil, LIVE)) do
+    local c = l.coordGrid
+    if (not at or inRange(c, at, range)) and (not self.coords or self:_onCoords(c)) then found[#found + 1] = l end
   end
-  return onCoords
+  return found
+end
+
+---locIdMap's ids as a list
+---@return integer[]
+---@private
+function LocStep:_locIds()
+  if self._idsOf ~= self.locIdMap then
+    local ids = {}
+    for locId in pairs(self.locIdMap) do
+      ids[#ids + 1] = locId
+    end
+    table.sort(ids)
+    self._ids, self._idsOf = ids, self.locIdMap
+  end
+  return self._ids
 end
 
 ---Bit better than sorting

@@ -116,6 +116,21 @@ test("a step finds a dropped item it requires until you hold it", function(t)
   t:expect(step:groundItemTile(nil) == nil, "an item already held was still looked for")
 end)
 
+test("an item lying on a requirement's tile counts as had", function(t)
+  dropStep(t)
+  local Coords = t.env.require("src/coords")
+  local piles = { pile(t, 33, 34, 0, ITEM_ID), pile(t, 35, 34, 0, ITEM_ID), pile(t, 33, 34, 1, ITEM_ID) }
+  rawset(t.env.ObjStackList, "ByConfigID", function(id)
+    local out = {}
+    for _, p in ipairs(piles) do
+      if p:HasObjID(id) then out[#out + 1] = p end
+    end
+    return out
+  end)
+  local item = t.env.require("src/requirements/item"):new("Bones", ITEM_ID):addTile(Coords.worldPoint(33, 34, 0))
+  t:expect(item:totalCount() == 1, ("counted %s"):format(tostring(item:totalCount())))
+end)
+
 test("a dropped item lights and goes within five frames, and is not kept", function(t)
   local step = dropStep(t)
   step:addGroundItems(ITEM_ID)

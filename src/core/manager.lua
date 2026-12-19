@@ -19,6 +19,7 @@ local FrameGate = require("src/core/frame_gate")
 local Here = require("src/game/here")
 local IfaceWalk = require("src/render/ifacewalk")
 local ItemReq = require("src/requirements/item")
+local Nearby = require("src/game/nearby")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
 local ShapePool = require("src/render/shape_pool")
@@ -439,15 +440,9 @@ function Manager:_setupProviders()
   ItemReq.setGroundProvider(function(objId, coord)
     if not coord then return nil end
 
-    local found = ObjStackList.ByConfigID(objId)
-    if not found then return nil end
-
     local n = 0
-    for _, e in ipairs(found) do
-      if e.isValid then
-        local c = e.coordGrid
-        if c and c.x == coord.x and c.z == coord.z and c.level == coord.level then n = n + 1 end
-      end
+    for _, pile in ipairs(Nearby.piles(objId)) do
+      if pile.x == coord.x and pile.z == coord.z and pile.level == coord.level then n = n + 1 end
     end
     return n
   end)

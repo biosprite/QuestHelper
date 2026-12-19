@@ -131,8 +131,10 @@ test("a loc step looks again every few ticks, and no loc is kept meanwhile", fun
   local marks
   local overlay =
     { boxAlpha = 1, origin = Coords.worldPoint(32, 32, 0), guideTo = function() end, markTarget = function() marks = marks + 1 end }
+  local Requirement = t.env.require("src/requirements/requirement")
   local function frames(n)
     for _ = 1, n do
+      Requirement.beginTick()
       marks = 0
       step:render(overlay)
       for _, live in ipairs(handed) do
