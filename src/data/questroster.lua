@@ -708,6 +708,12 @@ return {
     complete = true,
   },
   {
+    name = "The Grand Tree",
+    path = "quests/the-grand-tree/the-grand-tree",
+    configName = "GRAND_TREE",
+    complete = true,
+  },
+  {
     name = "The Jack of Spades",
     path = "quests/the-jack-of-spades/the-jack-of-spades",
     configName = "OZAN3",
