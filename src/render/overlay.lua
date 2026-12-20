@@ -12,6 +12,9 @@ local Util = require("src/util")
 ---@class Overlay
 ---@field layer ui.Layer?
 ---@field topLayer ui.Layer?
+---@field topBubbles ui.Canvas[]?
+---@field topBubbleLooks table<integer, string>?
+---@field topBubbleIndex integer?
 ---@field canvas ui.Canvas?
 ---@field arrows ui.Sprite[]
 ---@field labels ui.Text[]
@@ -285,6 +288,14 @@ function Overlay:ensureLayer()
   self.topLayer:SetPos(0, 0)
   self.topLayer:SetSize(0, 0, 1.0, 1.0)
 
+  self.topBubbles, self.topBubbleLooks = {}, {}
+  for i = 1, BUBBLE_POOL do
+    local b = ui.Canvas.new(self.topLayer)
+    b.hidden = true
+    b.clickthrough = true
+    self.topBubbles[i] = b
+  end
+
   for i = 1, POOL_SIZE do
     local s = ui.Sprite.new(self.topLayer)
     s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
@@ -298,6 +309,7 @@ end
 
 ---Tear down the layer (and with it every pooled child component).
 function Overlay:destroy()
+  if self.topLayer then pcall(function() self.topLayer:Destroy() end) end
   if self.layer then pcall(function() self.layer:Destroy() end) end
   self:reset()
 end
@@ -314,6 +326,9 @@ function Overlay:reset()
   self.icons = {}
   self.tileLabels = {}
   self.bubbles, self.bubbleLooks = {}, {}
+  self.topLayer = nil
+  self.topIcons = {}
+  self.topBubbles, self.topBubbleLooks = {}, {}
   self.note, self._noteText = nil, nil
 end
 
@@ -328,6 +343,7 @@ function Overlay:beginFrame(dt)
   self.topIconIndex = 0
   self.tileLabelIndex = 0
   self.bubbleIndex = 0
+  self.topBubbleIndex = 0
   self.iconItem = nil
   self._noteShown = false
 
@@ -421,6 +437,22 @@ function Overlay:drawTopIcon(screen, spriteId)
   if not s then return end
   s.spriteID = spriteId
   s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
+  s.hidden = false
+  s:MoveToFront()
+end
+
+---An inventory indicator using the same bobbing bubble as world item guidance.
+---@param screen {x: number, y: number} the bubble's tip at the item
+---@param spriteId integer
+function Overlay:drawTopIconBubble(screen, spriteId)
+  if not self:ensureLayer() then return end
+  local r = WORLD_ITEM_W / 2 + WORLD_ITEM_PAD
+  local x, y = self:_placeBubble(screen.x, screen.y - (self.bobY or 0), 1, r, r * 2 + 2, true)
+  if not x or not y then return end
+  local s = self:nextTopIcon()
+  if not s then return end
+  s.spriteID = spriteId
+  s:SetPos(x - ITEM_ICON_PX / 2, y - TAIL_LEN - r - ITEM_ICON_PX / 2)
   s.hidden = false
   s:MoveToFront()
 end
@@ -628,13 +660,19 @@ end
 ---@param count integer
 ---@param r number
 ---@param step number
+---@param top boolean? draw above inventory interfaces
 ---@return number?, number?
 ---@private
-function Overlay:_placeBubble(tipX, tipY, count, r, step)
-  local index = (self.bubbleIndex or 0) + 1
-  local canvas = self.bubbles and self.bubbles[index]
+function Overlay:_placeBubble(tipX, tipY, count, r, step, top)
+  local index = ((top and self.topBubbleIndex or (not top and self.bubbleIndex)) or 0) + 1
+  local pool = top and self.topBubbles or self.bubbles
+  local canvas = pool and pool[index]
   if not canvas then return nil end
-  self.bubbleIndex = index
+  if top then
+    self.topBubbleIndex = index
+  else
+    self.bubbleIndex = index
+  end
 
   local reach = r + BUBBLE_OUTLINE_PX + BUBBLE_MARGIN
   local w = math.ceil(step * (count - 1) + 2 * reach)
@@ -647,8 +685,9 @@ function Overlay:_placeBubble(tipX, tipY, count, r, step)
   }, ":")
 
   self.bubbleLooks = self.bubbleLooks or {}
-  if self.bubbleLooks[index] ~= look then
-    self.bubbleLooks[index] = look
+  local looks = top and self.topBubbleLooks or self.bubbleLooks
+  if looks[index] ~= look then
+    looks[index] = look
     canvas:Clear()
     canvas:SetSize(w, math.ceil(localY + BUBBLE_OUTLINE_PX + BUBBLE_MARGIN + BUBBLE_SHADOW_DROP))
     self:_drawBubble(canvas, localX, localY, count, r, step)
@@ -1403,6 +1442,10 @@ function Overlay:endFrame()
   end
 
   if self.note and not self._noteShown then self.note.hidden = true end
+  for i = (self.topBubbleIndex or 0) + 1, BUBBLE_POOL do
+    local b = self.topBubbles and self.topBubbles[i]
+    if b then b.hidden = true end
+  end
 end
 
 return Overlay

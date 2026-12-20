@@ -7,7 +7,7 @@ local EMPTY = -1
 -- an inventory highlight is a layer with a rectangle in it
 local PER_SLOT = 2
 -- right-click icons go here; none drawn
-local OVERLAY = { drawTopIcon = function() end }
+local OVERLAY = { drawTopIconBubble = function() end }
 
 local function inventoryHighlighter(t) return t.env.require("src/render/invhighlight"):new() end
 local function dialogueHighlighter(t) return t.env.require("src/render/widgethighlight"):new({ interfaceIds = { DIALOGUE } }) end
@@ -139,16 +139,16 @@ test("inventory: a right-click icon is drawn every frame, where the slot is", fu
   local slot = iface._byStatic[0]._dynamics[2]
   slot.xyGlobal = { x = 100, y = 200 }
   local hl, drawn = inventoryHighlighter(t), {}
-  local overlay = { drawTopIcon = function(_, at) drawn[#drawn + 1] = at.x .. "," .. at.y end }
+  local overlay = { drawTopIconBubble = function(_, at) drawn[#drawn + 1] = at end }
   local draw = function() hl:highlight(overlay, INVENTORY, { [LOGS] = true }) end
   frames(t, 10, draw)
   t:expect(#drawn == 10, ("%d icons over 10 frames"):format(#drawn))
-  t:expect(drawn[10] == "136,217", "the icon was drawn at " .. tostring(drawn[10]))
+  t:expect(drawn[10].x == 118 and drawn[10].y == 200, "the bubble tip should point to the top centre of the slot")
 
   -- the window dragged between scans
   slot.xyGlobal = { x = 300, y = 200 }
   frames(t, 1, draw)
-  t:expect(drawn[11] == "336,217", "the icon stayed behind at " .. tostring(drawn[11]))
+  t:expect(drawn[11].x == 318 and drawn[11].y == 200, "the bubble should follow the moved slot")
 end)
 
 test("inventory: an item turning up in another layer is lit within a second", function(t)

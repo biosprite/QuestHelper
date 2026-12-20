@@ -310,7 +310,7 @@ function InvHighlight:highlight(overlay, interfaceId, wanted, dt)
     if rec.rightClick then
       local comp = rec.comp
       local at = comp.xyGlobal
-      overlay:drawTopIcon({ x = at.x + comp.width, y = at.y + comp.height - 15 }, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT)
+      overlay:drawTopIconBubble({ x = at.x + comp.width / 2, y = at.y }, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT)
     end
     shown = shown + 1
   end
