@@ -21,13 +21,83 @@ end
 
 local function invType(row) return core.object("InvType", { id = row.id, configName = row.name }) end
 
--- no categories or stacking in the vocab
-local function objType(row)
+local OBJ_PARAMS = "tests/fake/data/obj-params.csv"
+
+local VALUE_NAMES = {}
+for name, n in pairs(types.VALUE_TYPES) do
+  VALUE_NAMES[n] = name
+end
+
+-- config lookups of the game installed last
+local configs = {}
+
+---Turns a raw cache value into a game value.
+local function paramValue(valueType, raw)
+  local kind = VALUE_NAMES[valueType]
+  if kind == "STRING" then return raw end
+  local n = math.tointeger(tonumber(raw))
+  if kind == "INTEGER" then return n end
+  if not configs[kind] then error(("the fake does not turn %s params into values yet"):format(tostring(kind)), 3) end
+  if n == -1 then return nil end
+  return configs[kind](n)
+end
+
+local function paramType(row)
+  local valueType = math.tointeger(tonumber(row.cols[3]))
+  local default = row.line:match("^[^,]*,[^,]*,[^,]*,(.*)$")
   return core.object(
-    "ObjType",
-    { id = row.id, configName = row.name, name = row.name, category = -1, stackType = types.OBJ_STACK_TYPE.NEVER }
+    "ParamType",
+    { id = row.id, configName = row.name, typeName = "Param", valueType = valueType, defaultValue = paramValue(valueType, default) },
+    { defaultValue = true }
   )
 end
+
+-- item param values, read on first use
+local objParams
+local function loadObjParams()
+  objParams = { covered = {}, values = {} }
+  local file = assert(io.open(OBJ_PARAMS, "r"))
+  for line in file:lines() do
+    for name in (line:match("^# covers (.*)") or ""):gmatch("%S+") do
+      objParams.covered[name] = true
+    end
+    local id, name, value = line:match("^(%d+),([%w_]+),(.*)$")
+    if id then
+      local key = math.tointeger(tonumber(id)) --[[@as integer]]
+      objParams.values[key] = objParams.values[key] or {}
+      objParams.values[key][name] = value
+    end
+  end
+  file:close()
+end
+
+local function objParam(obj, param)
+  if not objParams then loadObjParams() end
+  if not objParams.covered[param.configName] then
+    error(("the fake has no item values for param %s; add them to %s"):format(param.configName, OBJ_PARAMS), 3)
+  end
+  local values = objParams.values[obj.id]
+  return values and values[param.configName]
+end
+
+-- no categories or stacking in the vocab
+local function objType(row)
+  return core.object("ObjType", {
+    id = row.id,
+    configName = row.name,
+    name = row.name,
+    category = -1,
+    stackType = types.OBJ_STACK_TYPE.NEVER,
+    HasParam = function(self, param) return objParam(self, param) ~= nil end,
+    GetParamValue = function(self, param)
+      local raw = objParam(self, param)
+      if raw == nil then return param.defaultValue end
+      return paramValue(param.valueType, raw)
+    end,
+  })
+end
+
+local function npcType(row) return core.object("NPCType", { id = row.id, configName = row.name, typeName = "NPC", name = row.name }) end
 
 ---Config entries for the rows of a vocab list, by name or by id; nil for anything else, as in the game.
 local function configTable(vocabName, build)
@@ -63,6 +133,23 @@ return {
     local quests = configTable("Quest", questConfig)
     local objs = configTable("Obj", objType)
     rawset(objs, "FromID", function(objectID) return objs[objectID] end)
-    game.expose("config", core.object("config", { Quest = quests, Inv = configTable("Inv", invType), Obj = objs, Enum = enums(quests) }))
+    local npcs = configTable("NPC", npcType)
+    rawset(npcs, "FromID", function(npcID) return npcs[npcID] end)
+    configs = {
+      OBJ = function(n) return objs[n] end,
+      NPC = function(n) return npcs[n] end,
+      STRUCT = function(n) return core.object("StructType", { id = n }) end,
+    }
+    game.expose(
+      "config",
+      core.object("config", {
+        Quest = quests,
+        Inv = configTable("Inv", invType),
+        Obj = objs,
+        NPC = npcs,
+        Param = configTable("Param", paramType),
+        Enum = enums(quests),
+      })
+    )
   end,
 }
