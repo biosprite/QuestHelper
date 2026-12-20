@@ -210,7 +210,7 @@ local ALTARS = {
     ruinsCoord = wp(3127, 3405, 0),
     altar = id.Loc.AIR_ALTAR,
     altarCoord = wp(2844, 4834, 0),
-    zone = Zone:new(wp(2832, 4826, 0), wp(2855, 4849, 0)),
+    zone = Zone:new(wp(2816, 4800, 0), wp(2879, 4863, 0)),
     talismanName = "Air talisman",
     talisman = id.Obj.AIR_TALISMAN,
     staff = id.Obj.DRAMEN_STAFF,
@@ -222,7 +222,7 @@ local ALTARS = {
     ruinsCoord = wp(3313, 3255, 0),
     altar = id.Loc.FIRE_ALTAR,
     altarCoord = wp(2585, 4838, 0),
-    zone = Zone:new(wp(2570, 4815, 0), wp(2615, 4856, 0)),
+    zone = Zone:new(wp(2560, 4800, 0), wp(2623, 4863, 0)),
     talismanName = "Fire talisman",
     talisman = id.Obj.FIRE_TALISMAN,
     staff = id.Obj.DRAMEN_STAFF_AIR,
@@ -234,7 +234,7 @@ local ALTARS = {
     ruinsCoord = wp(3183, 3158, 0),
     altar = id.Loc.WATER_ALTAR,
     altarCoord = wp(3484, 4836, 0),
-    zone = Zone:new(wp(3472, 4820, 0), wp(3501, 4846, 0)),
+    zone = Zone:new(wp(3456, 4800, 0), wp(3519, 4863, 0)),
     talismanName = "Water talisman",
     talisman = id.Obj.WATER_TALISMAN,
     staff = id.Obj.DRAMEN_STAFF_FIRE,
@@ -246,7 +246,7 @@ local ALTARS = {
     ruinsCoord = wp(3306, 3474, 0),
     altar = id.Loc.EARTH_ALTAR,
     altarCoord = wp(2658, 4841, 0),
-    zone = Zone:new(wp(2644, 4820, 0), wp(2675, 4856, 0)),
+    zone = Zone:new(wp(2624, 4800, 0), wp(2687, 4863, 0)),
     talismanName = "Earth talisman",
     talisman = id.Obj.EARTH_TALISMAN,
     staff = id.Obj.DRAMEN_STAFF_WATER,
@@ -505,7 +505,10 @@ function LunarDiplomacy:setupRequirements()
   self.kitSlots = FreeSlotsRequirement:new({ self.kindling, self.sleepVial })
   self.finishSlots = FreeInventorySlotRequirement:new(FINISH_FREE_SLOTS)
   self.dreamLogs = ItemRequirement:new("Dream logs", id.Obj.LUNAR_DREAM_LOGS)
-  self.logsDeposited = VarCountRequirement:new("Dream logs deposited", "LUNAR_LOGCOL", LOGS_TO_WIN)
+  self.logsCollected = VarCountRequirement:new("Dream logs collected", "LUNAR_LOGCOL", LOGS_TO_WIN)
+  local dreamLogs = self.dreamLogs
+  ---The logs on your pile and the ones still carried
+  function self.logsCollected:count() return VarCountRequirement.count(self) + (dreamLogs:totalCount() or 0) end
   local depositNow = { Logic.NOT(FreeInventorySlotRequirement:new(1)) }
   for carried = 1, LOGS_TO_WIN do
     depositNow[#depositNow + 1] = Logic.AND(
@@ -528,6 +531,7 @@ function LunarDiplomacy:setupRequirements()
     self.wornGear[i] = WornRequirement:new(piece.name .. " (worn)", piece.item)
   end
   self.wornGear[#GEAR + 1] = WornRequirement:new("Lunar staff (worn)", id.Obj.LUNAR_MOONCLAN_LIMINAL_STAFF)
+  self.wornAllGear = Logic.AND(self.wornGear):setName("Full lunar gear (worn)")
   self.missingGear = Logic.NOT(Logic.AND(owned))
   self.reclaimSlots = FreeSlotsRequirement:new(owned)
   self.gathered = Logic.AND(Logic.OR(self.tooth, self.groundTooth), self.hides, self.guamDrop, self.marrentillDrop)
@@ -584,8 +588,6 @@ function LunarDiplomacy:setupRequirements()
   -- Nothing changes while racing over the hurdles, so Ethereal Expert running his lane means racing
   self.challengeStarted[HURDLES] = RacingRequirement:new(id.NPC.LUNAR_MOON_DREAM_POWER_GAME_MAN, EXPERT_LANE)
   self.needsKit = Logic.AND(Logic.NOT(self.soakedKindling), Logic.OR(Logic.NOT(self.kindling), Logic.NOT(self.sleepVial)))
-  self.kindlingAdded =
-    Logic.AND(self.brazierLit, Logic.NOT(self.soakedKindling), Logic.NOT(self.kindling), self.noFollower, table.unpack(self.wornGear))
   self.shopOpen = WidgetRequirement:new("interface", id.Interface.SHOP_MAIN, true, false)
   self.needsThread = Logic.NOT(self.thread)
 end
@@ -814,7 +816,6 @@ function LunarDiplomacy:buildEnterDream()
       :addStep(self.missingGear, self.reclaimGear)
       :addStep(Logic.AND(self.soakedKindling, self.brazierLit), self.addKindling)
       :addStep(self.soakedKindling, self.lightBrazier)
-      :addStep(self.kindlingAdded, self.addKindling)
       :addStep(self.needsKit, self.getKindling),
     self.soakKindling
   )
@@ -1056,6 +1057,8 @@ function LunarDiplomacy:setupSteps()
     self.spade,
     self.itemSlots
   )
+    :addTiles({ RING_SPOT }, { item = id.Obj.SPADE })
+    :addIcon(id.Obj.SPADE)
   self.giveGear = NpcStep:new(
     self,
     "Give all your lunar gear to the Oneiromancer.",
@@ -1086,7 +1089,7 @@ function LunarDiplomacy:setupSteps()
   self.soakKindling = DetailedStep:new(self, "Use the waking sleep vial on the kindling.", nil, self.sleepVialToUse, self.kindling)
   -- only routed to when the kit was lost or used up by leaving the dream, or the gear was lost
   self.soakKindling:addSubSteps(self.getKindling, self.reclaimGear)
-  local wearAll = { self.seal, self.soakedKindling, self.noFollower, table.unpack(self.wornGear) }
+  local wearAll = { self.seal, self.soakedKindling, self.noFollower, self.wornAllGear }
   self.lightBrazier = LocStep:parent(
     self,
     "Wear all your lunar gear and the lunar staff, and dismiss any follower. Then light the ceremonial brazier in the biggest building of the town, west of the lodestone.",
@@ -1138,7 +1141,7 @@ function LunarDiplomacy:setupSteps()
     formatStr("Logging race: chop the dream trees at the west end. Deposit {} logs on your pile before he does.", LOGS_TO_WIN),
     id.Loc.LUNAR_DREAM_DREAM_TREE,
     nil, -- no coord, so there is no arrow while all your trees are stumps
-    self.logsDeposited
+    self.logsCollected
   ):addCoords(MY_TREES)
   local depositLogs = LocStep:parent(
     self,
@@ -1146,7 +1149,7 @@ function LunarDiplomacy:setupSteps()
     id.Loc.LUNAR_DREAM_LOGPLAY_MULTI,
     MY_LOG_PILE,
     self.dreamLogs,
-    self.logsDeposited
+    self.logsCollected
   )
   chopTree:addSubSteps(depositLogs)
   local copied = VarCountRequirement:new("Emotes copied", "LUNAR_EMOTE_LOC", #EMOTES)
