@@ -37,7 +37,7 @@ local STEADY = 32
 ---@field coords CoordGrid[]?
 ---@field coord (CoordGrid | RegionRelativePoint)?
 ---@field allowMultipleHighlights boolean
----@field varRequirements table<integer, VarRequirement>
+---@field varRequirements table<integer, Requirement>
 ---@field private _snapToGrid boolean
 ---@field private _removeRoofIDs table<integer, {key: string, x: integer, z: integer, level: integer, seen: boolean}>
 ---@field private _warned boolean?
@@ -141,11 +141,11 @@ function NpcStep:setRightClick(v)
   return self
 end
 
----This function allows you to map NPC IDs to VarRequirements
----NPCs will only be highlighted if the mapped VarRequirement is NOT fulfilled
+---This function allows you to map NPC IDs to Requirements
+---NPCs will only be highlighted if the mapped Requirement is NOT fulfilled
 ---@generic T: NpcStep
 ---@param self T
----@param mapping table<integer, VarRequirement>?
+---@param mapping table<integer, Requirement>?
 ---@return T
 function NpcStep:setVarRequirements(mapping)
   self.varRequirements = mapping or {}
