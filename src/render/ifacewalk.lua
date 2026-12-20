@@ -109,7 +109,7 @@ end
 ---Walk the interface and execute the visit callback on it
 ---@param ifaceId integer
 ---@param visit VisitCallback
----@param opts {maxStatic: integer?, maxComps: integer?, maxDepth: integer?}?
+---@param opts {maxStatic: integer?, maxComps: integer?, maxDepth: integer?, fresh: boolean?}?
 function IFaceWalk.walk(ifaceId, visit, opts)
   opts = opts or NONE
   local maxStatic = opts.maxStatic or 400
@@ -118,7 +118,7 @@ function IFaceWalk.walk(ifaceId, visit, opts)
 
   -- check cache this tick
   local cacheKey = ifaceId << 44 | maxComps << 28 | maxDepth << 20 | maxStatic
-  local snapshot = snapshots[cacheKey]
+  local snapshot = not opts.fresh and snapshots[cacheKey]
   if snapshot and tick and snapshot.tick == tick then
     counters.cacheHits = counters.cacheHits + 1
     local nodes = snapshot.nodes
@@ -131,7 +131,7 @@ function IFaceWalk.walk(ifaceId, visit, opts)
   local iface = ui.Interfaces:GetInterface(ifaceId)
   if not snapshot then
     snapshot = newSnapshot(visit)
-    snapshots[cacheKey] = snapshot
+    if not opts.fresh then snapshots[cacheKey] = snapshot end
   end
   local before = snapshot.count
   snapshot.tick, snapshot.loaded, snapshot.count = tick, iface ~= nil, 0

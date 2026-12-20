@@ -16,6 +16,7 @@ local FIELDS = {
   label = true,
   associatedObjectID = true,
   spriteID = true,
+  opConfig = true,
   fill = true,
   colour = true,
   clickthrough = true,
@@ -192,6 +193,7 @@ function Interfaces:_addDynamics(parent, specs)
       content = d.content,
       associatedObjectID = d.objectID or -1,
       spriteID = d.sprite,
+      opConfig = d.opConfig,
     }, self.calls)
     addChild(parent, child)
     self:_addDynamics(child, d.dynamics)

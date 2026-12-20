@@ -1,14 +1,24 @@
 local DetailedStep = require("src/steps/detailed")
+local IFaceWalk = require("src/render/ifacewalk")
 local WidgetRequirement = require("src/requirements/widget")
 
 local EMOTES = 590
 local EMOTES_ROOT = EMOTES << 16 | 13
-local LISTS = { 11, 1, 12 }
+-- Legacy emotes window and the modern embedded emotes panel.
+local PANELS = {
+  { interface = 590 },
+  { interface = 1438 },
+}
 local PAD = 3
+local MARK_CATEGORY = 229
+
+-- Native components can be deleted during a layout rebuild. Keep only IDs
+-- between frames and resolve a live handle immediately before touching it.
+local function resolveMark(rec) return ui.Interfaces:GetComponent(rec.interfaceID, rec.staticID, MARK_CATEGORY, rec.dynamicID) end
 
 ---@class EmoteStep: DetailedStep
 ---@field emote string
----@field private _marks table<string, ui.Rectangle>
+---@field private _marks table<string, table>
 local EmoteStep = setmetatable({}, DetailedStep)
 EmoteStep.__index = EmoteStep
 
@@ -23,6 +33,7 @@ function EmoteStep:new(helper, text, emote, coord, ...)
   local s = DetailedStep.new(self, helper, text or "", coord, ...)
   s.emote = emote
   s._marks = {}
+  s._nextMark = 0
   return s
 end
 
@@ -32,9 +43,15 @@ function EmoteStep.tabOpen() return WidgetRequirement:new("static", { EMOTES_ROO
 local function namesEmote(comp, emote)
   local ops = comp.opConfig
   if ops == nil then return false end
-  if ops.opBaseName == emote then return true end
-  for _, name in ipairs(ops.opNames or {}) do
-    if name == emote then return true end
+  local function matches(name) return name ~= nil and name:gsub("<[^>]*>", ""):match("^%s*(.-)%s*$") == emote end
+  if matches(ops.opBaseName) then return true end
+  local names = ops.opNames
+  if names then
+    -- Native action arrays can be sparse; do not stop at the first empty action.
+    -- Include index zero as well as Lua's usual one-based indices.
+    for i = 0, math.max(ops.numOpNames or 0, 10) do
+      if matches(names[i]) then return true end
+    end
   end
   return false
 end
@@ -47,14 +64,20 @@ end
 ---@return string
 ---@private
 function EmoteStep:_mark(list, comp, alpha)
-  local key = list.staticID .. ":" .. comp.dynamicID
-  local mark = self._marks[key]
+  local key = table.concat({ list.interfaceID, list.staticID, comp.categoryID or 0, comp.dynamicID }, ":")
+  local rec = self._marks[key]
+  if not rec then
+    if self._nextMark >= 256 then return key end
+    rec = { interfaceID = list.interfaceID, staticID = list.staticID, dynamicID = self._nextMark }
+    self._nextMark = self._nextMark + 1
+    self._marks[key] = rec
+  end
+  local mark = resolveMark(rec)
   if mark == nil then
-    mark = ui.Rectangle.new(list)
+    mark = ui.Rectangle.new(list, MARK_CATEGORY, rec.dynamicID)
     if mark == nil then return key end
     mark.fill = true
     mark.clickthrough = true
-    self._marks[key] = mark
   end
   mark:SetPos(comp.x - PAD, comp.y - PAD)
   mark:SetSize(comp.width + 2 * PAD, comp.height + 2 * PAD)
@@ -67,20 +90,29 @@ end
 ---@param alpha number
 function EmoteStep:markEmotes(alpha)
   local wanted = {}
-  local tab = ui.Interfaces:GetInterface(EMOTES)
-
-  if not tab then return false end
-  for _, sid in ipairs(LISTS) do
-    local list = tab:GetComponent(sid) --[[@as ui.ComponentCollection?]]
-    if list ~= nil then
-      list:IterateDynamicComponents(function(comp)
-        if comp ~= nil and comp.visible and namesEmote(comp, self.emote) then wanted[self:_mark(list, comp, alpha)] = true end
-        return false
-      end)
+  local targets = {}
+  for _, panel in ipairs(PANELS) do
+    local tab = ui.Interfaces:GetInterface(panel.interface)
+    if tab then
+      -- Buttons may be nested below dynamically created layers. Walk both static
+      -- and dynamic children instead of examining only each list's direct children.
+      IFaceWalk.walk(panel.interface, function(comp, list)
+        if list and comp and comp.categoryID ~= MARK_CATEGORY and comp.visibleGlobal and namesEmote(comp, self.emote) then
+          targets[#targets + 1] = { list = list, comp = comp }
+        end
+      end, { maxStatic = 30, fresh = true })
     end
   end
-  for key, mark in pairs(self._marks) do
-    if not wanted[key] then mark.hidden = true end
+  -- Do not mutate native child collections while iterating them.
+  for _, target in ipairs(targets) do
+    local key = self:_mark(target.list, target.comp, alpha)
+    wanted[key] = true
+  end
+  for key, rec in pairs(self._marks) do
+    if not wanted[key] then
+      local mark = resolveMark(rec)
+      if mark then mark.hidden = true end
+    end
   end
 end
 
@@ -92,17 +124,20 @@ end
 
 function EmoteStep:clearRender()
   DetailedStep.clearRender(self)
-  for _, mark in pairs(self._marks) do
-    mark.hidden = true
+  for _, rec in pairs(self._marks) do
+    local mark = resolveMark(rec)
+    if mark then mark.hidden = true end
   end
 end
 
 function EmoteStep:shutDown()
   DetailedStep.shutDown(self)
-  for _, mark in pairs(self._marks) do
-    mark:Destroy()
+  for _, rec in pairs(self._marks) do
+    local mark = resolveMark(rec)
+    if mark then mark:Destroy() end
   end
   self._marks = {}
+  self._nextMark = 0
 end
 
 return EmoteStep
