@@ -4,6 +4,7 @@ local Layout = require("src/ui/layout")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 local Toast = require("src/ui/toast")
+local Util = require("src/ui/util")
 
 ---@alias GearUIState {scrollPositions: table<string, integer>, showUnknown: boolean, rebuild: boolean, query: string, editing: string, undo: table?, style: string}
 
@@ -17,13 +18,23 @@ local GearUI = {}
 GearUI.__index = GearUI
 local GOLD = Style.Col.gearTitle
 local MUTED = Style.Col.gearMuted
+local STYLE_TABS_H = 34
+local STYLE_ICONS = {
+  melee = id.Sprite.STATICONS_HIGH_RES_CLEAN_0,
+  ranged = id.Sprite.STATICONS_HIGH_RES_CLEAN_3,
+  magic = id.Sprite.STATICONS_HIGH_RES_CLEAN_5,
+  necromancy = id.Sprite.SKILL_ICON_NECROMANCY_52PX_0,
+}
 
 ---@param parent ui.Layer
 ---@param state table
 ---@param options table?
 ---@return table
 function GearUI.new(parent, state, options)
-  local self = setmetatable({ parent = parent, state = state, options = options or {}, controls = {}, resultControls = {} }, GearUI)
+  local self = setmetatable(
+    { parent = parent, state = state, options = options or {}, controls = {}, resultControls = {}, scrollClipControls = {} },
+    GearUI
+  )
   self.toast = Toast.new(parent)
   self.catalogue = Catalogue.new()
   self.catalogue:refresh()
@@ -38,11 +49,12 @@ end
 ---@param y number
 ---@param width number
 ---@param callback function
+---@param height number?
 ---@return ui.Button
-local function button(parent, text, x, y, width, callback)
+local function button(parent, text, x, y, width, callback, height)
   local control = ui.Button.new(parent)
   control:SetPos(x, y)
-  control:SetSize(width, 30)
+  control:SetSize(width, height or 30)
   control.stylesheetID, control.label = id.StyleSheet.BUTTON_DEFAULT, text
   control:Subscribe(ui.Hook.ONBUTTONPRESSED, callback)
   return control
@@ -74,6 +86,7 @@ function GearUI:clear()
   self.resultControls = {}
   destroyControls(self.controls)
   self.controls = {}
+  self.scrollClipControls = {}
   if self.view then
     self.view:Destroy()
     self.view = nil
@@ -119,19 +132,25 @@ function GearUI:build()
   self.pageKey = self.state.editing or "setup"
   self.parentWidth, self.parentHeight = self.parent.width, self.parent.height
   local compact = self.options.compact
+  local topOffset = self.options.topOffset or (compact and 0 or 50)
+  local bottomPad = compact and 0 or 12
+  local viewTop = topOffset
+  if not compact and not self.state.editing then viewTop = self:buildStyleTabs(topOffset) end
   self.view = prettyui.SimpleView.new(self.parent, {
     x = 0,
-    y = compact and 0 or 50,
-    width = self.parent.width,
-    height = math.max(1, self.parent.height - (compact and 0 or 62)),
-    contentHeight = self.parent.height,
+    y = viewTop,
+    width = math.max(1, self.parent.width),
+    height = math.max(1, self.parent.height - viewTop - bottomPad),
+    contentHeight = math.max(1, self.parent.height),
     scrollStep = 36,
   })
   self.width = math.max(120, self.view.content.width - 24)
   self.rebuild = false
   if self.state.editing then
+    self.view.onLayout = function() self:updateScrollClip() end
     self:picker()
     self.view:SetScrollPosition((self.state.scrollPositions or {})[self.pageKey] or 0)
+    self:updateScrollClip()
     return
   end
   local content, width, y = self.view.content, self.width, 8
@@ -153,37 +172,82 @@ function GearUI:build()
   self.view:SetScrollPosition((self.state.scrollPositions or {}).setup or 0)
 end
 
----@return number
-function GearUI:styleSelector()
-  local content, width, style = self.view.content, self.width, self.state.style
-  local entries, selected = {}, 1
+---@return nil
+function GearUI:updateScrollClip() Util.updateScrollClip(self.view, self.scrollClipControls) end
+
+---@param styleId string
+---@return string
+local function styleName(styleId)
+  for _, entry in ipairs(Gear.styles) do
+    if entry[1] == styleId then return entry[2] end
+  end
+  return styleId
+end
+
+---@param topOffset number
+---@return number viewTop
+function GearUI:buildStyleTabs(topOffset)
+  local style = self.state.style
+  local defaultStyle = Gear.getDefaultStyle()
+  local tabs, selected = {}, 1
   for index, entry in ipairs(Gear.styles) do
-    entries[index] = { id = index, label = entry[2] }
+    local tip = entry[1] == defaultStyle and (entry[2] .. " (Default)") or entry[2]
+    tabs[index] = { kind = "icon", icon = STYLE_ICONS[entry[1]], tooltip = tip, value = entry[1] }
     if entry[1] == style then selected = index end
   end
-  local combo = prettyui.ComboBox.new(content, {
-    x = 12,
-    y = 8,
-    width = width,
-    height = 30,
-    entries = {},
+  local control = prettyui.Tabs.new(self.parent, tabs, {
+    x = 10,
+    y = topOffset + 2,
+    width = math.max(1, self.parent.width - 20),
+    height = STYLE_TABS_H,
+    activeIndex = selected,
+    scrollable = false,
     onChange = function(_, index)
-      self.state.style = Gear.styles[index][1]
+      local entry = Gear.styles[index]
+      if not entry or entry[1] == self.state.style then return end
+      self.state.style = entry[1]
       self.state.undo = nil
       self.toast:Destroy()
       self.rebuild = true
     end,
   })
-  combo._suppressCallbacks = true
-  combo:SetEntries(entries, selected)
-  combo._suppressCallbacks = false
-  self.controls[#self.controls + 1] = combo
-  local isDefault = style == Gear.getDefaultStyle()
-  button(content, isDefault and "Default combat style" or "Use for generic combat gear", 12, 46, width, function()
-    Gear.setDefaultStyle(style)
-    self.rebuild = true
-  end)
-  return self:paragraph("Click a slot to choose your preferred item. Choices are saved automatically.", 84)
+  self.controls[#self.controls + 1] = control
+  return topOffset + STYLE_TABS_H + 12
+end
+
+---@return number
+function GearUI:styleSelector()
+  local content, width, style = self.view.content, self.width, self.state.style
+  local defaultStyle = Gear.getDefaultStyle()
+  local y = 6
+  if style == defaultStyle then
+    local h = TextLayout.drawWrapped(content, Layout.detailCfg, 12, y, width, "Default for generic combat gear", GOLD, Layout.txtHeight)
+    y = y + h + 8
+  else
+    local btnH = math.max(24, Layout.txtHeight + 7)
+    local btnW = math.min(width, math.max(82, math.ceil(utils.CalcTextWidth(Layout.detailCfg.font, "Set default")) + 18))
+    local labelText = "Generic combat: " .. styleName(defaultStyle)
+    local labelW = width - btnW - 8
+    local btnX, btnY
+    if labelW >= 60 then
+      local lines = TextLayout.measureWrapped(Layout.detailCfg.font, labelText, labelW)
+      local offsetY = lines == 1 and math.max(0, math.floor((btnH - Layout.txtHeight) / 2)) or 1
+      local labelH = TextLayout.drawWrapped(content, Layout.detailCfg, 12, y + offsetY, labelW, labelText, MUTED, Layout.txtHeight)
+      btnX, btnY = 12 + width - btnW, y
+      y = y + math.max(btnH, offsetY + labelH) + 8
+    else
+      local labelH = TextLayout.drawWrapped(content, Layout.detailCfg, 12, y, width, labelText, MUTED, Layout.txtHeight)
+      btnX, btnY, btnW = 12, y + labelH + 4, width
+      y = btnY + btnH + 8
+    end
+    local control = button(content, "Set default", btnX, btnY, btnW, function()
+      Gear.setDefaultStyle(style)
+      self.rebuild = true
+    end, btnH)
+    control.text:SetConfig(Layout.detailCfg)
+    control.text.alignHorizontal = ui.AlignMode.CENTRE
+  end
+  return self:paragraph("Click a slot to choose your preferred item. Choices are saved automatically.", y)
 end
 
 ---@param y number
@@ -341,6 +405,7 @@ function GearUI:picker()
     end,
   })
   self.controls[#self.controls + 1] = field
+  self.scrollClipControls[#self.scrollClipControls + 1] = { control = field, y = y, height = 30 }
   y = y + 38
   local unknownCount = self.catalogue:unknownSlotCount()
   if self.state.editing ~= "food" and unknownCount > 0 then

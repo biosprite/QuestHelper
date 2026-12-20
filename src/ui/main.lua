@@ -157,7 +157,13 @@ end
 function UI:setCutsceneHidden(hidden)
   if self._cutsceneHidden == hidden then return end
   self._cutsceneHidden = hidden
-  if hidden and self.settingsPage then self.settingsPage:closePopups() end
+  if self.settingsPage then
+    if hidden then
+      self.settingsPage:closePopups()
+    elseif self.mainVisible then
+      self:watchSettings()
+    end
+  end
   setHidden(self.mainWindow, not self.mainVisible)
   setHidden(self.detailWindow, not self.detailVisible)
 end
@@ -446,15 +452,22 @@ end
 
 ---@return nil
 function UI:watchSettings()
+  local wasFloating = self.settingsPage ~= nil and self.mainVisible and not self._cutsceneHidden
+  local wasHub = self.hubSettings ~= nil and self.hubSettingsRoot.visibleGlobal
   Event.Logic.Subscribe(SETTINGS_EVENT, function()
-    local floating = self.settingsPage and self.mainVisible
-    local hub = self.hubSettings and self.hubSettingsRoot.visibleGlobal
-    if floating then self.settingsPage:refresh() end
+    local floating = self.settingsPage ~= nil and self.mainVisible and not self._cutsceneHidden
+    local hub = self.hubSettings ~= nil and self.hubSettingsRoot.visibleGlobal
+    if floating then
+      self.settingsPage:refresh()
+    elseif wasFloating and self.settingsPage then
+      self.settingsPage:closePopups()
+    end
     if hub then
       self.hubSettings:refresh()
-    elseif self.hubSettings then
+    elseif wasHub and self.hubSettings then
       self.hubSettings:closePopups()
     end
+    wasFloating, wasHub = floating, hub
     if not floating and not hub then Event.Logic.Unsubscribe(SETTINGS_EVENT) end
   end)
 end
@@ -542,7 +555,13 @@ function UI:setWindowVisible(which, visible)
     self:_catchUpOverview()
   end
   setHidden(win, not visible)
-  if which == "main" and visible and self.settingsPage then self:watchSettings() end
+  if which == "main" and self.settingsPage then
+    if visible then
+      self:watchSettings()
+    else
+      self.settingsPage:closePopups()
+    end
+  end
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end
 
@@ -570,6 +589,7 @@ function UI:onWindowClosed(which)
     self.detailVisible = false
   else
     self.mainVisible = false
+    if self.settingsPage then self.settingsPage:closePopups() end
   end
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })
 end

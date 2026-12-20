@@ -345,12 +345,19 @@ function Settings.set(key, value)
   return true
 end
 
----@param groupID string? Reset one group, or every setting when omitted
+---@param groupID (string|string[])? Reset one group, several groups, or every setting when omitted
 ---@return nil
 function Settings.reset(groupID)
+  local groupSet
+  if type(groupID) == "table" then
+    groupSet = {}
+    for _, id in ipairs(groupID) do
+      groupSet[id] = true
+    end
+  end
   local changedKeys = {}
   for _, group in ipairs(Settings.groups) do
-    if not groupID or group.id == groupID then
+    if not groupID or group.id == groupID or (groupSet and groupSet[group.id]) then
       for _, entry in ipairs(group.entries) do
         if values[entry.key] ~= entry.default then changedKeys[entry.key] = true end
         values[entry.key] = entry.default
