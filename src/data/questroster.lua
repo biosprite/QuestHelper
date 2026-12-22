@@ -660,6 +660,12 @@ return {
     complete = true,
   },
   {
+    name = "Sins of the Father",
+    path = "quests/sins-of-the-father/sins-of-the-father",
+    configName = "KERAPAC_DND",
+    complete = true,
+  },
+  {
     name = "Song from the Depths",
     path = "quests/song-from-the-depths/song-from-the-depths",
     configName = "QBD1",
