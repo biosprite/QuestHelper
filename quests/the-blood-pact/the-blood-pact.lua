@@ -26,7 +26,7 @@ function TheBloodPact:setupZones()
 end
 
 function TheBloodPact:setupSteps()
-  local xenia = { id.NPC.LUMBCAT_XENIA_UNINJURED, id.NPC.LUMBCAT_XENIA_UNINJURED_ICON }
+  local xenia = { id.NPC.LUMBCAT_XENIA_AT_ENTRANCE, id.NPC.LUMBCAT_XENIA_UNINJURED, id.NPC.LUMBCAT_XENIA_UNINJURED_ICON }
   local xeniaCoord = C(0, 50, 49, 44, 62)
   local kayleCoord = C(1, 60, 86, 37, 39)
   local caitlinCoord = C(1, 60, 86, 23, 35)
@@ -169,8 +169,12 @@ function TheBloodPact:setupSteps()
   self.condFinish =
     ConditionalStep:new(self, self.stepFinish, "Talk to Xenia in the cemetery for your reward. You need a free inventory slot."):addStep(
       ZoneRequirement:new(self.cryptLower),
-      NpcStep:new(self, "Talk to Ilona to return to the surface.", id.NPC.LUMBCAT_PRISONER_UNTIED, C(0, 60, 86, 29, 31))
-        :addDialogStep("Yes, rescue Ilona.")
+      NpcStep:new(
+        self,
+        "Talk to Ilona to return to the surface.",
+        { id.NPC.LUMBCAT_PRISONER_OUTSIDE, id.NPC.LUMBCAT_PRISONER_UNTIED },
+        C(0, 60, 86, 29, 31)
+      ):addDialogStep("Yes, rescue Ilona.")
     )
 end
 

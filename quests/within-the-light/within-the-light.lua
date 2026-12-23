@@ -323,7 +323,7 @@ function WithinTheLight:setupSteps()
   self.descendGroundStairs = LocStep:new(self, "Go down the stairs again.", stairsDown, GROUND_STAIRS_DOWN):addCoords(GROUND_STAIRS_DOWN)
   self.passLightDoor = LocStep:new(self, "Pass through the door of light to the west.", id.Loc.MOURNING_DOOR_OF_LIGHT_WHITE, LIGHT_DOOR)
     :addCoords(LIGHT_DOOR)
-  self.rotateMirrorToAltar = LocStep:new(
+  self.rotateMirrorToAltar = LocStep:parent(
     self,
     "Rotate the mirror in the red beam west, so it points at the pillar next to the death altar door.",
     id.Loc.MOURNING_TEMPLE_PILLAR_1_B,
@@ -364,7 +364,7 @@ function WithinTheLight:setupSteps()
   self.toTheTemple = ConditionalStep:new(self, self.teleportToTemple):addStep(self.arrivedAtTemple, self.findThorgel)
 
   self.investigatePillar = viaAltarDoor(
-    LocStep:new(
+    LocStep:parent(
       self,
       "Investigate the energised pillar to the east (the multi-coloured pillar with four beams).",
       id.Loc.WTL_FINAL_PILLAR_MULTI,
@@ -373,7 +373,7 @@ function WithinTheLight:setupSteps()
     false
   )
   self.useTrinketOnPillar = viaAltarDoor(
-    LocStep:new(
+    LocStep:parent(
       self,
       "Talk to Arianwyn, then use the crystal trinket on the energised pillar. Epilepsy warning: this flashes for about two seconds.",
       id.Loc.WTL_FINAL_PILLAR_MULTI,
@@ -409,7 +409,7 @@ function WithinTheLight:setupSteps()
   self.leaveAltar = LocStep:new(self, "Quick, leave the altar through the portal.", id.Loc.DEATHTEMPLE_EXIT_PORTAL)
   -- the portal exits west of the altar door
   self.rotateMirrorInRun = viaAltarDoor(
-    LocStep:new(
+    LocStep:parent(
       self,
       "Pass the door of light and rotate the mirror by the stairs, so the red beam points back at the stairs door.",
       id.Loc.MOURNING_TEMPLE_PILLAR_1_B,
@@ -419,7 +419,7 @@ function WithinTheLight:setupSteps()
   )
   local tooSlow = " Too slow (the crystal speaks or the pillar shocks you)? Rotate the mirror back west and talk to Thorgel again."
   self.rotateMirrorToRuins = viaStairsDoor(
-    LocStep:new(
+    LocStep:parent(
       self,
       "Your charge has run out. Rotate the mirror back west, then go back to Thorgel in the death altar.",
       id.Loc.MOURNING_TEMPLE_PILLAR_1_B,
@@ -431,7 +431,7 @@ function WithinTheLight:setupSteps()
     viaStairsDoor(LocStep:new(self, "Run east and go up the first stairs.", stairsUp, GROUND_STAIRS_UP):addCoords(GROUND_STAIRS_UP), false)
   self.climbNorthStairs = LocStep:new(self, "Immediately take the stairs on your left (north).", stairsUp, NORTH_STAIRS_UP)
     :addCoords(NORTH_STAIRS_UP)
-  self.investigateCrystal = LocStep:new(
+  self.investigateCrystal = LocStep:parent(
     self,
     'Run east, then south to the large crystal and investigate it. It worked when you see "The crystal empowers the energy within you."'
       .. tooSlow,
@@ -443,7 +443,7 @@ function WithinTheLight:setupSteps()
   self.descendMiddleStairs = LocStep:new(self, "Go down the stairs again." .. tooSlow, stairsDown, GROUND_STAIRS_DOWN)
     :addCoords(GROUND_STAIRS_DOWN)
   self.rotateMirrorBackInRun = viaStairsDoor(
-    LocStep:new(
+    LocStep:parent(
       self,
       "Rotate the mirror back west, so you can get through to the energised pillar." .. tooSlow,
       id.Loc.MOURNING_TEMPLE_PILLAR_1_B,
@@ -452,7 +452,7 @@ function WithinTheLight:setupSteps()
     true
   )
   self.touchPillar =
-    LocStep:new(self, "Run west and touch the energised pillar." .. tooSlow, id.Loc.WTL_FINAL_PILLAR_MULTI, ENERGISED_PILLAR)
+    LocStep:parent(self, "Run west and touch the energised pillar." .. tooSlow, id.Loc.WTL_FINAL_PILLAR_MULTI, ENERGISED_PILLAR)
 
   local running = Logic.AND(self.charged, self.mirrorToStairsDoor)
   local backFromCrystal = Logic.AND(self.charged, self.crystalVisited)
@@ -539,7 +539,7 @@ function WithinTheLight:setupSteps()
     :addStep(self.inMaze, self.backToLadder)
     :addStep(self.pastStoneDoor, self.searchMessenger)
   self.rotateMirrorBack = LocStep
-    :new(
+    :parent(
       self,
       "Before leaving the temple, rotate the mirror in the red beam back to the east, so you can reach the death altar room on a later visit.",
       id.Loc.MOURNING_TEMPLE_PILLAR_1_B,

@@ -55,7 +55,7 @@ end
 
 ---@return nil
 function TearsOfGuthix:setupSteps()
-  self.talkToJuna = LocStep:new(self, "Talk to Juna.", id.Loc.TOG_JUNA, wp(3253, 9516, 2))
+  self.talkToJuna = LocStep:parent(self, "Talk to Juna.", id.Loc.TOG_JUNA, wp(3253, 9516, 2))
     :addCoords(wp(3253, 9516, 2))
     :addDialogStep("I'd like to talk about something else.", "Okay...")
   self.enterJunaRoom = LocStep:new(
@@ -73,7 +73,7 @@ function TearsOfGuthix:setupSteps()
       wp(3198, 9571, 0),
       wp(3215, 9559, 0),
     }, { colour = 0xFF3030, fill = 0x501010, cross = true, blocksRoute = true })
-  self.enterSwamp = LocStep:new(
+  self.enterSwamp = LocStep:parent(
     self,
     "Climb down the dark hole under the tree in Lumbridge Swamp.",
     id.Loc.TMF_GOBLIN_CAVE_ENTRANCE_MULTI,
@@ -83,7 +83,7 @@ function TearsOfGuthix:setupSteps()
     self.anyPickaxe,
     self.tinderbox
   ):addCoords(wp(3163, 3166, 0))
-  self.addRope = LocStep:new(
+  self.addRope = LocStep:parent(
     self,
     "Use a rope on the dark hole under the tree in Lumbridge Swamp, then climb down.",
     id.Loc.TMF_GOBLIN_CAVE_ENTRANCE_MULTI,
@@ -108,7 +108,8 @@ function TearsOfGuthix:setupSteps()
   self.goTalkToJuna =
     ConditionalStep:new(self, self.getToJunaRoom):addStep(self.onRockLedge, self.jumpDown):addStep(self.inCavern, self.talkToJuna)
   self.talkToJunaToFinish =
-    LocStep:new(self, "Talk to Juna to give her the stone bowl and complete the quest.", id.Loc.TOG_JUNA, wp(3253, 9516, 2), self.togBowl)
+    LocStep
+      :parent(self, "Talk to Juna to give her the stone bowl and complete the quest.", id.Loc.TOG_JUNA, wp(3253, 9516, 2), self.togBowl)
       :addCoords(wp(3253, 9516, 2))
       :addDialogStep("I'd like to talk about something else.")
   self.craftBowl = DetailedStep:new(

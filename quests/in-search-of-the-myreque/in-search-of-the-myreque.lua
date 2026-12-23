@@ -278,8 +278,12 @@ function InSearchOfTheMyreque:setupSteps()
 
   self.leaveBasement = LocStep:new(self, "Climb the ladder", id.Loc.THRTTAVERNBASEMENTLADDER, wp(3477, 9846, 0))
 
-  self.speakToStranger =
-    NpcStep:new(self, "Speak to the stranger where Vanstrom Klause was previously located.", id.NPC.CANAFIS_STRANGER, wp(3503, 3477, 0))
+  self.speakToStranger = NpcStep:new(
+    self,
+    "Speak to the stranger where Vanstrom Klause was previously located.",
+    { id.NPC.MULTI_VANSTROM_STRANGER_ENTITY, id.NPC.CANAFIS_STRANGER },
+    wp(3503, 3477, 0)
+  )
 end
 
 ---@return table<integer, Step>

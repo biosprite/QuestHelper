@@ -250,7 +250,7 @@ end
 function GhostsAhoy:setupSteps()
   ---@return LocStep
   local function enterTownStep()
-    return LocStep:new(
+    return LocStep:parent(
       self,
       "Pay the 2 Ecto-token toll at the energy barrier to enter Port Phasmatys, or arrive by charter ship.",
       id.Loc.AHOY_TOWN_BARRIER,
@@ -272,7 +272,7 @@ function GhostsAhoy:setupSteps()
   ---@param row Step?
   local function outsideTown(step, row)
     local leave =
-      LocStep:new(self, "Leave Port Phasmatys through the energy barrier. Leaving is free.", id.Loc.AHOY_TOWN_BARRIER, BARRIER_AT)
+      LocStep:parent(self, "Leave Port Phasmatys through the energy barrier. Leaving is free.", id.Loc.AHOY_TOWN_BARRIER, BARRIER_AT)
     row = row or step
     row:addSubSteps(leave)
     return ConditionalStep:new(self, step):addStep(self.inTown, leave)
@@ -638,7 +638,7 @@ function GhostsAhoy:setupSteps()
   self.talkToGravingas = NpcStep:new(
     self,
     "Talk to Gravingas, just west of the inn, for a petition form.",
-    id.NPC.AHOY_GHOST_PROTESTOR,
+    { id.NPC.PROTESTER_GHOSTSPEAK_MULTI, id.NPC.PROTESTER_STANDARDSPEAK_MULTI, id.NPC.AHOY_GHOST_PROTESTOR },
     wp(3660, 3499, 0),
     self.ghostSpeakWorn
   ):addDialogStep("After hearing Velorina's story I will be happy to help out.")
@@ -726,7 +726,7 @@ function GhostsAhoy:setupSteps()
   ):addDialogStep("Let any ghost who so wishes pass on into the next world.")
   self.persuadeNecrovarus = outsideTown(self.commandNecrovarus):addStep(self.inTempleUpstairs, downstairsFor(self.commandNecrovarus))
 
-  self.enterTownFree = LocStep:new(
+  self.enterTownFree = LocStep:parent(
     self,
     "Pass through the energy barrier into Port Phasmatys. There's no toll any more.",
     id.Loc.AHOY_TOWN_BARRIER,

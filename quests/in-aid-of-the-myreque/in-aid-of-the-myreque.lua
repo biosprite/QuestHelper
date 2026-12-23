@@ -477,12 +477,12 @@ function InAidOfTheMyreque:setupSteps()
     :addDialogStep("I'll use more expensive nails.")
     :addIcon(id.Obj.WOODPLANK)
 
-  self.talkToCornelius = NpcStep:new(
-    self,
-    "Ask Cornelius what to do next, then ask him to become the banker.",
-    { id.NPC.BURGH_POTENTIAL_BANK_TELLER_MULTINPC, id.NPC.BURGH_POTENTIAL_BANK_TELLER, id.NPC.BURGH_BANK_TELLER },
-    wp(3496, 3211, 0)
-  )
+  self.talkToCornelius = NpcStep:new(self, "Ask Cornelius what to do next, then ask him to become the banker.", {
+    id.NPC.BURGH_POTENTIAL_BANK_TELLER_MULTINPC,
+    id.NPC.BURGH_POTENTIAL_BANK_TELLER,
+    id.NPC.BURGH_ACTUAL_BANK_TELLER_MULTINPC,
+    id.NPC.BURGH_BANK_TELLER,
+  }, wp(3496, 3211, 0))
     :addDialogStepWithExclusion("What should I do now?", self.isCorneliusJobOptionVisible)
     :addDialogStep("Do you fancy the job?")
 
@@ -661,8 +661,12 @@ function InAidOfTheMyreque:setupSteps()
     self.templeLibraryKeyReq
   ):addIcon(id.Obj.BURGH_KEY)
 
-  self.enterTempleLibrary =
-    LocStep:new(self, "Climb down the secret trapdoor into the temple library.", id.Loc.BURGH_TEMPLE_TRAPDOOR_MULTILOC, wp(3441, 9899, 0))
+  self.enterTempleLibrary = LocStep:parent(
+    self,
+    "Climb down the secret trapdoor into the temple library.",
+    id.Loc.BURGH_TEMPLE_TRAPDOOR_MULTILOC,
+    wp(3441, 9899, 0)
+  )
 
   self.unlockLibrary = ConditionalStep:new(self, self.enterMausoleum)
     :addStep(Logic.AND(self.isInTemple, self.libraryIsOpen), self.enterTempleLibrary)
@@ -703,7 +707,7 @@ function InAidOfTheMyreque:setupSteps()
     wp(3484, 9832, 0)
   )
 
-  self.makeRodMould = LocStep:new(
+  self.makeRodMould = LocStep:parent(
     self,
     "Examine Ivandis' tomb, then use soft clay on it to make a rod clay mould. You can add the mould to your tool belt.",
     id.Loc.BURGH_ANCIENT_COFFIN,

@@ -107,7 +107,7 @@ function TrollStronghold:setupSteps()
     NpcStep:new(self, "Enter the west rooms and kill any of the Troll Generals for a prison key.", id.NPC.TROLL_GENERAL, wp(2830, 10086, 2))
       :addRequirements(self.combatGear)
   self.enterTheStrongholdPart13 = LocStep:new(self, "Go back up the stairs.", id.Loc.TROLL_STRONGHOLD_STAIRS, wp(2843, 10109, 1))
-    :addCoords({ wp(2843, 10109, 1) })
+    :addCoords({ wp(2842, 10108, 1) })
   self.enterStronghold = LocStep
     :new(
       self,
@@ -200,13 +200,13 @@ function TrollStronghold:setupSteps()
     "Leave Sabbot's cave and buy climbing boots from Freda to the west before continuing.",
     id.Loc.DEATH_DWARF_SURFACE_EXIT,
     wp(2268, 4750, 0)
-  ):addCoords({ wp(2268, 4750, 0) })
+  ):addCoords({ wp(2268, 4747, 0) })
   self.enterTunnel = LocStep:new(
     self,
     "Enter the opening in the west wall of Sabbot's cave.",
     { id.Loc.DEATH_ROCK_WALL_MULTI, id.Loc.DEATH_ROCK_WALL_GAP },
     wp(2265, 4758, 0)
-  ):addCoords({ wp(2265, 4758, 0) })
+  ):addCoords({ wp(2264, 4758, 0) })
   self.jumpDown = LocStep
     :new(self, "Jump down from the entrance ledge.", id.Loc.DEATH_LOW_AGILITY_MOUNTAIN_CLIMBING_WALL_ICON, wp(3406, 4281, 2))
     :addCoords({ wp(3406, 4281, 2) })

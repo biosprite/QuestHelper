@@ -78,7 +78,7 @@ function DruidicRitual:setupSteps()
 
   self.leaveCave = LocStep:new(self, "Exit the cave.", caveExit, caveExitLoc)
 
-  self.baitFish = LocStep:new(self, "Bait the sparkling fishing spot.", fishingSpot, fishingSpotLoc):addRequirements(self.coins)
+  self.baitFish = LocStep:parent(self, "Bait the sparkling fishing spot.", fishingSpot, fishingSpotLoc):addRequirements(self.coins)
 
   self.useFish = DetailedStep:new(self, "Gather scales from the fish."):addRequirements({ self.stoneFish:setHighlightInInventory() })
 

@@ -104,19 +104,19 @@ function GertrudesCat:setupSteps()
     "Search the jiggling crate in the ruins directly east of Fluffs' house for the three little kittens. The crate can change.",
     wp(3194, 3411, 0)
   )
-  self.searchFirstCrate = LocStep:new(
+  self.searchFirstCrate = LocStep:parent(
     self,
     "Search the jiggling crate in the ruins east of Fluffs' house for the three little kittens.",
     id.Loc.QIP_GERTRUDE_CRATE1,
     wp(3194, 3411, 0)
   ):addCoords(wp(3194, 3411, 0))
-  self.searchSecondCrate = LocStep:new(
+  self.searchSecondCrate = LocStep:parent(
     self,
     "Search the jiggling crate in the ruins east of Fluffs' house for the three little kittens.",
     id.Loc.QIP_GERTRUDE_CRATE2,
     wp(3196, 3411, 0)
   ):addCoords(wp(3196, 3411, 0))
-  self.searchThirdCrate = LocStep:new(
+  self.searchThirdCrate = LocStep:parent(
     self,
     "Search the jiggling crate in the ruins east of Fluffs' house for the three little kittens.",
     id.Loc.QIP_GERTRUDE_CRATE3,

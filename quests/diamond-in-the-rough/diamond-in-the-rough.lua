@@ -128,7 +128,8 @@ function DiamondInTheRough:setupSteps()
   end
 
   do
-    local inspect = LocStep:new(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)):addDialogStep("Yes")
+    local inspect = LocStep:parent(self, "Inspect the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15))
+      :addDialogStep("Yes")
     self.step45 = ConditionalStep:new(self, inspect, "Inspect the Apmeken sundial."):addStep(ozanNotFollowing, ozanRefollowHet)
   end
 
@@ -143,12 +144,12 @@ function DiamondInTheRough:setupSteps()
       gnomonCoord
     ):addRequirements(self.gnomonReq)
     local cond = ConditionalStep:new(self, default, "Pick up the sundial gnomon and repair the sundial.")
-    cond:addStep(self.gnomonReq, LocStep:new(self, "Fix the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)))
+    cond:addStep(self.gnomonReq, LocStep:parent(self, "Fix the sundial.", id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI, C(0, 51, 48, 10, 15)))
     self.step55 = cond
   end
 
   self.step57 = sundial(
-    id.Loc.OZAN2_SUNDIAL_APMEKEN_MULTI,
+    id.Loc.OZAN2_SUNDIAL_APMEKEN,
     C(0, 51, 48, 10, 15),
     id.Component.OZAN2_SUNDIAL__BUTTON_07,
     "the eye-like icon at the bottom-left of the outer ring"
@@ -171,7 +172,7 @@ function DiamondInTheRough:setupSteps()
     self.step60 = cond
   end
 
-  local sinkThrough = LocStep:new(self, "Sink through the quicksand.", id.Loc.OZAN2_QUICKSAND_ENTRANCE_MULTI, C(0, 50, 48, 45, 42))
+  local sinkThrough = LocStep:parent(self, "Sink through the quicksand.", id.Loc.OZAN2_QUICKSAND_ENTRANCE_MULTI, C(0, 50, 48, 45, 42))
 
   ---Steps in the kalphite tunnels route back in via the quicksand when left.
   ---@param step Step

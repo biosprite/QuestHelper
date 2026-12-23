@@ -110,7 +110,7 @@ function LostCity:setupSteps()
     nil,
     self.branchOrStaff
   )
-  self.enterZanaris = LocStep:new(
+  self.enterZanaris = LocStep:parent(
     self,
     "Equip your dramen staff and open the door of the shed in Lumbridge Swamp to enter Zanaris.",
     id.Loc.ZANARISDOOR_MULTI,

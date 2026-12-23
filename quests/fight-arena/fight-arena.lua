@@ -49,11 +49,12 @@ function FightArena:setupSteps()
     wp(2567, 3140, 0),
     self.coins5
   ):addDialogStep("I'd like a Khali brew, please.")
-  self.endQuest = NpcStep:new(self, "Return to Lady Servil to finish the quest.", id.NPC.LADY_SERVIL_HAPPY, wp(2567, 3201, 0))
+  self.endQuest =
+    NpcStep:new(self, "Return to Lady Servil to finish the quest.", { id.NPC.LADY_SERVIL, id.NPC.LADY_SERVIL_HAPPY }, wp(2567, 3201, 0))
   self.getCellKeys = NpcStep:new(
     self,
     "Use Steal-keys on the sleeping Lazy Khazard Guard in the southeast of the prison.",
-    id.NPC.FIGHT_ARENA_LAZY_GUARD_OUT_COLD_KEYS,
+    { id.NPC.FIGHT_ARENA_LAZY_MULTI_NPC, id.NPC.FIGHT_ARENA_LAZY_GUARD_OUT_COLD_KEYS },
     wp(2616, 3143, 0),
     self.khazardHelmetEquipped,
     self.khazardPlatemailEquipped
@@ -61,7 +62,7 @@ function FightArena:setupSteps()
   self.giveKhaliBrew = NpcStep:new(
     self,
     "Talk to the Lazy Khazard Guard in the southeast of the prison to give him the Khali brew.",
-    id.NPC.FIGHT_ARENA_LAZY_GUARD_BEER,
+    { id.NPC.FIGHT_ARENA_LAZY_MULTI_NPC, id.NPC.FIGHT_ARENA_LAZY_GUARD_BEER },
     wp(2616, 3143, 0),
     self.khazardHelmetEquipped,
     self.khazardPlatemailEquipped,
@@ -70,7 +71,7 @@ function FightArena:setupSteps()
   self.keepTalkingToGuard = NpcStep:new(
     self,
     "Keep talking to the Lazy Khazard Guard until he passes out.",
-    id.NPC.FIGHT_ARENA_LAZY_GUARD_KHALI_BREW,
+    { id.NPC.FIGHT_ARENA_LAZY_MULTI_NPC, id.NPC.FIGHT_ARENA_LAZY_GUARD_KHALI_BREW },
     wp(2616, 3143, 0),
     self.khazardHelmetEquipped,
     self.khazardPlatemailEquipped
@@ -78,21 +79,21 @@ function FightArena:setupSteps()
   self.killBouncer = NpcStep:new(
     self,
     "Finish Khazard's dialogue, then kill Bouncer. You can lure it behind a skeleton to safespot it.",
-    id.NPC.ARENA_BOUNCER,
+    { id.NPC.ARENA_BOUNCER_MULTINPC, id.NPC.ARENA_BOUNCER },
     wp(2604, 3160, 0),
     self.combatEquipmentAndFoodMagicRangedIfYouWantToSafeSpot
   )
   self.killOgre = NpcStep:new(
     self,
     "Kill the Khazard ogre. You can lure it behind a skeleton to safespot it.",
-    id.NPC.ARENA_OGRE,
+    { id.NPC.ARENA_OGRE_MULTINPC, id.NPC.ARENA_OGRE },
     wp(2606, 3165, 0),
     self.combatEquipmentAndFoodMagicRangedIfYouWantToSafeSpot
   )
   self.killScorpion = NpcStep:new(
     self,
     "Kill the Khazard scorpion when it enters the arena. You can lure it behind a skeleton to safespot it.",
-    id.NPC.ARENA_SCORPION,
+    { id.NPC.ARENA_SCORPION_MULTINPC, id.NPC.ARENA_SCORPION },
     wp(2605, 3158, 0),
     self.combatEquipmentAndFoodMagicRangedIfYouWantToSafeSpot
   )
@@ -110,7 +111,7 @@ function FightArena:setupSteps()
     self.combatEquipmentAndFoodMagicRangedIfYouWantToSafeSpot,
     self.khazardCellkeys
   )
-  self.borrowArmour = LocStep:new(
+  self.borrowArmour = LocStep:parent(
     self,
     "Borrow the suit of Khazard armour from the armour stand in the building northeast of the arena.",
     id.Loc.FIGHT_ARENA_SUIT_OF_ARMOUR_MULTILOC,
@@ -119,22 +120,28 @@ function FightArena:setupSteps()
   self.talkToGuard = NpcStep:new(
     self,
     "Equip the Khazard helmet and armour, then talk to the Lazy Khazard Guard in the southeast of the prison.",
-    id.NPC.FIGHT_ARENA_LAZY_GUARD_BEER,
+    { id.NPC.FIGHT_ARENA_LAZY_MULTI_NPC, id.NPC.FIGHT_ARENA_LAZY_GUARD_BEER },
     wp(2616, 3143, 0),
     self.khazardHelmetEquipped,
     self.khazardPlatemailEquipped
   )
   self.talkToHengrad = NpcStep:new(self, "Talk to Hengrad and finish the prison conversation.", id.NPC.HENGRAD, wp(2597, 3143, 0))
-  self.talkToKhazard =
-    NpcStep:new(self, "Finish Justin's dialogue, then talk to General Khazard.", id.NPC.GENERAL_KHAZARD, wp(2605, 3154, 0))
+  self.talkToKhazard = NpcStep:new(
+    self,
+    "Finish Justin's dialogue, then talk to General Khazard.",
+    { id.NPC.GENERAL_KHAZARD_MULTI_ARENA, id.NPC.GENERAL_KHAZARD_MULTI_UPSTAIRS, id.NPC.GENERAL_KHAZARD },
+    wp(2605, 3154, 0)
+  )
   self.enterArena = LocStep:new(
     self,
     "Follow Sammy into the arena through the southeast door, then defeat the Khazard ogre.",
     id.Loc.FIGHTARENA_DOOR2,
     wp(2606, 3152, 0)
   )
-  self.startQuest = NpcStep:new(self, "Talk to Lady Servil, northwest of the Fight Arena.", id.NPC.LADY_SERVIL_CRYING, wp(2566, 3202, 0))
-    :addDialogStep("Accept Quest")
+  self.startQuest =
+    NpcStep
+      :new(self, "Talk to Lady Servil, northwest of the Fight Arena.", { id.NPC.LADY_SERVIL, id.NPC.LADY_SERVIL_CRYING }, wp(2566, 3202, 0))
+      :addDialogStep("Accept Quest")
   self.infiltratePrison = ConditionalStep:new(self, self.borrowArmour)
     :addStep(Logic.AND(self.khazardHelmet, self.khazardPlatemail), self.talkToGuard)
   self.drugGuard = ConditionalStep:new(self, self.borrowArmour)

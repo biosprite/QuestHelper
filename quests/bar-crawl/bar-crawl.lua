@@ -71,7 +71,7 @@ function BarCrawl:setupSteps()
   self.talkToRustyAnchor = NpcStep:new(
     self,
     "Talk to the bartender in the Rusty Anchor in Port Sarim.",
-    id.NPC.RUSTYANCHOR_BARMAN,
+    { id.NPC.RUSTYANCHOR_BARTENDER, id.NPC.RUSTYANCHOR_BARMAN },
     wp(3045, 3257, 0),
     self.card,
     ItemRequirement:new("Coins", id.Obj.COINS, 8):includeMoneyPouch()
@@ -79,7 +79,7 @@ function BarCrawl:setupSteps()
   self.talkToZambo = NpcStep:new(
     self,
     "Talk to Zembo in the Karamja Spirits Bar on Musa Point.",
-    id.NPC.ZEMBO,
+    { id.NPC.MM16_ZAMBO_SHOP, id.NPC.ZEMBO },
     wp(2927, 3144, 0),
     self.card,
     ItemRequirement:new("Coins", id.Obj.COINS, 7):includeMoneyPouch()

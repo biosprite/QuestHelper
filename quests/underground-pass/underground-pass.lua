@@ -324,7 +324,7 @@ end
 
 ---@return nil
 function UndergroundPass:setupSteps()
-  self.talkToKingLathas = NpcStep:new(self, "Talk to King Lathas.", id.NPC.KINGLATHAS_APPEARANCE, wp(2576, 3296, 1))
+  self.talkToKingLathas = NpcStep:new(self, "Talk to King Lathas.", { id.NPC.KINGLATHAS, id.NPC.KINGLATHAS_APPEARANCE }, wp(2576, 3296, 1))
     :addDialogStep("I am. What's our plan?", "I'm ready.", "Yes.")
   self.goToArdougneCastleFloor2 = LocStep:new(
     self,
@@ -866,7 +866,7 @@ function UndergroundPass:setupSteps()
     :addStep(self.checkIsInDwarfCavern, self.ascendToHalfSoulless)
   self.talkToKoftikAfterTemple = NpcStep:new(self, "Talk to Koftik.", KOFTIKS, wp(2444, 9607, 0)):addTileMarkers(wp(2444, 9607, 0))
   self.talkToKingLathasAfterTemple =
-    NpcStep:new(self, "Return to King Lathas to finish the quest.", id.NPC.KINGLATHAS_APPEARANCE, wp(2576, 3296, 1))
+    NpcStep:new(self, "Return to King Lathas to finish the quest.", { id.NPC.KINGLATHAS, id.NPC.KINGLATHAS_APPEARANCE }, wp(2576, 3296, 1))
   self.leaveDungeonToFinish = LocStep:new(self, "Leave the cave to return to West Ardougne.", id.Loc.CAVE_EXIT_UPASS, wp(2497, 9714, 0))
     :addCoords({ wp(2497, 9714, 0) })
   self.leaveWestArdougneToFinish = LocStep:new(self, "Leave West Ardougne through the east gate.", id.Loc.ARDOUGNEDOOR_R, wp(2558, 3299, 0))

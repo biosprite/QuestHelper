@@ -60,8 +60,9 @@ function TribalTotem:setupSteps()
   self.stage1 = ConditionalStep:new(self, self.investigateCrate):addStep(self.addressLabel, self.useLabel)
   self.talkToEmployee = NpcStep:new(self, "Talk to a nearby RPDT employee.", id.NPC.RPDT_EMPLOYEE, wp(2647, 3276, 0))
     :addDialogStep("So, when are you going to deliver this crate?")
-  self.talkToCromperty = NpcStep:new(self, "Talk to Wizard Cromperty in northeast Ardougne.", id.NPC.CROMPERTY, wp(2684, 3319, 0))
-    :addDialogStep("Chat.", "So what have you invented?", "Can I be teleported please?", "Yes, that sounds good. Teleport me!")
+  self.talkToCromperty =
+    NpcStep:new(self, "Talk to Wizard Cromperty in northeast Ardougne.", { id.NPC.ARDOUNGE_WIZARD, id.NPC.CROMPERTY }, wp(2684, 3319, 0))
+      :addDialogStep("Chat.", "So what have you invented?", "Can I be teleported please?", "Yes, that sounds good. Teleport me!")
   self.talkToKangaiMauAgain = NpcStep:new(self, "Return to Kangai Mau in Brimhaven.", id.NPC.KANGAI_MAU, wp(2794, 3182, 0), self.totem)
   self.climbStairs = LocStep:new(
     self,

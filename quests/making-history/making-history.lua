@@ -87,14 +87,14 @@ function MakingHistory:setupSteps()
   self.returnToDroalak = NpcStep:new(
     self,
     "Return to Droalak outside the general store.",
-    id.NPC.MAKINGHISTORY_DROALAK,
+    { id.NPC.MAKINGHISTORY_DROALAK_MULTI, id.NPC.MAKINGHISTORY_DROALAK },
     wp(3659, 3468, 0),
     self.ghostspeakAmuletEquipped
   )
   self.talkToMelina = NpcStep:new(
     self,
     "Give Melina a sapphire amulet in the house north east of the general store.",
-    id.NPC.MAKINGHISTORY_MELINA,
+    { id.NPC.MAKINGHISTORY_MELINA_MULTI, id.NPC.MAKINGHISTORY_MELINA },
     wp(3674, 3479, 0),
     self.sapphireAmulet,
     self.ghostspeakAmuletEquipped
@@ -102,7 +102,7 @@ function MakingHistory:setupSteps()
   self.talkToDroalak = NpcStep:new(
     self,
     "Enter Port Phasmatys and talk to Droalak outside the general store.",
-    id.NPC.MAKINGHISTORY_DROALAK,
+    { id.NPC.MAKINGHISTORY_DROALAK_MULTI, id.NPC.MAKINGHISTORY_DROALAK },
     wp(3659, 3468, 0),
     self.ghostspeakAmuletEquipped
   )
@@ -171,8 +171,10 @@ function MakingHistory:setupSteps()
       self.ghostSteps
     )
     :addStep(Logic.OR(self.journalHandedIn, self.makinghistoryJournal), self.dronSteps)
-  self.talkToLathas = NpcStep:new(self, "Talk to King Lathas in East Ardougne castle.", id.NPC.KINGLATHAS_APPEARANCE, wp(2576, 3296, 1))
-    :addDialogStep("Jorral and the outpost")
+  self.talkToLathas =
+    NpcStep
+      :new(self, "Talk to King Lathas in East Ardougne castle.", { id.NPC.KINGLATHAS, id.NPC.KINGLATHAS_APPEARANCE }, wp(2576, 3296, 1))
+      :addDialogStep("Jorral and the outpost")
   self.goUpToLathas = LocStep:new(
     self,
     "Climb the stairs in East Ardougne castle to reach King Lathas.",

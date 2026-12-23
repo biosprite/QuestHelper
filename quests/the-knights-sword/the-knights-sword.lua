@@ -16,7 +16,7 @@ local ZoneRequirement = require("src/requirements/zone")
 local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
-local RELDO = { id.NPC.RELDO_NORMAL, id.NPC.RELDO_WITHBOOK }
+local RELDO = { id.NPC.RELDO, id.NPC.RELDO_NORMAL, id.NPC.RELDO_WITHBOOK }
 local CUPBOARD = { id.Loc.VYVINCUPBOARDSHUT, id.Loc.VYVINCUPBOARDOPEN }
 local BLURITE_ROCKS = { id.Loc.MINING_ROCK_BLURITE_LARGE, id.Loc.MINING_ROCK_BLURITE_SMALL_01, id.Loc.MINING_ROCK_BLURITE_SMALL_02 }
 local ICE_WARRIORS = { id.NPC.ICEWARRIOR, id.NPC.ICEWARRIOR_LOW_WANDERRANGE }

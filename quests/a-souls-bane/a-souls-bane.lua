@@ -81,7 +81,8 @@ end
 ---@return nil
 function ASoulsBane:setupSteps()
   self.watchCutscene = DetailedStep:new(self, "Watch the cutscene."):setVisibleWhen(self.inCutscene)
-  self.talkToLauna = NpcStep:new(self, "Talk to Launa east of Varrock.", id.NPC.SOULBANE_LAUNA, wp(3307, 3454, 0))
+  self.talkToLauna = NpcStep
+    :new(self, "Talk to Launa east of Varrock.", { id.NPC.SOULBANE_LAUNA_MULTI, id.NPC.SOULBANE_LAUNA }, wp(3307, 3454, 0))
     :addDialogStep("Accept Quest")
   self.killUnicorn = NpcStep:new(
     self,
@@ -244,7 +245,8 @@ function ASoulsBane:setupSteps()
   self.tolnaSaveSteps = ConditionalStep:new(self, self.enterRift)
     :addStep(self.inCutscene, self.watchCutscene)
     :addStep(ZoneRequirement:new(self.tolnaRoom), self.talkToTolna)
-  self.talkToTolnaAgain = NpcStep:new(self, "Talk to Tolna outside the rift.", id.NPC.SOULBANE_TOLNA_TOP, wp(3307, 3454, 0))
+  self.talkToTolnaAgain =
+    NpcStep:new(self, "Talk to Tolna outside the rift.", { id.NPC.SOULBANE_TOLNA_MULTI, id.NPC.SOULBANE_TOLNA_TOP }, wp(3307, 3454, 0))
   self.killAnimals:addSubSteps(self.killBears, self.killGoblins, self.killRats, self.killUnicorn)
   self.takeWeapon:addSubSteps(self.takeSword, self.takeSpear, self.takeMaul, self.takeBattleaxe)
   self.lookInsideHoles:addSubSteps(self.killReaper)

@@ -46,7 +46,8 @@ function MonksFriend:setupSteps()
   self.grabBlanket =
     ObjStep:new(self, "Pick up the Child's blanket in the room to the south.", id.Obj.CHILDS_BLANKET, wp(2570, 9604, 0), self.childSBlanket)
   self.goDownLadder =
-    LocStep:new(self, "Go down the ladder in a circle of stones west of the monastery.", id.Loc.MONKQUEST_LADDER_MULTI, wp(2561, 3222, 0))
+    LocStep
+      :parent(self, "Go down the ladder in a circle of stones west of the monastery.", id.Loc.MONKQUEST_LADDER_MULTI, wp(2561, 3222, 0))
       :addCoords({ wp(2561, 3222, 0) })
   self.getBlanket = ConditionalStep:new(self, self.goDownLadder)
     :addStep(Logic.AND(ZoneRequirement:new(self.dungeon), self.childSBlanket:copy():alsoCheckBank()), self.goUpLadder)

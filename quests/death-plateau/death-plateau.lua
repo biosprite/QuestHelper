@@ -76,12 +76,14 @@ function DeathPlateau:setupSteps()
     id.Loc.TROLLHEIM_MOUNTAIN_CAVE_ENTRANCE_4X4_1A,
     wp(2857, 3578, 0)
   ):addCoords({ wp(2857, 3578, 0) })
-  self.talkToSabbot = NpcStep:new(self, "Ask Sabbot about a route to Death Plateau.", id.NPC.DEATH_SABBOT, wp(2269, 4760, 0))
-    :addDialogStep("I've been sent to look for a route to Death Plateau. Can you help?")
+  self.talkToSabbot =
+    NpcStep
+      :new(self, "Ask Sabbot about a route to Death Plateau.", { id.NPC.DEATH_SABBOT_CAVE_MULTI, id.NPC.DEATH_SABBOT }, wp(2269, 4760, 0))
+      :addDialogStep("I've been sent to look for a route to Death Plateau. Can you help?")
   self.leaveSabbotCave =
     LocStep
       :new(self, "Leave Sabbot's cave, then follow the western path to Freda's house.", id.Loc.DEATH_DWARF_SURFACE_EXIT, wp(2268, 4750, 0))
-      :addCoords({ wp(2268, 4750, 0) })
+      :addCoords({ wp(2268, 4747, 0) })
   self.visitFreda = NpcStep:new(self, "Talk to Freda in her house west of Sabbot's cave.", id.NPC.DEATH_FREDA, wp(2820, 3556, 0))
   self.deliverBoots =
     NpcStep:new(self, "Take Freda's boots to Dunstan in Burthorpe for repairs.", id.NPC.DEATH_SMITHY, wp(2926, 3551, 0), self.climbingBoots)
@@ -104,19 +106,25 @@ function DeathPlateau:setupSteps()
     LocStep
       :new(self, "Return to Sabbot's cave at the foot of Death Plateau.", id.Loc.TROLLHEIM_MOUNTAIN_CAVE_ENTRANCE_4X4_1A, wp(2857, 3578, 0))
       :addCoords({ wp(2857, 3578, 0) })
-  self.giveSurvey = NpcStep:new(self, "Show Freda's survey to Sabbot.", id.NPC.DEATH_SABBOT, wp(2267, 4759, 0), self.survey)
+  self.giveSurvey = NpcStep:new(
+    self,
+    "Show Freda's survey to Sabbot.",
+    { id.NPC.DEATH_SABBOT_CAVE_MULTI, id.NPC.DEATH_SABBOT },
+    wp(2267, 4759, 0),
+    self.survey
+  )
   self.minePassage = LocStep:new(
     self,
     "Mine the rock wall on the west side of Sabbot's cave.",
     { id.Loc.DEATH_ROCK_WALL_MULTI, id.Loc.DEATH_ROCK_WALL },
     wp(2265, 4758, 0),
     self.pickaxe
-  ):addCoords({ wp(2265, 4758, 0) })
+  ):addCoords({ wp(2264, 4758, 0) })
   self.waitForWall = DetailedStep:new(self, "Wait for the rock wall to collapse.", wp(2265, 4758, 0))
   self.enterTunnel =
     LocStep
       :new(self, "Enter the opening in the rock wall.", { id.Loc.DEATH_ROCK_WALL_MULTI, id.Loc.DEATH_ROCK_WALL_GAP }, wp(2265, 4758, 0))
-      :addCoords({ wp(2265, 4758, 0) })
+      :addCoords({ wp(2264, 4758, 0) })
   self.jumpDown = LocStep
     :new(self, "Jump down from the entrance ledge.", id.Loc.DEATH_LOW_AGILITY_MOUNTAIN_CLIMBING_WALL_ICON, wp(3406, 4281, 2))
     :addCoords({ wp(3406, 4281, 2) })

@@ -15,7 +15,8 @@ local wp = Coords.worldPoint
 
 local VARROCK_START_GUARD = id.NPC.QUEST_FORT_INTRO_START_GUARD_MULTI
 local FORT_PORTAL = { id.Loc.QUEST_FORT_INTRO_START_ZOMBIE_EVENT_MULTI, id.Loc.QUEST_FORT_INTRO_ZOMBIE_EVENT_START_LOC }
-local BILL_AT_THE_FORT = { id.NPC.QUEST_FORT_INTRO_BILL_EVENT_SAVED, id.NPC.PLAYER_FORT_MANAGEMENT_NPC }
+local BILL_AT_THE_FORT =
+  { id.NPC.QUEST_FORT_INTRO_BILL_EVENT_SAVED, id.NPC.PLAYER_FORT_MANAGEMENT_NPC_MULTI, id.NPC.PLAYER_FORT_MANAGEMENT_NPC }
 
 ---@param names string[]
 ---@return integer[]
@@ -225,13 +226,21 @@ function NewFoundations:setupSteps()
   self.talkToAster = NpcStep:new(
     self,
     "Talk to Aster at the tables outside the Blue Moon Inn in Varrock.",
-    id.NPC.QUEST_FORT_INTRO_TOWNHALL_NPC,
+    { id.NPC.QUEST_FORT_INTRO_TOWNHALL_NPC_MULTI, id.NPC.QUEST_FORT_INTRO_TOWNHALL_NPC },
     wp(3215, 3405, 0)
   )
-  self.talkToSiv =
-    NpcStep:new(self, "Talk to Overseer Siv in the middle of Gunnarsgrunn.", id.NPC.QUEST_FORT_INTRO_COMMAND_CENTRE_NPC, wp(3080, 3421, 0))
-  self.talkToFatherFlint =
-    NpcStep:new(self, "Talk to Father Flint in the Draynor Village market.", id.NPC.QUEST_FORT_INTRO_CHAPEL_NPC, wp(3081, 3249, 0))
+  self.talkToSiv = NpcStep:new(
+    self,
+    "Talk to Overseer Siv in the middle of Gunnarsgrunn.",
+    { id.NPC.QUEST_FORT_INTRO_COMMAND_CENTRE_NPC_MULTI, id.NPC.QUEST_FORT_INTRO_COMMAND_CENTRE_NPC },
+    wp(3080, 3421, 0)
+  )
+  self.talkToFatherFlint = NpcStep:new(
+    self,
+    "Talk to Father Flint in the Draynor Village market.",
+    { id.NPC.QUEST_FORT_INTRO_CHAPEL_NPC_MULTI, id.NPC.QUEST_FORT_INTRO_CHAPEL_NPC },
+    wp(3081, 3249, 0)
+  )
 
   self.talkToBillAboutTheWalls = NpcStep:new(self, "Head back to the fort and talk to Bill.", BILL_AT_THE_FORT, bill)
   self.talkToBillToFinish = NpcStep:new(self, "With every gate and wall up, talk to Bill and pick your title.", BILL_AT_THE_FORT, bill)
