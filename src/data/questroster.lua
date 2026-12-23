@@ -18,6 +18,12 @@ return {
     complete = true,
   },
   {
+    name = "Aftermath",
+    path = "quests/aftermath/aftermath",
+    configName = "AFTERMATH",
+    complete = true,
+  },
+  {
     name = "All Fired Up",
     path = "quests/all-fired-up/all-fired-up",
     configName = "ALL_FIRED_UP",
