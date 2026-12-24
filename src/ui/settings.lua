@@ -2,7 +2,6 @@ local Layout = require("src/ui/layout")
 local Settings = require("src/core/settings")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
-local Util = require("src/ui/util")
 
 -- Persist which tab we were on
 local PAGE_KEY = "ui-settings-page"
@@ -136,11 +135,7 @@ end
 ---@field onShowWindow fun(which: string)?
 ---@field tab string
 ---@field controls table
----@field colourPickers table
 ---@field onAssistance fun(lvl: string)?
----@field private _openCombo table?
----@field private _comboBackdrop ui.Layer?
----@field private _comboBackdropParent ui.ComponentCollection?
 ---@field private _confirmResetAll boolean?
 ---@field private _preserveScroll boolean?
 ---@field private _renderedPreset string?
@@ -163,8 +158,6 @@ function SettingsUI.new(root, onBack, popupParent, onShowWindow, onAssistance)
     tab = Settings.needsAssistanceChoice() and WELCOME_TAB or savedTab(),
     onAssistance = onAssistance,
     controls = {},
-    colourPickers = {},
-    scrollClipControls = {},
   }, SettingsUI)
   self._onScrollWheel = function(_, delta)
     if not self.view then return true end
@@ -175,128 +168,9 @@ function SettingsUI.new(root, onBack, popupParent, onShowWindow, onAssistance)
   return self
 end
 
----@param control table
-local function closeControl(control)
-  if type(control._Close) == "function" then
-    control:_Close()
-  elseif type(control.Close) == "function" then
-    control:Close()
-  end
-end
-
----@param comp ui.Component?
----@return boolean
-local function isComponentAlive(comp)
-  if not comp then return false end
-  local ifaceId = comp.interfaceID
-  return ifaceId == nil or ui.Interfaces:GetInterface(ifaceId) ~= nil
-end
-
----@return ui.Layer?
-function SettingsUI:liveComboBackdrop()
-  local backdrop = self._comboBackdrop
-  if not backdrop then return nil end
-  if not isComponentAlive(backdrop) then
-    self._comboBackdrop = nil
-    self._comboBackdropParent = nil
-    return nil
-  end
-  return backdrop
-end
-
----@return nil
-function SettingsUI:hideComboBackdrop()
-  local backdrop = self:liveComboBackdrop()
-  if backdrop and not backdrop.hidden then backdrop.hidden = true end
-end
-
----@return nil
-function SettingsUI:destroyComboBackdrop()
-  local backdrop = self:liveComboBackdrop()
-  if backdrop then backdrop:Destroy() end
-  self._comboBackdrop = nil
-  self._comboBackdropParent = nil
-end
-
----@param parent ui.ComponentCollection?
----@return ui.Layer?
-function SettingsUI:ensureComboBackdrop(parent)
-  if not parent then return nil end
-  local existing = self:liveComboBackdrop()
-  if existing and self._comboBackdropParent == parent then return existing end
-  self:destroyComboBackdrop()
-  local backdrop = ui.Layer.new(parent)
-  backdrop:SetPos(0, 0)
-  backdrop:SetSize(0, 0, 1, 1)
-  backdrop.clickthrough = false
-  backdrop.hidden = true
-  backdrop:Subscribe(ui.Hook.ONCLICK, function()
-    self:closeOpenCombo()
-    return false
-  end)
-  backdrop:Subscribe(ui.Hook.ONSCROLLWHEEL, function()
-    self:closeOpenCombo()
-    return false
-  end)
-  self._comboBackdrop = backdrop
-  self._comboBackdropParent = parent
-  return backdrop
-end
-
----@param skipHide boolean?
----@return nil
-function SettingsUI:closeOpenCombo(skipHide)
-  local combo = self._openCombo
-  self._openCombo = nil
-  if not skipHide then self:hideComboBackdrop() end
-  if combo and combo.open and isComponentAlive(combo.dropdown and combo.dropdown.root) then combo:_Close() end
-end
-
--- Hooks a few internal prettyui.ComboBox fields for click-outside dismissal and non-editable dropdowns.
--- Guarded against missing fields and can be removed if prettyui adds native support later.
----@param control table
-function SettingsUI:attachComboDismiss(control)
-  if type(control._Open) ~= "function" or type(control._Close) ~= "function" then return end
-  if not (control.dropdown and control.dropdown.root) then return end
-  -- Predefined option lists shouldn't focus the filter input or blank the selected label.
-  if control.input and control.button then
-    control.input.clickthrough = true
-    control.button:SetPos(0, 0, 0, 0)
-    control.button:SetSize(0, 0, 1, 1)
-    control.button:MoveToFront()
-  end
-  local origOpen = control._Open
-  local origClose = control._Close
-  control._Open = function(cb, _)
-    if self._openCombo and self._openCombo ~= cb then self:closeOpenCombo() end
-    origOpen(cb, false)
-    if cb.open then
-      if type(cb._Filter) == "function" then cb:_Filter("") end
-      self._openCombo = cb
-      local backdrop = self:ensureComboBackdrop(cb.overlayParent)
-      if backdrop then
-        backdrop.hidden = false
-        backdrop:MoveToFront()
-      end
-      cb.dropdown.root:MoveToFront()
-    end
-  end
-  control._Close = function(cb)
-    origClose(cb)
-    if self._openCombo == cb then
-      self._openCombo = nil
-      self:hideComboBackdrop()
-    end
-  end
-end
-
 ---@return nil
 function SettingsUI:clear()
-  self:closeOpenCombo(true)
-  self:destroyComboBackdrop()
-  for _, picker in ipairs(self.colourPickers) do
-    picker:Close()
-  end
+  self:closePopups()
   if self.gearPage then
     self.gearPage:Destroy()
     self.gearPage = nil
@@ -305,8 +179,6 @@ function SettingsUI:clear()
     control:Destroy()
   end
   self.controls = {}
-  self.colourPickers = {}
-  self.scrollClipControls = {}
   if self.view then
     self.view:Destroy()
     self.view = nil
@@ -577,9 +449,6 @@ function SettingsUI:addCheckbox(entry, x, y, width, cfg, lineH)
   item.label:SetSize(-22, height, 1)
   item.row:SetSize(0, height, 1)
   control.root:SetSize(width, height)
-  self:bindScroll(control.root)
-  self:bindScroll(item.row)
-  self:bindScroll(item.button)
   self.controls[#self.controls + 1] = control
   return height
 end
@@ -607,11 +476,7 @@ function SettingsUI:addColour(entry, x, y, width, cfg, lineH)
     windowY = self.popupParent and math.max(0, math.floor((self.popupParent.height - 300) / 2)),
     onChange = function(_, colour) Settings.set(entry.key, colour) end,
   })
-  self.colourPickers[#self.colourPickers + 1] = control
   self.controls[#self.controls + 1] = control
-  self:bindScroll(control.root)
-  self:bindScroll(control.button)
-  self:bindScroll(type(control.button) == "table" and control.button.root or nil)
   local labelW = math.max(1, width - swatchSize - 7)
   local lines = TextLayout.measureWrapped(cfg.font, entry.name, labelW)
   local labelOffsetY = lines == 1 and math.max(0, math.floor((swatchSize - lineH) / 2)) or 1
@@ -640,6 +505,7 @@ function SettingsUI:addComboBox(entry, x, y, width, height, font)
     entries = choices,
     font = font,
     selectedID = selected,
+    searchable = false,
     onChange = function(_, index, _, isSelected)
       if isSelected ~= nil and isSelected ~= ui.SelectionChangeEvent.SELECTED then return end
       local choice = entry.choices[index]
@@ -649,12 +515,7 @@ function SettingsUI:addComboBox(entry, x, y, width, height, font)
       end
     end,
   })
-  self:attachComboDismiss(control)
   self.controls[#self.controls + 1] = control
-  self.scrollClipControls[#self.scrollClipControls + 1] = { control = control, y = y, height = height }
-  self:bindScroll(control.root)
-  self:bindScroll(control.shell)
-  self:bindScroll(control.button)
 end
 
 ---@param entry table
@@ -725,10 +586,6 @@ function SettingsUI:addInteger(entry, x, y, width, cfg, lineH)
     end,
   })
   self.controls[#self.controls + 1] = control
-  self.scrollClipControls[#self.scrollClipControls + 1] = { control = control, y = y, height = fieldH }
-  self:bindScroll(control.root)
-  self:bindScroll(control.input)
-  self:bindScroll(control.field)
   return math.max(fieldH, labelOffsetY + labelH)
 end
 
@@ -877,7 +734,6 @@ function SettingsUI:build()
     scrollStep = 36,
     contentHeight = viewH + 1,
   })
-  self.view.onLayout = function() self:updateScrollClip() end
 
   local tab = findTab(self.tab) or TABS[1]
   local cfg = Layout.detailCfg
@@ -961,19 +817,7 @@ function SettingsUI:build()
   elseif prevScroll and prevScroll > 0 then
     self.view:SetScrollPosition(math.min(prevScroll, math.max(0, contentH - viewH)))
   end
-  self:updateScrollClip()
   self.rebuild = false
-end
-
----@return nil
-function SettingsUI:updateScrollClip()
-  Util.updateScrollClip(self.view, self.scrollClipControls, function(control)
-    if control == self._openCombo then
-      self:closeOpenCombo()
-    else
-      closeControl(control)
-    end
-  end)
 end
 
 ---@return nil
@@ -1067,19 +911,13 @@ end
 
 ---@return nil
 function SettingsUI:closePopups()
-  self:closeOpenCombo()
-  for _, picker in ipairs(self.colourPickers) do
-    picker:Close()
+  for _, control in ipairs(self.controls) do
+    if type(control.Close) == "function" then control:Close() end
   end
 end
 
 ---@return nil
 function SettingsUI:refresh()
-  local combo = self._openCombo
-  if combo then
-    local root = combo.dropdown and combo.dropdown.root
-    if not combo.open or not isComponentAlive(root) or root.hidden then self:closeOpenCombo() end
-  end
   if self.pendingAssistance then
     local level = self.pendingAssistance
     self.pendingAssistance = nil

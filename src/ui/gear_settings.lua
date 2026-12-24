@@ -4,7 +4,6 @@ local Layout = require("src/ui/layout")
 local Style = require("src/ui/style")
 local TextLayout = require("src/ui/text_layout")
 local Toast = require("src/ui/toast")
-local Util = require("src/ui/util")
 
 ---@alias GearUIState {scrollPositions: table<string, integer>, showUnknown: boolean, rebuild: boolean, query: string, editing: string, undo: table?, style: string}
 
@@ -31,10 +30,7 @@ local STYLE_ICONS = {
 ---@param options table?
 ---@return table
 function GearUI.new(parent, state, options)
-  local self = setmetatable(
-    { parent = parent, state = state, options = options or {}, controls = {}, resultControls = {}, scrollClipControls = {} },
-    GearUI
-  )
+  local self = setmetatable({ parent = parent, state = state, options = options or {}, controls = {}, resultControls = {} }, GearUI)
   self.toast = Toast.new(parent)
   self.catalogue = Catalogue.new()
   self.catalogue:refresh()
@@ -86,7 +82,6 @@ function GearUI:clear()
   self.resultControls = {}
   destroyControls(self.controls)
   self.controls = {}
-  self.scrollClipControls = {}
   if self.view then
     self.view:Destroy()
     self.view = nil
@@ -147,10 +142,8 @@ function GearUI:build()
   self.width = math.max(120, self.view.content.width - 24)
   self.rebuild = false
   if self.state.editing then
-    self.view.onLayout = function() self:updateScrollClip() end
     self:picker()
     self.view:SetScrollPosition((self.state.scrollPositions or {})[self.pageKey] or 0)
-    self:updateScrollClip()
     return
   end
   local content, width, y = self.view.content, self.width, 8
@@ -171,9 +164,6 @@ function GearUI:build()
   self.view:SetContentHeight(y + (compact and 0 or 8))
   self.view:SetScrollPosition((self.state.scrollPositions or {}).setup or 0)
 end
-
----@return nil
-function GearUI:updateScrollClip() Util.updateScrollClip(self.view, self.scrollClipControls) end
 
 ---@param styleId string
 ---@return string
@@ -405,7 +395,6 @@ function GearUI:picker()
     end,
   })
   self.controls[#self.controls + 1] = field
-  self.scrollClipControls[#self.scrollClipControls + 1] = { control = field, y = y, height = 30 }
   y = y + 38
   local unknownCount = self.catalogue:unknownSlotCount()
   if self.state.editing ~= "food" and unknownCount > 0 then

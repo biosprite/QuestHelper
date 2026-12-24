@@ -126,22 +126,4 @@ function Util.skillToSpriteId(id)
   return skillIcons[id] and skillIcons[id].largeSprite
 end
 
----@param view table?
----@param controls { control: table, y: number, height: number }[]
----@param onClip (fun(control: table))?
----@return nil
-function Util.updateScrollClip(view, controls, onClip)
-  if not view or #controls == 0 then return end
-  local top = view.scrollY
-  local bottom = top + view.height
-  for _, item in ipairs(controls) do
-    local root = item.control.root
-    if root then
-      local clipped = item.y < top or item.y + item.height > bottom
-      if clipped and not root.hidden and onClip then onClip(item.control) end
-      root.hidden = clipped
-    end
-  end
-end
-
 return Util
