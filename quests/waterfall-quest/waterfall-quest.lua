@@ -5,6 +5,7 @@ local ItemRequirement = require("src/requirements/item")
 local LocStep = require("src/steps/loc")
 local Logic = require("src/requirements/logic")
 local NpcStep = require("src/steps/npc")
+local Pillar = require("quests/waterfall-quest/pillar-step")
 local QuestHelper = require("src/core/helpers/quest")
 local Rewards = require("src/rewards")
 local Section = require("src/section")
@@ -14,8 +15,7 @@ local Zone = Coords.Zone
 
 local RUNES = 6
 
-local PILLARS_AND_STATUE = {
-  id.Loc.STONEPILLAR_SMALL_WATERFALL_QUEST,
+local STATUE_OF_GLARIAL = {
   id.Loc.STATUE_QUEEN_WATERFALL_QUEST,
   id.Loc.STATUE_QUEEN_WATERFALL_QUEST_THERE,
 }
@@ -64,7 +64,11 @@ function WaterfallQuest:setupRequirements()
   self.inTheWaterfallDungeon = ZoneRequirement:new(self.waterfallDungeon, false, "In the Waterfall Dungeon")
   self.inThePillarRoom = ZoneRequirement:new(self.pillarRoom, false, "In the pillar room")
   self.inTheChaliceRoom = ZoneRequirement:new(self.chaliceRoom, false, "At the Chalice of Eternity")
-  self.readyForTheFalls = Logic.AND(self.rope, self.airRunes, self.waterRunes, self.earthRunes, self.amulet, self.urn)
+
+  self.pillarTracker = Pillar.PillarTracker:new(self.questConfigName, self.pillarRoom)
+  self.allPillarsDone = self.pillarTracker:allDoneRequirement()
+  self.remainingRunes = self.pillarTracker:runeRequirements()
+  self.readyForTheFalls = Logic.AND(self.rope, self.amulet, self.urn, table.unpack(self.remainingRunes))
 end
 
 function WaterfallQuest:setupSteps()
@@ -194,8 +198,15 @@ function WaterfallQuest:setupSteps()
   self.getTheUrn:addStep(self.inGlarialsTomb, self.searchGlarialsChest)
 
   self.leaveTheTomb = LocStep:new(self, "Climb the ladder out of the tomb.", id.Loc.LADDER_FROM_CELLAR_DIRECTIONAL, wp(2556, 9844, 0))
-  self.getTheFinalItems =
-    DetailedStep:new(self, "Fetch a rope and 6 air, 6 water and 6 earth runes, and bring Glarial's amulet and urn back to Almera's house.")
+  self.getTheFinalItems = DetailedStep:new(
+    self,
+    "Fetch a rope and the runes the pillars still need, and bring Glarial's amulet and urn back to Almera's house.",
+    nil,
+    self.rope,
+    self.amulet,
+    self.urn,
+    table.unpack(self.remainingRunes)
+  )
   self.boardTheRaftAgain = LocStep:new(self, "Board the log raft west of Almera's house again.", id.Loc.LOGRAFT_WATERFALL_QUEST, raft)
   self.useRopeOnTheRock = LocStep:new(
     self,
@@ -228,20 +239,11 @@ function WaterfallQuest:setupSteps()
     wp(2566, 9901, 0),
     self.baxtoriansKey
   ):addIcon(id.Obj.BAXTORIAN_KEY_WATERFALL_QUEST)
-  self.useRunesThenTheAmulet = LocStep
-    :new(
-      self,
-      "Use an air, a water and an earth rune on each of the six pillars, then Glarial's amulet on the Statue of Glarial, the western statue. The amulet before all eighteen runes floods the room.",
-      PILLARS_AND_STATUE,
-      wp(2565, 9911, 0),
-      self.airRunes,
-      self.waterRunes,
-      self.earthRunes,
-      self.amulet
-    )
-    :allowMultipleHighlights(true)
-    :addLocIcon(id.Loc.STONEPILLAR_SMALL_WATERFALL_QUEST, { id.Obj.AIRRUNE, id.Obj.WATERRUNE, id.Obj.EARTHRUNE })
-    :addLocIcon({ id.Loc.STATUE_QUEEN_WATERFALL_QUEST, id.Loc.STATUE_QUEEN_WATERFALL_QUEST_THERE }, id.Obj.GLARIALS_AMULET_WATERFALL_QUEST)
+  self.useRunesOnPillars = Pillar.PillarStep:new(self, self.pillarTracker, wp(2565, 9911, 0))
+  self.useAmuletOnStatue =
+    LocStep
+      :new(self, "Use Glarial's amulet on the Statue of Glarial, the western statue.", STATUE_OF_GLARIAL, wp(2565, 9915, 0), self.amulet)
+      :addIcon(id.Obj.GLARIALS_AMULET_WATERFALL_QUEST)
   self.useUrnOnTheChalice = LocStep:new(
     self,
     "Use Glarial's urn on the Chalice of Eternity. Do not take the chalice.",
@@ -251,7 +253,8 @@ function WaterfallQuest:setupSteps()
   ):addIcon(id.Obj.GLARIALS_URN_FULL_WATERFALL_QUEST)
   self.putGlarialToRest = ConditionalStep:new(self, self.getTheFinalItems)
   self.putGlarialToRest:addStep(self.inTheChaliceRoom, self.useUrnOnTheChalice)
-  self.putGlarialToRest:addStep(self.inThePillarRoom, self.useRunesThenTheAmulet)
+  self.putGlarialToRest:addStep(Logic.AND(self.inThePillarRoom, self.allPillarsDone), self.useAmuletOnStatue)
+  self.putGlarialToRest:addStep(self.inThePillarRoom, self.useRunesOnPillars)
   self.putGlarialToRest:addStep(Logic.AND(self.inTheWaterfallDungeon, self.baxtoriansKey), self.useKeyOnTheDoors)
   self.putGlarialToRest:addStep(self.inTheWaterfallDungeon, self.searchTheFallsCrate)
   self.putGlarialToRest:addStep(self.onTheLedge, self.enterTheFalls)
@@ -307,10 +310,11 @@ function WaterfallQuest:getSections()
       self.enterTheFalls,
       self.searchTheFallsCrate,
       self.useKeyOnTheDoors,
-      self.useRunesThenTheAmulet,
+      self.useRunesOnPillars,
+      self.useAmuletOnStatue,
       self.useUrnOnTheChalice,
       self.questComplete,
-    }, { self.rope, self.airRunes, self.waterRunes, self.earthRunes, self.amulet, self.urn }),
+    }, { self.rope, self.amulet, self.urn, table.unpack(self.remainingRunes) }),
   }
 end
 
