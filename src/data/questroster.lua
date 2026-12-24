@@ -384,6 +384,12 @@ return {
     complete = true,
   },
   {
+    name = "Legends' Quest",
+    path = "quests/legends-quest/legends-quest",
+    configName = "LEGENDS",
+    complete = true,
+  },
+  {
     name = "Let Them Eat Pie",
     path = "quests/let-them-eat-pie/let-them-eat-pie",
     configName = "LET_THEM_EAT_PIE",
