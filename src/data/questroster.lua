@@ -750,6 +750,12 @@ return {
     complete = true,
   },
   {
+    name = "The Hand in the Sand",
+    path = "quests/the-hand-in-the-sand/the-hand-in-the-sand",
+    configName = "HAND_IN_THE_SAND",
+    complete = true,
+  },
+  {
     name = "The Jack of Spades",
     path = "quests/the-jack-of-spades/the-jack-of-spades",
     configName = "OZAN3",
