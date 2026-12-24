@@ -246,6 +246,12 @@ return {
     complete = true,
   },
   {
+    name = "Extinction",
+    path = "quests/extinction/extinction",
+    configName = "EGW_FINALE",
+    complete = true,
+  },
+  {
     name = "Eye of Het I",
     path = "quests/eye-of-het-i/eye-of-het-i",
     configName = "DUEL_ARENA_REMOVAL_PART1",
