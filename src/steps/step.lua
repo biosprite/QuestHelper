@@ -425,7 +425,7 @@ function Step:allowsInCutscene() return self._allowInCutscene == true end
 ---@field height integer? over a tile or zone, above the ground in fine units (512 a tile); 100 when unset
 ---@field hideWhenInside boolean? over a tile or zone, hidden while the player is on it; false when unset
 
----Draws an item or a sprite in the target arrow
+---Draws an item or a sprite over the target, up close
 ---@generic T: Step
 ---@param self T
 ---@param icon integer|{item: integer?, sprite: integer?} item id, or { sprite = id.Sprite.* }

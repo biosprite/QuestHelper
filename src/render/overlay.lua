@@ -89,6 +89,8 @@ local SLOT_BUBBLE_PX, SLOT_ICON_PX = 34, 20
 local MAX_ARROW_DISTANCE = 50
 -- tiles past which a target gets no arrow
 local ARROW_RANGE = 375
+-- tiles past which an icon gives way to the arrow
+local ICON_RANGE = 3
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -1285,8 +1287,10 @@ function Overlay:markTarget(coord, opts)
   grid.level, grid.x, grid.z = coord.level, math.floor(coord.x / FINE), math.floor(coord.z / FINE)
   self._hintArrowIndex = self._hintArrowIndex + 1
   if not self:_wantsArrow(grid, opts.maxDistance or MAX_ARROW_DISTANCE) then return end
-  -- items replace the arrow on screen
+  local distance = self.tileDistance(grid, self.origin)
+  -- up close, items replace the arrow
   local items = Settings.get("itemIcons") and (opts.iconItem or self.iconItem) or nil
+  if distance > ICON_RANGE and Settings.get("arrows") then items = nil end
   local native = not items
     and Settings.get("arrows")
     and not opts.onlyShowEdge
@@ -1295,7 +1299,7 @@ function Overlay:markTarget(coord, opts)
   --because screenconvert returns coords on screen even if they're super far away (e.g camera is anbled very flat)
   --we do an additional check for distance
   --if this is true, the arrow will be rendered at the edge regardless
-  local tooFar = self.tileDistance(grid, self.origin) > (opts.maxDistance or MAX_ARROW_DISTANCE)
+  local tooFar = distance > (opts.maxDistance or MAX_ARROW_DISTANCE)
   local screen = ScreenConvert.CoordFineToScreen(coord, opts.arrowHeight or ARROW_HEIGHT_FINE)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
