@@ -169,6 +169,73 @@ test("a box that cannot be found again is not remade every frame", function(t)
 end)
 
 --
+-- static components
+--
+
+local PANEL, CHOICE = 1, 2
+
+---A panel with one static button in it
+---@param t TestContext
+---@param spot table
+---@return table interface
+local function openPanel(t, spot)
+  return t.ui:open(IFACE, {
+    { staticID = PANEL },
+    { staticID = CHOICE, parent = PANEL, x = spot.x, y = spot.y, width = spot.width, height = spot.height },
+  })
+end
+
+local function staticStep(t)
+  t:boot()
+  t:login()
+  return t.env.require("src/steps/widget"):new({}, "Click.", (IFACE << 16) | CHOICE, "static")
+end
+
+local function boxesInPanel(iface)
+  local boxes = {}
+  iface:GetComponent(PANEL):IterateDynamicComponents(function(c) boxes[#boxes + 1] = c end)
+  return boxes
+end
+
+test("a static component gets one box however many frames", function(t)
+  local iface = openPanel(t, BUTTON)
+  draw(t, staticStep(t), 300)
+
+  local boxes = boxesInPanel(iface)
+  t:expect(#boxes == 1, ("%d boxes, expected 1"):format(#boxes))
+  expectOver(t, boxes[1], BUTTON)
+  t:expect(boxes[1].fill == true, "the box is not filled")
+  t:expect(boxes[1].clickthrough == true, "the box would block the click it asks for")
+end)
+
+for _, framesClosed in ipairs({ 0, 3 }) do
+  test(("a static box comes back after %d frames closed"):format(framesClosed), function(t)
+    openPanel(t, BUTTON)
+    local step = staticStep(t)
+    draw(t, step, 3)
+
+    t.ui:close(IFACE)
+    if framesClosed > 0 then draw(t, step, framesClosed) end
+    local moved = { x = 70, y = 3, width = 20, height = 20 }
+    local iface = openPanel(t, moved)
+    draw(t, step, 3)
+
+    t:expect(#boxesInPanel(iface) == 1, ("%d boxes, expected 1"):format(#boxesInPanel(iface)))
+    expectOver(t, boxesInPanel(iface)[1], moved)
+  end)
+end
+
+test("shutting the step down removes its static boxes", function(t)
+  openPanel(t, BUTTON)
+  local step = staticStep(t)
+  draw(t, step, 2)
+
+  t:step("shutDown", function() step:shutDown() end)
+
+  t:expect(t.ui:alive("Rectangle") == 0, "a box is left after shutDown")
+end)
+
+--
 -- components at an interface's root
 --
 

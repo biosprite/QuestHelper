@@ -5,8 +5,7 @@ local Step = require("src/steps/step")
 ---@field type "static" | "dynamic"
 ---@field staticIds integer[] the static case
 ---@field dynamicPairs DynamicEntry[] In the dynamic case
----@field private _components table<string, Rectangle> Currently drawn components
----@field private _boxHomes table<integer, {interfaceID: integer, staticID: integer}> Where each dynamic entry's box hangs
+---@field private _boxHomes table<integer, {interfaceID: integer, staticID: integer}> Where each entry's box hangs
 ---@field private _unfindable boolean?
 ---@field private _boxLayer integer? Where boxes go for root components, see setBoxLayer
 local WidgetStep = setmetatable({}, Step)
@@ -34,63 +33,9 @@ function WidgetStep:new(helper, text, ids, componentType)
   end
   s._tick = 0
   s._width = 1
-  s._components = {}
   s._boxHomes = {}
 
   return s
-end
-
----@param c Component
----@return string
-local function compSig(c)
-  if c.dynamicID and c.dynamicID ~= -1 then -- dynamic case
-    return formatStr("{}|{}|{}", c.interfaceID, c.categoryID, c.dynamicID)
-  end
-
-  return tostring(c.staticID)
-end
-
----@param component Component
----@param parent ui.ComponentCollection
----@param colour Vector4
----@private
-function WidgetStep:markComponent(component, parent, colour)
-  local x, y = component.x, component.y
-  -- root components box in the step's layer
-  if parent.interfaceID ~= component.interfaceID then
-    local layer = self._boxLayer and ui.Interfaces:GetComponent(self._boxLayer)
-    if layer then
-      parent = layer --[[@as ui.ComponentCollection]]
-      x, y = component.xyGlobal.x - layer.xyGlobal.x, component.xyGlobal.y - layer.xyGlobal.y
-    else
-      local where = formatStr("{}:{}", component.interfaceID, component.staticID)
-      self:missedOnce("root " .. where, formatStr("[WidgetStep] {} is at its interface's root, give the step a setBoxLayer", where))
-    end
-  end
-
-  local sig = compSig(component)
-  local c = self._components[sig]
-
-  if c then
-    c.colour = colour
-    c:SetSize(component.width, component.height)
-    c:SetPos(x, y)
-    return
-  end
-
-  c = ui.Rectangle.new(parent)
-  if not c then
-    log("[WidgetStep] could not create Rectangle")
-    self:clear()
-    return
-  end
-
-  c:SetSize(component.width, component.height)
-  c:SetPos(x, y)
-  c.fill = true
-  c.clickthrough = true
-  c.colour = colour
-  self._components[sig] = c
 end
 
 ---Boxes root components in this layer
@@ -160,7 +105,7 @@ function WidgetStep:_makeBox(index, parent)
   return box
 end
 
----Box a dynamic component
+---Box a component
 ---@param index integer
 ---@param comp ui.Component
 ---@param colour Vector4
@@ -169,33 +114,43 @@ function WidgetStep:_placeBox(index, comp, colour)
   if self._unfindable then return end
   local parent = comp.parent
   if not parent then
-    self:missedOnce("parent", "[WidgetStep] dynamic component has no parent")
+    self:missedOnce("parent", "[WidgetStep] component has no parent")
     return
   end
   ---@cast parent ui.ComponentCollection
 
+  local x, y = comp.x, comp.y
+  -- root components box in the step's layer
+  if parent.interfaceID ~= comp.interfaceID then
+    local layer = self._boxLayer and ui.Interfaces:GetComponent(self._boxLayer)
+    if layer then
+      parent = layer --[[@as ui.ComponentCollection]]
+      x, y = comp.xyGlobal.x - layer.xyGlobal.x, comp.xyGlobal.y - layer.xyGlobal.y
+    else
+      local where = formatStr("{}:{}", comp.interfaceID, comp.staticID)
+      self:missedOnce("root " .. where, formatStr("[WidgetStep] {} is at its interface's root, give the step a setBoxLayer", where))
+    end
+  end
+
   local home = self._boxHomes[index]
-  if home and (home.interfaceID ~= parent.interfaceID or home.staticID ~= parent.staticID) then self:_dropBox(index) end
-  self._boxHomes[index] = { interfaceID = parent.interfaceID, staticID = parent.staticID }
+  if not home or home.interfaceID ~= parent.interfaceID or home.staticID ~= parent.staticID then
+    self:_dropBox(index)
+    self._boxHomes[index] = { interfaceID = parent.interfaceID, staticID = parent.staticID }
+  end
 
   local box = self:_findBox(index) or self:_makeBox(index, parent)
   if not box then return end
 
-  if box.x ~= comp.x or box.y ~= comp.y then box:SetPos(comp.x, comp.y) end
+  if box.x ~= x or box.y ~= y then box:SetPos(x, y) end
   if box.width ~= comp.width or box.height ~= comp.height then box:SetSize(comp.width, comp.height) end
   box.colour = colour
 end
 
 ---@protected
 function WidgetStep:clear()
-  for _, c in pairs(self._components) do
-    c:Destroy()
-  end
   for index in pairs(self._boxHomes) do
     self:_dropBox(index)
   end
-
-  self._components = {}
 end
 
 ---@protected
@@ -207,22 +162,16 @@ function WidgetStep:_renderContent()
   local col = Settings.vector("widgetColour", 0.5)
 
   if self.staticIds then -- static case
-    for _, c in ipairs(self.staticIds) do
+    for index, c in ipairs(self.staticIds) do
       local comp = ui.Interfaces:GetComponent(c)
       if not comp then
+        self:_dropBox(index)
         -- misses on open interfaces only
         if ui.Interfaces:GetInterface(c >> 16) then self:missedOnce(tostring(c), formatStr("[WidgetStep] component id {} not found", c)) end
         goto continue
       end
 
-      local parent = comp.parent
-      if not parent then
-        log("PARENT NOT FOUND")
-        goto continue
-      end
-      ---@cast parent ui.ComponentCollection
-
-      self:markComponent(comp, parent, col)
+      self:_placeBox(index, comp, col)
       ::continue::
     end
   else -- dynamic case
