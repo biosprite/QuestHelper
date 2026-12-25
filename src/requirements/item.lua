@@ -1,5 +1,6 @@
 -- Item possession requirement.
 local KeyringRequirement = require("src/requirements/keyring")
+local MaterialStorage = require("src/game/materialstorage")
 local MoneyPouch = require("src/game/moneypouch")
 local Requirement = require("src/requirements/requirement")
 local VarRequirement = require("src/requirements/var")
@@ -19,6 +20,7 @@ local NONE = {}
 ---@field checkBank boolean?
 ---@field checkWorn boolean?
 ---@field checkMetalBank boolean?
+---@field checkMaterialStorage boolean?
 ---@field checkMoneyPouch boolean?
 ---@field checkCurrencyPouch boolean?
 ---@field toolBeltRequirement VarRequirement?
@@ -192,6 +194,44 @@ function ItemRequirement:alsoCheckBank()
   return self
 end
 
+---Archaeology materials count the storage, false for the backpack alone
+---@generic T: ItemRequirement
+---@param self T
+---@param v boolean?
+---@return T
+function ItemRequirement:includeMaterialStorage(v)
+  self.checkMaterialStorage = (v ~= false)
+  return self
+end
+
+---@return boolean
+function ItemRequirement:usesMaterialStorage()
+  if self.checkMaterialStorage == false or self.equippedOnly then return false end
+  for _, objId in ipairs(self.ids) do
+    if MaterialStorage.holds(objId) then return true end
+  end
+  return false
+end
+
+---@return boolean
+function ItemRequirement:materialsUnseen()
+  if not self:usesMaterialStorage() then return false end
+  for _, objId in ipairs(self.ids) do
+    if MaterialStorage.holds(objId) and not MaterialStorage.count(objId) then return true end
+  end
+  return false
+end
+
+---Short of materials with the notes left out
+---@return boolean
+function ItemRequirement:materialsShort()
+  local noted = 0
+  for _, objId in ipairs(self.ids) do
+    noted = noted + MaterialStorage.noted(objId)
+  end
+  return (self:totalCount() or 0) - noted < self.qty
+end
+
 ---@param coord CoordGrid
 function ItemRequirement:addTile(coord)
   if coord == nil then return self end
@@ -220,6 +260,16 @@ local function sameIds(a, b)
     if a[i] ~= b[i] then return false end
   end
   return true
+end
+
+---@param ids integer[]
+---@param wanted integer?
+---@return boolean
+local function hasId(ids, wanted)
+  for _, objId in ipairs(ids) do
+    if objId == wanted then return true end
+  end
+  return false
 end
 
 ---@param ids integer[]
@@ -414,6 +464,17 @@ function ItemRequirement:totalCount(includeInventory, sources)
       end
     end
 
+    if self.checkMaterialStorage ~= false and countInv then
+      c = MaterialStorage.count(id)
+      if c then
+        anyKnown = true
+        total = total + c
+      end
+      -- a listed note is counted already
+      local note = MaterialStorage.note(id)
+      if note and not hasId(self.ids, note) then total = total + MaterialStorage.noted(id) end
+    end
+
     if self.checkMoneyPouch and countInv then
       c = MoneyPouch.count(id)
       if c ~= nil then
@@ -477,6 +538,9 @@ function ItemRequirement:indeterminate() return self.lastIndeterminate end
 function ItemRequirement:_check()
   self.lastBankCount = self:bankCount()
   local count = self:totalCount()
+  if count and count < self.qty and self:materialsUnseen() then
+    count, self.lastCount = nil, nil
+  end
   if not count then
     self.lastIndeterminate = true
     return false

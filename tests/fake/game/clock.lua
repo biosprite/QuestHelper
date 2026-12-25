@@ -2,7 +2,7 @@ local core = require("tests/fake/game/core")
 
 return {
   install = function(game)
-    game.expose("GameState", core.enum("GameState", { "LOGIN", "LOADING", "GAME" }))
+    game.expose("GameState", core.enum("GameState", { "LOGIN", "LOADING", "GAME", "LOBBY", "LOGINSCREEN" }))
 
     game.state = "LOGIN"
     function game.setGameState(name)

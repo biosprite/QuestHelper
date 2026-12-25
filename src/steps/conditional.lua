@@ -1,4 +1,5 @@
 -- ConditionalStep: the branch/state-machine step.
+local MaterialCheck = require("src/steps/materialcheck")
 local Step = require("src/steps/step")
 
 ---@class ConditionalStep: Step
@@ -39,6 +40,10 @@ end
 ---@param step Step
 ---@return ConditionalStep
 function ConditionalStep:addStep(req, step)
+  for _, task in ipairs(MaterialCheck.before(self.helper, req)) do
+    self:addStep(task.req, task.step)
+    step:addSubSteps(task.step)
+  end
   self.branches[#self.branches + 1] = { req = req, step = step }
   self._allReqs[#self._allReqs + 1] = req
   return self

@@ -19,6 +19,7 @@ local FrameGate = require("src/core/frame_gate")
 local Here = require("src/game/here")
 local IfaceWalk = require("src/render/ifacewalk")
 local ItemReq = require("src/requirements/item")
+local MaterialStorage = require("src/game/materialstorage")
 local Nearby = require("src/game/nearby")
 local RegionMap = require("src/game/regionmap")
 local Requirement = require("src/requirements/requirement")
@@ -536,7 +537,9 @@ end
 ---Subscribe to generic events that the QH needs
 ---This is not a complete list, there are more events that are subscribed to, e.g. in certain Requirements
 function Manager:_registerEvents()
+  MaterialStorage.start()
   Event.GameStateChanged.Subscribe("questhelper:gamestate", function(e)
+    if e.newState == GameState.LOBBY or e.newState == GameState.LOGINSCREEN then MaterialStorage.forget() end
     if e.newState == GameState.GAME then
       self._questStatesDirty = true
       local resuming = self.activeHelper ~= nil and not self.started
@@ -560,6 +563,7 @@ function Manager:_registerEvents()
     end
     self:_refreshQuestStates()
     RegionMap.tick()
+    MaterialStorage.tick()
     UI:refreshLodestone()
   end)
 
@@ -733,6 +737,7 @@ end
 -- So stopping logic actually matters here on teardown.,
 function Manager:stop()
   self.questSearch:stop()
+  MaterialStorage.stop()
   Event.GameStateChanged.Unsubscribe("questhelper:gamestate")
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.VarTransmit.Unsubscribe("questhelper:quest-states")

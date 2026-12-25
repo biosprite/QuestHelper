@@ -35,13 +35,13 @@ local MODULES = {
 ---@field world FakeWorld
 ---@field interfaces FakeInterfaces
 ---@field inventory FakeInventories opens, fills and closes inventories
----@field state "LOGIN"|"LOADING"|"GAME"
+---@field state "LOGIN"|"LOADING"|"GAME"|"LOBBY"|"LOGINSCREEN"
 ---@field logicTick integer
 ---@field LOGIC_PER_SERVER_TICK integer
 ---@field fire fun(event: string, e: table) calls the event's subscribers in subscription order
 ---@field subscribers fun(): string[] "Event:key" for everything still subscribed
 ---@field setVar fun(name: string, value: any) sets a VarPlayer and sends its VarTransmit
----@field setGameState fun(name: "LOGIN"|"LOADING"|"GAME")
+---@field setGameState fun(name: "LOGIN"|"LOADING"|"GAME"|"LOBBY"|"LOGINSCREEN")
 ---@field tick fun(n: integer?) n server ticks, each with LOGIC_PER_SERVER_TICK Logic ticks
 
 ---@return FakeGame
