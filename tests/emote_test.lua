@@ -2,18 +2,50 @@ local test = require("tests/harness")
 
 local function markFor(t, rec) return t.env.ui.Interfaces:GetComponent(rec.interfaceID, rec.staticID, 229, rec.dynamicID) end
 
+test("emote preserves a fixed destination and its requirements", function(t)
+  local coord = t.env.require("src/coords").worldPoint(32, 34, 0)
+  local req = t.env.require("src/requirements/requirement"):new("A light source")
+  local step = t.env.require("src/steps/emote"):new({}, "Bow here", "Bow", coord, req)
+  t:expect(step.coord == coord, "fixed destination was lost")
+  t:expect(step.requirements[1] == req, "constructor requirement was lost")
+  t:expect(not step._entityDestination, "coordinate target became an entity destination")
+  step:shutDown()
+end)
+
+test("emote highlights its moving npc and the emote button together", function(t)
+  t:boot()
+  t:login()
+  local Coords = t.env.require("src/coords")
+  t.player.coord = Coords.worldPoint(32, 34, 0)
+  local npc = { isValid = true, uid = 7, coordGrid = t.player.coord, aabb = { width = 600, length = 600, maxY = 400 } }
+  rawset(t.env.NPCList, "ByParentConfigID", function(id) return id == 1234 and { npc } or {} end)
+  t.ui:open(590, { { staticID = 11, dynamics = { { opConfig = { opBaseName = "Goblin Bow" } } } } })
+  local step = t.env.require("src/steps/emote"):new({}, "Bow near them", "Goblin Bow", 1234)
+  local arrow
+  local overlay = { boxAlpha = 1, origin = t.player.coord, guideTo = function() end, markTarget = function(_, at) arrow = at end }
+  for frame = 1, 12 do
+    local x = 32 * 512 + 256 + frame * 17
+    npc.position = t.env.Vector3.new(x, 0, 34 * 512 + 256)
+    npc.coordGrid = Coords.worldPoint(x // 512, 34, 0)
+    step:render(overlay)
+    t:expect(arrow and arrow.x == x, "NPC marker did not follow its live position")
+  end
+  local _, visible = t.ui:alive("Rectangle")
+  t:expect(visible > 0, "emote button was not highlighted alongside the NPC")
+  step:clearRender()
+  step:shutDown()
+  t:expect(t.ui:alive("Rectangle") == 0, "shutdown retained highlights")
+end)
+
 test("emote finds buttons inside a dynamic layer", function(t)
-  t.ui:open(
-    1438,
+  t.ui:open(1438, {
     {
-      {
-        staticID = 12,
-        dynamics = {
-          { dynamics = { { dynamicID = 1, opConfig = { opNames = { "Bow" } }, x = 20, y = 40 } } },
-        },
+      staticID = 12,
+      dynamics = {
+        { dynamics = { { dynamicID = 1, opConfig = { opNames = { "Bow" } }, x = 20, y = 40 } } },
       },
-    }
-  )
+    },
+  })
   local step = t.env.require("src/steps/emote"):new({}, "Copy Bow", "Bow")
   step:markEmotes(0.5)
   local total, visible = t.ui:alive("Rectangle")

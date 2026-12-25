@@ -1,5 +1,6 @@
 local DetailedStep = require("src/steps/detailed")
 local IFaceWalk = require("src/render/ifacewalk")
+local NpcStep = require("src/steps/npc")
 local WidgetRequirement = require("src/requirements/widget")
 
 local EMOTES = 590
@@ -16,10 +17,11 @@ local MARK_CATEGORY = 229
 -- between frames and resolve a live handle immediately before touching it.
 local function resolveMark(rec) return ui.Interfaces:GetComponent(rec.interfaceID, rec.staticID, MARK_CATEGORY, rec.dynamicID) end
 
----@class EmoteStep: DetailedStep
+---@class EmoteStep: NpcStep
 ---@field emote string
+---@field private _npcTarget boolean
 ---@field private _marks table<string, table>
-local EmoteStep = setmetatable({}, DetailedStep)
+local EmoteStep = setmetatable({}, NpcStep)
 EmoteStep.__index = EmoteStep
 
 ---@generic T
@@ -27,10 +29,16 @@ EmoteStep.__index = EmoteStep
 ---@param helper Helper
 ---@param text string
 ---@param emote string The emote's name as the tab shows it
----@param coord CoordGrid?
+---@param target CoordGrid|integer|nil An NPC config ID to highlight, or a fixed destination
 ---@return T
-function EmoteStep:new(helper, text, emote, coord, ...)
-  local s = DetailedStep.new(self, helper, text or "", coord, ...)
+function EmoteStep:new(helper, text, emote, target, ...)
+  local isNpc = type(target) == "number"
+  local coord = not isNpc and target or nil
+  local npcId = isNpc and target or nil
+  local s = NpcStep.new(self, helper, text or "", npcId, coord, ...)
+  s._npcTarget = isNpc
+  s._entityDestination = isNpc
+  s.allowMultipleHighlights = false
   s.emote = emote
   s._marks = {}
   s._nextMark = 0
@@ -39,6 +47,12 @@ end
 
 ---@return WidgetRequirement
 function EmoteStep.tabOpen() return WidgetRequirement:new("static", { EMOTES_ROOT }, true, false) end
+
+---@return CoordGrid?
+function EmoteStep:minimapTarget()
+  if self._npcTarget then return NpcStep.minimapTarget(self) end
+  return DetailedStep.minimapTarget(self)
+end
 
 local function namesEmote(comp, emote)
   local ops = comp.opConfig
@@ -118,12 +132,16 @@ end
 
 ---@protected
 function EmoteStep:_renderContent(overlay)
-  DetailedStep._renderContent(self, overlay)
+  if self._npcTarget then
+    NpcStep._renderContent(self, overlay)
+  else
+    DetailedStep._renderContent(self, overlay)
+  end
   self:markEmotes(overlay.boxAlpha or 0.5)
 end
 
 function EmoteStep:clearRender()
-  DetailedStep.clearRender(self)
+  NpcStep.clearRender(self)
   for _, rec in pairs(self._marks) do
     local mark = resolveMark(rec)
     if mark then mark.hidden = true end
@@ -131,7 +149,7 @@ function EmoteStep:clearRender()
 end
 
 function EmoteStep:shutDown()
-  DetailedStep.shutDown(self)
+  NpcStep.shutDown(self)
   for _, rec in pairs(self._marks) do
     local mark = resolveMark(rec)
     if mark then mark:Destroy() end
