@@ -630,6 +630,12 @@ return {
     complete = true,
   },
   {
+    name = "Requiem for a Dragon",
+    path = "quests/requiem-for-a-dragon/requiem-for-a-dragon",
+    configName = "QUEST_VORKATH",
+    complete = true,
+  },
+  {
     name = "Royal Trouble",
     path = "quests/royal-trouble/royal-trouble",
     configName = "ROYAL_TROUBLE",
