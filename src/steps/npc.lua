@@ -9,6 +9,7 @@ local Util = require("src/util")
 
 local EXACT = { exact = true }
 local LIVE = {} ---@type NPCEntity[]
+local MOUSE_RIGHT = { sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT }
 -- smaller box changes are animation, in fine units
 local STEADY = 32
 
@@ -398,7 +399,7 @@ function NpcStep:_renderNpcs(overlay)
     height = seen.height
     self:_offerGuidanceTarget(grid, seen.at, uid, height)
     self._entityMarked = true
-    if not self._hideArrow then self:_markTarget(overlay, seen.at, height, uid) end
+    if not self._hideArrow then self:_markTarget(overlay, seen.at, height, uid, self._rightClick and MOUSE_RIGHT or nil) end
 
     if seen.top and self:_inRenderDistance(grid) then
       marked = marked + 1
@@ -407,8 +408,6 @@ function NpcStep:_renderNpcs(overlay)
 
     ::continue::
     if Settings.get("removeRoof") then self:_addRoofRemoval(uid, grid) end
-
-    if self._rightClick then overlay:drawIconMarker(grid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
 
     if not self.allowMultipleHighlights then break end
   end

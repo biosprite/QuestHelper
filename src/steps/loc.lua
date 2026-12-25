@@ -8,6 +8,7 @@ local Shapes = require("src/render/shapes")
 
 local LIVE = {} ---@type LocEntity[]
 local PARENT = { parent = true }
+local MOUSE_RIGHT = { sprite = id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT }
 
 ---A loc as last seen, never the entity
 ---@class SeenLoc
@@ -19,7 +20,6 @@ local PARENT = { parent = true }
 ---@field corner CoordFine its box's, its own position without one
 ---@field sig string? its box's size, nil without one
 ---@field shape (ShapeData|string)?
----@field boxHeight number?
 ---@field width integer
 ---@field length integer
 ---@field tiles table[]? its ground tile, made when first drawn
@@ -278,7 +278,7 @@ function LocStep:_see(l)
   if box then
     local w, h, d = box.width + 4, box.height + 4, box.length + 4
     seen.corner = CoordFine.new(level, box.minX - 2, box.minY - 2, box.minZ - 2)
-    seen.sig, seen.shape, seen.boxHeight = formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d), h
+    seen.sig, seen.shape = formatStr("{}:{}:{}", w, h, d), Shapes.buildBox(w, h, d)
   end
   return seen
 end
@@ -372,14 +372,14 @@ function LocStep:_renderLocs(overlay)
   -- 1. check distance and show guidance if applicable
   -- 2. draw tiles if in screen
   -- 3. draw arrow above if on screen
-  -- 4. if _rightClick is set, draw the right click icon
   for _, l in ipairs(seen) do
     self._entityMarked = true
     local height = l.height
     self:_offerGuidanceTarget(l.grid, l.at, nil, height)
 
     if not self._hideArrow and not self._arrowElsewhere and (not arrowLoc or l == arrowLoc) then
-      self:_markTarget(overlay, l.at, height, nil, self._locIcons and self._locIcons[l.id])
+      local icon = self._locIcons and self._locIcons[l.id] or self._rightClick and MOUSE_RIGHT or nil
+      self:_markTarget(overlay, l.at, height, nil, icon)
     end
 
     local style = self:_inRenderDistance(l.grid) and Settings.get("objectStyle") or "none"
@@ -391,7 +391,6 @@ function LocStep:_renderLocs(overlay)
     end
 
     if l.shape then
-      height = l.boxHeight + 50
       boxOpts.heightOffset = self._heightOffset
       self._boxInstances:update(l.key, l.sig, l.shape, l.corner, col, boxOpts)
     else
@@ -413,7 +412,6 @@ function LocStep:_renderLocs(overlay)
       )
     end
 
-    if self._rightClick then overlay:drawIconMarker(l.grid, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, height) end
     ::continue::
   end
 end

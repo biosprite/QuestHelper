@@ -158,4 +158,19 @@ test("a loc step looks again every few ticks, and no loc is kept meanwhile", fun
   t:expect(marks == 1, "the door was not marked five frames after it came back")
 end)
 
+test("a right-click loc has the mouse in its marker", function(t)
+  local _, Coords = scene(t)
+  local door = { configID = DOOR, isValid = true, coordGrid = Coords.worldPoint(31, 30, 0), width = 1, length = 1 }
+  door.position = t.env.Vector3.new(31 * 512, 0, 30 * 512)
+  rawset(t.env.LocList, "ByConfigID", function() return { door } end)
+  local icon
+  local overlay =
+    { boxAlpha = 1, origin = t.player.coord, guideTo = function() end, markTarget = function(_, _, opts) icon = opts.iconItem end }
+  local step = t.env.require("src/steps/loc"):new(helper(t), "Right-click the door", DOOR)
+  step:render(overlay)
+  t:expect(icon == nil, "a plain door had an icon")
+  step:setRightClick():render(overlay)
+  t:expect(icon and icon.sprite == t.env.id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT, "the door's marker had no mouse in it")
+end)
+
 test:run()

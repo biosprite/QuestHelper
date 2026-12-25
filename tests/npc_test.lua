@@ -223,4 +223,35 @@ test("ids swapped by a quest are looked for", function(t)
   t:expect(frames <= 10, ("the swapped in npc was drawn after %d frames"):format(frames))
 end)
 
+test("a right-click npc has the mouse in its marker", function(t)
+  t:boot()
+  t:login()
+  local Coords = t.env.require("src/coords")
+  local at = t.env.Vector3.new(32 * 512 + 256, 0, 34 * 512 + 256)
+  local npc = { isValid = true, uid = 7, coordGrid = Coords.worldPoint(32, 34, 0), position = at }
+  rawset(t.env.NPCList, "ByParentConfigID", function() return { npc } end)
+  rawset(t.env, "ScreenConvert", { CoordFineToScreen = function() return { x = 100, y = 100 } end })
+  rawset(t.env, "HintList", {})
+
+  local shown
+  local overlay = t.env.require("src/render/overlay"):new()
+  overlay.ensureLayer = function() return true end
+  overlay.guideTo = function() end
+  overlay.drawArrow = function() shown = "arrow" end
+  overlay.drawItemIcon = function(_, _, icon) shown = icon.sprite end
+  local step = t.env.require("src/steps/npc"):new({}, "Right-click them.", NPC_ID)
+  local function from(tiles)
+    t.player.coord = Coords.worldPoint(32 + tiles, 34, 0)
+    overlay:beginFrame(0)
+    overlay.origin, shown = t.player.coord, nil
+    step:render(overlay)
+    return shown
+  end
+
+  local mouse = t.env.id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT
+  t:expect(from(1) == "arrow", "a plain npc has no arrow up close")
+  step:setRightClick()
+  t:expect(from(3) == mouse, "no mouse three tiles away")
+end)
+
 test:run()
