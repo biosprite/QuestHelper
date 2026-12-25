@@ -307,11 +307,7 @@ function InvHighlight:highlight(overlay, interfaceId, wanted, dt)
   for key in pairs(self._want) do
     local rec = self.byKey[key]
     rec.rect.fill, rec.rect.colour = filled, colour
-    if rec.rightClick then
-      local comp = rec.comp
-      local at = comp.xyGlobal
-      overlay:drawTopIconBubble({ x = at.x + comp.width / 2, y = at.y }, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT)
-    end
+    if rec.rightClick then overlay:drawTopIconBubble(rec.comp.xyGlobal, id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT) end
     shown = shown + 1
   end
   return shown

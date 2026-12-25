@@ -135,20 +135,20 @@ test("inventory: a lit slot is not searched for every frame", function(t)
 end)
 
 test("inventory: a right-click icon is drawn every frame, where the slot is", function(t)
-  local iface = t.ui:openInventory(INVENTORY, { EMPTY, LOGS })
-  local slot = iface._byStatic[0]._dynamics[2]
-  slot.xyGlobal = { x = 100, y = 200 }
+  local iface = t.ui:openInventory(INVENTORY, { EMPTY, LOGS, TINDERBOX })
+  local slot, plain = iface._byStatic[0]._dynamics[2], iface._byStatic[0]._dynamics[3]
+  slot.xyGlobal, plain.xyGlobal = { x = 100, y = 200 }, { x = 142, y = 200 }
   local hl, drawn = inventoryHighlighter(t), {}
   local overlay = { drawTopIconBubble = function(_, at) drawn[#drawn + 1] = at end }
-  local draw = function() hl:highlight(overlay, INVENTORY, { [LOGS] = true }) end
+  local draw = function() hl:highlight(overlay, INVENTORY, { [LOGS] = true, [TINDERBOX] = false }) end
   frames(t, 10, draw)
   t:expect(#drawn == 10, ("%d icons over 10 frames"):format(#drawn))
-  t:expect(drawn[10].x == 118 and drawn[10].y == 200, "the bubble tip should point to the top centre of the slot")
+  t:expect(drawn[10].x == 100 and drawn[10].y == 200, "the bubble should sit on the slot's top left corner")
 
   -- the window dragged between scans
   slot.xyGlobal = { x = 300, y = 200 }
   frames(t, 1, draw)
-  t:expect(drawn[11].x == 318 and drawn[11].y == 200, "the bubble should follow the moved slot")
+  t:expect(drawn[11].x == 300 and drawn[11].y == 200, "the bubble should follow the moved slot")
 end)
 
 test("inventory: an item turning up in another layer is lit within a second", function(t)
