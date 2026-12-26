@@ -363,12 +363,13 @@ function HauntedMine:setupSteps()
     wp(2773, 4450, 0)
   ):addRequirements(self.crystalMineKey)
 
-  self.cutCrystal = LocStep:new(
-    self,
-    "Cut from a crystal outcrop in the south room to finish the quest.",
-    { id.Loc.CRYSTALCORNER, id.Loc.CRYSTALEDGING, id.Loc.LARGECRYSTALS },
-    wp(2787, 4428, 0)
-  )
+  self.cutCrystal = LocStep
+    :new(
+      self,
+      "Cut from a crystal outcrop in the south room to finish the quest. Consider cutting an extra crystal afterwards for a spare salve amulet.",
+      { id.Loc.CRYSTALCORNER, id.Loc.CRYSTALEDGING, id.Loc.LARGECRYSTALS },
+      wp(2787, 4428, 0)
+    )
     :addRequirements(self.chisel)
     :addSubSteps(self.openCrystalDoor)
 
