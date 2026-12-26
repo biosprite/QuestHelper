@@ -150,6 +150,12 @@ return {
     complete = true,
   },
   {
+    name = "Desperate Measures",
+    path = "quests/desperate-measures/desperate-measures",
+    configName = "DM",
+    complete = true,
+  },
+  {
     name = "Devious Minds",
     path = "quests/devious-minds/devious-minds",
     configName = "DEVIOUS_MINDS",
