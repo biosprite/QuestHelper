@@ -90,7 +90,7 @@ local MAX_ARROW_DISTANCE = 50
 -- tiles past which a target gets no arrow
 local ARROW_RANGE = 375
 -- tiles past which an icon gives way to the arrow
-local ICON_RANGE = 3
+local ICON_RANGE = 15
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14

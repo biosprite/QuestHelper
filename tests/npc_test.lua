@@ -223,7 +223,7 @@ test("ids swapped by a quest are looked for", function(t)
   t:expect(frames <= 10, ("the swapped in npc was drawn after %d frames"):format(frames))
 end)
 
-test("a right-click npc has an arrow past three tiles and the mouse up close", function(t)
+test("a right-click npc has an arrow past fifteen tiles and the mouse up close", function(t)
   t:boot()
   t:login()
   local Coords = t.env.require("src/coords")
@@ -251,10 +251,10 @@ test("a right-click npc has an arrow past three tiles and the mouse up close", f
   local mouse = t.env.id.Sprite.ICON_TUTORIAL_DESKTOP_MOUSE_RIGHT
   t:expect(from(1) == "arrow", "a plain npc has no arrow up close")
   step:setRightClick()
-  t:expect(from(3) == mouse, "no mouse three tiles away")
-  t:expect(from(4) == "arrow", "no arrow four tiles away")
+  t:expect(from(15) == mouse, "no mouse fifteen tiles away")
+  t:expect(from(16) == "arrow", "no arrow sixteen tiles away")
   t.env.require("src/core/settings").set("arrows", false)
-  t:expect(from(4) == mouse, "with arrows off, nothing was drawn four tiles away")
+  t:expect(from(16) == mouse, "with arrows off, nothing was drawn sixteen tiles away")
 end)
 
 test:run()
