@@ -390,6 +390,12 @@ return {
     complete = false,
   },
   {
+    name = "Haunted Mine",
+    path = "quests/haunted-mine/haunted-mine",
+    configName = "HAUNTED_MINE",
+    complete = true,
+  },
+  {
     name = "Hazeel Cult",
     path = "quests/hazeel-cult/hazeel-cult",
     configName = "HAZEEL_CULT",
