@@ -834,6 +834,12 @@ return {
     complete = true,
   },
   {
+    name = "Twilight of the Gods",
+    path = "quests/twilight-of-the-gods/twilight-of-the-gods",
+    configName = "ZAMORAK",
+    complete = true,
+  },
+  {
     name = "Underground Pass",
     path = "quests/underground-pass/underground-pass",
     configName = "UNDERGROUND_PASS",
