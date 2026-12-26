@@ -334,7 +334,7 @@ function HauntedMine:setupSteps()
   self.goDownToDayth = LocStep:new(self, "Go down the east stairs.", id.Loc.HAUNTEDMINE_DARK_STAIRS_TOP, wp(2746, 4436, 0))
   self.goDownToCrystals = LocStep:new(self, "Go down the west stairs.", id.Loc.HAUNTEDMINE_DARK_STAIRS_TOP, wp(2692, 4436, 0))
 
-  self.killDayth = NpcStep:new(self, "Kill Treus Dayth.", id.NPC.HAUNTEDMINE_BOSS_GHOST, wp(2788, 4450, 0))
+  self.killDayth = NpcStep:new(self, "Kill Treus Dayth.", id.NPC.HAUNTEDMINE_BOSS_GHOST, wp(2788, 4450, 0)):hideArrow()
 
   self.tryToPickUpKey = NpcStep:new(
     self,
