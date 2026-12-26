@@ -171,9 +171,9 @@ function LetThemEatPie:setupSteps()
 
     local getPotato = NpcStep:new(
       self,
-      "Trade with Head Farmer Jones to receive a raw potato.",
+      "Trade with Head Farmer Jones, at the farm south of Falador, to receive a raw potato.",
       id.NPC.OMGE_SKILL_MASTER_FARMING,
-      CoordGrid.new(0, 45, 54, 9, 12)
+      CoordGrid.new(0, 47, 51, 42, 40)
     )
     self.getPotato = getPotato
     getStinkingPotato:addStep(Logic.NOT(self.potatoReq), getPotato)
