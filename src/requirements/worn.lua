@@ -2,9 +2,18 @@ local Requirement = require("src/requirements/requirement")
 
 ---@enum (key) WornSlot
 local WornSlot = {
+  HEAD = 1,
+  CAPE = 2,
+  NECK = 3,
   MAINHAND = 4,
+  BODY = 5,
   OFFHAND = 6,
-  --TODO: add more
+  LEGS = 8,
+  HANDS = 10,
+  FEET = 11,
+  RING = 13,
+  AMMO = 14,
+  POCKET = 18,
 }
 
 ---@class WornRequirement: Requirement

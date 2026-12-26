@@ -108,6 +108,12 @@ return {
     complete = true,
   },
   {
+    name = "Cold War",
+    path = "quests/cold-war/cold-war",
+    configName = "COLD_WAR",
+    complete = true,
+  },
+  {
     name = "Contact!",
     path = "quests/contact/contact",
     configName = "CONTACT",
