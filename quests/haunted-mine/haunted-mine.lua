@@ -183,22 +183,24 @@ function HauntedMine:setupSteps()
     LocStep:new(self, "Enter the south cart tunnel around the back of the mine.", id.Loc.HAUNTEDMINE_BACK_ENTRANCE2, wp(3429, 3225, 0))
 
   self.goDownFromLevel1South = LocStep:new(self, "Climb down the ladder to the east.", id.Loc.HAUNTEDMINE_LADDERTOP, wp(3422, 9625, 0))
+    :setMaxRange(5)
 
   self.goDownFromLevel2South =
-    LocStep:new(self, "Climb down another ladder to the east.", id.Loc.HAUNTEDMINE_LADDERTOP_1SW, wp(2798, 4567, 0))
+    LocStep:new(self, "Climb down another ladder to the east.", id.Loc.HAUNTEDMINE_LADDERTOP_1SW, wp(2798, 4567, 0)):setMaxRange(5)
 
   self.goDownFromLevel2North =
-    LocStep:new(self, "Climb down the ladder to the north-east.", id.Loc.HAUNTEDMINE_LADDERTOP_1SW, wp(2797, 4599, 0))
+    LocStep:new(self, "Climb down the ladder to the north-east.", id.Loc.HAUNTEDMINE_LADDERTOP_1SW, wp(2797, 4599, 0)):setMaxRange(5)
 
   self.goDownFromLevel3NorthEast =
     LocStep:new(self, "Climb down the ladder in the room in the north-east.", id.Loc.HAUNTEDMINE_LADDERTOP_1E, wp(2732, 4529, 0))
+      :setMaxRange(5)
 
   self.goDownToFungusRoom = LocStep:new(
     self,
     "Go down the ladder to the south, making sure to avoid the moving mine cart.",
     id.Loc.HAUNTEDMINE_LADDERTOP_1E,
     wp(2725, 4486, 0)
-  )
+  ):setMaxRange(5)
 
   self.clickStart =
     WidgetStep:new(self, "Click the 'Start' button in the Points Settings interface.", id.Component.HAUNTEDMINE_CONTROLS__START_BUTTON)
@@ -282,21 +284,25 @@ function HauntedMine:setupSteps()
 
   self.goDownToCollectFungus =
     LocStep:new(self, "Go down the north-west ladder to collect the glowing fungus.", id.Loc.HAUNTEDMINE_LADDERTOP_1E, wp(2710, 4540, 0))
+      :setMaxRange(5)
 
   self.collectFungus = LocStep:new(self, "Search the mine cart for the glowing fungus.", id.Loc.HAUNTEDMINE_PUZZLE_CART, wp(2774, 4537, 0))
+    :setMaxRange(5)
     :addDialogStep("Take it.")
 
   self.goUpFromCollectRoom = LocStep:new(self, "Take the fungus back upstairs.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2774, 4540, 0))
+    :setMaxRange(5)
 
   self.pickUpChisel = ObjStep:new(self, "Pick up the chisel nearby.", id.Obj.CHISEL, wp(2800, 4500, 0)):addRequirements(self.chisel)
 
   self.pickFungus = LocStep:new(self, "Pick a glowing fungus.", { id.Loc.GLOWING_MUSHROOM2, id.Loc.GLOWING_MUSHROOM }, wp(2793, 4493, 0))
 
-  self.goUpFromLiftRoom = LocStep:new(self, "Go back up the ladder.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2796, 4529, 0))
+  self.goUpFromLiftRoom = LocStep:new(self, "Go back up the ladder.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2796, 4529, 0)):setMaxRange(5)
 
   self.putFungusInCart =
     LocStep
       :new(self, "Put the glowing fungus into the mine cart north-west of the ladder.", id.Loc.HAUNTEDMINE_PUZZLE_CART, wp(2778, 4506, 0))
+      :setMaxRange(5)
       :addRequirements(self.glowingFungusHighlighted)
       :addIcon(id.Obj.GLOWING_FUNGUS)
 
@@ -310,6 +316,7 @@ function HauntedMine:setupSteps()
   )
 
   self.goUpFromFungusRoom = LocStep:new(self, "Climb back up to the surface.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2789, 4486, 0))
+    :setMaxRange(5)
     :addSubSteps(self.goUpFromLevel3South, self.goUpFromLevel2South, self.leaveLevel1South)
 
   self.climbOverCartNorth = LocStep:new(
@@ -329,10 +336,11 @@ function HauntedMine:setupSteps()
     wp(3430, 3233, 0)
   ):addSubSteps(self.climbOverCartNorth, self.enterMainMineNorth)
 
-  self.goDownLevel1North = LocStep:new(self, "Climb down the west ladder.", id.Loc.HAUNTEDMINE_LADDERTOP, wp(3413, 9633, 0))
+  self.goDownLevel1North = LocStep:new(self, "Climb down the west ladder.", id.Loc.HAUNTEDMINE_LADDERTOP, wp(3413, 9633, 0)):setMaxRange(5)
 
-  self.goDownToDayth = LocStep:new(self, "Go down the east stairs.", id.Loc.HAUNTEDMINE_DARK_STAIRS_TOP, wp(2746, 4436, 0))
+  self.goDownToDayth = LocStep:new(self, "Go down the east stairs.", id.Loc.HAUNTEDMINE_DARK_STAIRS_TOP, wp(2746, 4436, 0)):setMaxRange(8)
   self.goDownToCrystals = LocStep:new(self, "Go down the west stairs.", id.Loc.HAUNTEDMINE_DARK_STAIRS_TOP, wp(2692, 4436, 0))
+    :setMaxRange(8)
 
   self.killDayth = NpcStep:new(self, "Kill Treus Dayth.", id.NPC.HAUNTEDMINE_BOSS_GHOST, wp(2788, 4450, 0)):hideArrow()
 
@@ -346,6 +354,7 @@ function HauntedMine:setupSteps()
   self.pickUpKey = NpcStep:new(self, "Pick up the innocent-looking key.", id.NPC.HAUNTEDMINE_BOSS_KEY, wp(2788, 4455, 0))
 
   self.goUpFromDayth = LocStep:new(self, "Go back up to the flooded area.", id.Loc.HAUNTEDMINE_LIGHT_STAIRS_BOTTOM, wp(2811, 4453, 0))
+    :setMaxRange(8)
 
   self.openCrystalDoor = LocStep:new(
     self,
@@ -364,21 +373,18 @@ function HauntedMine:setupSteps()
     :addSubSteps(self.openCrystalDoor)
 
   self.leaveCrystalRoom = LocStep:new(self, "Go back up to the flooded area.", id.Loc.HAUNTEDMINE_LIGHT_STAIRS_BOTTOM, wp(2756, 4453, 0))
+    :setMaxRange(8)
 
   self.goBackUpLift = LocStep:new(self, "Go back up the lift.", { id.Loc.LIFT_FLOODED, id.Loc.LIFT_FLOODED_GL_WATER }, wp(2726, 4456, 0))
 
-  self.leaveDarkCrystalRoom = LocStep:new(
-    self,
-    "You need a glowing fungus. Go back up to the flooded area.",
-    id.Loc.HAUNTEDMINE_DARK_STAIRS_BOTTOM,
-    wp(2710, 4593, 0)
-  )
-  self.leaveDarkDaythRoom = LocStep:new(
-    self,
-    "You need a glowing fungus. Go back up to the flooded area.",
-    id.Loc.HAUNTEDMINE_DARK_STAIRS_BOTTOM,
-    wp(2732, 4563, 0)
-  )
+  self.leaveDarkCrystalRoom =
+    LocStep
+      :new(self, "You need a glowing fungus. Go back up to the flooded area.", id.Loc.HAUNTEDMINE_DARK_STAIRS_BOTTOM, wp(2710, 4593, 0))
+      :setMaxRange(8)
+  self.leaveDarkDaythRoom =
+    LocStep
+      :new(self, "You need a glowing fungus. Go back up to the flooded area.", id.Loc.HAUNTEDMINE_DARK_STAIRS_BOTTOM, wp(2732, 4563, 0))
+      :setMaxRange(8)
 
   self.exploreMine = ConditionalStep:new(self, self.talkToZealot)
     :addStep(self.inCrystalRoom, self.cutCrystal)
