@@ -151,6 +151,36 @@ test("inventory: a right-click icon is drawn every frame, where the slot is", fu
   t:expect(drawn[11].x == 300 and drawn[11].y == 200, "the bubble should follow the moved slot")
 end)
 
+test("inventory: the overlay draws the right-click bubble", function(t)
+  t:boot()
+  t:login()
+  local area, top = t.env.id.Component.TOPLEVEL_V2__GAME_AREA, t.env.id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP
+  t.ui:open(area >> 16, { { staticID = area & 0xFFFF }, { staticID = top & 0xFFFF } })
+  rawset(t.env, "Plugin", { resources = {} })
+  local iface = t.ui:openInventory(INVENTORY, { EMPTY, LOGS })
+  iface._byStatic[0]._dynamics[2].xyGlobal = { x = 100, y = 200 }
+  local overlay = t.env.require("src/render/overlay"):new()
+  t:expect(overlay:ensureLayer(), "the overlay was not built")
+  local icon = {
+    SetPos = function(self, x, y)
+      self.x, self.y = x, y
+    end,
+  }
+  overlay.topIcons[1] = icon
+  local hl = inventoryHighlighter(t)
+  local function draw(wanted)
+    overlay:beginFrame(0)
+    hl:highlight(overlay, INVENTORY, wanted)
+    overlay:endFrame()
+  end
+
+  frames(t, 1, function() draw({ [LOGS] = true }) end)
+  t:expect(icon.hidden == false, "no mouse icon on the slot")
+  t:expect(icon.x == 90 and icon.y == 190, "the icon should be centred on the slot's corner")
+  frames(t, 1, function() draw({ [LOGS] = false }) end)
+  t:expect(icon.hidden == true, "the icon stayed")
+end)
+
 test("inventory: an item turning up in another layer is lit within a second", function(t)
   local iface = t.ui:open(INVENTORY, {
     { staticID = 0, dynamics = { { objectID = LOGS } } },
