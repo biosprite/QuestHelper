@@ -92,6 +92,7 @@ function DetailedStep:new(helper, text, coord, ...)
   s.iconMarkers = {}
   s.coord = coord
   s.tileMarkers = {}
+  s._routeEndsOnMinimap = false
   s.markedTiles = {}
   s.routes = {}
   s._roofKeys = {}
@@ -165,22 +166,30 @@ function DetailedStep:addTileMarkers(...)
   return self
 end
 
----A routing line drawn through the given tiles, in authoring order.
+---Routing lines drawn through the given tiles, in authoring order.
+---Each coordinate table is a separate route. A trailing pathArrows flag applies to all tables.
 ---@generic T: DetailedStep
 ---@param self T
----@param ... CoordGrid|CoordGrid[]|boolean|nil Coordinate list and optional pathArrows flag, or legacy coordinate arguments
+---@param ... CoordGrid|CoordGrid[]|boolean|nil Route tables and optional trailing pathArrows flag, or legacy coordinate arguments
 ---@return T
 function DetailedStep:addRoute(...)
   local args = { ... }
   ---@type StepRoute
   local route = {}
   if type(args[1]) == "table" and args[1].x == nil then
-    local coords = args[1]
-    ---@cast coords CoordGrid[]
-    for i, coord in ipairs(coords) do
-      route[i] = coord
+    local count = #args
+    local pathArrows = args[count] == true
+    if type(args[count]) == "boolean" then count = count - 1 end
+    -- Validate before appending so a malformed call cannot add a partial set.
+    for i = 1, count do
+      assert(type(args[i]) == "table" and args[i].x == nil, "addRoute(): use route tables with an optional trailing boolean")
     end
-    route.pathArrows = args[2] == true
+    for i = 1, count do
+      local copy = { pathArrows = pathArrows }
+      for j, coord in ipairs(args[i]) do copy[j] = coord end
+      self.routes[#self.routes + 1] = copy
+    end
+    return self
   else
     for _, coord in ipairs(args) do
       if type(coord) == "boolean" then
@@ -193,6 +202,13 @@ function DetailedStep:addRoute(...)
   end
   ---@diagnostic disable-next-line:undefined-field
   self.routes[#self.routes + 1] = route
+  return self
+end
+
+---Mark the endpoints of this step's authored routes on the minimap.
+---@return DetailedStep self
+function DetailedStep:showRouteEndsOnMinimap()
+  self._routeEndsOnMinimap = true
   return self
 end
 
@@ -483,9 +499,10 @@ end
 ---@param overlay Overlay
 ---@private
 function DetailedStep:_renderExtras(overlay)
-  for _, r in ipairs(self.routes) do
+  for i, r in ipairs(self.routes) do
     local drawn = self:_drawnRoute(r)
     overlay:drawRoute(drawn.pts, nil, drawn.guides)
+    if self._routeEndsOnMinimap == true then overlay:drawMinimapTile("route-end:" .. i, drawn.pts[#drawn.pts] or nil) end
   end
 end
 

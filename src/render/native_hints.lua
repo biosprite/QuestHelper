@@ -91,6 +91,29 @@ end
 -- reused for every hint
 local arrowArgs, polygonArgs = {}, { drawOnWorldMap = true, drawOnMiniMap = false }
 
+---Mark one route endpoint on the minimap without adding a world arrow.
+---@param key string
+---@param coord CoordGrid
+---@return boolean
+function NativeHints:minimapTile(key, coord)
+  if not HintList.AddPolygon or not HintList.RemovePolygon then return false end
+  local entry = self._active[key]
+  if entry and entry.level == coord.level and entry.x == coord.x and entry.z == coord.z then
+    self._used[key] = true
+    return entry.accepted
+  end
+  entry = self:_replace("Polygon", key, {
+    coordGrid = coord,
+    polygon = { 0, 0, 1, 0, 1, 1, 0, 1 },
+    fillRGBA = 0x19C9DEB0,
+    outlineRGBA = 0xA6FFFFFF,
+    drawOnMiniMap = true,
+    drawOnWorldMap = false,
+  })
+  entry.level, entry.x, entry.z = coord.level, coord.x, coord.z
+  return entry.accepted
+end
+
 ---@param key string
 ---@param coord CoordFine
 ---@param npcUID integer?

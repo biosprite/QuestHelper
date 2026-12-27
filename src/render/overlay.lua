@@ -12,8 +12,6 @@ local Util = require("src/util")
 ---@class Overlay
 ---@field layer ui.Layer?
 ---@field topLayer ui.Layer?
----@field topBubbles ui.Canvas[]?
----@field topBubbleLooks table<integer, string>?
 ---@field canvas ui.Canvas?
 ---@field arrows ui.Sprite[]
 ---@field labels ui.Text[]
@@ -83,14 +81,9 @@ local CROSS_PX = 14
 local WORLD_ITEM_PAD = 4
 local TAIL_HALF, TAIL_LEN, TAIL_TIP_R = 9, 11, 2.5
 local BUBBLE_OUTLINE_PX = 3
--- the small bubble on a backpack slot
-local SLOT_BUBBLE_SCALE, SLOT_BUBBLE_OUTLINE_PX = 0.57, 2
-local SLOT_BUBBLE_PX, SLOT_ICON_PX = 34, 20
 local MAX_ARROW_DISTANCE = 50
 -- tiles past which a target gets no arrow
 local ARROW_RANGE = 375
--- tiles past which an icon gives way to the arrow
-local ICON_RANGE = 15
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -292,18 +285,9 @@ function Overlay:ensureLayer()
   self.topLayer:SetPos(0, 0)
   self.topLayer:SetSize(0, 0, 1.0, 1.0)
 
-  self.topBubbles, self.topBubbleLooks = {}, {}
-  for i = 1, BUBBLE_POOL do
-    local b = ui.Canvas.new(self.topLayer)
-    b:SetSize(SLOT_BUBBLE_PX, SLOT_BUBBLE_PX)
-    b.hidden = true
-    b.clickthrough = true
-    self.topBubbles[i] = b
-  end
-
   for i = 1, POOL_SIZE do
     local s = ui.Sprite.new(self.topLayer)
-    s:SetSize(SLOT_ICON_PX, SLOT_ICON_PX)
+    s:SetSize(ITEM_ICON_PX, ITEM_ICON_PX)
     s.clickthrough = true
     s.hidden = true
     self.topIcons[i] = s
@@ -314,7 +298,6 @@ end
 
 ---Tear down the layer (and with it every pooled child component).
 function Overlay:destroy()
-  if self.topLayer then pcall(function() self.topLayer:Destroy() end) end
   if self.layer then pcall(function() self.layer:Destroy() end) end
   self:reset()
 end
@@ -331,9 +314,6 @@ function Overlay:reset()
   self.icons = {}
   self.tileLabels = {}
   self.bubbles, self.bubbleLooks = {}, {}
-  self.topLayer = nil
-  self.topIcons = {}
-  self.topBubbles, self.topBubbleLooks = {}, {}
   self.note, self._noteText = nil, nil
 end
 
@@ -431,6 +411,18 @@ function Overlay:drawIconMarker(coord, spriteId, height)
   s.spriteID = spriteId
   s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
   s.hidden = false
+end
+
+---Draws an icon on the top layer
+---@param screen {x: integer, y: integer}
+---@param spriteId integer
+function Overlay:drawTopIcon(screen, spriteId)
+  local s = self:nextTopIcon()
+  if not s then return end
+  s.spriteID = spriteId
+  s:SetPos(screen.x - ITEM_ICON_PX / 2, screen.y - ITEM_ICON_PX)
+  s.hidden = false
+  s:MoveToFront()
 end
 
 ---A tile marked with an item floating above it.
@@ -584,60 +576,6 @@ local function capsuleOutline(left, right, cy, r, tipX, tipY, top, grow)
   return xs, ys
 end
 
----The item pin, small and turned 45 degrees
----@param canvas ui.Canvas
----@param grow number
----@param colour Vector4
-local function slotPin(canvas, grow, colour)
-  local r, c = WORLD_ITEM_W / 2 + WORLD_ITEM_PAD, SLOT_BUBBLE_PX / 2
-  local xs, ys = pinOutline(0, 0, r, r + TAIL_LEN, r - 4, grow / SLOT_BUBBLE_SCALE)
-  if not xs or not ys then return end
-  local k = SLOT_BUBBLE_SCALE * math.sqrt(0.5)
-  for i, x in ipairs(xs) do
-    xs[i], ys[i] = c + (ys[i] + x) * k, c + (ys[i] - x) * k
-  end
-  fan(canvas, xs, ys, colour, { c, c })
-end
-
----What decides how a bubble is drawn
----@param count integer icons
----@return string
-local function bubbleLook(count)
-  return table.concat({
-    count,
-    tostring(Settings.get("itemBubbleOutline")),
-    Settings.rgba("itemBubbleColour"),
-    Settings.rgba("itemBubbleFill"),
-  }, ":")
-end
-
----A small bobbing bubble on a backpack slot's corner
----@param corner {x: number, y: number} the slot's top left
----@param spriteId integer
-function Overlay:drawTopIconBubble(corner, spriteId)
-  local s = self:nextTopIcon()
-  local index = self.topIconIndex
-  local canvas = self.topBubbles and self.topBubbles[index]
-  if not s or not canvas then return end
-
-  local look = bubbleLook(1)
-  if self.topBubbleLooks[index] ~= look then
-    self.topBubbleLooks[index] = look
-    canvas:Clear()
-    local c, r = SLOT_BUBBLE_PX / 2, (WORLD_ITEM_W / 2 + WORLD_ITEM_PAD) * SLOT_BUBBLE_SCALE
-    self:drawDisc(c, c + SLOT_BUBBLE_OUTLINE_PX, r + SLOT_BUBBLE_OUTLINE_PX, BUBBLE_SHADOW, canvas)
-    if Settings.get("itemBubbleOutline") then slotPin(canvas, SLOT_BUBBLE_OUTLINE_PX, Settings.vector("itemBubbleColour")) end
-    slotPin(canvas, 0, Settings.vector("itemBubbleFill"))
-  end
-
-  local x, y = math.floor(corner.x + 0.5), math.floor(corner.y - (self.bobY or 0) / 2 + 0.5)
-  canvas:SetPos(x - SLOT_BUBBLE_PX // 2, y - SLOT_BUBBLE_PX // 2)
-  canvas.hidden = false
-  s.spriteID = spriteId
-  s:SetPos(x - SLOT_ICON_PX // 2, y - SLOT_ICON_PX // 2)
-  s.hidden = false
-end
-
 ---The arrow with the items in its head.
 ---@param screen {x: number, y: number} the arrow's tip
 ---@param itemIds integer|MarkerIcon|(integer|MarkerIcon)[]
@@ -701,7 +639,12 @@ function Overlay:_placeBubble(tipX, tipY, count, r, step)
   local reach = r + BUBBLE_OUTLINE_PX + BUBBLE_MARGIN
   local w = math.ceil(step * (count - 1) + 2 * reach)
   local localX, localY = w / 2, reach + r + TAIL_LEN
-  local look = bubbleLook(count)
+  local look = table.concat({
+    count,
+    tostring(Settings.get("itemBubbleOutline")),
+    Settings.rgba("itemBubbleColour"),
+    Settings.rgba("itemBubbleFill"),
+  }, ":")
 
   self.bubbleLooks = self.bubbleLooks or {}
   if self.bubbleLooks[index] ~= look then
@@ -1226,6 +1169,13 @@ function Overlay:drawRoute(coords, colour, guides)
   strokeAll(self.canvas, chevrons, ROUTE_PX, col)
 end
 
+---A route endpoint on the minimap; unused markers expire with this frame.
+---@param key string
+---@param coord CoordGrid?
+function Overlay:drawMinimapTile(key, coord)
+  if coord and Settings.get("routes") then self.hints:minimapTile(key, coord) end
+end
+
 ---A cross on the canvas at a world tile. Canvas draws in screen space, so it stays visible
 ---through terrain.
 ---@param coord CoordGrid
@@ -1287,10 +1237,8 @@ function Overlay:markTarget(coord, opts)
   grid.level, grid.x, grid.z = coord.level, math.floor(coord.x / FINE), math.floor(coord.z / FINE)
   self._hintArrowIndex = self._hintArrowIndex + 1
   if not self:_wantsArrow(grid, opts.maxDistance or MAX_ARROW_DISTANCE) then return end
-  local distance = self.tileDistance(grid, self.origin)
-  -- up close, items replace the arrow
+  -- items replace the arrow on screen
   local items = Settings.get("itemIcons") and (opts.iconItem or self.iconItem) or nil
-  if distance > ICON_RANGE and Settings.get("arrows") then items = nil end
   local native = not items
     and Settings.get("arrows")
     and not opts.onlyShowEdge
@@ -1299,7 +1247,7 @@ function Overlay:markTarget(coord, opts)
   --because screenconvert returns coords on screen even if they're super far away (e.g camera is anbled very flat)
   --we do an additional check for distance
   --if this is true, the arrow will be rendered at the edge regardless
-  local tooFar = distance > (opts.maxDistance or MAX_ARROW_DISTANCE)
+  local tooFar = self.tileDistance(grid, self.origin) > (opts.maxDistance or MAX_ARROW_DISTANCE)
   local screen = ScreenConvert.CoordFineToScreen(coord, opts.arrowHeight or ARROW_HEIGHT_FINE)
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
@@ -1462,10 +1410,6 @@ function Overlay:endFrame()
   end
 
   if self.note and not self._noteShown then self.note.hidden = true end
-  for i = self.topIconIndex + 1, BUBBLE_POOL do
-    local b = self.topBubbles and self.topBubbles[i]
-    if b then b.hidden = true end
-  end
 end
 
 return Overlay
