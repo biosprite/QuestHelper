@@ -288,7 +288,7 @@ end
 ---@param maxStage integer
 ---@param extraVisible Requirement? Optional extra condition for visibility
 ---@param ... Requirement Optional item requirements for the step
----@return LocStep
+---@return DetailedStep
 function IcthlarinsLittleHelper:returnStep(minStage, maxStage, extraVisible, ...)
   local cond = Logic.AND(
     VarRequirement:new("ICS_LITTLE_VAR", minStage, ">="),
