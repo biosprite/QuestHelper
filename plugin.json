@@ -4,7 +4,7 @@
     "contactEmailAddress": "help@questhelper.xyz",
     "hasSettingsIcon": true,
     "hasRibbonIcon": true,
-    "optionalPermissions": [
+    "requiredPermissions": [
         "chatAccess"
     ],
     "requiredDependencies": {"prettyui": 6398181}
