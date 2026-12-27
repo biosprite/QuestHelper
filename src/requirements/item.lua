@@ -195,6 +195,15 @@ function ItemRequirement:alsoCheckBank()
   return self
 end
 
+---Counts the metal bank too, as last seen open
+---@generic T: ItemRequirement
+---@param self T
+---@return T
+function ItemRequirement:alsoCheckMetalBank()
+  self.checkMetalBank = true
+  return self
+end
+
 ---Archaeology materials count the storage, false for the backpack alone
 ---@generic T: ItemRequirement
 ---@param self T
@@ -459,6 +468,14 @@ function ItemRequirement:totalCount(includeInventory, sources)
 
     if self.checkBank and bank then
       c = bank.byId(id)
+      if c then
+        anyKnown = true
+        total = total + c
+      end
+    end
+
+    if self.checkMetalBank and bank then
+      c = metalBankProvider.byId(id)
       if c then
         anyKnown = true
         total = total + c

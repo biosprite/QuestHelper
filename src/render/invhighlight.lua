@@ -362,7 +362,7 @@ function InvHighlight.wantedFor(step, reqs, wanted)
     ::continue::
   end
 
-  if step.iconItemId then wanted[step.iconItemId] = false end
+  if step.iconItemId then wanted[step.iconItemId] = wanted[step.iconItemId] or false end
   return wanted
 end
 

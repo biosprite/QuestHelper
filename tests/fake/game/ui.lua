@@ -21,6 +21,7 @@ local FIELDS = {
   colour = true,
   clickthrough = true,
   parent = true,
+  type = true,
   xyGlobal = true,
 }
 
@@ -193,6 +194,7 @@ function Interfaces:_addDynamics(parent, specs)
       content = d.content,
       associatedObjectID = d.objectID or -1,
       spriteID = d.sprite,
+      type = (d.sprite or d.objectID) and "ui.ComponentType.SPRITE" or nil,
       opConfig = d.opConfig,
     }, self.calls)
     addChild(parent, child)
@@ -260,6 +262,17 @@ end
 ---@return integer
 function Interfaces:created() return #self._created end
 
+---Where the plugin's boxes were drawn.
+---@return string # "x,y" of each, sorted
+function Interfaces:boxes()
+  local at = {}
+  for _, c in ipairs(self._created) do
+    if c._kind == "Rectangle" then at[#at + 1] = ("%d,%d"):format(c.x, c.y) end
+  end
+  table.sort(at)
+  return table.concat(at, " ")
+end
+
 ---Puts an object in a slot without rebuilding the interface
 ---@param ifaceId integer
 ---@param slot integer 1-based
@@ -306,6 +319,7 @@ local function newUi(state, owners)
   local alignMode = owners["ui.AlignMode"] and core.enum("ui.AlignMode", owners["ui.AlignMode"]) or core.lenient()
   local api = {
     AlignMode = alignMode,
+    ComponentType = core.enum("ui.ComponentType", { "LABEL", "SPRITE" }),
     Interfaces = core.object("ui.Interfaces", {
       GetInterface = function(_, ifaceId)
         state.calls.GetInterface = state.calls.GetInterface + 1

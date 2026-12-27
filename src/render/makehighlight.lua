@@ -17,9 +17,11 @@ local get, showing, boxOver = ComponentBox.get, ComponentBox.showing, ComponentB
 ---@field slider integer? where the minus and plus buttons are built
 ---@field requested string? the VarPlayer holding the amount chosen
 ---@field most string? the VarPlayer holding the most the materials make
+---@field amount integer? the amount wanted when the step names none
 ---@field choose integer[] boxed when nothing wanted is listed, the first one showing wins
 ---@field station string? the VarPlayer holding the station's categories, in Make-X
 ---@field entries integer? where the open dropdown lists those categories, in the same order
+---@field qualities table<integer|"burial", integer>? the + 1 to + 5 buttons, 0 for the base
 
 ---@class MakeHighlight
 ---@field windows MakeWindow[]?
@@ -31,6 +33,8 @@ MakeHighlight.__index = MakeHighlight
 -- apart from dialogue's 224 and spells' 226
 local BOX_CATEGORY = 225
 local SLOT_MAX = 64
+-- where the slider builds its parts
+local SLIDER_BAR, SLIDER_KNOB = 18, 19
 -- the frame behind the picked product
 local PICKED = { [id.Sprite.AIF_MAKE_X_UNAVAILABLE_2] = true, [id.Sprite.AIF_MAKE_X_AVAILABLE_2] = true }
 
@@ -74,6 +78,7 @@ local function knownWindows()
       slider = C.MAKEX2012_CONTROLS__SLIDER_BUILD,
       requested = "MAKEX2012_REQUESTEDNUMBER",
       most = "MAKEX2012_MAX",
+      amount = 1,
       choose = known(C.MAKEX2012_CONTROLS__STATIC_DROPDOWN, C.MAKEX2012_CONTROLS__DROPDOWN_LAYER_MASTER),
       station = "MAKEX2012_AVAILABLE_RECIPE_LISTS",
       entries = C.TOPLEVEL_V2__DROPDOWN_LIST,
@@ -82,7 +87,18 @@ local function knownWindows()
       grids = sections(5, 9),
       materials = sections(0, 4),
       make = C.MS_SMITHING_MAKEX__INFO_MAKE_BUTTON,
+      slider = C.MS_SMITHING_MAKEX__SLIDER_BUILD,
+      requested = "SMITHING_QUANTITY_SELECTED",
       choose = known(C.MS_SMITHING_MAKEX__INGREDIENT_SELECTION_LAYER),
+      qualities = {
+        [0] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_BASE_BUTTON,
+        [1] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_1_BUTTON,
+        [2] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_2_BUTTON,
+        [3] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_3_BUTTON,
+        [4] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_4_BUTTON,
+        [5] = C.MS_SMITHING_MAKEX__INFO_UPGRADE_5_BUTTON,
+        burial = C.MS_SMITHING_MAKEX__INFO_UPGRADE_BURIAL_BUTTON,
+      },
     },
   }
 end
@@ -110,6 +126,7 @@ function MakeHighlight.materialsOf(step)
       out[oid] = true
     end
   end
+  if step.bar then out[step.bar] = true end
   return out
 end
 
@@ -184,6 +201,50 @@ local function boxSlots(grids, wanted, pickedObj, out)
   return listed, picked
 end
 
+-- smithed items by id, read once
+local smithed = {} ---@type table<integer, {forms: table<integer, boolean>, quality: integer|"burial"}>
+
+---An item's quality, and all its forms
+---@param oid integer
+---@return table<integer, boolean> forms
+---@return integer|"burial" quality
+local function smithedAs(oid)
+  local as = smithed[oid]
+  if not as then
+    local obj = config.Obj.FromID(oid)
+    local burial = obj:GetParamValue(config.Param.SMITHING_CREATION_TYPE) == 1
+    as = { forms = {}, quality = burial and "burial" or obj:GetParamValue(config.Param.SMITHING_UPGRADE_VERSION) }
+    -- a missing param reads as item -1
+    local base, better = config.Param.SMITHING_BASE_VERSION, config.Param.SMITHING_NEXT_UPGRADE
+    local form = obj:HasParam(base) and obj:GetParamValue(base) or obj
+    while form do
+      as.forms[form.id] = true
+      form = form:HasParam(better) and form:GetParamValue(better) or nil
+    end
+    smithed[oid] = as
+  end
+  return as.forms, as.quality
+end
+
+---Slots show the picked quality only
+---@param window MakeWindow
+---@param products table<integer, boolean>
+---@param out table[]
+---@return boolean listed a wanted item is there at another quality
+local function boxQuality(window, products, out)
+  for oid in pairs(products) do
+    local forms, quality = smithedAs(oid)
+    local listed, picked = boxSlots(window.grids, forms, nil, out)
+    local button = picked and get(window.qualities[quality]) or nil
+    if showing(button) then
+      ---@cast button ui.Component
+      out[#out + 1] = boxOver(button)
+    end
+    if listed then return true end
+  end
+  return false
+end
+
 ---Finds the product's category position
 ---@param station string an enum VarPlayer: the station's categories
 ---@param products table<integer, boolean>
@@ -233,10 +294,11 @@ end
 
 ---Amount chosen is the one wanted.
 ---@param window MakeWindow
----@param wanted integer
+---@param wanted integer?
 ---@return integer off chosen minus wanted, 0 when right
 local function amountOff(window, wanted)
-  if not window.requested then return 0 end
+  wanted = wanted or window.amount
+  if not wanted or not window.requested then return 0 end
   local most = window.most and var.VarPlayer[window.most].value
   if type(most) == "number" and most > 0 and most < wanted then wanted = most end
   local chosen = var.VarPlayer[window.requested].value
@@ -261,6 +323,17 @@ local function buttonIn(slider, sprite)
   return found
 end
 
+---The knob is at the end of its bar, the materials make no more.
+---@param slider integer?
+---@return boolean
+local function atMost(slider)
+  if not slider then return false end
+  local iface, static = slider >> 16, slider & 0xFFFF
+  local bar = ui.Interfaces:GetComponent(iface, static, 0, SLIDER_BAR)
+  local knob = ui.Interfaces:GetComponent(iface, static, 0, SLIDER_KNOB)
+  return bar ~= nil and knob ~= nil and knob.x + knob.width >= bar.x + bar.width
+end
+
 ---Minus when too many, plus when too few.
 ---@param window MakeWindow
 ---@param off integer
@@ -274,7 +347,7 @@ end
 ---@param products table<integer, boolean>
 ---@param materials table<integer, boolean>
 ---@param out table[]
----@param amount integer? how many to make, 1 when nil
+---@param amount integer? how many to make, the window's own when nil
 function MakeHighlight:_targetsIn(window, products, materials, out, amount)
   local make = get(window.make)
   if not showing(make) then return end
@@ -284,8 +357,8 @@ function MakeHighlight:_targetsIn(window, products, materials, out, amount)
   local pickedObj = icon and icon.associatedObjectID
   local listed, picked = boxSlots(window.grids, products, pickedObj, out)
   if picked or (pickedObj and pickedObj > 0 and products[pickedObj]) then
-    local off = amountOff(window, amount or 1)
-    if off == 0 then
+    local off = amountOff(window, amount)
+    if off == 0 or (off < 0 and atMost(window.slider)) then
       out[#out + 1] = boxOver(make)
       return
     end
@@ -294,6 +367,7 @@ function MakeHighlight:_targetsIn(window, products, materials, out, amount)
     return
   end
   if listed then return end
+  if window.qualities and boxQuality(window, products, out) then return end
 
   -- not listed, box the bar it needs
   if window.materials and next(materials) then
@@ -312,7 +386,7 @@ end
 ---@param products table<integer, boolean>?
 ---@param materials table<integer, boolean>? the bars to pick when the product isn't listed
 ---@param dt number?
----@param amount integer? how many to make, 1 when nil
+---@param amount integer? how many to make, the window's own when nil
 ---@return boolean shown a window is open and something in it is boxed
 function MakeHighlight:highlight(products, materials, dt, amount)
   if not products or not next(products) or not Settings.get("widgets") then

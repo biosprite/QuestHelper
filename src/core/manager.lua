@@ -739,7 +739,7 @@ function Manager:_drawFrame(dt)
   -- an open production window replaces the spell's box
   do
     local products = leaf:productsNow()
-    if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), dt, leaf.makeCount) then
+    if self.makehl:highlight(products, products and MakeHighlight.materialsOf(leaf), dt, leaf:amountToMake()) then
       self.spellhl:hideAll()
     else
       self.spellhl:highlight(leaf.cast and leaf.cast.spell, dt)

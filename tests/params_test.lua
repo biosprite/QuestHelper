@@ -1,6 +1,6 @@
 local test = require("tests/harness")
 
-local PET_CAT, BONES, STRENGTH_POTION = 1561, 526, 113
+local PET_CAT, BONES, STRENGTH_POTION, IRON_HELM_1 = 1561, 526, 113, 45910
 
 test("an item param reads its cache value as the game type", function(t)
   local config = t.env.config
@@ -19,6 +19,15 @@ test("an item without the param reads the param's default", function(t)
   t:expect(not bones:HasParam(config.Param.FOLLOWER_NPC), "bones have no follower")
   t:expect(bones:GetParamValue(config.Param.FOLLOWER_NPC) == nil, "an npc param with no npc reads nil")
   t:expect(bones:GetParamValue(config.Param.SLAYER_FACEMASK) == 0, "an int param reads its default")
+end)
+
+test("an item param with no item reads the unknown item", function(t)
+  local config = t.env.config
+  local upgrade = config.Param.SMITHING_NEXT_UPGRADE
+  local helm = config.Obj.FromID(IRON_HELM_1)
+  t:expect(not helm:HasParam(upgrade), "iron stops at + 1")
+  local unknown = helm:GetParamValue(upgrade)
+  t:expect(unknown.id == -1 and unknown:GetParamValue(upgrade).id == -1, "item -1, whose own upgrade is item -1")
 end)
 
 test("a param with no item values in the fake says so", function(t)

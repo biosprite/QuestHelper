@@ -17,7 +17,8 @@ local Util = require("src/util")
 ---@field substeps Step[]
 ---@field visibleWhen Requirement?
 ---@field products table<integer, boolean>? what it makes, boxed in the production window
----@field makeCount integer? how many to make, 1 when unset
+---@field makeCount integer? how many to make
+---@field madeVar string? the VarPlayer counting the ones already made
 ---@field cast SpellRequirement? what it casts, boxed in the Magic book
 ---@field castMakes table<integer, ItemRequirement>? each product of a multi-cast, by the piece it comes from
 ---@field iconItemId integer? item drawn in the target arrow, also lit in the backpack
@@ -242,15 +243,33 @@ function Step:makes(...)
   return self
 end
 
----Make-X amount, 1 by default
+---The bar to pick when the step needs none
+---@generic T: Step
+---@param self T
+---@param bar integer item id
+---@return T
+function Step:listedUnder(bar)
+  ---@diagnostic disable-next-line:inject-field
+  self.bar = bar
+  return self
+end
+
+---How many to make at once, lit in the window's amount.
 ---@generic T: Step
 ---@param self T
 ---@param n integer
+---@param made string? the VarPlayer counting the ones already made
 ---@return T
-function Step:makeAmount(n)
+function Step:makeAmount(n, made)
   ---@cast self Step
-  self.makeCount = n
+  self.makeCount, self.madeVar = n, made
   return self
+end
+
+---@return integer? left to make, nil when the step names no amount
+function Step:amountToMake()
+  if not self.madeVar then return self.makeCount end
+  return math.max(1, self.makeCount - var.VarPlayer[self.madeVar].value)
 end
 
 ---Picks up a SpellRequirement

@@ -1,9 +1,10 @@
--- Chat requirement. This is always latched due to the nature of the chat
+-- Chat requirement. Latched, as a line is only said once
 local Requirement = require("src/requirements/requirement")
 
 ---@class ChatMessageRequirement: Requirement
 ---@field substring string
 ---@field substrings string[]
+---@field clearing string[]? lines that make it unmet again
 ---@field chatTypes string[]?
 ---@field seen boolean
 ---@field private _ref string
@@ -45,13 +46,24 @@ function ChatMessageRequirement:matchesType(chatType)
   return false
 end
 
+---Lines that make it unmet again
+---@generic T
+---@param self T
+---@param ... string
+---@return T
+function ChatMessageRequirement:clearedBy(...)
+  self.clearing = { ... }
+  return self
+end
+
 function ChatMessageRequirement:onChatMessage(event)
-  if self.seen then return end
-  if not self:matchesType(event.chatType) then return end
+  local waitingFor = self.substrings
+  if self.seen then waitingFor = self.clearing end
+  if waitingFor == nil or not self:matchesType(event.chatType) then return end
   local msg = (event.chatMessage or ""):lower()
-  for _, sub in ipairs(self.substrings) do
+  for _, sub in ipairs(waitingFor) do
     if sub ~= "" and string.find(msg, sub:lower(), 1, true) then
-      self.seen = true
+      self.seen = not self.seen
       return
     end
   end

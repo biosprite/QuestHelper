@@ -30,6 +30,8 @@ end
 
 -- config lookups of the game installed last
 local configs = {}
+-- what an unset item param reads as
+local unknownObj
 
 ---Turns a raw cache value into a game value.
 local function paramValue(valueType, raw)
@@ -38,7 +40,7 @@ local function paramValue(valueType, raw)
   local n = math.tointeger(tonumber(raw))
   if kind == "INTEGER" then return n end
   if not configs[kind] then error(("the fake does not turn %s params into values yet"):format(tostring(kind)), 3) end
-  if n == -1 then return nil end
+  if n == -1 then return kind == "OBJ" and unknownObj or nil end
   return configs[kind](n)
 end
 
@@ -55,20 +57,21 @@ end
 -- item param values, read on first use
 local objParams
 local function loadObjParams()
-  objParams = { covered = {}, values = {} }
+  local loaded = { covered = {}, values = {} }
   local file = assert(io.open(OBJ_PARAMS, "r"))
   for line in file:lines() do
     for name in (line:match("^# covers (.*)") or ""):gmatch("%S+") do
-      objParams.covered[name] = true
+      loaded.covered[name] = true
     end
     local id, name, value = line:match("^(%d+),([%w_]+),(.*)$")
     if id then
       local key = math.tointeger(tonumber(id)) --[[@as integer]]
-      objParams.values[key] = objParams.values[key] or {}
-      objParams.values[key][name] = value
+      loaded.values[key] = loaded.values[key] or {}
+      loaded.values[key][name] = value
     end
   end
   file:close()
+  objParams = loaded
 end
 
 local function objParam(obj, param)
@@ -96,6 +99,8 @@ local function objType(row)
     end,
   })
 end
+
+unknownObj = objType({ id = -1, name = "UNKNOWN" })
 
 local function npcType(row) return core.object("NPCType", { id = row.id, configName = row.name, typeName = "NPC", name = row.name }) end
 
