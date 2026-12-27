@@ -324,6 +324,12 @@ return {
     complete = true,
   },
   {
+    name = "Grim Tales",
+    path = "quests/grim-tales/grim-tales",
+    configName = "GRIM_TALES",
+    complete = true,
+  },
+  {
     name = "Gunnar's Ground",
     path = "quests/gunnars-ground/gunnars-ground",
     configName = "GUNNARS_GROUND",
