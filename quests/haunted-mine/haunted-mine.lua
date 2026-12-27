@@ -51,6 +51,10 @@ local function leaveDarkRoomStep(helper, at)
   return stairStep(helper, "You need a glowing fungus. Go back up to the flooded area.", id.Loc.HAUNTEDMINE_DARK_STAIRS_BOTTOM, at)
 end
 
+local function returnToFloodedStep(helper, at)
+  return stairStep(helper, "Go back up to the flooded area.", id.Loc.HAUNTEDMINE_LIGHT_STAIRS_BOTTOM, at)
+end
+
 ---@class HauntedMine: QuestHelper
 local HauntedMine = QuestHelper:new("Haunted Mine", "HAUNTED_MINE")
 
@@ -105,6 +109,7 @@ function HauntedMine:setupRequirements()
 
   self.crystalMineKey = ItemRequirement:new("Crystal-mine key", id.Obj.HAUNTEDMINE_REWARD_KEY):includeKeyring("Crystal-mine key")
 
+  self.emptyInvSpot = FreeInventorySlotRequirement:new(1)
   self.emptyInvSpots = FreeInventorySlotRequirement:new(3)
   self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
   self.food = Requirement:new("Food"):setGearPreference("food")
@@ -182,12 +187,20 @@ function HauntedMine:setupSteps()
       )
       :addTele(Lodestones.Canifis)
 
-  self.pickpocketZealot =
-    NpcStep:new(self, "Pickpocket the Zealot outside the Abandoned Mine in south-west Morytania.", id.NPC.SARADOMINIST_ZEALOT, ZEALOT_AT)
-      :setRightClick(true)
+  self.pickpocketZealot = NpcStep:new(
+    self,
+    "Right-click Pickpocket the Zealot outside the Abandoned Mine in south-west Morytania.",
+    id.NPC.SARADOMINIST_ZEALOT,
+    ZEALOT_AT
+  )
+    :setRightClick(true)
+    :addTele(Lodestones.Canifis)
+    :addGroundItems(id.Obj.HAUNTEDMINE_LIFT_KEY)
+    :addRequirements(self.emptyInvSpot)
 
-  self.climbOverCart =
-    LocStep:new(self, "Climb over the mine cart south of the Zealot.", id.Loc.HAUNTEDMINE_OBSTACLE_CART, wp(3445, 3236, 0))
+  self.climbOverCart = LocStep
+    :new(self, "Climb over the mine cart south of the Zealot.", id.Loc.HAUNTEDMINE_OBSTACLE_CART, wp(3445, 3236, 0))
+    :addTele(Lodestones.Canifis)
 
   self.enterMainMine =
     LocStep:new(self, "Crawl through the cart tunnel into the mine.", id.Loc.HAUNTEDMINE_SECONDARY_ENTRANCE, wp(3440, 3232, 0))
@@ -259,20 +272,26 @@ function HauntedMine:setupSteps()
     wp(2808, 4493, 0)
   )
 
-  self.goDownToCollectFungus =
-    ladderStep(self, "Go down the north-west ladder to collect the glowing fungus.", id.Loc.HAUNTEDMINE_LADDERTOP_1E, wp(2710, 4540, 0))
+  self.goUpFromLiftRoom = ladderStep(self, "Go back up the ladder.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2796, 4529, 0))
+
+  self.goDownToCollectFungus = ladderStep(
+    self,
+    "Go down the north-west ladder to collect the glowing fungus.",
+    id.Loc.HAUNTEDMINE_LADDERTOP_1E,
+    wp(2710, 4540, 0)
+  ):addSubSteps(self.goUpFromLiftRoom)
 
   self.collectFungus = LocStep:new(self, "Search the mine cart for the glowing fungus.", id.Loc.HAUNTEDMINE_PUZZLE_CART, wp(2774, 4537, 0))
     :setMaxRange(LADDER_RANGE)
     :addDialogStep("Take it.")
+    :addRequirements(self.emptyInvSpot)
 
   self.goUpFromCollectRoom = ladderStep(self, "Take the fungus back upstairs.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2774, 4540, 0))
 
-  self.pickUpChisel = ObjStep:new(self, "Pick up the chisel nearby.", id.Obj.CHISEL, wp(2800, 4500, 0)):addRequirements(self.chisel)
+  self.pickUpChisel = ObjStep:new(self, "Pick up the chisel nearby.", id.Obj.CHISEL, wp(2800, 4500, 0)):addRequirements(self.emptyInvSpot)
 
   self.pickFungus = LocStep:new(self, "Pick a glowing fungus.", { id.Loc.GLOWING_MUSHROOM2, id.Loc.GLOWING_MUSHROOM }, wp(2793, 4493, 0))
-
-  self.goUpFromLiftRoom = ladderStep(self, "Go back up the ladder.", id.Loc.HAUNTEDMINE_LADDER_1W, wp(2796, 4529, 0))
+    :addRequirements(self.emptyInvSpot)
 
   self.putFungusInCart =
     LocStep
@@ -324,7 +343,9 @@ function HauntedMine:setupSteps()
     :setText("Attempt to pick up the innocent-looking key. Treus Dayth (level 63) will spawn. Kill him.")
     :addSubSteps(self.killDayth)
 
-  self.goUpFromDayth = stairStep(self, "Go back up to the flooded area.", id.Loc.HAUNTEDMINE_LIGHT_STAIRS_BOTTOM, wp(2811, 4453, 0))
+  self.pickUpKey:addRequirements(self.emptyInvSpot)
+
+  self.goUpFromDayth = returnToFloodedStep(self, wp(2811, 4453, 0))
 
   self.openCrystalDoor = LocStep:new(
     self,
@@ -340,10 +361,10 @@ function HauntedMine:setupSteps()
       { id.Loc.CRYSTALCORNER, id.Loc.CRYSTALEDGING, id.Loc.LARGECRYSTALS },
       wp(2787, 4428, 0)
     )
-    :addRequirements(self.chisel)
+    :addRequirements(self.chisel, self.emptyInvSpot)
     :addSubSteps(self.openCrystalDoor)
 
-  self.leaveCrystalRoom = stairStep(self, "Go back up to the flooded area.", id.Loc.HAUNTEDMINE_LIGHT_STAIRS_BOTTOM, wp(2756, 4453, 0))
+  self.leaveCrystalRoom = returnToFloodedStep(self, wp(2756, 4453, 0))
 
   self.goBackUpLift = LocStep:new(self, "Go back up the lift.", { id.Loc.LIFT_FLOODED, id.Loc.LIFT_FLOODED_GL_WATER }, wp(2726, 4456, 0))
 
@@ -367,6 +388,11 @@ function HauntedMine:setupSteps()
     :addStep(self.glowingFungus, self.putFungusInCart)
 
   self.enterMineSouth = ConditionalStep:new(self, self.climbOverCart)
+    :addStep(self.inCollectRoom, self.goUpFromCollectRoom)
+    :addStep(self.inCartRoom, self.doCartRoom)
+    :addStep(self.inLevel3South, self.goDownToFungusRoom)
+    :addStep(self.inLevel2South, self.goDownFromLevel2South)
+    :addStep(self.inLevel1South, self.goDownFromLevel1South)
     :addStep(self.inLevel1North, self.leaveLevel1North)
     :addStep(self.inBackEntrance, self.enterMine)
     :addStep(self.inMainEntrance, self.enterMainMine)
@@ -395,12 +421,7 @@ function HauntedMine:setupSteps()
     :addStep(Logic.AND(self.hasFungusAndAccess, self.inLevel2North), self.goDownFromLevel2North)
     :addStep(Logic.AND(self.hasFungusAndAccess, self.inLevel1North), self.goDownLevel1North)
     :addStep(Logic.AND(self.readyToCollectFungus, self.inCollectRoom), self.collectFungus)
-    :addStep(self.inCollectRoom, self.goUpFromCollectRoom)
     :addStep(self.readyToCollectFungus, self.goCollectFungus)
-    :addStep(self.inCartRoom, self.doCartRoom)
-    :addStep(self.inLevel3South, self.goDownToFungusRoom)
-    :addStep(self.inLevel2South, self.goDownFromLevel2South)
-    :addStep(self.inLevel1South, self.goDownFromLevel1South)
     :addStep(self.hasKeyOrOpenedValve, self.enterMineSouth)
     :addStep(self.askedAboutKey, self.pickpocketZealot)
 end
@@ -435,6 +456,7 @@ function HauntedMine:getSections()
       self.emptyInvSpots,
     }, {
       self.food,
+      self.chisel,
     }),
     Section:new("Getting a light source", {
       self.climbOverCart,
@@ -449,6 +471,8 @@ function HauntedMine:getSections()
       self.solvePuzzle,
       self.readPanel,
       self.goUpFromFungusRoom,
+    }, {
+      self.emptyInvSpot,
     }),
     Section:new("Getting the salve crystals", {
       self.enterMineNorth,
@@ -467,6 +491,12 @@ function HauntedMine:getSections()
       self.goUpFromDayth,
       self.goDownToCrystals,
       self.cutCrystal,
+    }, {
+      self.combatGear,
+      self.emptyInvSpots,
+    }, {
+      self.food,
+      self.chisel,
     }),
   }
 end
