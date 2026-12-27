@@ -708,6 +708,12 @@ return {
     complete = true,
   },
   {
+    name = "Roving Elves",
+    path = "quests/roving-elves/roving-elves",
+    configName = "ROVING_ELVES",
+    complete = true,
+  },
+  {
     name = "Royal Trouble",
     path = "quests/royal-trouble/royal-trouble",
     configName = "ROYAL_TROUBLE",
