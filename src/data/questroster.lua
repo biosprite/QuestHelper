@@ -432,6 +432,12 @@ return {
     complete = true,
   },
   {
+    name = "Icthlarin's Little Helper",
+    path = "quests/icthlarins-little-helper/icthlarins-little-helper",
+    configName = "ICS_LITTLE_HELPER",
+    complete = true,
+  },
+  {
     name = "In Aid of the Myreque",
     path = "quests/in-aid-of-the-myreque/in-aid-of-the-myreque",
     configName = "IN_AID_OF_THE_MYREQUE",
