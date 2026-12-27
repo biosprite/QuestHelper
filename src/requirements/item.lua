@@ -1,4 +1,5 @@
 -- Item possession requirement.
+local CategoryIcons = require("src/game/category_icons")
 local KeyringRequirement = require("src/requirements/keyring")
 local MaterialStorage = require("src/game/materialstorage")
 local MoneyPouch = require("src/game/moneypouch")
@@ -605,39 +606,10 @@ function ItemRequirement:getQuantityText()
   return formatStr("[{}/{}]", abbreviate(self.lastCount), abbreviate(self.qty))
 end
 
--- category to its lowest item id
-local categoryIcons = {} ---@type table<integer, integer|false>
-local highestObj ---@type integer?
-
----@param categoryId integer
----@return integer?
-local function categoryIcon(categoryId)
-  local found = categoryIcons[categoryId]
-  if found == nil then
-    if not highestObj then
-      highestObj = 0
-      for objectID in pairs(id.Obj) do
-        if objectID > highestObj then highestObj = objectID end
-      end
-    end
-    found = false
-    -- first match counting up
-    for objectID = 0, highestObj do
-      local obj = config.Obj.FromID(objectID)
-      if obj and obj.category == categoryId then
-        found = objectID
-        break
-      end
-    end
-    categoryIcons[categoryId] = found
-  end
-  return found or nil
-end
-
 ---@return integer?
 function ItemRequirement:getDisplayItemId()
   if self.displayItemId then return self.displayItemId end
-  if self.categoryId then return categoryIcon(self.categoryId) end
+  if self.categoryId then return CategoryIcons.get(self.categoryId) end
   return self.ids[1]
 end
 

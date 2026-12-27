@@ -13,6 +13,7 @@ local UI = require("src/ui/main")
 local WidgetHighlight = require("src/render/widgethighlight")
 
 local BankReq = require("src/requirements/bank")
+local CategoryIcons = require("src/game/category_icons")
 local Container = require("src/game/container")
 local Cutscene = require("src/game/cutscene")
 local FrameGate = require("src/core/frame_gate")
@@ -33,6 +34,7 @@ local Util = require("src/util")
 local TICK_SECONDS = 0.02
 local SAVE_KEY_NAME = "activeEntry"
 local SAVE_KEY_TYPE = "activeEntryType"
+local RESUME_EVENT = "questhelper:resume"
 local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "RegionUpdated" }
 
 ---@class Manager
@@ -52,6 +54,7 @@ local HINT_WORLD_EVENTS = { "WorldCreated", "WorldUpdated", "RegionCreated", "Re
 ---@field worn Container
 ---@field bank Container
 ---@field metalBank Container
+---@field private _resumePending boolean whether the saved quest still has to open
 ---@field private _drawTick integer ticks since the last draw
 ---@field private _frames FrameGate
 ---@field private _stepReqs Requirement[] the active steps', refilled each frame
@@ -209,9 +212,11 @@ function Manager:start()
   self:_resetQuestStates()
   self:_startUI(self:_buildInfos(infoMapping))
 
-  self:_restartPreviousActive()
-
   self:_registerEvents()
+
+  -- next tick, with its own time limit
+  self._resumePending = true
+  Event.Logic.Subscribe(RESUME_EVENT, function() self:_restartPreviousActive() end)
 end
 
 ---The list and journal show the config.Quest name, the roster can differ; match either.
@@ -321,11 +326,15 @@ function Manager:isActiveEntry(type, name)
 end
 
 function Manager:startActive()
-  if not self.activeHelper or self.started then return end
+  local helper = self.activeHelper
+  if not helper or self.started then return end
 
-  local success = self.activeHelper:start()
+  -- none is active if this one errors
+  self.activeHelper = nil
+  local success = helper:start()
+  self.activeHelper = helper
   if not success then
-    log(formatStr("[manager] failed to start entry {}", self.activeHelper.name))
+    log(formatStr("[manager] failed to start entry {}", helper.name))
     return
   end
 
@@ -452,6 +461,11 @@ end
 ---Restart the quest that the player was doing last time, if applicable
 ---@private
 function Manager:_restartPreviousActive()
+  if not self._resumePending then return end
+  self._resumePending = false
+  Event.Logic.Unsubscribe(RESUME_EVENT)
+  if self.activeHelper then return end
+
   local savedName = PersistentDB:GetString(SAVE_KEY_NAME)
   local savedType = PersistentDB:GetString(SAVE_KEY_TYPE)
   if savedName and savedType then self:selectByNameAndType(savedType, savedName) end
@@ -542,6 +556,7 @@ function Manager:_registerEvents()
     if e.newState == GameState.LOBBY or e.newState == GameState.LOGINSCREEN then MaterialStorage.forget() end
     if e.newState == GameState.GAME then
       self._questStatesDirty = true
+      self:_restartPreviousActive()
       local resuming = self.activeHelper ~= nil and not self.started
       self:startActive()
       if resuming and self.started then UI:selectHelper(self.activeHelper) end
@@ -634,6 +649,7 @@ function Manager:_registerEvents()
     ShapePool.beginFrame()
     local dt = self._drawTick * TICK_SECONDS
     self._drawTick = 0
+    if CategoryIcons.search() then UI:onRequirementsChanged() end
 
     if not Player.IsAvailable() or not self.activeHelper then
       if self._drewLastFrame then
@@ -742,6 +758,7 @@ function Manager:stop()
   Event.ServerLogic.Unsubscribe("questhelper:tick")
   Event.VarTransmit.Unsubscribe("questhelper:quest-states")
   Event.VarTransmit.Unsubscribe("questhelper:check-worldmap")
+  Event.Logic.Unsubscribe(RESUME_EVENT)
   Event.Logic.Unsubscribe("questhelper:fasttick")
   Event.Draw.Unsubscribe("questhelper:frame")
   Event.Logic.Unsubscribe("questhelper:draw") -- TODO: In case we move the 'draw' event back to a real Draw event, move this also back

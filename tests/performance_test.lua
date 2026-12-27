@@ -41,13 +41,76 @@ test("wrapped text measures the same with fewer width calls", function(t)
   end
 end)
 
-test("a category's icon is its lowest item id", function(t)
-  local categories = { [700] = 77, [300] = 77, [9000] = 88 }
-  rawset(t.env.config.Obj, "FromID", function(objectID) return { category = categories[objectID] or -1 } end)
+---Fakes the item list, some with a category
+---@param t TestContext
+---@param categories table<integer, integer>
+---@param last integer
+---@return fun(): integer looked items read since the last call
+local function fakeItems(t, categories, last)
+  local looked = 0
+  rawset(t.env.config.Obj, "FromID", function(objectID)
+    looked = looked + 1
+    return objectID <= last and { category = categories[objectID] or -1 } or nil
+  end)
+  return function()
+    local n = looked
+    looked = 0
+    return n
+  end
+end
+
+test("a category quests use has its icon at once", function(t)
+  local looked = fakeItems(t, {}, 5000)
+  local hatchet = t.env.require("src/requirements/item"):category("Hatchet", t.env.id.Category.WEAPON_AXE)
+  t:expect(hatchet:getDisplayItemId() == t.env.id.Obj.IRON_AXE, "no hatchet icon")
+  t.env.require("src/game/category_icons").search()
+  t:expect(looked() == 0, "searched for an icon it has")
+end)
+
+test("any other category shows its lowest item, looked up over many frames", function(t)
+  local looked = fakeItems(t, { [700] = 77, [300] = 77, [9000] = 88 }, 9500)
   local ItemRequirement = t.env.require("src/requirements/item")
-  t:expect(ItemRequirement:category("Some", 77):getDisplayItemId() == 300, "category 77 should show item 300")
-  t:expect(ItemRequirement:category("Other", 88):getDisplayItemId() == 9000, "category 88 should show item 9000")
-  t:expect(ItemRequirement:category("None", 99):getDisplayItemId() == nil, "a category with no items shows none")
+  local CategoryIcons = t.env.require("src/game/category_icons")
+  local some, other = ItemRequirement:category("Some", 77), ItemRequirement:category("Other", 88)
+  local none = ItemRequirement:category("None", 99)
+
+  CategoryIcons.search()
+  t:expect(looked() == 0, "read items with no icon wanted")
+  t:expect(not some:getDisplayItemId() and not other:getDisplayItemId() and not none:getDisplayItemId(), "an icon before the search")
+  t:expect(looked() == 0, "asking for an icon read items")
+
+  local frames, finds, read = 0, 0, 0
+  repeat
+    if CategoryIcons.search() then finds = finds + 1 end
+    read = looked()
+    t:expect(read <= 1024, ("read %d items in one frame"):format(read))
+    frames = frames + 1
+  until read == 0 or frames > 200
+  t:expect(read == 0, "still looking long after the last item")
+  t:expect(some:getDisplayItemId() == 300, "category 77 should show item 300")
+  t:expect(other:getDisplayItemId() == 9000, "category 88 should show item 9000")
+  t:expect(none:getDisplayItemId() == nil, "a category with no items shows none")
+  t:expect(finds == 2, ("reported %d finds, want 2"):format(finds))
+  CategoryIcons.search()
+  t:expect(looked() == 0, "asking for a missing icon started the search again")
+end)
+
+test("a category's icon shows in the open list once found", function(t)
+  local quest = test:roster()[1]
+  fakeItems(t, { [1349] = 77 }, 5000)
+  t.env.require("src/core/settings").keepAssistanceSettings()
+  t:restore(quest.name)
+  local hatchet = t.env.require("src/requirements/item"):category("Hatchet", 77)
+  rawset(t:quest(quest.path), "getItemList", function(_, kind) return kind == "required" and { hatchet } or {} end)
+  t:boot()
+  t:login()
+
+  local UI = t.env.require("src/ui/main")
+  UI:setWindowVisible("main", true)
+  local function shown() return UI.overview.contentRoot._metaPanel._items._drawn.rows[1] end
+  t:expect(shown().text == "Hatchet" and shown().item == nil, "want the row without its icon first")
+  t:tick(1)
+  t:expect(shown().item == 1349, "the icon did not show")
 end)
 
 test("a quest's state comes from its config", function(t)
