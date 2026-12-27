@@ -23,140 +23,60 @@ local wp = Coords.worldPoint
 local Zone = Coords.Zone
 
 local WANDERER_AT = wp(3315, 2849, 0)
-local SECRET_PASSAGE_AT = wp(3323, 2857, 0)
-local PYRAMID_DOOR_AT = wp(3294, 2779, 0)
-local SPHINX_AT = wp(3298, 2787, 0)
-local HIGH_PRIEST_AT = wp(3311, 2729, 0)
 local EMBALMER_AT = wp(3282, 2766, 0)
-local CARPENTER_AT = wp(3313, 2771, 0)
-local RAETUL_AT = wp(3304, 2789, 0)
 local SUNTRAP_AT = wp(3305, 2756, 0)
-local SALTY_WATER_AT = wp(3286, 2841, 0)
-local PIT_AT = wp(3292, 9194, 0)
-local WEST_DOOR_AT = wp(3280, 9199, 0)
-local EAST_DOOR_AT = wp(3306, 9199, 0)
 local EAST_ROOM_AT = wp(3306, 9196, 0)
-local SARCOPHAGUS_AT = wp(3303, 9199, 0)
-local EXIT_LADDER_AT = wp(3277, 9172, 0)
 
 local DOOR_RANGE = 5
-local SARCOPHAGUS_RANGE = 10
 local PIT_HINT = "Avoid the wall crushers and outlined pitfall traps, then jump across the pit (requires at least 20% run energy)."
 local RETURN_TO_SOPHANEM_TEXT =
   "Return to Sophanem via the secret passage north-east of the Wanderer's tent (west of the Agility Pyramid; use the Bandit Camp or Al Kharid lodestone)."
 
+---@param runs integer[][]
+---@return CoordGrid[]
+local function tileRuns(runs)
+  local tiles = {}
+  for _, run in ipairs(runs) do
+    for x = run[1], run[2] do
+      tiles[#tiles + 1] = wp(x, run[3], 0)
+    end
+  end
+  return tiles
+end
+
 -- Safe walking tiles past the wall crushers and pitfall traps in Klenter's Pyramid
-local PYRAMID_SAFE_TILES = {
-  -- First wall crushers (south corridor, walking east)
-  wp(3287, 9170, 0),
-  wp(3288, 9170, 0),
-  wp(3289, 9170, 0),
-  wp(3290, 9171, 0),
-  wp(3291, 9171, 0),
-  wp(3292, 9170, 0),
-  wp(3293, 9170, 0),
-  wp(3294, 9171, 0),
-  wp(3295, 9171, 0),
-  -- Pitfall traps (south corridor, walking east)
-  wp(3296, 9171, 0),
-  wp(3297, 9171, 0),
-  wp(3298, 9171, 0),
-  wp(3299, 9171, 0),
-  wp(3299, 9170, 0),
-  wp(3300, 9170, 0),
-  wp(3301, 9170, 0),
-  wp(3302, 9170, 0),
-  wp(3302, 9171, 0),
-  wp(3303, 9171, 0),
-  wp(3304, 9171, 0),
-  wp(3305, 9171, 0),
-  wp(3305, 9170, 0),
-  wp(3306, 9170, 0),
-  wp(3307, 9170, 0),
+local PYRAMID_SAFE_TILES = tileRuns({
+  -- First wall crushers and pitfall traps (south corridor, walking east)
+  { 3287, 3289, 9170 },
+  { 3290, 3291, 9171 },
+  { 3292, 3293, 9170 },
+  { 3294, 3299, 9171 },
+  { 3299, 3302, 9170 },
+  { 3302, 3305, 9171 },
+  { 3305, 3307, 9170 },
   -- Second wall crushers (middle corridor, walking west)
-  wp(3304, 9185, 0),
-  wp(3303, 9185, 0),
-  wp(3302, 9185, 0),
-  wp(3301, 9185, 0),
-  wp(3301, 9184, 0),
-  wp(3300, 9184, 0),
-  wp(3299, 9184, 0),
-}
+  { 3301, 3304, 9185 },
+  { 3299, 3301, 9184 },
+})
 
 -- Pitfall traps along the south corridor of Klenter's Pyramid
-local PYRAMID_PITFALL_TILES = {
-  wp(3297, 9170, 0),
-  wp(3298, 9170, 0),
-  wp(3300, 9171, 0),
-  wp(3301, 9171, 0),
-  wp(3303, 9170, 0),
-  wp(3304, 9170, 0),
-  wp(3306, 9171, 0),
-  wp(3307, 9171, 0),
-}
+local PYRAMID_PITFALL_TILES = tileRuns({
+  { 3297, 3298, 9170 },
+  { 3300, 3301, 9171 },
+  { 3303, 3304, 9170 },
+  { 3306, 3307, 9171 },
+})
 
-local WANDERER_NPCS = {
-  id.NPC.ICS_LITTLE_MULTI_WANDERER,
-  id.NPC.ICS_LITTLE_REDHEADLADY,
-  id.NPC.ICS_LITTLE_REDHEADLADY_NORMEYES,
-}
-local HIGH_PRIEST_NPCS = {
-  id.NPC.ICS_LITTLE_HIPRIEST_TOWN,
-  id.NPC.ICS_LITTLE_HIPRIEST_VIS,
-  id.NPC.ICS_LITTLE_HIPRIEST,
-}
-local SECRET_PASSAGE_LOCS = { id.Loc.ICS_LITTLE_ENTRANCE_MULTI, id.Loc.ICTHAL_ENTRANCE_OPEN }
-local SALTY_WATER_LOCS = { id.Loc.ICTHALARINS_WATERS_EDGE_OPPABLE, id.Loc.ICTHALARINS_WATERS_EDGE }
+local WANDERER_NPCS = { id.NPC.ICS_LITTLE_MULTI_WANDERER, id.NPC.ICS_LITTLE_REDHEADLADY, id.NPC.ICS_LITTLE_REDHEADLADY_NORMEYES }
+local HIGH_PRIEST_NPCS = { id.NPC.ICS_LITTLE_HIPRIEST_TOWN, id.NPC.ICS_LITTLE_HIPRIEST_VIS, id.NPC.ICS_LITTLE_HIPRIEST }
 local POTDROP_LOCS = { id.Loc.ICS_LITTLE_POTDROP_MULTI, id.Loc.ICS_LITTLE_POTDROP }
-local SARCOPHAGUS_LOCS = { id.Loc.ICS_SARCOPHIGI_DOOR_2, id.Loc.DESERTTREASURE_SARCOPHIGI_WALL }
-local SALT_OBJS = { id.Obj.SLAYER_SALT_SHAKER, id.Obj.SLAYER_BAG_OF_SALT, id.Obj.ICS_LITTLE_PILEOFSALT }
 
-local CATS = {
-  id.Obj.KITTENOBJECT,
-  id.Obj.KITTENOBJECT_LIGHT,
-  id.Obj.KITTENOBJECT_BROWN,
-  id.Obj.KITTENOBJECT_BLACK,
-  id.Obj.KITTENOBJECT_BROWNGREY,
-  id.Obj.KITTENOBJECT_BLUEGREY,
-  id.Obj.GROWNCATOBJECT,
-  id.Obj.GROWNCATOBJECT_LIGHT,
-  id.Obj.GROWNCATOBJECT_BROWN,
-  id.Obj.GROWNCATOBJECT_BLACK,
-  id.Obj.GROWNCATOBJECT_BROWNGREY,
-  id.Obj.GROWNCATOBJECT_BLUEGREY,
-  id.Obj.OVERGROWNCATOBJECT,
-  id.Obj.OVERGROWNCATOBJECT_LIGHT,
-  id.Obj.OVERGROWNCATOBJECT_BROWN,
-  id.Obj.OVERGROWNCATOBJECT_BLACK,
-  id.Obj.OVERGROWNCATOBJECT_BROWNGREY,
-  id.Obj.OVERGROWNCATOBJECT_BLUEGREY,
-  id.Obj.LAZYCATOBJECT,
-  id.Obj.LAZYCATOBJECT_LIGHT,
-  id.Obj.LAZYCATOBJECT_BROWN,
-  id.Obj.LAZYCATOBJECT_BLACK,
-  id.Obj.LAZYCATOBJECT_BROWNGREY,
-  id.Obj.LAZYCATOBJECT_BLUEGREY,
-  id.Obj.WILEYCATOBJECT,
-  id.Obj.WILEYCATOBJECT_LIGHT,
-  id.Obj.WILEYCATOBJECT_BROWN,
-  id.Obj.WILEYCATOBJECT_BLACK,
-  id.Obj.WILEYCATOBJECT_BROWNGREY,
-  id.Obj.WILEYCATOBJECT_BLUEGREY,
-  id.Obj.KITTENOBJECT_HELL,
-  id.Obj.GROWNCATOBJECT_HELL,
-  id.Obj.OVERGROWNCATOBJECT_HELL,
-  id.Obj.LAZYCATOBJECT_HELL,
-  id.Obj.WILEYCATOBJECT_HELL,
-  id.Obj.KITTENOBJECT_SWEPT_PURPLE,
-  id.Obj.GROWNCATOBJECT_SWEPT_PURPLE,
-  id.Obj.OVERGROWNCATOBJECT_SWEPT_PURPLE,
-  id.Obj.LAZYCATOBJECT_SWEPT_PURPLE,
-  id.Obj.WILEYCATOBJECT_SWEPT_PURPLE,
-}
-
-local CAT_SET = {} ---@type table<integer, true>
-for _, catId in ipairs(CATS) do
-  CAT_SET[catId] = true
+local CATS, CAT_SET = {}, {} ---@type integer[], table<integer, true>
+for _, stage in ipairs({ "KITTEN", "GROWNCAT", "OVERGROWNCAT", "LAZYCAT", "WILEYCAT" }) do
+  for _, coat in ipairs({ "", "_LIGHT", "_BROWN", "_BLACK", "_BROWNGREY", "_BLUEGREY", "_HELL", "_SWEPT_PURPLE" }) do
+    local catId = id.Obj[stage .. "OBJECT" .. coat]
+    CATS[#CATS + 1], CAT_SET[catId] = catId, true
+  end
 end
 
 local function isCatFollowing()
@@ -172,10 +92,6 @@ end
 local CatFollower = setmetatable({}, Requirement)
 CatFollower.__index = CatFollower
 
----@param text string
----@return CatFollower
-function CatFollower:new(text) return Requirement.new(self, text) end
-
 function CatFollower:indeterminate() return var.VarPlayer.FOLLOWER_OBJ == nil end
 
 function CatFollower:_check() return isCatFollowing() end
@@ -190,116 +106,63 @@ function CatRequirement:totalCount(includeInventory, sources)
   return total, toolbelt
 end
 
----@class StageRequirement: Requirement
----@field helper QuestHelper
----@field minStage integer
----@field maxStage integer
-local StageRequirement = setmetatable({}, Requirement)
-StageRequirement.__index = StageRequirement
-
----@param helper QuestHelper
----@param minStage integer
----@param maxStage integer?
----@return StageRequirement
-function StageRequirement:new(helper, minStage, maxStage)
-  local r = Requirement.new(self, "")
-  r.helper = helper
-  r.minStage = minStage
-  r.maxStage = maxStage or minStage
-  return r
+local CANOPIC_JARS, JAR_OBJS, ALL_POT_LOCS, APPARITION_NPCS = {}, {}, {}, {}
+for _, spec in ipairs({
+  { "Het", "LIVER", 1, 56, true, wp(3286, 9194, 0) },
+  { "Crondis", "LUNGS", 4, 57, false, wp(3286, 9195, 0) },
+  { "Scabaras", "STOMACH", nil, 58, true, wp(3286, 9196, 0) },
+  { "Apmeken", "INTESTINES", nil, 56, false, wp(3286, 9193, 0) },
+}) do
+  local name, organ = spec[1], spec[2]
+  local obj = id.Obj["ICS_LITTLE_CANOPIC_JAR_" .. organ]
+  local potMulti, pot = id.Loc["ICS_LITTLE_POT_" .. organ .. "_MULTI"], id.Loc["ICS_LITTLE_POT_" .. organ]
+  local npc = id.NPC["ICS_LITTLE_" .. name:upper()]
+  CANOPIC_JARS[#CANOPIC_JARS + 1] = {
+    key = name:lower(),
+    name = name,
+    varValue = spec[3],
+    obj = obj,
+    pots = { potMulti, pot },
+    npc = npc,
+    level = spec[4],
+    style = spec[5] and "melee (can be safespotted behind the table)" or "magic and melee (use Protect from Magic)",
+    at = spec[6],
+  }
+  JAR_OBJS[#JAR_OBJS + 1] = obj
+  ALL_POT_LOCS[#ALL_POT_LOCS + 1], ALL_POT_LOCS[#ALL_POT_LOCS + 2] = potMulti, pot
+  APPARITION_NPCS[#APPARITION_NPCS + 1] = npc
 end
 
-function StageRequirement:indeterminate() return self.helper._currentVarValue == nil end
-
-function StageRequirement:_check()
-  local v = self.helper._currentVarValue
-  return v ~= nil and v >= self.minStage and v <= self.maxStage
+local function secretPassageStep(helper, text, ...)
+  return LocStep:new(helper, text, { id.Loc.ICS_LITTLE_ENTRANCE_MULTI, id.Loc.ICTHAL_ENTRANCE_OPEN }, wp(3323, 2857, 0), ...):addTele()
 end
-
-local CANOPIC_JARS = {
-  {
-    key = "het",
-    name = "Het",
-    varValue = 1,
-    obj = id.Obj.ICS_LITTLE_CANOPIC_JAR_LIVER,
-    pots = { id.Loc.ICS_LITTLE_POT_LIVER_MULTI, id.Loc.ICS_LITTLE_POT_LIVER },
-    npc = id.NPC.ICS_LITTLE_HET,
-    level = 56,
-    style = "melee (can be safespotted behind the table)",
-    at = wp(3286, 9194, 0),
-  },
-  {
-    key = "crondis",
-    name = "Crondis",
-    varValue = 4,
-    obj = id.Obj.ICS_LITTLE_CANOPIC_JAR_LUNGS,
-    pots = { id.Loc.ICS_LITTLE_POT_LUNGS_MULTI, id.Loc.ICS_LITTLE_POT_LUNGS },
-    npc = id.NPC.ICS_LITTLE_CRONDIS,
-    level = 57,
-    style = "magic and melee (use Protect from Magic)",
-    at = wp(3286, 9195, 0),
-  },
-  {
-    key = "scabaras",
-    name = "Scabaras",
-    obj = id.Obj.ICS_LITTLE_CANOPIC_JAR_STOMACH,
-    pots = { id.Loc.ICS_LITTLE_POT_STOMACH_MULTI, id.Loc.ICS_LITTLE_POT_STOMACH },
-    npc = id.NPC.ICS_LITTLE_SCABARAS,
-    level = 58,
-    style = "melee (can be safespotted behind the table)",
-    at = wp(3286, 9196, 0),
-  },
-  {
-    key = "apmeken",
-    name = "Apmeken",
-    obj = id.Obj.ICS_LITTLE_CANOPIC_JAR_INTESTINES,
-    pots = { id.Loc.ICS_LITTLE_POT_INTESTINES_MULTI, id.Loc.ICS_LITTLE_POT_INTESTINES },
-    npc = id.NPC.ICS_LITTLE_APMEKEN,
-    level = 56,
-    style = "magic and melee (use Protect from Magic)",
-    at = wp(3286, 9193, 0),
-  },
-}
-
-local JAR_OBJS = {} ---@type integer[]
-local ALL_POT_LOCS = {} ---@type integer[]
-local APPARITION_NPCS = {} ---@type integer[]
-for _, jar in ipairs(CANOPIC_JARS) do
-  JAR_OBJS[#JAR_OBJS + 1] = jar.obj
-  APPARITION_NPCS[#APPARITION_NPCS + 1] = jar.npc
-  for _, locId in ipairs(jar.pots) do
-    ALL_POT_LOCS[#ALL_POT_LOCS + 1] = locId
-  end
-end
-
-local function secretPassageStep(helper, text, ...) return LocStep:new(helper, text, SECRET_PASSAGE_LOCS, SECRET_PASSAGE_AT, ...):addTele() end
 
 local function pyramidDoorStep(helper, text, ...)
-  return LocStep:new(helper, text, id.Loc.ICTHALARINS_TEMPLE_DOOR, PYRAMID_DOOR_AT, ...):setMaxRange(DOOR_RANGE)
+  return LocStep:new(helper, text, id.Loc.ICTHALARINS_TEMPLE_DOOR, wp(3294, 2779, 0), ...):setMaxRange(DOOR_RANGE)
 end
 
 local function pitStep(helper, text, ...)
   local warning = Settings.get("warningColour") >> 8
-  return LocStep:new(helper, text, id.Loc.ICS_LITTLE_PIT_TO, PIT_AT, ...)
+  return LocStep:new(helper, text, id.Loc.ICS_LITTLE_PIT_TO, wp(3292, 9194, 0), ...)
     :addTiles(PYRAMID_SAFE_TILES)
     :addTiles(PYRAMID_PITFALL_TILES, { colour = warning, fill = warning, lineWidth = 2 })
 end
 
 local function westDoorStep(helper, text)
-  return LocStep:new(helper, text, id.Loc.ICTHALARINS_ANCIENT_TEMPLE_DOOR, WEST_DOOR_AT):setMaxRange(DOOR_RANGE)
+  return LocStep:new(helper, text, id.Loc.ICTHALARINS_ANCIENT_TEMPLE_DOOR, wp(3280, 9199, 0)):setMaxRange(DOOR_RANGE)
 end
 
 local function eastDoorStep(helper, text)
-  return LocStep:new(helper, text, id.Loc.ICTHALARINS_ANCIENT_TEMPLE_DOOR, EAST_DOOR_AT):setMaxRange(DOOR_RANGE)
+  return LocStep:new(helper, text, id.Loc.ICTHALARINS_ANCIENT_TEMPLE_DOOR, wp(3306, 9199, 0)):setMaxRange(DOOR_RANGE)
 end
 
-local function exitLadderStep(helper, text) return LocStep:new(helper, text, id.Loc.ICS_LADDER, EXIT_LADDER_AT):setMaxRange(DOOR_RANGE) end
+local function exitLadderStep(helper, text) return LocStep:new(helper, text, id.Loc.ICS_LADDER, wp(3277, 9172, 0)):setMaxRange(DOOR_RANGE) end
 
-local function highPriestStep(helper, text, ...) return NpcStep:new(helper, text, HIGH_PRIEST_NPCS, HIGH_PRIEST_AT, ...) end
+local function highPriestStep(helper, text, ...) return NpcStep:new(helper, text, HIGH_PRIEST_NPCS, wp(3311, 2729, 0), ...) end
 
-local function sphinxStep(helper, text, ...) return NpcStep:new(helper, text, id.NPC.ICS_LITTLE_SPHINX, SPHINX_AT, ...) end
+local function sphinxStep(helper, text, ...) return NpcStep:new(helper, text, id.NPC.ICS_LITTLE_SPHINX, wp(3298, 2787, 0), ...) end
 
-local function carpenterStep(helper, text, ...) return NpcStep:new(helper, text, id.NPC.ICS_LITTLE_CARPENTER, CARPENTER_AT, ...) end
+local function carpenterStep(helper, text, ...) return NpcStep:new(helper, text, id.NPC.ICS_LITTLE_CARPENTER, wp(3313, 2771, 0), ...) end
 
 ---@class IcthlarinsLittleHelper: QuestHelper
 local IcthlarinsLittleHelper = QuestHelper:new("Icthlarin's Little Helper", "ICS_LITTLE_HELPER")
@@ -320,23 +183,21 @@ function IcthlarinsLittleHelper:setupRequirements()
   self.suntrapHasSalt = VarRequirement:new("ICS_SUNTRAPGOTSALT", 1)
 
   self.catCarried = ItemRequirement:new("Any cat or kitten", CATS):setDisplayItemId(id.Obj.GROWNCATOBJECT)
-  self.catToDrop =
-    ItemRequirement:new("Any cat or kitten", CATS):setDisplayItemId(id.Obj.GROWNCATOBJECT):setHighlightInInventory(true):setRightClick()
+  self.catToDrop = self.catCarried:copy():setHighlightInInventory(true):setRightClick()
   self.catFollowing = CatFollower:new("Any cat or kitten following you")
   self.cat = CatRequirement:new("Any cat or kitten", CATS):setDisplayItemId(id.Obj.GROWNCATOBJECT)
   self.catForSphinx = self.cat:copy():setNote("If you lost your cat, get a new kitten from Gertrude west of Varrock.")
 
-  self.salt = ItemRequirement:new("Salt (salt shaker, bag of salt, or pile of salt)", SALT_OBJS)
+  self.salt = ItemRequirement:new(
+    "Salt (salt shaker, bag of salt, or pile of salt)",
+    { id.Obj.SLAYER_SALT_SHAKER, id.Obj.SLAYER_BAG_OF_SALT, id.Obj.ICS_LITTLE_PILEOFSALT }
+  )
     :includeToolBelt("TOOLBELT_SALT_BAG")
     :hideConditioned(self.givenSalt)
-  self.saltOrBucket = ItemRequirement:new("Salt shaker, bag of salt, pile of salt, or an empty bucket", {
-    id.Obj.SLAYER_SALT_SHAKER,
-    id.Obj.SLAYER_BAG_OF_SALT,
-    id.Obj.ICS_LITTLE_PILEOFSALT,
-    id.Obj.ICS_LITTLE_SALTWATERBUCKET,
-    id.Obj.BUCKET_EMPTY,
-  })
-    :includeToolBelt("TOOLBELT_SALT_BAG")
+  self.saltOrBucket = self.salt
+    :copy()
+    :setName("Salt shaker, bag of salt, pile of salt, or an empty bucket")
+    :addAlternates(id.Obj.ICS_LITTLE_SALTWATERBUCKET, id.Obj.BUCKET_EMPTY)
     :hideConditioned(self.givenSalt, self.suntrapHasSalt)
   self.bucket = ItemRequirement:new("Empty bucket", id.Obj.BUCKET_EMPTY)
   self.bucketOfSaltwater = ItemRequirement:new("Bucket of salty water", id.Obj.ICS_LITTLE_SALTWATERBUCKET)
@@ -360,8 +221,7 @@ function IcthlarinsLittleHelper:setupRequirements()
 
   self.holySymbol = ItemRequirement:new("Holy symbol", id.Obj.ICS_LITTLE_HOLY_SYMBOL)
     :setTooltip("You can get another from the Carpenter in Sophanem.")
-  self.unholySymbol = ItemRequirement:new("Unholy symbol", id.Obj.ICS_LITTLE_UNHOLY_SYMBOL)
-  self.unholySymbolHighlighted = self.unholySymbol:copy():setHighlightInInventory(true)
+  self.unholySymbolHighlighted = ItemRequirement:new("Unholy symbol", id.Obj.ICS_LITTLE_UNHOLY_SYMBOL):setHighlightInInventory(true)
 
   self.emptyInvSpot = FreeInventorySlotRequirement:new(1)
   self.combatGear = Requirement:new("Combat gear"):setGearPreference("combat")
@@ -370,21 +230,8 @@ function IcthlarinsLittleHelper:setupRequirements()
   self.antipoison = Requirement:new("Antipoison")
   self.desertHeat = Requirement:new("Desert heat protection (e.g. waterskins)")
 
-  self.itemReqs = {
-    self.cat,
-    self.saltOrBucket,
-    self.linenOrCoins,
-    self.willowLogs,
-    self.bucketOfSap,
-  }
-
-  self.recommendedItems = {
-    self.combatGear,
-    self.food,
-    self.prayerPotions,
-    self.antipoison,
-    self.desertHeat,
-  }
+  self.itemReqs = { self.cat, self.saltOrBucket, self.linenOrCoins, self.willowLogs, self.bucketOfSap }
+  self.recommendedItems = { self.combatGear, self.food, self.prayerPotions, self.antipoison, self.desertHeat }
 
   self.combatReqs = {
     CombatRequirement:new("Apparition (Apmeken, Het, Crondis, or Scabaras)", APPARITION_NPCS, 58),
@@ -405,18 +252,12 @@ function IcthlarinsLittleHelper:setupConditions()
   self.apparitionNearby = NpcRequirement:new("Apparition", APPARITION_NPCS, self.westRoom)
 
   self.jarAssigned = {}
-  self.hasJarItem = {}
   self.rememberedJars = {}
   for _, jar in ipairs(CANOPIC_JARS) do
-    local carried = ItemRequirement:new("Canopic jar of " .. jar.name, jar.obj)
-    local remembered = self:remember("jar-" .. jar.key, carried)
-    self.hasJarItem[jar.key] = carried
+    local remembered = self:remember("jar-" .. jar.key, ItemRequirement:new("Canopic jar of " .. jar.name, jar.obj))
     self.rememberedJars[#self.rememberedJars + 1] = remembered
-    if jar.varValue then
-      self.jarAssigned[jar.key] = Logic.OR(VarRequirement:new("ICS_LITTLE_JAR_MULTI", jar.varValue), remembered)
-    else
-      self.jarAssigned[jar.key] = remembered
-    end
+    self.jarAssigned[jar.key] = jar.varValue and Logic.OR(VarRequirement:new("ICS_LITTLE_JAR_MULTI", jar.varValue), remembered)
+      or remembered
   end
 
   self.talkedToEmbalmer = VarRequirement:new("ICS_METEMBALMER", 1)
@@ -435,7 +276,7 @@ function IcthlarinsLittleHelper:setupConditions()
 
   self.possessedPriestNearby = NpcRequirement:new("Possessed Priest", id.NPC.ICS_LITTLE_POSSESSEDPRIEST)
   self.priestSpawned = self:remember("priest-spawned", self.possessedPriestNearby)
-  self.atSphinxStage = StageRequirement:new(self, 5)
+  self.atSphinxStage = VarRequirement:new("ICS_LITTLE_VAR", 5)
 
   local catOwned = self.catCarried:copy():alsoCheckBank()
   self.catBanked = Logic.AND(Logic.NOT(self.cat), catOwned)
@@ -449,7 +290,12 @@ end
 ---@param ... Requirement Optional item requirements for the step
 ---@return LocStep
 function IcthlarinsLittleHelper:returnStep(minStage, maxStage, extraVisible, ...)
-  local cond = Logic.AND(StageRequirement:new(self, minStage, maxStage), Logic.NOT(self.inSoph), Logic.NOT(self.inPyramid))
+  local cond = Logic.AND(
+    VarRequirement:new("ICS_LITTLE_VAR", minStage, ">="),
+    VarRequirement:new("ICS_LITTLE_VAR", maxStage, "<="),
+    Logic.NOT(self.inSoph),
+    Logic.NOT(self.inPyramid)
+  )
   if extraVisible then cond = Logic.AND(cond, extraVisible) end
   return secretPassageStep(self, RETURN_TO_SOPHANEM_TEXT, ...):setVisibleWhen(cond)
 end
@@ -612,7 +458,7 @@ function IcthlarinsLittleHelper:setupSteps()
     self,
     "Talk to Raetul near the Sphinx to buy linen for 30 coins.",
     id.NPC.ICS_LITTLE_LINEN1,
-    RAETUL_AT,
+    wp(3304, 2789, 0),
     self.coins30,
     self.emptyInvSpot
   )
@@ -623,8 +469,8 @@ function IcthlarinsLittleHelper:setupSteps()
     :new(
       self,
       "Collect salty water from the river bay north of Sophanem with an empty bucket (or use a salt shaker on your tool belt / bag of salt).",
-      SALTY_WATER_LOCS,
-      SALTY_WATER_AT,
+      { id.Loc.ICTHALARINS_WATERS_EDGE_OPPABLE, id.Loc.ICTHALARINS_WATERS_EDGE },
+      wp(3286, 2841, 0),
       self.bucket
     )
     :addTele()
@@ -687,11 +533,11 @@ function IcthlarinsLittleHelper:setupSteps()
   self.hideUnholySymbol = LocStep:new(
     self,
     "Search any sarcophagus in the east room (or use the unholy symbol on one) to hide the unholy symbol.",
-    SARCOPHAGUS_LOCS,
-    SARCOPHAGUS_AT,
+    { id.Loc.ICS_SARCOPHIGI_DOOR_2, id.Loc.DESERTTREASURE_SARCOPHIGI_WALL },
+    wp(3303, 9199, 0),
     self.unholySymbolHighlighted
   )
-    :setMaxRange(SARCOPHAGUS_RANGE)
+    :setMaxRange(10)
     :addIcon(id.Obj.ICS_LITTLE_UNHOLY_SYMBOL)
     :addDialogStep("Hide the unholy symbol in this sarcophagus.")
 
@@ -764,10 +610,7 @@ function IcthlarinsLittleHelper:setupSteps()
   -- so stages 12-13 don't need a jar recovery branch; dying routes back via enterPyramidWithCat.
   self.returnTheJar = ConditionalStep:new(self, enterPyramidWithCat):addStep(self.puzzleOpen, self.solveDoorPuzzle)
   for _, jar in ipairs(CANOPIC_JARS) do
-    self.returnTheJar:addStep(
-      Logic.AND(self.inWestRoom, Logic.OR(self.hasJarItem[jar.key], self.jarAssigned[jar.key])),
-      self.returnJarSteps[jar.key]
-    )
+    self.returnTheJar:addStep(Logic.AND(self.inWestRoom, self.jarAssigned[jar.key]), self.returnJarSteps[jar.key])
   end
   self.returnTheJar
     :addStep(self.inWestRoom, self.returnAnyJar)
@@ -859,18 +702,15 @@ function IcthlarinsLittleHelper:getCombatRequirements() return self.combatReqs e
 
 function IcthlarinsLittleHelper:getWatchedRequirements()
   if not self.givenSap then return {} end
-  local watched = {
+  return {
     self.givenSalt,
     self.givenSap,
     self.givenLinen,
     self.givenCarpenterLogs,
     self.suntrapHasSalt,
     self.priestSpawned,
+    table.unpack(self.rememberedJars or {}),
   }
-  for _, remembered in ipairs(self.rememberedJars or {}) do
-    watched[#watched + 1] = remembered
-  end
-  return watched
 end
 
 function IcthlarinsLittleHelper:getSections()
@@ -879,22 +719,13 @@ function IcthlarinsLittleHelper:getSections()
       self.talkToWanderer,
       self.talkToWandererAgain,
       self.enterRock,
-    }, {
-      self.cat,
-    }, {
-      self.desertHeat,
-    }),
+    }, { self.cat }, { self.desertHeat }),
     Section:new("Remembering", {
       self.returnForMemory,
       self.openPyramidDoorFirst,
       self.jumpPit,
       self.openWestDoor,
-    }, {
-      self.emptyInvSpot,
-    }, {
-      self.food,
-      self.antipoison,
-    }),
+    }, { self.emptyInvSpot }, { self.food, self.antipoison }),
     Section:new("Returning the jar", {
       self.sphinxWithdrawCat,
       self.returnForJar,
@@ -910,15 +741,7 @@ function IcthlarinsLittleHelper:getSections()
       self.reenterWestRoom,
       self.returnAnyJar,
       self.leavePyramid,
-    }, {
-      self.catForSphinx,
-      self.emptyInvSpot,
-    }, {
-      self.combatGear,
-      self.food,
-      self.prayerPotions,
-      self.antipoison,
-    }),
+    }, { self.catForSphinx, self.emptyInvSpot }, { self.combatGear, self.food, self.prayerPotions, self.antipoison }),
     Section:new("Preparing the ceremony", {
       self.returnForCeremony,
       self.returnToHighPriest,
@@ -930,13 +753,7 @@ function IcthlarinsLittleHelper:getSections()
       self.talkToCarpenter,
       self.talkToCarpenterAgain,
       self.talkToCarpenterOnceMore,
-    }, {
-      self.saltOrBucket,
-      self.linenOrCoins,
-      self.willowLogs,
-      self.bucketOfSap,
-      self.emptyInvSpot,
-    }),
+    }, { self.saltOrBucket, self.linenOrCoins, self.willowLogs, self.bucketOfSap, self.emptyInvSpot }),
     Section:new("Saving the ceremony", {
       self.returnForRitual,
       self.openPyramidDoorWithSymbol,
@@ -950,15 +767,7 @@ function IcthlarinsLittleHelper:getSections()
       self.talkToHighPriestInPyramid,
       self.exitEastRoomToFinish,
       self.talkToHighPriestToFinish,
-    }, {
-      self.cat,
-      self.emptyInvSpot,
-    }, {
-      self.combatGear,
-      self.food,
-      self.prayerPotions,
-      self.antipoison,
-    }),
+    }, { self.cat, self.emptyInvSpot }, { self.combatGear, self.food, self.prayerPotions, self.antipoison }),
   }
 end
 

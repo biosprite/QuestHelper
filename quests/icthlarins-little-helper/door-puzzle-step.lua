@@ -9,11 +9,6 @@ for i = 1, TILE_COUNT do
   TILE_COMPONENTS[i] = id.Component["ICTHALARINS_TILE_GAME__ICS_" .. i]
 end
 
-local TILE_VARS = {} ---@type string[]
-for i = 1, TILE_COUNT do
-  TILE_VARS[i] = "ICS_TILE" .. i
-end
-
 ---3x3 flip bitmask for clicking tile at (row, col), 0-indexed
 ---@param row integer
 ---@param col integer
@@ -32,18 +27,6 @@ local function toggleMask(row, col)
   return mask
 end
 
----Highest set bit index (0-based) for a positive integer
----@param n integer
----@return integer
-local function highestBit(n)
-  local b = 0
-  while n >= 2 do
-    n = n >> 1
-    b = b + 1
-  end
-  return b
-end
-
 ---Number of set bits in a 25-bit mask
 ---@param n integer
 ---@return integer
@@ -60,33 +43,24 @@ end
 ---@return table<integer, { eff: integer, clk: integer }>
 ---@return integer[]
 local function buildSolver()
-  local pivots = {} ---@type table<integer, { eff: integer, clk: integer }>
-  local nullBasis = {} ---@type integer[]
+  local pivots, nullspace = {}, { 0 } ---@type table<integer, { eff: integer, clk: integer }>, integer[]
 
-  for r = 0, GRID_SIZE - 1 do
-    for c = 0, GRID_SIZE - 1 do
-      local i = r * GRID_SIZE + c
-      local eff, clk = toggleMask(r, c), 1 << i
-      while eff ~= 0 do
-        local b = highestBit(eff)
-        local p = pivots[b]
-        if p then
-          eff = eff ~ p.eff
-          clk = clk ~ p.clk
-        else
-          pivots[b] = { eff = eff, clk = clk }
-          break
-        end
+  for i = 0, TILE_COUNT - 1 do
+    local eff, clk = toggleMask(i // GRID_SIZE, i % GRID_SIZE), 1 << i
+    while eff ~= 0 do
+      local bit = eff & -eff
+      local p = pivots[bit]
+      if p then
+        eff, clk = eff ~ p.eff, clk ~ p.clk
+      else
+        pivots[bit] = { eff = eff, clk = clk }
+        break
       end
-      if eff == 0 then nullBasis[#nullBasis + 1] = clk end
     end
-  end
-
-  local nullspace = { 0 } ---@type integer[]
-  for _, basis in ipairs(nullBasis) do
-    local len = #nullspace
-    for i = 1, len do
-      nullspace[len + i] = nullspace[i] ~ basis
+    if eff == 0 then
+      for j = 1, #nullspace do
+        nullspace[#nullspace + 1] = nullspace[j] ~ clk
+      end
     end
   end
 
@@ -101,10 +75,9 @@ local PIVOTS, NULLSPACE = buildSolver()
 local function solveBoard(board)
   local eff, clk = board, 0
   while eff ~= 0 do
-    local p = PIVOTS[highestBit(eff)]
+    local p = PIVOTS[eff & -eff]
     if not p then return nil end
-    eff = eff ~ p.eff
-    clk = clk ~ p.clk
+    eff, clk = eff ~ p.eff, clk ~ p.clk
   end
 
   local best, bestCount = clk, popcount(clk)
@@ -126,7 +99,7 @@ local function readBoard()
 
   local board = 0
   for i = 1, TILE_COUNT do
-    local v = var.VarPlayer[TILE_VARS[i]]
+    local v = var.VarPlayer["ICS_TILE" .. i]
     if v and v.value == 1 then board = board | (1 << (i - 1)) end
   end
   return board
@@ -140,8 +113,7 @@ DoorPuzzleStep.__index = DoorPuzzleStep
 ---@param helper Helper
 ---@return DoorPuzzleStep
 function DoorPuzzleStep:new(helper)
-  local s = WidgetStep.new(self, helper, INSTRUCTION, {}, "static")
-  s.staticIds = {}
+  local s = WidgetStep.new(self, helper, INSTRUCTION, {})
   s:setBoxLayer(id.Component.ICTHALARINS_TILE_GAME__CONTENT_LAYER)
   return s
 end
