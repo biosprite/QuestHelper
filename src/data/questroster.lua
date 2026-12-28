@@ -228,6 +228,12 @@ return {
     complete = true,
   },
   {
+    name = "Doric's Task V (miniquest)",
+    path = "quests/dorics-task-v/dorics-task-v",
+    configName = "WHATS_MINE_IS_YOURS_DORIC_TASK5",
+    complete = true,
+  },
+  {
     name = "Dragon Slayer",
     path = "quests/dragon-slayer/dragon-slayer",
     configName = "DRAGON_SLAYER",
