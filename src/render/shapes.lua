@@ -334,4 +334,76 @@ function Shapes.buildTileEntityShape(tilesW, tilesL, register)
   return registered and name or s
 end
 
+---Flat horizontal ring centred at the origin, wound both ways so it is visible from any angle.
+---@param innerR number inner radius in fine units
+---@param outerR number outer radius in fine units
+---@param segments integer? number of ring segments (default 24)
+---@param register boolean? Defaults to true
+---@return ShapeData|string
+function Shapes.buildCompassRing(innerR, outerR, segments, register)
+  segments = segments or 24
+  register = register ~= false
+
+  local name = formatStr("compass_ring:{}:{}:{}", innerR, outerR, segments)
+  if register and ShapeData.IsRegistered(name) then return name end
+
+  local s = ShapeData.new()
+  local positions, tris = {}, {}
+
+  -- Two vertices per spoke (inner = 2*i, outer = 2*i + 1) on the flat y = 0 plane.
+  for i = 0, segments - 1 do
+    local angle = (i / segments) * math.pi * 2
+    local cosA, sinA = math.cos(angle), math.sin(angle)
+    positions[#positions + 1] = Vector3.new(cosA * innerR, 0, sinA * innerR)
+    positions[#positions + 1] = Vector3.new(cosA * outerR, 0, sinA * outerR)
+  end
+
+  local function doubleSidedTri(a, b, c)
+    tris[#tris + 1] = a
+    tris[#tris + 1] = b
+    tris[#tris + 1] = c
+    tris[#tris + 1] = c
+    tris[#tris + 1] = b
+    tris[#tris + 1] = a
+  end
+
+  for i = 0, segments - 1 do
+    local nxt = (i + 1) % segments
+    local inner0, outer0 = i * 2, i * 2 + 1
+    local inner1, outer1 = nxt * 2, nxt * 2 + 1
+    doubleSidedTri(inner0, outer0, outer1)
+    doubleSidedTri(inner0, outer1, inner1)
+  end
+
+  s.positions = positions
+  s.tris = tris
+
+  local registered = false
+  if register then registered = ShapeData.Register(name, s) end
+  return registered and name or s
+end
+
+---Flat horizontal directional chevron pointing along unit vector (fwdX, fwdZ).
+---@param fwdX number unit X direction toward target
+---@param fwdZ number unit Z direction toward target
+---@param backR number distance from origin to wing tips (fine units)
+---@param notchR number distance from origin to inner notch (fine units)
+---@param tipR number distance from origin to front tip (fine units)
+---@param halfW number half-width of the wings (fine units)
+---@return ShapeData
+function Shapes.buildCompassChevron(fwdX, fwdZ, backR, notchR, tipR, halfW)
+  -- 90-degree perpendicular to (fwdX, fwdZ) in the horizontal XZ plane.
+  local sideX, sideZ = -fwdZ, fwdX
+  local s = ShapeData.new()
+  s.positions = {
+    Vector3.new(fwdX * tipR, 0, fwdZ * tipR), -- 0: front tip
+    Vector3.new(fwdX * backR + sideX * halfW, 0, fwdZ * backR + sideZ * halfW), -- 1: left wing
+    Vector3.new(fwdX * notchR, 0, fwdZ * notchR), -- 2: inner V-notch
+    Vector3.new(fwdX * backR - sideX * halfW, 0, fwdZ * backR - sideZ * halfW), -- 3: right wing
+  }
+  -- Two triangles (tip-left-notch, tip-notch-right), wound both ways.
+  s.tris = { 0, 1, 2, 2, 1, 0, 0, 2, 3, 3, 2, 0 }
+  return s
+end
+
 return Shapes

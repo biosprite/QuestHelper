@@ -142,6 +142,12 @@ Settings.groups = {
         default = "filled",
         choices = { { "filled", "Filled slot" }, { "outline", "Slot outline" }, { "none", "Off" } },
       },
+      {
+        key = "pointerStyle",
+        name = "Navigation pointer",
+        default = "ring",
+        choices = { { "ring", "3D ring" }, { "2d", "2D arrow" } },
+      },
       { key = "itemBubbleOutline", name = "Outline item bubbles", default = true },
       { key = "tiles", name = "Show marked tiles and areas", default = true },
     },
@@ -152,6 +158,7 @@ Settings.groups = {
     description = "Click a swatch to choose a colour. Changes apply immediately.",
     entries = {
       { key = "targetColour", name = "NPCs and objects", default = 0x00FFFFFF, colour = true },
+      { key = "pointerColour", name = "Navigation pointer", default = 0x00FFFFFF, colour = true },
       { key = "tileColour", name = "Marked tiles", default = 0x00FFFFFF, colour = true },
       { key = "groundColour", name = "Ground items", default = 0x00FFFFFF, colour = true },
       { key = "itemBubbleColour", name = "Item bubble outline", default = 0x7A5F32FF, colour = true },

@@ -619,7 +619,10 @@ function Manager:_registerEvents()
     end
   end)
 
-  Event.Draw.Subscribe("questhelper:frame", function() self._frames:drawn() end)
+  Event.Draw.Subscribe("questhelper:frame", function()
+    self._frames:drawn()
+    self.overlay:syncNavigation()
+  end)
 
   --TODO (maybe):  originally this was a `Draw` event, but since we
   --are doing `ShapeInstance:SetShapeData` regularly, it will prevent

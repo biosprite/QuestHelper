@@ -65,6 +65,20 @@ function InstanceSet:update(key, sig, shapeData, coord, colour, opts, width, len
   if new then entry.instance.visible = true end
 end
 
+---Move an active instance without rebuilding its shape data (safe on Event.Draw).
+---@param key string
+---@param x number
+---@param y number
+---@param z number
+function InstanceSet:setTranslation(key, x, y, z)
+  local entry = self._active[key]
+  if not entry then return end
+  if entry.x ~= x or entry.y ~= y or entry.z ~= z then
+    entry.instance.translation = Vector3.new(x, y, z)
+    entry.x, entry.y, entry.z = x, y, z
+  end
+end
+
 -- remove all those instances that were not called this frame
 function InstanceSet:endFrame()
   for key, entry in pairs(self._active) do
