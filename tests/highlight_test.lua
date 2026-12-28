@@ -291,4 +291,88 @@ test("each interface is walked at most once per frame", function(t)
   t:expect(scans <= 2 * 100, ("%d walks in 100 frames of 2 interfaces"):format(scans))
 end)
 
+test("exact dialogue matches full case-sensitive options alongside legacy hints", function(t)
+  local Step = t.env.require("src/steps/step")
+  local matches = t.env.require("src/render/widgethighlight").matchesAny
+  local step = Step:new({}, "Dialogue")
+  t:expect(step:addDialogStep("Help him", true) == step, "method is not chainable")
+  local choices = step:openDialogSteps()
+  t:expect(matches("Help him", choices), "exact option did not match")
+  t:expect(matches("<col=ffffff>1.</col> Help him", choices), "UI number or formatting blocked exact match")
+  t:expect(not matches("Don't help him", choices), "matched negative option")
+  t:expect(not matches("help him", choices), "ignored case")
+  t:expect(not matches("Help him!", choices), "ignored punctuation")
+  t:expect(not matches("Help him please", choices), "matched suffix")
+  t:expect(not matches("Please Help him", choices), "matched prefix")
+  step:addDialogStep("other topic")
+  t:expect(matches("Ask about OTHER TOPIC now", step:openDialogSteps()), "legacy substring matching changed")
+  local numeric = Step:new({}, "Number"):addDialogStep("1", true)
+  t:expect(not matches("1. Wrong option", numeric:openDialogSteps()), "exact text became numeric option hint")
+  local counted = Step:new({}, "Number first"):addDialogStep("2 coins, please.", true):openDialogSteps()
+  t:expect(matches("2 coins, please.", counted), "a number in the answer was taken for the option number")
+  t:expect(matches("1. 2 coins, please.", counted), "option number blocked an answer that starts with a number")
+  t:expect(not matches("20 coins, please.", counted), "exact hint matched another amount")
+end)
+
+test("exact dialogue highlights only the intended row and clears normally", function(t)
+  local step = t.env.require("src/steps/step"):new({}, "Agree"):addDialogStep("Help him", true)
+  t.ui:openDialogue(DIALOGUE, { "1. Help him", "2. Don't help him", "3. help him", "4. Help him later" })
+  local hl = dialogueHighlighter(t)
+  frames(t, 10, function() hl:highlightDialogue(step:openDialogSteps()) end)
+  t:expect(t.ui:alive("Rectangle") == 1, "exact option highlighted multiple rows")
+  frames(t, 1, function() hl:highlightDialogue({}) end)
+  t:expect(t.ui:alive("Rectangle") == 0, "exact option highlight did not clear")
+end)
+
+test("puzzle wrappers forward exact dialogue hints to their solving step", function(t)
+  local Step = t.env.require("src/steps/step")
+  local solver = Step:new({}, "Solver")
+  local wrapper = t.env.require("src/steps/puzzle_wrapper"):new({}, solver)
+  wrapper:addDialogStep("Help him", true)
+  t:expect(solver.dialogSteps[1].exact == true and solver.dialogSteps[1].text == "Help him", "exact dialogue was lost in wrapper")
+end)
+
+test("exact dialogue flag is optional and preserves every legacy call form", function(t)
+  local Step = t.env.require("src/steps/step")
+  local matches = t.env.require("src/render/widgethighlight").matchesAny
+  for _, step in ipairs({
+    Step:new({}, "Default"):addDialogStep("Yes"),
+    Step:new({}, "False"):addDialogStep("Yes", false),
+    Step:new({}, "Nil"):addDialogStep("Yes", nil),
+  }) do
+    t:expect(matches("oh YES please", step:openDialogSteps()), "legacy substring matching changed")
+    t:expect(#step.dialogSteps == 1 and type(step.dialogSteps[1]) == "string", "optional flag became a dialogue choice")
+  end
+  local multiple = Step:new({}, "Legacy multiple"):addDialogStep("Yes", "No", "Accept Quest")
+  t:expect(#multiple.dialogSteps == 3 and matches("NO thanks", multiple:openDialogSteps()), "legacy multiple-string call broke")
+  local exact = Step:new({}, "Exact"):addDialogStep("Help him", true)
+  t:expect(matches("<col=ffffff>1.</col> Help him", exact:openDialogSteps()), "exact hint did not match visible numbered option")
+  for _, other in ipairs({ "Don't help him", "help him", "Help him later", "Please Help him" }) do
+    t:expect(not matches(other, exact:openDialogSteps()), "exact hint matched " .. other)
+  end
+  local literal = Step:new({}, "Literal"):addDialogStep("Buy 12 logs?", true)
+  t:expect(matches("Buy 12 logs?", literal:openDialogSteps()), "punctuation was treated as pattern syntax")
+  t:expect(not matches("Buy 12 logs", literal:openDialogSteps()), "punctuation was ignored")
+  local multipleExact = Step:new({}, "Multiple exact"):addDialogStep("Help him", "Yes!", true)
+  t:expect(matches("Yes!", multipleExact:openDialogSteps()), "multiple exact options failed")
+  t:expect(not matches("Yes! Please", multipleExact:openDialogSteps()), "exact option matched a suffix")
+  local wrapper = t.env.require("src/steps/puzzle_wrapper"):new({}, Step:new({}, "Solve"))
+  wrapper:addDialogStep("Help him", true)
+  t:expect(
+    matches("Help him", wrapper.solvingStep:openDialogSteps()) and not matches("Don't help him", wrapper.solvingStep:openDialogSteps()),
+    "wrapper lost exact-match flag"
+  )
+end)
+
+test("the quest accept button lights for exact and normal hints", function(t)
+  local Step = t.env.require("src/steps/step")
+  local WidgetHighlight = t.env.require("src/render/widgethighlight")
+  -- the button part is a container with no text
+  t.ui:open(t.env.id.Interface.QUEST_JOURNAL, { { staticID = 408 }, { staticID = 409, parent = 408, width = 200, height = 30 } })
+  local function lit(step) return WidgetHighlight.acceptButton(step:openDialogSteps()) ~= nil end
+  t:expect(lit(Step:new({}, "Normal"):addDialogStep("Accept Quest")), "normal hint missed the accept button")
+  t:expect(lit(Step:new({}, "Exact"):addDialogStep("Accept Quest", true)), "exact hint missed the accept button")
+  t:expect(not lit(Step:new({}, "Other"):addDialogStep("Help him", true)), "another answer lit the accept button")
+end)
+
 test:run()

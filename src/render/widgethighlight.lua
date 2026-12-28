@@ -32,25 +32,33 @@ local CREATE_CAP = 64
 local HIGHLIGHT_CATEGORY = 224
 local ACCEPT_BUTTON = 409
 
-local function norm(s)
+local function visibleText(s)
   -- strip RS3 formatting tags (<col=..>, <p=N>, <br>, ...) before comparing
   s = tostring(s or ""):gsub("<[^>]*>", " ")
-  return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
+  return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
 
+local function norm(s) return visibleText(s):lower() end
+
 ---@param content string?
----@param texts string[]
+---@param texts (string|ExactDialogChoice)[]
 ---@return boolean
 function WidgetHighlight.matchesAny(content, texts)
   local c = norm(content)
   if c == "" then return false end
 
   for _, t in ipairs(texts) do
-    local n = norm(t)
-    if n:match("^%d+%.?$") then
-      if c:match("^(%d+)%f[%W]") == n:match("^%d+") then return true end
-    elseif n ~= "" and c:find(n, 1, true) then
-      return true
+    if type(t) == "table" and t.exact then
+      local option = visibleText(content):gsub("^%d+[%.%)]%s+", "")
+      local expected = visibleText(t.text)
+      if expected ~= "" and option == expected then return true end
+    else
+      local n = norm(t)
+      if n:match("^%d+%.?$") then
+        if c:match("^(%d+)%f[%W]") == n:match("^%d+") then return true end
+      elseif n ~= "" and c:find(n, 1, true) then
+        return true
+      end
     end
   end
   return false
@@ -180,11 +188,12 @@ function WidgetHighlight:ensureHl(target, key)
   return hl
 end
 
----@param texts string[]
+---@param texts (string|ExactDialogChoice)[]
 ---@return ui.Component?
 function WidgetHighlight.acceptButton(texts)
   for _, t in ipairs(texts) do
-    if norm(t):gsub("[%[%]]", "") == "accept quest" then return ui.Interfaces:GetComponent(id.Interface.QUEST_JOURNAL, ACCEPT_BUTTON) end
+    local text = type(t) == "table" and t.text or t
+    if norm(text):gsub("[%[%]]", "") == "accept quest" then return ui.Interfaces:GetComponent(id.Interface.QUEST_JOURNAL, ACCEPT_BUTTON) end
   end
   return nil
 end
@@ -218,7 +227,7 @@ local function isComponentCollection(comp) return comp.IterateDynamicComponents 
 ---  1. if enabled, the quest accept button (direct lookup, no walk)
 ---  2. componentIds whose content matches (direct lookup, no walk)
 ---  3. matching rows found by walking interfaceIds / extraInterfaceIds
----@param texts string[]
+---@param texts (string|ExactDialogChoice)[]
 ---@param extraComponentIds table<integer, integer[]>?
 ---@param extraInterfaceIds integer[]? Interfaces for this scan only; shared defaults are unchanged
 ---@return WidgetHighlightTarget[]
@@ -275,7 +284,7 @@ end
 ---We only iterate dynamic components, cause if we need to iterate static components we might as well add them
 ---to the componentIds in the first place
 ---@param comp ui.ComponentCollection
----@param texts string[]
+---@param texts (string|ExactDialogChoice)[]
 ---@param add fun(c: ui.Component)
 function WidgetHighlight:_scanComponentCollection(comp, texts, add)
   comp:IterateDynamicComponents(function(c)
@@ -293,7 +302,7 @@ end
 
 ---Walks the interface and passes every visible, row-sized ancestor of a text match to `add`
 ---@param ifaceId integer
----@param texts string[]
+---@param texts (string|ExactDialogChoice)[]
 ---@param add fun(comp: ui.Component)
 ---@return nil
 ---@private
@@ -328,7 +337,7 @@ function WidgetHighlight:_pulseAlpha(dt)
   return 0.22 + 0.30 * p
 end
 
----@param texts string[]?
+---@param texts (string|ExactDialogChoice)[]?
 ---@param dt number?
 ---@param extraComponentIds table<integer, integer[]>?
 ---@param extraInterfaceIds integer[]?

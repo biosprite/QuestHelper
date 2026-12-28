@@ -11,7 +11,7 @@ local Util = require("src/util")
 ---@field requirements Requirement[]
 ---@field recommended Requirement[]
 ---@field overviewStep Step?
----@field dialogSteps string[]
+---@field dialogSteps (string|ExactDialogChoice)[]
 ---@field dialogInterfaceIds integer[] Additional interfaces to scan while this is the active leaf
 ---@field dialogComponentIds table<integer, integer[]> Additional components mapped by their interfaceID to scan
 ---@field substeps Step[]
@@ -118,26 +118,37 @@ function Step:setOverviewStep(step)
   return self
 end
 
----Add a dialog option to this step. The text is substring-matched, so a substring can be given.
+---Add substring hints, or exact case-sensitive options when the final argument is true.
+---The optional flag applies to every string in this call; false/nil preserves legacy matching.
 ---@generic T: Step
 ---@param self T
----@param ... string
+---@param ... string|boolean|nil
 ---@return T
 function Step:addDialogStep(...)
-  for _, d in ipairs({ ... }) do
+  local choices = { ... }
+  local exact = choices[#choices] == true
+  if type(choices[#choices]) == "boolean" then table.remove(choices) end
+  for _, text in ipairs(choices) do
+    assert(type(text) == "string", "addDialogStep(): use strings with an optional trailing exact-match flag")
+  end
+  for _, d in ipairs(choices) do
     ---@diagnostic disable-next-line:undefined-field
-    self.dialogSteps[#self.dialogSteps + 1] = d
+    self.dialogSteps[#self.dialogSteps + 1] = exact and { text = d, exact = true } or d
   end
   return self
 end
 
 ---@generic T: Step
 ---@param self T
----@param s string[]
+---@param s (string|ExactDialogChoice)[]
 function Step:setDialogSteps(s)
   self.dialogSteps = s
   return self
 end
+
+---@class ExactDialogChoice
+---@field text string
+---@field exact true
 
 ---Scan these interfaces alongside the standard dialogue interfaces while this leaf is active.
 ---Use with addDialogStep for text choices in quest-specific interfaces.
@@ -377,7 +388,7 @@ function Step:addDialogStepWithExclusions(dialog, ...)
   return self:addDialogStep(dialog)
 end
 
----@return string[]
+---@return (string|ExactDialogChoice)[]
 function Step:openDialogSteps()
   if not self._dialogExclusions then return self.dialogSteps end
 

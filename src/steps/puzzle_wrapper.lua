@@ -66,7 +66,7 @@ function PuzzleWrapperStep:getSubSteps() return self:_activeBranch():getSubSteps
 
 function PuzzleWrapperStep:getWeight() return self:_activeBranch():getWeight() end
 
----@param ... string
+---@param ... string|boolean|nil
 ---@return PuzzleWrapperStep
 function PuzzleWrapperStep:addDialogStep(...)
   self.solvingStep:addDialogStep(...)
