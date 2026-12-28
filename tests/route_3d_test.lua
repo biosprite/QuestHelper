@@ -1,5 +1,12 @@
 local test = require("tests/harness")
 
+local function frame(ShapePool, overlay, fn)
+  ShapePool.beginFrame()
+  overlay:beginFrame(0.05)
+  if fn then fn() end
+  overlay:endFrame()
+end
+
 test("3D route ribbon and chevron shapes build valid double-sided geometry", function(t)
   local Shapes = t.env.require("src/render/shapes")
 
@@ -7,15 +14,20 @@ test("3D route ribbon and chevron shapes build valid double-sided geometry", fun
   local strip = {
     { x = 1000, y = 100, z = 2000 },
     { x = 1512, y = 110, z = 2000 },
-    { x = 2024, y = 120, z = 2000 },
+    { x = 1512, y = 120, z = 2512 },
   }
   local ribbon = Shapes.buildRouteRibbon({ strip }, origin, 30)
   t:expect(#ribbon.positions == 6, "expected 2 vertices per strip point, got " .. tostring(#ribbon.positions))
   t:expect(#ribbon.tris == 2 * 12, "expected 2 double-sided quads (24 indices), got " .. tostring(#ribbon.tris))
   t:expect(ribbon.positions[1].x == 0 and ribbon.positions[1].y == 0 and ribbon.positions[1].z == 30, "left edge should offset along +Z")
   t:expect(ribbon.positions[2].x == 0 and ribbon.positions[2].y == 0 and ribbon.positions[2].z == -30, "right edge should offset along -Z")
+  -- 90-degree left turn (+X to +Z): miter offset is (-30, +30) on the left edge, (+30, -30) on the right.
+  t:expect(
+    math.abs(ribbon.positions[3].x - (512 - 30)) < 1e-6 and math.abs(ribbon.positions[3].z - 30) < 1e-6,
+    "90-degree corner left miter mismatch"
+  )
 
-  local chev = Shapes.buildRouteChevrons({
+  local chev = Shapes.buildChevrons({
     { x = 1000, y = 104, z = 2000, fwdX = 1, fwdZ = 0 },
   }, origin, -100, -20, 120, 130)
   t:expect(#chev.positions == 4, "expected 4 vertices per chevron")
@@ -48,26 +60,18 @@ test("3D ground route renders ribbon and chevrons, reuses shapes across frames, 
   }
 
   for _ = 1, 5 do
-    ShapePool.beginFrame()
-    overlay:beginFrame(0.05)
-    overlay:drawRoute(route, nil, true)
-    overlay:endFrame()
+    frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
   end
 
   t:expect(t.shapes:alive() == 2, "expected ribbon + chevron instances, got " .. tostring(t.shapes:alive()))
   t:expect(t.shapes.created == 2, "unchanged route should reuse instances, created=" .. tostring(t.shapes.created))
 
   local callsAfterWarmup = heightCalls
-  ShapePool.beginFrame()
-  overlay:beginFrame(0.05)
-  overlay:drawRoute(route, nil, true)
-  overlay:endFrame()
+  frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
   t:expect(heightCalls == callsAfterWarmup, "cached 3D route should not re-query ground heights")
 
   -- Stopping drawRoute releases instances on endFrame
-  ShapePool.beginFrame()
-  overlay:beginFrame(0.05)
-  overlay:endFrame()
+  frame(ShapePool, overlay)
   overlay:clearHints()
   ShapePool.clear()
   t:expect(t.shapes:alive() == 0, "route shapes were not cleaned up")
@@ -84,12 +88,51 @@ test("3D ground route without guides allocates only the ribbon instance", functi
   overlay:setOrigin(Coords.worldPoint(100, 100, 0))
   local route = { Coords.worldPoint(100, 100, 0), Coords.worldPoint(105, 100, 0) }
 
-  ShapePool.beginFrame()
-  overlay:beginFrame(0.05)
-  overlay:drawRoute(route)
-  overlay:endFrame()
+  frame(ShapePool, overlay, function() overlay:drawRoute(route) end)
 
   t:expect(t.shapes:alive() == 1, "expected only ribbon instance without guides, got " .. tostring(t.shapes:alive()))
+  overlay:clearHints()
+  ShapePool.clear()
+end)
+
+test("incomplete 3D route re-samples when player changes level or 8x8 bucket", function(t)
+  local Settings = t.env.require("src/core/settings")
+  local Overlay = t.env.require("src/render/overlay")
+  local ShapePool = t.env.require("src/render/shape_pool")
+  local Coords = t.env.require("src/coords")
+
+  Settings.load()
+  local loaded = false
+  local heightCalls = 0
+  rawset(t.env.World, "GetGroundHeight", function(_, x)
+    heightCalls = heightCalls + 1
+    -- Middle tile unloaded until `loaded` becomes true
+    if not loaded and x >= 105 * 512 then return 0, false end
+    return 100, true
+  end)
+
+  local overlay = Overlay:new()
+  overlay:setOrigin(Coords.worldPoint(100, 100, 0))
+  local route = {
+    Coords.worldPoint(100, 100, 0),
+    Coords.worldPoint(102, 100, 0),
+    Coords.worldPoint(106, 100, 0),
+  }
+
+  frame(ShapePool, overlay, function() overlay:drawRoute(route) end)
+  local afterFirst = heightCalls
+
+  -- Same 8x8 bucket and same level: stays cached
+  overlay:setOrigin(Coords.worldPoint(101, 100, 0))
+  frame(ShapePool, overlay, function() overlay:drawRoute(route) end)
+  t:expect(heightCalls == afterFirst, "incomplete route should stay cached in same bucket and level")
+
+  -- Same 8x8 bucket, different level: must invalidate incomplete cache
+  loaded = true
+  overlay:setOrigin(Coords.worldPoint(101, 100, 1))
+  frame(ShapePool, overlay, function() overlay:drawRoute(route) end)
+  t:expect(heightCalls > afterFirst, "incomplete route should re-sample after changing level")
+
   overlay:clearHints()
   ShapePool.clear()
 end)
@@ -108,10 +151,7 @@ test("2d routeStyle does not create 3D shape instances", function(t)
   overlay:setOrigin(Coords.worldPoint(100, 100, 0))
   local route = { Coords.worldPoint(100, 100, 0), Coords.worldPoint(108, 100, 0) }
 
-  ShapePool.beginFrame()
-  overlay:beginFrame(0.05)
-  overlay:drawRoute(route, nil, true)
-  overlay:endFrame()
+  frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
 
   t:expect(t.shapes:alive() == 0, "2d routeStyle should not allocate 3D shapes")
   overlay:destroy()

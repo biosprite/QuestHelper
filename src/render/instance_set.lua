@@ -54,11 +54,7 @@ function InstanceSet:update(key, sig, shapeData, coord, colour, opts, width, len
   end
 
   -- 78 is approx the height of the native click display
-  local x, y, z = coord.x, coord.y + (opts.heightOffset or 78), coord.z
-  if entry.x ~= x or entry.y ~= y or entry.z ~= z then
-    entry.instance.translation = Vector3.new(x, y, z)
-    entry.x, entry.y, entry.z = x, y, z
-  end
+  self:setTranslation(key, coord.x, coord.y + (opts.heightOffset or 78), coord.z)
   entry.instance.colour = colour
   entry.instance.lineWidth = opts.lineWidth or 1
   entry.instance.ignoreDepth = opts.ignoreDepth or false

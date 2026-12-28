@@ -16,9 +16,6 @@ local CHEVRON_HALF_W = 130
 -- Flush with the ground (0 overrides InstanceSet's default 78); ignoreDepth prevents clipping on slopes.
 local ROUTE_OPTS = { heightOffset = 0, ignoreDepth = true }
 
-local buildId = 0
-local ribbonKeys, chevronKeys = {}, {}
-
 ---@param a (CoordGrid|false)[]?
 ---@param b (CoordGrid|false)[]
 ---@return boolean
@@ -27,26 +24,21 @@ local function sameCoords(a, b)
   if not a or #a ~= #b then return false end
   for i = 1, #a do
     local pa, pb = a[i], b[i]
-    if pa ~= pb then
-      if not pa or not pb then return false end
-      if pa.x ~= pb.x or pa.z ~= pb.z or pa.level ~= pb.level then return false end
-    end
+    if pa ~= pb and (not pa or not pb or pa.x ~= pb.x or pa.z ~= pb.z or pa.level ~= pb.level) then return false end
   end
   return true
 end
+
+---@param v number
+---@return integer
+local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
 
 ---@param colour number[]? {r,g,b} in 0..1
 ---@param alpha number in 0..1
 ---@return integer
 local function routeRgba(colour, alpha)
-  local a = math.max(0, math.min(1, alpha))
-  if colour then
-    local r = math.floor(math.max(0, math.min(1, colour[1])) * 255 + 0.5)
-    local g = math.floor(math.max(0, math.min(1, colour[2])) * 255 + 0.5)
-    local b = math.floor(math.max(0, math.min(1, colour[3])) * 255 + 0.5)
-    return (r << 24) | (g << 16) | (b << 8) | math.floor(a * 255 + 0.5)
-  end
-  return Settings.rgba("routeColour", a)
+  if colour then return (byte(colour[1]) << 24) | (byte(colour[2]) << 16) | (byte(colour[3]) << 8) | byte(alpha) end
+  return Settings.rgba("routeColour", math.max(0, math.min(1, alpha)))
 end
 
 ---@param level integer
@@ -55,8 +47,7 @@ end
 ---@return number?
 local function sampleGround(level, x, z)
   local h, available = World.GetGroundHeight(level, x, z, HeightOffsetType.GROUND_DECOR)
-  if not h or available == false then return nil end
-  return h
+  return available ~= false and h or nil
 end
 
 ---Round corners of a 3D world-space polyline with short quadratic arcs.
@@ -67,27 +58,22 @@ local function roundWorldCorners(pts)
   local out = { pts[1] }
   for i = 2, #pts - 1 do
     local a, b, c = pts[i - 1], pts[i], pts[i + 1]
-    local back = math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2)
-    local fwd = math.sqrt((c.x - b.x) ^ 2 + (c.z - b.z) ^ 2)
+    local ax, az, cx, cz = a.x - b.x, a.z - b.z, c.x - b.x, c.z - b.z
+    local back, fwd = math.sqrt(ax * ax + az * az), math.sqrt(cx * cx + cz * cz)
     -- Cap corner cut at 40% of either neighbouring leg so short legs stay intact.
     local r = math.min(CORNER_RADIUS, back * 0.4, fwd * 0.4)
-    local turn = math.abs((b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x))
 
-    if r < 16 or back == 0 or fwd == 0 or turn < 1 then
+    if r < 16 or math.abs(ax * cz - az * cx) < 1 then
       out[#out + 1] = b
     else
-      -- Quadratic Bezier from incoming leg (p0) through corner (b) onto outgoing leg (p2).
-      local backFrac, fwdFrac = r / back, r / fwd
-      local p0x, p0y, p0z = b.x + (a.x - b.x) * backFrac, b.y + (a.y - b.y) * backFrac, b.z + (a.z - b.z) * backFrac
-      local p2x, p2y, p2z = b.x + (c.x - b.x) * fwdFrac, b.y + (c.y - b.y) * fwdFrac, b.z + (c.z - b.z) * fwdFrac
+      -- Quadratic Bezier from b + d0 through corner b to b + d2 simplifies to b + (1-t)^2*d0 + t^2*d2.
+      local f0, f2 = r / back, r / fwd
+      local ay, cy = (a.y - b.y) * f0, (c.y - b.y) * f2
+      ax, az, cx, cz = ax * f0, az * f0, cx * f2, cz * f2
       for s = 0, ARC_STEPS do
         local t = s / ARC_STEPS
-        local u = 1 - t
-        out[#out + 1] = {
-          x = u * u * p0x + 2 * u * t * b.x + t * t * p2x,
-          y = u * u * p0y + 2 * u * t * b.y + t * t * p2y,
-          z = u * u * p0z + 2 * u * t * b.z + t * t * p2z,
-        }
+        local u2, t2 = (1 - t) ^ 2, t ^ 2
+        out[#out + 1] = { x = b.x + u2 * ax + t2 * cx, y = b.y + u2 * ay + t2 * cy, z = b.z + u2 * az + t2 * cz }
       end
     end
   end
@@ -100,16 +86,15 @@ end
 ---@param guides RouteGuides?
 ---@param planFn fun(coords: (CoordGrid|false)[], guides: RouteGuides?): { coords: CoordGrid[], spots: table<integer, number[]> }[]
 ---@param origin CoordGrid?
----@return { sig: integer, origin: { x: number, y: number, z: number }?, ribbon: ShapeData?, chevrons: ShapeData?, guides: RouteGuides?, epoch: integer?, incomplete: boolean, bucketX: integer?, bucketZ: integer? }
+---@return { origin: { x: number, y: number, z: number }?, ribbon: ShapeData?, chevrons: ShapeData?, guides: RouteGuides?, epoch: integer?, incomplete: boolean, bucket: integer }
 local function cachedRouteMesh(slot, coords, guides, planFn, origin)
-  local bucketX = origin and (origin.x // 8) or 0
-  local bucketZ = origin and (origin.z // 8) or 0
+  local bucket = origin and ((origin.level or 0) << 28 | (origin.x // 8) << 14 | (origin.z // 8)) or 0
   local cached = slot.built
   if
     cached
     and cached.guides == guides
     and cached.epoch == RegionMap.epoch
-    and (not cached.incomplete or (cached.bucketX == bucketX and cached.bucketZ == bucketZ))
+    and (not cached.incomplete or cached.bucket == bucket)
     and sameCoords(slot.coords, coords)
   then
     slot.coords = coords
@@ -162,24 +147,21 @@ local function cachedRouteMesh(slot, coords, guides, planFn, origin)
     end
   end
 
-  local anchor = (#strips > 0 and strips[1][1]) or (#chevrons > 0 and chevrons[1]) or nil
-  local ribbon = anchor and #strips > 0 and Shapes.buildRouteRibbon(strips, anchor, HALF_WIDTH) or nil
+  local anchor = strips[1] and strips[1][1]
+  local ribbon = anchor and Shapes.buildRouteRibbon(strips, anchor, HALF_WIDTH) or nil
   local chevShape = anchor
       and #chevrons > 0
-      and Shapes.buildRouteChevrons(chevrons, anchor, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W)
+      and Shapes.buildChevrons(chevrons, anchor, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W)
     or nil
 
-  buildId = buildId + 1
   local built = {
-    sig = buildId,
     origin = anchor,
     ribbon = ribbon,
     chevrons = chevShape,
     guides = guides,
     epoch = RegionMap.epoch,
     incomplete = incomplete,
-    bucketX = bucketX,
-    bucketZ = bucketZ,
+    bucket = bucket,
   }
   slot.coords = coords
   slot.built = built
@@ -216,7 +198,7 @@ function RouteNav:draw(coords, colour, guides, planFn, origin, pulse)
   local idx = self._index
   local slot = self._slots[idx]
   if not slot then
-    slot = {}
+    slot = { ribbonKey = "route-ribbon:" .. idx, chevronKey = "route-chevrons:" .. idx }
     self._slots[idx] = slot
   end
 
@@ -227,20 +209,10 @@ function RouteNav:draw(coords, colour, guides, planFn, origin, pulse)
   local chevronAlpha = 0.55 + 0.45 * pulse
 
   if built.ribbon then
-    local key = ribbonKeys[idx]
-    if not key then
-      key = "route-ribbon:" .. idx
-      ribbonKeys[idx] = key
-    end
-    self._shapes:update(key, built.sig, built.ribbon, built.origin, routeRgba(colour, ribbonAlpha), ROUTE_OPTS)
+    self._shapes:update(slot.ribbonKey, built, built.ribbon, built.origin, routeRgba(colour, ribbonAlpha), ROUTE_OPTS)
   end
   if built.chevrons then
-    local key = chevronKeys[idx]
-    if not key then
-      key = "route-chevrons:" .. idx
-      chevronKeys[idx] = key
-    end
-    self._shapes:update(key, built.sig, built.chevrons, built.origin, routeRgba(colour, chevronAlpha), ROUTE_OPTS)
+    self._shapes:update(slot.chevronKey, built, built.chevrons, built.origin, routeRgba(colour, chevronAlpha), ROUTE_OPTS)
   end
 end
 

@@ -11,8 +11,8 @@ local CHEVRON_BACK = 340
 local CHEVRON_NOTCH = 430
 local CHEVRON_TIP = 620
 local CHEVRON_HALF_W = 190
--- Quantize chevron heading to 1/36 rad (~1.6 deg) so tiny jitter does not rebuild the mesh.
-local CHEVRON_ANGLE_STEPS = 36
+-- Quantize chevron heading to 1/240 turn (1.5 deg) so tiny jitter does not rebuild the mesh.
+local CHEVRON_ANGLE_STEPS = 240
 -- Fade the ring in linearly between 5 and 10 tiles away; hidden within 5 tiles.
 local FADE_MIN = 5 * FINE
 local FADE_MAX = 10 * FINE
@@ -24,23 +24,23 @@ local COMPASS_OPTS = { heightOffset = 0, ignoreDepth = true }
 
 -- Reused across frames so 3D compass navigation allocates no tables or closures per frame.
 local navSource = { x = 0, y = 0, z = 0 }
-local navDirX, navDirZ = 0, 0
+local navChevron = { { x = 0, y = 0, z = 0, fwdX = 0, fwdZ = 0 } }
 
 local function buildNavRing() return Shapes.buildCompassRing(RING_INNER, RING_OUTER, RING_SEGMENTS) end
-local function buildNavChevron()
-  return Shapes.buildCompassChevron(navDirX, navDirZ, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W)
-end
+local function buildNavChevron() return Shapes.buildChevrons(navChevron, nil, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W) end
 
----@param alpha number
----@return integer
-local function compassColour(alpha) return Settings.rgba("pointerColour", math.max(0, math.min(1, alpha))) end
+---@param level integer
+---@param pos Vector3
+---@return number
+local function groundHeight(level, pos) return World.GetGroundHeight(level, pos.x, pos.z, HeightOffsetType.GROUND_DECOR) or pos.y or 0 end
 
 ---@param label ui.Text
 ---@param level integer
 ---@param from Vector3
 ---@return boolean placed
 local function placeNavLabel(label, level, from)
-  local anchor = CoordFine.new(level, from.x + navDirX * LABEL_OFFSET, from.z + navDirZ * LABEL_OFFSET)
+  local dir = navChevron[1]
+  local anchor = CoordFine.new(level, from.x + dir.fwdX * LABEL_OFFSET, from.z + dir.fwdZ * LABEL_OFFSET)
   local screen = ScreenConvert.CoordFineToScreen(anchor, 0)
   if not screen then return false end
   label:SetPos(screen.x - LABEL_W / 2, screen.y - LABEL_H / 2)
@@ -69,8 +69,7 @@ end
 
 ---@param navLabel ui.Text?
 function CompassNav:clear(navLabel)
-  self._active = false
-  self._labelShown = false
+  self:beginFrame()
   if navLabel then navLabel.hidden = true end
 end
 
@@ -82,38 +81,32 @@ end
 ---Draw the 3D ground compass ring, directional chevron, and distance label behind the ring.
 ---@param level integer
 ---@param from Vector3
----@param origin CoordGrid?
----@param targetCoord CoordGrid
 ---@param ux number unit X direction toward target
 ---@param uz number unit Z direction toward target
 ---@param length number fine-unit distance to target
+---@param tileDist integer Chebyshev tile distance to target
 ---@param pulse number
 ---@param navLabel ui.Text?
-function CompassNav:draw(level, from, origin, targetCoord, ux, uz, length, pulse, navLabel)
+function CompassNav:draw(level, from, ux, uz, length, tileDist, pulse, navLabel)
   -- Linearly fade from 0 at 5 tiles to 1 at 10+ tiles.
-  local distFade = math.min(1, (length - FADE_MIN) / (FADE_MAX - FADE_MIN))
-  local groundY = World.GetGroundHeight(level, from.x, from.z, HeightOffsetType.GROUND_DECOR) or from.y or 0
-  local angleBucket = math.floor(math.atan(uz, ux) * CHEVRON_ANGLE_STEPS + 0.5)
-  navDirX, navDirZ = ux, uz
+  local distFade = math.max(0, math.min(1, (length - FADE_MIN) / (FADE_MAX - FADE_MIN)))
+  local angleBucket = math.floor(math.atan(uz, ux) * (CHEVRON_ANGLE_STEPS / (2 * math.pi)) + 0.5) % CHEVRON_ANGLE_STEPS
+  navChevron[1].fwdX, navChevron[1].fwdZ = ux, uz
 
   -- Flat horizontal 3D ground compass ring + directional chevron (never warps on slopes).
   -- Ring stays subtle (20-32% opacity); chevron is brighter (up to 72% opacity).
-  navSource.x, navSource.y, navSource.z = from.x, groundY, from.z
+  navSource.x, navSource.y, navSource.z = from.x, groundHeight(level, from), from.z
   local ringAlpha = (0.20 + 0.12 * pulse) * distFade
   local chevAlpha = 0.72 * pulse * distFade
 
-  self._shapes:update("nav-ring", "ring", buildNavRing, navSource, compassColour(ringAlpha), COMPASS_OPTS)
-  self._shapes:update("nav-chevron", angleBucket, buildNavChevron, navSource, compassColour(chevAlpha), COMPASS_OPTS)
+  self._shapes:update("nav-ring", "ring", buildNavRing, navSource, Settings.rgba("pointerColour", ringAlpha), COMPASS_OPTS)
+  self._shapes:update("nav-chevron", angleBucket, buildNavChevron, navSource, Settings.rgba("pointerColour", chevAlpha), COMPASS_OPTS)
   self._active = true
 
-  if not Settings.get("distance") or not navLabel then return end
-  local dist = origin and math.max(math.abs((origin.x or 0) - (targetCoord.x or 0)), math.abs((origin.z or 0) - (targetCoord.z or 0))) or 0
-  if dist < 2 then return end
+  if not Settings.get("distance") or not navLabel or tileDist < 2 then return end
   if not placeNavLabel(navLabel, level, from) then return end
 
-  -- Drop the alpha byte (0xRRGGBBAA -> RRGGBB) for inline text colour markup.
-  local rgb = string.format("%06X", (Settings.rgba("pointerColour", 1) >> 8) & 0xFFFFFF)
-  local content = formatStr("<col={}>{} tiles</col>", rgb, dist)
+  local content = string.format("<col=%06X>%d tiles</col>", Settings.get("pointerColour") >> 8, tileDist)
   if navLabel.content ~= content then navLabel.content = content end
   navLabel.hidden = false
   self._labelShown = true
@@ -129,7 +122,7 @@ function CompassNav:sync(origin, inWorldmap, navLabel)
   if not p then return end
   local from = p.position
   local level = p.coordGrid and p.coordGrid.level or (origin and origin.level) or 0
-  local groundY = World.GetGroundHeight(level, from.x, from.z, HeightOffsetType.GROUND_DECOR) or from.y or 0
+  local groundY = groundHeight(level, from)
 
   self._shapes:setTranslation("nav-ring", from.x, groundY, from.z)
   self._shapes:setTranslation("nav-chevron", from.x, groundY, from.z)

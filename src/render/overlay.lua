@@ -110,7 +110,7 @@ local NOTE_W, NOTE_H = 300, 60
 local NOTE_CLEARANCE = 96
 local NOTE_HEIGHT_FINE = 700
 local NOTE_COLOUR = "FF8C00"
-local ROUTE_COLOUR, ROUTE_EDGE = Vector4.new(0.0, 1.0, 1.0, 0.9), Vector4.new(0, 0, 0, 0.55)
+local ROUTE_EDGE = Vector4.new(0, 0, 0, 0.55)
 local NONE = {}
 local TILE_LABEL_W, TILE_LABEL_H = 160, 18
 
@@ -338,11 +338,8 @@ end
 ---Drop all component references so the next frame rebuilds them; the old ones
 ---are dead after the client rebuilds the game-area interface (cutscenes do this).
 function Overlay:reset()
-  self.hints:clear()
-  if self.shapes then self.shapes:clear() end
-  if self.compassNav then self.compassNav:clear(self.navLabel) end
-  if self.routeNav then self.routeNav:clear() end
   self.navLabel = nil
+  self:clearHints()
   self.layer = nil
   self.canvas = nil
   self.arrows = {}
@@ -359,9 +356,9 @@ end
 
 function Overlay:beginFrame(dt)
   self.hints:beginFrame(dt)
-  if self.shapes then self.shapes:beginFrame() end
-  if self.compassNav then self.compassNav:beginFrame() end
-  if self.routeNav then self.routeNav:beginFrame() end
+  self.shapes:beginFrame()
+  self.compassNav:beginFrame()
+  self.routeNav:beginFrame()
   self._hintArrowIndex = 0
   self.index = 0
   self.arrowIndex = 0
@@ -1235,7 +1232,7 @@ function Overlay:drawRoute(coords, colour, guides)
   if not Settings.get("routes") or self.inWorldmap then return end
   if coords == nil or #coords < 2 then return end
 
-  if (Settings.get("routeStyle") or "3d") ~= "2d" then
+  if Settings.get("routeStyle") ~= "2d" then
     self.routeNav:draw(coords, colour, guides, routePlan, self.origin, self.arrowAlpha or 0.75)
     return
   end
@@ -1247,7 +1244,7 @@ function Overlay:drawRoute(coords, colour, guides)
     drawRun(run.coords, run.spots, line, chevrons)
   end
 
-  local col = colour and Vector4.new(colour[1], colour[2], colour[3], 0.9) or Settings.vector("routeColour", 0.9) or ROUTE_COLOUR
+  local col = colour and Vector4.new(colour[1], colour[2], colour[3], 0.9) or Settings.vector("routeColour", 0.9)
   -- every outline first
   strokeAll(self.canvas, line, ROUTE_PX + 2, ROUTE_EDGE)
   strokeAll(self.canvas, chevrons, ROUTE_PX + 2, ROUTE_EDGE)
@@ -1311,10 +1308,6 @@ end
 local targetTile = {}
 
 ---Draws an arrow at the given coord, drawing it at the edge of the screen if outside of game view
----@return boolean
----@private
-function Overlay:_uses3DPointer() return Settings.get("pointer") == true and (Settings.get("pointerStyle") or "ring") ~= "2d" end
-
 ---@param coord CoordFine
 ---@param opts { onlyShowEdge: boolean?, maxDistance: integer?, iconItem: integer|MarkerIcon|(integer|MarkerIcon)[]?, npcUID: integer?, arrowHeight: number?}?
 function Overlay:markTarget(coord, opts)
@@ -1341,7 +1334,7 @@ function Overlay:markTarget(coord, opts)
   --if this is true, the arrow will be rendered at the edge regardless
   local tooFar = distance > (opts.maxDistance or MAX_ARROW_DISTANCE)
   local screen = ScreenConvert.CoordFineToScreen(coord, opts.arrowHeight or ARROW_HEIGHT_FINE)
-  local suppressEdge = self:_uses3DPointer() and not opts.onlyShowEdge
+  local suppressEdge = not opts.onlyShowEdge and Settings.get("pointer") and Settings.get("pointerStyle") ~= "2d"
 
   local w, h = self.gameAreaW or 0, self.gameAreaH or 0
 
@@ -1394,9 +1387,7 @@ function Overlay:drawNavigationPointer(target)
   if length <= CompassNav.FADE_MIN then return end -- don't show it when we get too close
 
   local ux, uz = dx / length, dz / length
-  local style = Settings.get("pointerStyle") or "ring"
-
-  if style == "2d" then
+  if Settings.get("pointerStyle") == "2d" then
     local r = math.min(FINE, length)
 
     local edge = CoordFine.new(level, from.x + ux * r, from.z + uz * r)
@@ -1417,7 +1408,8 @@ function Overlay:drawNavigationPointer(target)
     return
   end
 
-  self.compassNav:draw(level, from, self.origin, target.coord, ux, uz, length, self.arrowAlpha or 0.75, self.navLabel)
+  local tileDist = Overlay.tileDistance(self.origin, target.coord)
+  self.compassNav:draw(level, from, ux, uz, length, tileDist, self.arrowAlpha or 0.75, self.navLabel)
 end
 
 ---Keep 3D ground navigation locked to the player's live position on every render frame (Event.Draw).
@@ -1436,9 +1428,9 @@ end
 ---@return nil
 function Overlay:clearHints()
   self.hints:clear()
-  if self.shapes then self.shapes:clear() end
-  if self.compassNav then self.compassNav:clear(self.navLabel) end
-  if self.routeNav then self.routeNav:clear() end
+  self.shapes:clear()
+  self.compassNav:clear(self.navLabel)
+  self.routeNav:clear()
 end
 
 ---Try to find an appropriate nearby coordinate for a very far coordinate,
@@ -1486,7 +1478,7 @@ end
 
 function Overlay:endFrame()
   self.hints:endFrame()
-  if self.shapes then self.shapes:endFrame() end
+  self.shapes:endFrame()
   -- Canvas is cleared at beginFrame; do NOT clear here or we'd erase this frame's tile markers.
   -- endFrame only hides pooled sprites (arrows/labels/icons) that weren't used this frame.
   for i = self.arrowIndex + 1, POOL_SIZE do
@@ -1519,7 +1511,7 @@ function Overlay:endFrame()
   end
 
   if self.note and not self._noteShown then self.note.hidden = true end
-  if self.compassNav then self.compassNav:endFrame(self.navLabel) end
+  self.compassNav:endFrame(self.navLabel)
   for i = self.topIconIndex + 1, BUBBLE_POOL do
     local b = self.topBubbles and self.topBubbles[i]
     if b then b.hidden = true end
