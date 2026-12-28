@@ -86,7 +86,7 @@ local function roundWorldCorners(pts)
 end
 
 ---@alias RouteMiss { level: integer, x: number, z: number }
----@alias BuiltRoute { origin: { x: number, y: number, z: number }?, ribbon: ShapeData?, chevrons: ShapeData?, guides: RouteGuides?, epoch: integer?, bucket: integer, miss: RouteMiss?, checkedAt: integer }
+---@alias BuiltRoute { origin: { x: number, y: number, z: number }?, shape: ShapeData?, guides: RouteGuides?, epoch: integer?, bucket: integer, miss: RouteMiss?, checkedAt: integer }
 
 ---Check whether a cached route mesh is still fresh (or its closest unloaded sample is still unloaded).
 ---@param cached BuiltRoute
@@ -105,7 +105,7 @@ end
 ---Sample ground heights along one route run, subdividing long legs and placing chevrons on loaded sub-segments.
 ---@param entry { coords: CoordGrid[], spots: table<integer, number[]> }
 ---@param strips { x: number, y: number, z: number }[][]
----@param chevrons { x: number, y: number, z: number, fwdX: number, fwdZ: number }[]
+---@param chevrons { x: number, y: number, z: number, fwdX: number, fwdY: number, fwdZ: number }[]
 ---@param recordMiss fun(level: integer, x: number, z: number)
 local function sampleRun(entry, strips, chevrons, recordMiss)
   local run = entry.coords
@@ -143,7 +143,7 @@ local function sampleRun(entry, strips, chevrons, recordMiss)
       end
     end
 
-    -- Place flat horizontal directional chevrons on each loaded sub-segment of this leg.
+    -- Place directional chevrons pitched along each loaded sub-segment's slope.
     local len = ts and math.sqrt(dx * dx + dz * dz) or 0
     if ts and legY and len > 1e-4 then
       local fwdX, fwdZ = dx / len, dz / len
@@ -157,6 +157,7 @@ local function sampleRun(entry, strips, chevrons, recordMiss)
             y = y0 + (y1 - y0) * (u - idx),
             z = prevZ + dz * t,
             fwdX = fwdX,
+            fwdY = (y1 - y0) * steps / len,
             fwdZ = fwdZ,
           }
         end
@@ -206,16 +207,13 @@ local function cachedRouteMesh(slot, coords, guides, planFn, origin, frame)
   end
 
   local anchor = strips[1] and strips[1][1]
-  local ribbon = anchor and Shapes.buildRouteRibbon(strips, anchor, HALF_WIDTH) or nil
-  local chevShape = anchor
-      and #chevrons > 0
-      and Shapes.buildChevrons(chevrons, anchor, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W)
+  local shape = anchor
+      and Shapes.buildRouteRibbon(strips, anchor, HALF_WIDTH, chevrons, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W)
     or nil
 
   local built = {
     origin = anchor,
-    ribbon = ribbon,
-    chevrons = chevShape,
+    shape = shape,
     guides = guides,
     epoch = RegionMap.epoch,
     bucket = bucket,
@@ -261,22 +259,15 @@ function RouteNav:draw(coords, colour, guides, planFn, origin, pulse)
   local idx = self._index
   local slot = self._slots[idx]
   if not slot then
-    slot = { ribbonKey = "route-ribbon:" .. idx, chevronKey = "route-chevrons:" .. idx }
+    slot = { key = "route:" .. idx }
     self._slots[idx] = slot
   end
 
   local built = cachedRouteMesh(slot, coords, guides, planFn, origin, self._frame)
-  if not built.origin then return end
+  if not built.origin or not built.shape then return end
 
-  local ribbonAlpha = 0.45 + 0.25 * pulse
-  local chevronAlpha = 0.55 + 0.45 * pulse
-
-  if built.ribbon then
-    self._shapes:update(slot.ribbonKey, built, built.ribbon, built.origin, routeRgba(colour, ribbonAlpha), ROUTE_OPTS)
-  end
-  if built.chevrons then
-    self._shapes:update(slot.chevronKey, built, built.chevrons, built.origin, routeRgba(colour, chevronAlpha), ROUTE_OPTS)
-  end
+  local alpha = 0.50 + 0.35 * pulse
+  self._shapes:update(slot.key, built, built.shape, built.origin, routeRgba(colour, alpha), ROUTE_OPTS)
 end
 
 return RouteNav

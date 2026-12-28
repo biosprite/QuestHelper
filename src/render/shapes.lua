@@ -406,12 +406,44 @@ local function ribbonLeftOffset(strip, i, halfWidth)
   return avgX * scale, avgZ * scale
 end
 
----Ground-hugging 3D ribbon built from one or more world-space 3D polylines, wound both ways.
+---@param positions Vector3[]
+---@param tris integer[]
+---@param chevrons { x: number, y: number, z: number, fwdX: number, fwdY: number?, fwdZ: number }[]
+---@param ox number
+---@param oy number
+---@param oz number
+---@param backR number
+---@param notchR number
+---@param tipR number
+---@param halfW number
+local function appendChevrons(positions, tris, chevrons, ox, oy, oz, backR, notchR, tipR, halfW)
+  for _, c in ipairs(chevrons) do
+    local cx, cy, cz = c.x - ox, c.y - oy, c.z - oz
+    local fx, fy, fz = c.fwdX, c.fwdY or 0, c.fwdZ
+    -- 90-degree perpendicular to (fx, fz) in the horizontal XZ plane.
+    local sx, sz = -fz, fx
+    local base = #positions
+    positions[base + 1] = Vector3.new(cx + fx * tipR, cy + fy * tipR, cz + fz * tipR) -- 0: front tip
+    positions[base + 2] = Vector3.new(cx + fx * backR + sx * halfW, cy + fy * backR, cz + fz * backR + sz * halfW) -- 1: left wing
+    positions[base + 3] = Vector3.new(cx + fx * notchR, cy + fy * notchR, cz + fz * notchR) -- 2: inner V-notch
+    positions[base + 4] = Vector3.new(cx + fx * backR - sx * halfW, cy + fy * backR, cz + fz * backR - sz * halfW) -- 3: right wing
+    appendDoubleSidedTri(tris, base, base + 1, base + 2)
+    appendDoubleSidedTri(tris, base, base + 2, base + 3)
+  end
+end
+
+---Ground-hugging 3D ribbon built from one or more world-space 3D polylines, with optional batched
+---directional chevrons appended in the same ShapeData (ribbon first, chevrons second), wound both ways.
 ---@param strips { x: number, y: number, z: number }[][]
 ---@param origin { x: number, y: number, z: number }
 ---@param halfWidth number half-width of the ribbon in fine units
+---@param chevrons { x: number, y: number, z: number, fwdX: number, fwdY: number?, fwdZ: number }[]?
+---@param backR number? offset to chevron wing tips (fine units)
+---@param notchR number? offset to chevron inner V-notch (fine units)
+---@param tipR number? offset to chevron front tip (fine units)
+---@param halfW number? half-width of chevron wings (fine units)
 ---@return ShapeData
-function Shapes.buildRouteRibbon(strips, origin, halfWidth)
+function Shapes.buildRouteRibbon(strips, origin, halfWidth, chevrons, backR, notchR, tipR, halfW)
   local s = ShapeData.new()
   local positions, tris = {}, {}
   local ox, oy, oz = origin.x, origin.y, origin.z
@@ -435,13 +467,18 @@ function Shapes.buildRouteRibbon(strips, origin, halfWidth)
     end
   end
 
+  if chevrons and #chevrons > 0 and backR and notchR and tipR and halfW then
+    appendChevrons(positions, tris, chevrons, ox, oy, oz, backR, notchR, tipR, halfW)
+  end
+
   s.positions = positions
   s.tris = tris
   return s
 end
 
----Batched flat horizontal 4-vertex directional chevrons (offset from optional origin), wound both ways.
----@param chevrons { x: number, y: number, z: number, fwdX: number, fwdZ: number }[]
+---Batched 4-vertex directional chevrons (offset from optional origin), wound both ways.
+---Optional `fwdY` (rise per horizontal fine unit) pitches a chevron to lie flush on a sloped ribbon.
+---@param chevrons { x: number, y: number, z: number, fwdX: number, fwdY: number?, fwdZ: number }[]
 ---@param origin { x: number, y: number, z: number }?
 ---@param backR number offset to wing tips (fine units)
 ---@param notchR number offset to inner V-notch (fine units)
@@ -451,22 +488,18 @@ end
 function Shapes.buildChevrons(chevrons, origin, backR, notchR, tipR, halfW)
   local s = ShapeData.new()
   local positions, tris = {}, {}
-  local ox, oy, oz = origin and origin.x or 0, origin and origin.y or 0, origin and origin.z or 0
-
-  for _, c in ipairs(chevrons) do
-    local cx, cy, cz = c.x - ox, c.y - oy, c.z - oz
-    local fx, fz = c.fwdX, c.fwdZ
-    -- 90-degree perpendicular to (fx, fz) in the horizontal XZ plane.
-    local sx, sz = -fz, fx
-    local base = #positions
-    positions[base + 1] = Vector3.new(cx + fx * tipR, cy, cz + fz * tipR) -- 0: front tip
-    positions[base + 2] = Vector3.new(cx + fx * backR + sx * halfW, cy, cz + fz * backR + sz * halfW) -- 1: left wing
-    positions[base + 3] = Vector3.new(cx + fx * notchR, cy, cz + fz * notchR) -- 2: inner V-notch
-    positions[base + 4] = Vector3.new(cx + fx * backR - sx * halfW, cy, cz + fz * backR - sz * halfW) -- 3: right wing
-    appendDoubleSidedTri(tris, base, base + 1, base + 2)
-    appendDoubleSidedTri(tris, base, base + 2, base + 3)
-  end
-
+  appendChevrons(
+    positions,
+    tris,
+    chevrons,
+    origin and origin.x or 0,
+    origin and origin.y or 0,
+    origin and origin.z or 0,
+    backR,
+    notchR,
+    tipR,
+    halfW
+  )
   s.positions = positions
   s.tris = tris
   return s

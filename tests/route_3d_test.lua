@@ -27,12 +27,26 @@ test("3D route ribbon and chevron shapes build valid double-sided geometry", fun
     "90-degree corner left miter mismatch"
   )
 
+  local combined = Shapes.buildRouteRibbon(
+    { strip },
+    origin,
+    30,
+    { { x = 1000, y = 104, z = 2000, fwdX = 1, fwdY = 0.5, fwdZ = 0 } },
+    -100,
+    -20,
+    120,
+    130
+  )
+  t:expect(#combined.positions == 10, "expected ribbon (6) + chevron (4) vertices in one mesh, got " .. tostring(#combined.positions))
+  t:expect(#combined.tris == 36, "expected ribbon (24) + chevron (12) indices in one mesh, got " .. tostring(#combined.tris))
+
   local chev = Shapes.buildChevrons({
-    { x = 1000, y = 104, z = 2000, fwdX = 1, fwdZ = 0 },
+    { x = 1000, y = 104, z = 2000, fwdX = 1, fwdY = 0.5, fwdZ = 0 },
   }, origin, -100, -20, 120, 130)
   t:expect(#chev.positions == 4, "expected 4 vertices per chevron")
   t:expect(#chev.tris == 12, "expected 2 double-sided tris per chevron")
-  t:expect(chev.positions[1].x == 120 and chev.positions[1].y == 4 and chev.positions[1].z == 0, "chevron tip offset mismatch")
+  t:expect(chev.positions[1].x == 120 and chev.positions[1].y == 64 and chev.positions[1].z == 0, "chevron tip offset mismatch")
+  t:expect(chev.positions[2].y == -46 and chev.positions[4].y == -46, "chevron wing slope pitch mismatch")
 end)
 
 test("3D ground route renders ribbon and chevrons, reuses shapes across frames, and cleans up", function(t)
@@ -63,8 +77,8 @@ test("3D ground route renders ribbon and chevrons, reuses shapes across frames, 
     frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
   end
 
-  t:expect(t.shapes:alive() == 2, "expected ribbon + chevron instances, got " .. tostring(t.shapes:alive()))
-  t:expect(t.shapes.created == 2, "unchanged route should reuse instances, created=" .. tostring(t.shapes.created))
+  t:expect(t.shapes:alive() == 1, "expected single combined ribbon + chevron instance, got " .. tostring(t.shapes:alive()))
+  t:expect(t.shapes.created == 1, "unchanged route should reuse instance, created=" .. tostring(t.shapes.created))
 
   local callsAfterWarmup = heightCalls
   frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
@@ -157,13 +171,16 @@ test("long leg crossing unloaded terrain renders loaded ribbon and chevrons", fu
 
   -- From the north endpoint: south endpoint is 108 tiles away (unloaded), yet ribbon + chevrons still render.
   frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
-  t:expect(t.shapes:alive() == 2, "expected ribbon + chevrons on partially loaded long leg, got " .. tostring(t.shapes:alive()))
+  t:expect(t.shapes:alive() == 1, "expected combined route shape on partially loaded long leg, got " .. tostring(t.shapes:alive()))
 
   -- From the midpoint: BOTH endpoints are 54 tiles away (unloaded), yet loaded middle still renders ribbon + chevrons.
   playerZ = 4668
   overlay:setOrigin(Coords.worldPoint(2171, playerZ, 1))
   frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
-  t:expect(t.shapes:alive() == 2, "expected ribbon + chevrons at midpoint with both endpoints unloaded, got " .. tostring(t.shapes:alive()))
+  t:expect(
+    t.shapes:alive() == 1,
+    "expected combined route shape at midpoint with both endpoints unloaded, got " .. tostring(t.shapes:alive())
+  )
 
   overlay:clearHints()
   ShapePool.clear()
@@ -197,7 +214,7 @@ test("incomplete 3D route appears automatically without moving once new area fin
   for _ = 1, 10 do
     frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
   end
-  t:expect(t.shapes:alive() == 2, "route should appear automatically once terrain finishes loading")
+  t:expect(t.shapes:alive() == 1, "route should appear automatically once terrain finishes loading")
 
   -- Once fully loaded, steady-state frames do zero height probes
   local settledCalls = heightCalls
