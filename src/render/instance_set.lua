@@ -18,7 +18,7 @@ function InstanceSet:beginFrame() Util.clear(self._used) end
 ---@param key string
 ---@param sig any SetShapeData only runs again when this changes
 ---@param shapeData ShapeData|string|fun(coord: FinePoint, width: integer?, length: integer?): ShapeData
----@param coord FinePoint
+---@param coord FinePoint|{ x: number, y: number, z: number }
 ---@param colour integer
 ---@param opts { ignoreDepth: boolean?, lineWidth: integer?, heightOffset: integer?  }?
 ---@param width integer? handed to a shapeData function

@@ -1,9 +1,10 @@
+local CompassNav = require("src/render/compass_nav")
 local InstanceSet = require("src/render/instance_set")
 local NativeHints = require("src/render/native_hints")
 local RegionMap = require("src/game/regionmap")
 local RouteGuide = require("src/render/route_guide")
+local RouteNav = require("src/render/route_nav")
 local Settings = require("src/core/settings")
-local Shapes = require("src/render/shapes")
 local Util = require("src/util")
 
 ---Overlay takes care of all highlights and draws that are happening on the UI level, using sprites and canvasses.
@@ -37,6 +38,8 @@ local Util = require("src/util")
 ---@field disabled boolean
 ---@field hints NativeHints
 ---@field shapes InstanceSet
+---@field compassNav CompassNav
+---@field routeNav RouteNav
 ---@field showTiles boolean Whether tile markers are drawn
 ---@field showGroundItems boolean Whether dropped items are highlighted
 ---@field inWorldmap boolean
@@ -94,52 +97,6 @@ local MAX_ARROW_DISTANCE = 50
 local ARROW_RANGE = 375
 -- tiles past which an icon gives way to the arrow
 local ICON_RANGE = 15
--- 3D ground compass ring around the player (distances in fine units; 512 = 1 tile)
-local COMPASS_RING_INNER = 285
-local COMPASS_RING_OUTER = 320
-local COMPASS_RING_SEGMENTS = 24
-local COMPASS_CHEVRON_BACK = 340
-local COMPASS_CHEVRON_NOTCH = 430
-local COMPASS_CHEVRON_TIP = 620
-local COMPASS_CHEVRON_HALF_W = 190
--- Quantize chevron heading to 1/36 rad (~1.6 deg) so tiny jitter does not rebuild the mesh.
-local CHEVRON_ANGLE_STEPS = 36
--- Fade the ring in linearly between 5 and 10 tiles away; hidden within 5 tiles.
-local COMPASS_FADE_MIN = 5 * FINE
-local COMPASS_FADE_MAX = 10 * FINE
--- Negative offset places the tile count behind the ring, opposite the chevron.
-local COMPASS_LABEL_OFFSET = -(COMPASS_RING_OUTER + 130)
-local NAV_LABEL_W, NAV_LABEL_H = 110, 14
--- Flush with the ground (0 overrides InstanceSet's default 78); ignoreDepth prevents clipping on slopes.
-local COMPASS_OPTS = { heightOffset = 0, ignoreDepth = true }
-
--- Reused across frames so 3D navigation allocates no tables or closures per frame.
-local navSource = { x = 0, y = 0, z = 0 }
-local navDirX, navDirZ = 0, 0
-
-local function buildNavRing() return Shapes.buildCompassRing(COMPASS_RING_INNER, COMPASS_RING_OUTER, COMPASS_RING_SEGMENTS) end
-local function buildNavChevron()
-  return Shapes.buildCompassChevron(
-    navDirX,
-    navDirZ,
-    COMPASS_CHEVRON_BACK,
-    COMPASS_CHEVRON_NOTCH,
-    COMPASS_CHEVRON_TIP,
-    COMPASS_CHEVRON_HALF_W
-  )
-end
-
----@param label ui.Text
----@param level integer
----@param from Vector3
----@return boolean placed
-local function placeNavLabel(label, level, from)
-  local anchor = CoordFine.new(level, from.x + navDirX * COMPASS_LABEL_OFFSET, from.z + navDirZ * COMPASS_LABEL_OFFSET)
-  local screen = ScreenConvert.CoordFineToScreen(anchor, 0)
-  if not screen then return false end
-  label:SetPos(screen.x - NAV_LABEL_W / 2, screen.y - NAV_LABEL_H / 2)
-  return true
-end
 local ROUTE_PROBE_FINE = 512
 local ROUTE_PX = 3
 local ROUTE_ROUND_PX = 14
@@ -178,6 +135,8 @@ function Overlay:new()
   o.disabled = false
   o.hints = NativeHints.new()
   o.shapes = InstanceSet.new()
+  o.compassNav = CompassNav.new(o.shapes)
+  o.routeNav = RouteNav.new(o.shapes)
   o._hintArrowIndex = 0
   o.showTiles = true
   o.showGroundItems = true
@@ -334,7 +293,7 @@ function Overlay:ensureLayer()
   self.note = note
 
   local navLabel = ui.Text.new(self.layer)
-  navLabel:SetSize(NAV_LABEL_W, NAV_LABEL_H)
+  navLabel:SetSize(CompassNav.LABEL_W, CompassNav.LABEL_H)
   navLabel.font = id.Font.MUSEO_SANS_15PT_REGULAR
   navLabel.alignHorizontal, navLabel.alignVertical = ui.AlignMode.CENTRE, ui.AlignMode.CENTRE
   navLabel.clickthrough, navLabel.hidden = true, true
@@ -381,8 +340,8 @@ end
 function Overlay:reset()
   self.hints:clear()
   if self.shapes then self.shapes:clear() end
-  self._navActive = false
-  self._navLabelShown = false
+  if self.compassNav then self.compassNav:clear(self.navLabel) end
+  if self.routeNav then self.routeNav:clear() end
   self.navLabel = nil
   self.layer = nil
   self.canvas = nil
@@ -401,8 +360,8 @@ end
 function Overlay:beginFrame(dt)
   self.hints:beginFrame(dt)
   if self.shapes then self.shapes:beginFrame() end
-  self._navActive = false
-  self._navLabelShown = false
+  if self.compassNav then self.compassNav:beginFrame() end
+  if self.routeNav then self.routeNav:beginFrame() end
   self._hintArrowIndex = 0
   self.index = 0
   self.arrowIndex = 0
@@ -1275,6 +1234,12 @@ end
 function Overlay:drawRoute(coords, colour, guides)
   if not Settings.get("routes") or self.inWorldmap then return end
   if coords == nil or #coords < 2 then return end
+
+  if (Settings.get("routeStyle") or "3d") ~= "2d" then
+    self.routeNav:draw(coords, colour, guides, routePlan, self.origin, self.arrowAlpha or 0.75)
+    return
+  end
+
   if not self:ensureLayer() then return end
   pointsUsed, listsUsed = 0, 0
   local line, chevrons = list(), list()
@@ -1282,7 +1247,7 @@ function Overlay:drawRoute(coords, colour, guides)
     drawRun(run.coords, run.spots, line, chevrons)
   end
 
-  local col = colour and Vector4.new(colour[1], colour[2], colour[3], 0.9) or ROUTE_COLOUR
+  local col = colour and Vector4.new(colour[1], colour[2], colour[3], 0.9) or Settings.vector("routeColour", 0.9) or ROUTE_COLOUR
   -- every outline first
   strokeAll(self.canvas, line, ROUTE_PX + 2, ROUTE_EDGE)
   strokeAll(self.canvas, chevrons, ROUTE_PX + 2, ROUTE_EDGE)
@@ -1415,10 +1380,6 @@ end
 ---@field arrowHeight number?
 ---@field sceneLoaded boolean? True for a resolved entity, false for an unresolved entity, nil for a tile
 
----@param alpha number
----@return integer
-local function compassColour(alpha) return Settings.rgba("pointerColour", math.max(0, math.min(1, alpha))) end
-
 ---@param target GuidanceTarget
 function Overlay:drawNavigationPointer(target)
   if not Settings.get("pointer") or self.inWorldmap then return end
@@ -1430,7 +1391,7 @@ function Overlay:drawNavigationPointer(target)
   local dx = target.coord.x * FINE - from.x + HALF
   local dz = target.coord.z * FINE - from.z + HALF
   local length = math.sqrt(dx * dx + dz * dz)
-  if length <= COMPASS_FADE_MIN then return end -- don't show it when we get too close
+  if length <= CompassNav.FADE_MIN then return end -- don't show it when we get too close
 
   local ux, uz = dx / length, dz / length
   local style = Settings.get("pointerStyle") or "ring"
@@ -1456,60 +1417,11 @@ function Overlay:drawNavigationPointer(target)
     return
   end
 
-  -- Linearly fade from 0 at 5 tiles to 1 at 10+ tiles.
-  local distFade = math.min(1, (length - COMPASS_FADE_MIN) / (COMPASS_FADE_MAX - COMPASS_FADE_MIN))
-  local groundY = World.GetGroundHeight(level, from.x, from.z, HeightOffsetType.GROUND_DECOR) or from.y or 0
-  local angleBucket = math.floor(math.atan(uz, ux) * CHEVRON_ANGLE_STEPS + 0.5)
-  navDirX, navDirZ = ux, uz
-
-  -- Flat horizontal 3D ground compass ring + directional chevron (never warps on slopes).
-  -- Ring stays subtle (20-32% opacity); chevron is brighter (up to 72% opacity).
-  navSource.x, navSource.y, navSource.z = from.x, groundY, from.z
-  local pulse = self.arrowAlpha or 0.75
-  local ringAlpha = (0.20 + 0.12 * pulse) * distFade
-  local chevAlpha = 0.72 * pulse * distFade
-
-  self.shapes:update("nav-ring", "ring", buildNavRing, navSource, compassColour(ringAlpha), COMPASS_OPTS)
-  self.shapes:update("nav-chevron", angleBucket, buildNavChevron, navSource, compassColour(chevAlpha), COMPASS_OPTS)
-  self._navActive = true
-  self:_drawNavDistance(level, from, target.coord)
-end
-
----Draw the tile count behind the 3D ground pointer so the direction ahead stays clear.
----@param level integer
----@param from Vector3
----@param targetCoord CoordGrid
----@private
-function Overlay:_drawNavDistance(level, from, targetCoord)
-  if not Settings.get("distance") or self.inWorldmap or not self.navLabel then return end
-  local dist = self.origin and Overlay.tileDistance(self.origin, targetCoord) or 0
-  if dist < 2 then return end
-
-  local t = self.navLabel
-  if not placeNavLabel(t, level, from) then return end
-
-  -- Drop the alpha byte (0xRRGGBBAA -> RRGGBB) for inline text colour markup.
-  local rgb = string.format("%06X", (Settings.rgba("pointerColour", 1) >> 8) & 0xFFFFFF)
-  local content = formatStr("<col={}>{} tiles</col>", rgb, dist)
-  if t.content ~= content then t.content = content end
-  t.hidden = false
-  self._navLabelShown = true
+  self.compassNav:draw(level, from, self.origin, target.coord, ux, uz, length, self.arrowAlpha or 0.75, self.navLabel)
 end
 
 ---Keep 3D ground navigation locked to the player's live position on every render frame (Event.Draw).
-function Overlay:syncNavigation()
-  if not self._navActive or self.inWorldmap or not Player.IsAvailable() then return end
-  local p = Player.GetEntity()
-  if not p then return end
-  local from = p.position
-  local level = p.coordGrid and p.coordGrid.level or (self.origin and self.origin.level) or 0
-  local groundY = World.GetGroundHeight(level, from.x, from.z, HeightOffsetType.GROUND_DECOR) or from.y or 0
-
-  self.shapes:setTranslation("nav-ring", from.x, groundY, from.z)
-  self.shapes:setTranslation("nav-chevron", from.x, groundY, from.z)
-
-  if self._navLabelShown and self.navLabel then placeNavLabel(self.navLabel, level, from) end
-end
+function Overlay:syncNavigation() self.compassNav:sync(self.origin, self.inWorldmap, self.navLabel) end
 
 ---@param target GuidanceTarget?
 ---@return nil
@@ -1525,9 +1437,8 @@ end
 function Overlay:clearHints()
   self.hints:clear()
   if self.shapes then self.shapes:clear() end
-  self._navActive = false
-  self._navLabelShown = false
-  if self.navLabel then self.navLabel.hidden = true end
+  if self.compassNav then self.compassNav:clear(self.navLabel) end
+  if self.routeNav then self.routeNav:clear() end
 end
 
 ---Try to find an appropriate nearby coordinate for a very far coordinate,
@@ -1608,7 +1519,7 @@ function Overlay:endFrame()
   end
 
   if self.note and not self._noteShown then self.note.hidden = true end
-  if self.navLabel and not self._navLabelShown then self.navLabel.hidden = true end
+  if self.compassNav then self.compassNav:endFrame(self.navLabel) end
   for i = self.topIconIndex + 1, BUBBLE_POOL do
     local b = self.topBubbles and self.topBubbles[i]
     if b then b.hidden = true end

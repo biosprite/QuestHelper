@@ -334,6 +334,44 @@ function Shapes.buildTileEntityShape(tilesW, tilesL, register)
   return registered and name or s
 end
 
+---@param tris integer[]
+---@param a integer
+---@param b integer
+---@param c integer
+local function appendDoubleSidedTri(tris, a, b, c)
+  tris[#tris + 1] = a
+  tris[#tris + 1] = b
+  tris[#tris + 1] = c
+  tris[#tris + 1] = c
+  tris[#tris + 1] = b
+  tris[#tris + 1] = a
+end
+
+---Append one flat horizontal 4-vertex directional chevron centred at (cx, cy, cz), pointing along (fwdX, fwdZ).
+---@param positions Vector3[]
+---@param tris integer[]
+---@param cx number
+---@param cy number
+---@param cz number
+---@param fwdX number unit X direction
+---@param fwdZ number unit Z direction
+---@param backR number offset to wing tips (fine units)
+---@param notchR number offset to inner V-notch (fine units)
+---@param tipR number offset to front tip (fine units)
+---@param halfW number half-width of the wings (fine units)
+local function appendFlatChevron(positions, tris, cx, cy, cz, fwdX, fwdZ, backR, notchR, tipR, halfW)
+  -- 90-degree perpendicular to (fwdX, fwdZ) in the horizontal XZ plane.
+  local sideX, sideZ = -fwdZ, fwdX
+  local base = #positions
+  positions[base + 1] = Vector3.new(cx + fwdX * tipR, cy, cz + fwdZ * tipR) -- 0: front tip
+  positions[base + 2] = Vector3.new(cx + fwdX * backR + sideX * halfW, cy, cz + fwdZ * backR + sideZ * halfW) -- 1: left wing
+  positions[base + 3] = Vector3.new(cx + fwdX * notchR, cy, cz + fwdZ * notchR) -- 2: inner V-notch
+  positions[base + 4] = Vector3.new(cx + fwdX * backR - sideX * halfW, cy, cz + fwdZ * backR - sideZ * halfW) -- 3: right wing
+  -- Two triangles (tip-left-notch, tip-notch-right), wound both ways.
+  appendDoubleSidedTri(tris, base, base + 1, base + 2)
+  appendDoubleSidedTri(tris, base, base + 2, base + 3)
+end
+
 ---Flat horizontal ring centred at the origin, wound both ways so it is visible from any angle.
 ---@param innerR number inner radius in fine units
 ---@param outerR number outer radius in fine units
@@ -358,21 +396,12 @@ function Shapes.buildCompassRing(innerR, outerR, segments, register)
     positions[#positions + 1] = Vector3.new(cosA * outerR, 0, sinA * outerR)
   end
 
-  local function doubleSidedTri(a, b, c)
-    tris[#tris + 1] = a
-    tris[#tris + 1] = b
-    tris[#tris + 1] = c
-    tris[#tris + 1] = c
-    tris[#tris + 1] = b
-    tris[#tris + 1] = a
-  end
-
   for i = 0, segments - 1 do
     local nxt = (i + 1) % segments
     local inner0, outer0 = i * 2, i * 2 + 1
     local inner1, outer1 = nxt * 2, nxt * 2 + 1
-    doubleSidedTri(inner0, outer0, outer1)
-    doubleSidedTri(inner0, outer1, inner1)
+    appendDoubleSidedTri(tris, inner0, outer0, outer1)
+    appendDoubleSidedTri(tris, inner0, outer1, inner1)
   end
 
   s.positions = positions
@@ -392,17 +421,116 @@ end
 ---@param halfW number half-width of the wings (fine units)
 ---@return ShapeData
 function Shapes.buildCompassChevron(fwdX, fwdZ, backR, notchR, tipR, halfW)
-  -- 90-degree perpendicular to (fwdX, fwdZ) in the horizontal XZ plane.
-  local sideX, sideZ = -fwdZ, fwdX
   local s = ShapeData.new()
-  s.positions = {
-    Vector3.new(fwdX * tipR, 0, fwdZ * tipR), -- 0: front tip
-    Vector3.new(fwdX * backR + sideX * halfW, 0, fwdZ * backR + sideZ * halfW), -- 1: left wing
-    Vector3.new(fwdX * notchR, 0, fwdZ * notchR), -- 2: inner V-notch
-    Vector3.new(fwdX * backR - sideX * halfW, 0, fwdZ * backR - sideZ * halfW), -- 3: right wing
-  }
-  -- Two triangles (tip-left-notch, tip-notch-right), wound both ways.
-  s.tris = { 0, 1, 2, 2, 1, 0, 0, 2, 3, 3, 2, 0 }
+  local positions, tris = {}, {}
+  appendFlatChevron(positions, tris, 0, 0, 0, fwdX, fwdZ, backR, notchR, tipR, halfW)
+  s.positions = positions
+  s.tris = tris
+  return s
+end
+
+---90-degree left-hand unit vector perpendicular to segment a -> b in the horizontal XZ plane.
+---@param a { x: number, z: number }
+---@param b { x: number, z: number }
+---@return number?, number?
+local function segmentLeftNormal(a, b)
+  local dx, dz = b.x - a.x, b.z - a.z
+  local len = math.sqrt(dx * dx + dz * dz)
+  if len <= 1e-4 then return nil, nil end
+  return -dz / len, dx / len
+end
+
+---Horizontal offset from the centre line to the left edge of a ribbon at vertex i.
+---@param strip { x: number, y: number, z: number }[]
+---@param i integer
+---@param halfWidth number
+---@return number offX, number offZ
+local function ribbonLeftOffset(strip, i, halfWidth)
+  local n = #strip
+  local inX, inZ
+  if i > 1 then
+    inX, inZ = segmentLeftNormal(strip[i - 1], strip[i])
+  end
+  local outX, outZ
+  if i < n then
+    outX, outZ = segmentLeftNormal(strip[i], strip[i + 1])
+  end
+
+  -- Start/end caps (or degenerate neighbours) just use the single adjacent segment normal.
+  if not inX or not outX then
+    local nx, nz = inX or outX or 0, inZ or outZ or 1
+    return nx * halfWidth, nz * halfWidth
+  end
+
+  -- Average the two normals to bisect the corner, then widen slightly so ribbon width stays even.
+  local avgX, avgZ = inX + outX, inZ + outZ
+  local avgLen = math.sqrt(avgX * avgX + avgZ * avgZ)
+  if avgLen <= 1e-4 then return inX * halfWidth, inZ * halfWidth end
+
+  local nx, nz = avgX / avgLen, avgZ / avgLen
+  -- Cap miter stretch at 1.5x so sharp turns never spike outward.
+  local cosHalfTurn = math.max(0.5, nx * inX + nz * inZ)
+  local width = halfWidth * math.min(1.5, 1 / cosHalfTurn)
+  return nx * width, nz * width
+end
+
+---Ground-hugging 3D ribbon built from one or more world-space 3D polylines, wound both ways.
+---@param strips { x: number, y: number, z: number }[][]
+---@param origin { x: number, y: number, z: number }
+---@param halfWidth number half-width of the ribbon in fine units
+---@return ShapeData
+function Shapes.buildRouteRibbon(strips, origin, halfWidth)
+  local s = ShapeData.new()
+  local positions, tris = {}, {}
+  local ox, oy, oz = origin.x, origin.y, origin.z
+
+  for _, strip in ipairs(strips) do
+    local n = #strip
+    if n >= 2 then
+      local base = #positions
+      -- Two vertices per sample point (left = base + 2*i, right = base + 2*i + 1), relative to origin.
+      for i = 1, n do
+        local pt = strip[i]
+        local offX, offZ = ribbonLeftOffset(strip, i, halfWidth)
+        local cx, cy, cz = pt.x - ox, pt.y - oy, pt.z - oz
+        positions[#positions + 1] = Vector3.new(cx + offX, cy, cz + offZ) -- left edge
+        positions[#positions + 1] = Vector3.new(cx - offX, cy, cz - offZ) -- right edge
+      end
+
+      -- Connect each left/right pair to the next with two double-sided triangles.
+      for i = 0, n - 2 do
+        local left0, right0 = base + i * 2, base + i * 2 + 1
+        local left1, right1 = left0 + 2, right0 + 2
+        appendDoubleSidedTri(tris, left0, right0, right1)
+        appendDoubleSidedTri(tris, left0, right1, left1)
+      end
+    end
+  end
+
+  s.positions = positions
+  s.tris = tris
+  return s
+end
+
+---Batched flat horizontal 3D directional chevrons, sharing the same geometry as the compass chevron.
+---@param chevrons { x: number, y: number, z: number, fwdX: number, fwdZ: number }[]
+---@param origin { x: number, y: number, z: number }
+---@param backR number offset to wing tips (fine units)
+---@param notchR number offset to inner V-notch (fine units)
+---@param tipR number offset to front tip (fine units)
+---@param halfW number half-width of the wings (fine units)
+---@return ShapeData
+function Shapes.buildRouteChevrons(chevrons, origin, backR, notchR, tipR, halfW)
+  local s = ShapeData.new()
+  local positions, tris = {}, {}
+  local ox, oy, oz = origin.x, origin.y, origin.z
+
+  for _, c in ipairs(chevrons) do
+    appendFlatChevron(positions, tris, c.x - ox, c.y - oy, c.z - oz, c.fwdX, c.fwdZ, backR, notchR, tipR, halfW)
+  end
+
+  s.positions = positions
+  s.tris = tris
   return s
 end
 

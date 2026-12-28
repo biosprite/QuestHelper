@@ -148,6 +148,12 @@ Settings.groups = {
         default = "ring",
         choices = { { "ring", "3D ring" }, { "2d", "2D arrow" } },
       },
+      {
+        key = "routeStyle",
+        name = "Navigation path",
+        default = "3d",
+        choices = { { "3d", "3D line" }, { "2d", "2D line" } },
+      },
       { key = "itemBubbleOutline", name = "Outline item bubbles", default = true },
       { key = "tiles", name = "Show marked tiles and areas", default = true },
     },
@@ -159,6 +165,7 @@ Settings.groups = {
     entries = {
       { key = "targetColour", name = "NPCs and objects", default = 0x00FFFFFF, colour = true },
       { key = "pointerColour", name = "Navigation pointer", default = 0x00FFFFFF, colour = true },
+      { key = "routeColour", name = "Navigation path", default = 0x00FFFFFF, colour = true },
       { key = "tileColour", name = "Marked tiles", default = 0x00FFFFFF, colour = true },
       { key = "groundColour", name = "Ground items", default = 0x00FFFFFF, colour = true },
       { key = "itemBubbleColour", name = "Item bubble outline", default = 0x7A5F32FF, colour = true },
