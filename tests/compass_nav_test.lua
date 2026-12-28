@@ -176,6 +176,60 @@ test("due-west chevron heading wraps cleanly without rebuilding and sync moves s
   ShapePool.clear()
 end)
 
+test("compass ground height caches while stationary and updates when moving", function(t)
+  local Settings = t.env.require("src/core/settings")
+  local Overlay = t.env.require("src/render/overlay")
+  local ShapePool = t.env.require("src/render/shape_pool")
+  local Coords = t.env.require("src/coords")
+
+  Settings.load()
+  local heightCalls, groundY, available = 0, 120, false
+  rawset(t.env.World, "GetGroundHeight", function()
+    heightCalls = heightCalls + 1
+    return groundY, available
+  end)
+
+  t.player.available = true
+  t.player.coord = Coords.worldPoint(100, 100, 0)
+  local overlay = Overlay:new()
+  overlay:setOrigin(t.player.coord)
+  local target = { coord = Coords.worldPoint(120, 100, 0) }
+
+  -- Unloaded height must fall back to pos.y (0) and must not be cached
+  frame(ShapePool, overlay, function() overlay:drawNavigationPointer(target) end)
+  for _, inst in ipairs(t.env.ShapeList.GetAllInstances()) do
+    t:expect(inst.translation.y == 0, "unloaded GetGroundHeight should fall back to pos.y, got " .. tostring(inst.translation.y))
+  end
+  available = true
+  frame(ShapePool, overlay, function() overlay:drawNavigationPointer(target) end)
+  for _, inst in ipairs(t.env.ShapeList.GetAllInstances()) do
+    t:expect(inst.translation.y == 120, "loaded GetGroundHeight should update translation.y, got " .. tostring(inst.translation.y))
+  end
+  local callsAfterLoaded = heightCalls
+
+  -- Repeated draw + sync frames at the same position make zero extra GetGroundHeight calls
+  for _ = 1, 5 do
+    overlay:syncNavigation()
+    frame(ShapePool, overlay, function() overlay:drawNavigationPointer(target) end)
+  end
+  t:expect(
+    heightCalls == callsAfterLoaded,
+    "stationary compass should cache ground height, extra calls=" .. tostring(heightCalls - callsAfterLoaded)
+  )
+
+  -- Moving queries the new ground height
+  groundY = 240
+  t.player.coord = Coords.worldPoint(101, 100, 0)
+  overlay:syncNavigation()
+  t:expect(heightCalls == callsAfterLoaded + 1, "moving compass should re-query ground height")
+  for _, inst in ipairs(t.env.ShapeList.GetAllInstances()) do
+    t:expect(inst.translation.y == 240, "syncNavigation did not update translation.y")
+  end
+
+  overlay:clearHints()
+  ShapePool.clear()
+end)
+
 test("Overlay:destroy does not touch navLabel after destroying its parent layer", function(t)
   local Overlay = t.env.require("src/render/overlay")
   local ShapePool = t.env.require("src/render/shape_pool")

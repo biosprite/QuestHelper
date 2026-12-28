@@ -169,6 +169,47 @@ test("long leg crossing unloaded terrain renders loaded ribbon and chevrons", fu
   ShapePool.clear()
 end)
 
+test("incomplete 3D route appears automatically without moving once new area finishes loading", function(t)
+  local Settings = t.env.require("src/core/settings")
+  local Overlay = t.env.require("src/render/overlay")
+  local ShapePool = t.env.require("src/render/shape_pool")
+  local Coords = t.env.require("src/coords")
+
+  Settings.load()
+  local loaded = false
+  local heightCalls = 0
+  rawset(t.env.World, "GetGroundHeight", function()
+    heightCalls = heightCalls + 1
+    if not loaded then return 0, false end
+    return 100, true
+  end)
+
+  local overlay = Overlay:new()
+  overlay:setOrigin(Coords.worldPoint(2336, 9794, 0))
+  local route = { Coords.worldPoint(2336, 9794, 0), Coords.worldPoint(2336, 9803, 0) }
+
+  -- First frame right after entering new area: terrain not ready yet
+  frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
+  t:expect(t.shapes:alive() == 0, "expected no shapes while terrain is unloaded")
+
+  -- Terrain finishes loading while player stands completely still on the arrival tile
+  loaded = true
+  for _ = 1, 10 do
+    frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
+  end
+  t:expect(t.shapes:alive() == 2, "route should appear automatically once terrain finishes loading")
+
+  -- Once fully loaded, steady-state frames do zero height probes
+  local settledCalls = heightCalls
+  for _ = 1, 20 do
+    frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
+  end
+  t:expect(heightCalls == settledCalls, "fully loaded route must not keep probing ground heights")
+
+  overlay:clearHints()
+  ShapePool.clear()
+end)
+
 test("2d routeStyle does not create 3D shape instances", function(t)
   rawset(t.env, "ScreenConvert", { CoordGridToScreen = function() return nil end })
   local Settings = t.env.require("src/core/settings")

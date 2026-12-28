@@ -1,3 +1,4 @@
+local RegionMap = require("src/game/regionmap")
 local Settings = require("src/core/settings")
 local Shapes = require("src/render/shapes")
 
@@ -25,6 +26,7 @@ local COMPASS_OPTS = { heightOffset = 0, ignoreDepth = true }
 -- Reused across frames so 3D compass navigation allocates no tables or closures per frame.
 local navSource = { x = 0, y = 0, z = 0 }
 local navChevron = { { x = 0, y = 0, z = 0, fwdX = 0, fwdZ = 0 } }
+local lastEpoch, lastLevel, lastX, lastZ, lastY
 
 local function buildNavRing() return Shapes.buildCompassRing(RING_INNER, RING_OUTER, RING_SEGMENTS) end
 local function buildNavChevron() return Shapes.buildChevrons(navChevron, nil, CHEVRON_BACK, CHEVRON_NOTCH, CHEVRON_TIP, CHEVRON_HALF_W) end
@@ -32,7 +34,16 @@ local function buildNavChevron() return Shapes.buildChevrons(navChevron, nil, CH
 ---@param level integer
 ---@param pos Vector3
 ---@return number
-local function groundHeight(level, pos) return World.GetGroundHeight(level, pos.x, pos.z, HeightOffsetType.GROUND_DECOR) or pos.y or 0 end
+local function groundHeight(level, pos)
+  local x, z = pos.x, pos.z
+  if lastY and lastEpoch == RegionMap.epoch and lastLevel == level and lastX == x and lastZ == z then return lastY end
+  local h, available = World.GetGroundHeight(level, x, z, HeightOffsetType.GROUND_DECOR)
+  if h and available ~= false then
+    lastEpoch, lastLevel, lastX, lastZ, lastY = RegionMap.epoch, level, x, z, h
+    return h
+  end
+  return pos.y or 0
+end
 
 ---@param label ui.Text
 ---@param level integer
@@ -70,6 +81,7 @@ end
 ---@param navLabel ui.Text?
 function CompassNav:clear(navLabel)
   self:beginFrame()
+  lastY = nil
   if navLabel then navLabel.hidden = true end
 end
 
