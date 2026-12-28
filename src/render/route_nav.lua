@@ -6,7 +6,7 @@ local FINE = 512
 local HALF = FINE / 2
 
 -- 3D ground route ribbon & filled chevrons (distances in fine units; 512 = 1 tile)
-local HALF_WIDTH = 30
+local HALF_WIDTH = 22
 local CORNER_RADIUS = 240
 local ARC_STEPS = 4
 local CHEVRON_TIP = 120
