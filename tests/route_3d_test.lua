@@ -137,6 +137,38 @@ test("incomplete 3D route re-samples when player changes level or 8x8 bucket", f
   ShapePool.clear()
 end)
 
+test("long leg crossing unloaded terrain renders loaded ribbon and chevrons", function(t)
+  local Settings = t.env.require("src/core/settings")
+  local Overlay = t.env.require("src/render/overlay")
+  local ShapePool = t.env.require("src/render/shape_pool")
+  local Coords = t.env.require("src/coords")
+
+  Settings.load()
+  -- Simulate a 108-tile leg (like Underground Pass) where only tiles within 48 tiles of player are loaded.
+  local playerZ = 4722
+  rawset(t.env.World, "GetGroundHeight", function(_, _, z)
+    if math.abs(z / 512 - playerZ) > 48 then return 0, false end
+    return 100, true
+  end)
+
+  local overlay = Overlay:new()
+  overlay:setOrigin(Coords.worldPoint(2172, playerZ, 1))
+  local route = { Coords.worldPoint(2172, 4722, 1), Coords.worldPoint(2171, 4614, 1) }
+
+  -- From the north endpoint: south endpoint is 108 tiles away (unloaded), yet ribbon + chevrons still render.
+  frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
+  t:expect(t.shapes:alive() == 2, "expected ribbon + chevrons on partially loaded long leg, got " .. tostring(t.shapes:alive()))
+
+  -- From the midpoint: BOTH endpoints are 54 tiles away (unloaded), yet loaded middle still renders ribbon + chevrons.
+  playerZ = 4668
+  overlay:setOrigin(Coords.worldPoint(2171, playerZ, 1))
+  frame(ShapePool, overlay, function() overlay:drawRoute(route, nil, true) end)
+  t:expect(t.shapes:alive() == 2, "expected ribbon + chevrons at midpoint with both endpoints unloaded, got " .. tostring(t.shapes:alive()))
+
+  overlay:clearHints()
+  ShapePool.clear()
+end)
+
 test("2d routeStyle does not create 3D shape instances", function(t)
   rawset(t.env, "ScreenConvert", { CoordGridToScreen = function() return nil end })
   local Settings = t.env.require("src/core/settings")

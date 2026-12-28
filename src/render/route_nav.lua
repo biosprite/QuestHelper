@@ -13,6 +13,8 @@ local CHEVRON_TIP = 120
 local CHEVRON_NOTCH = -20
 local CHEVRON_BACK = -100
 local CHEVRON_HALF_W = 130
+-- Subdivide legs longer than 8 tiles (1 map zone) so routes crossing unloaded chunks draw up to the edge.
+local SAMPLE_STEP_TILES = 8
 -- Flush with the ground (0 overrides InstanceSet's default 78); ignoreDepth prevents clipping on slopes.
 local ROUTE_OPTS = { heightOffset = 0, ignoreDepth = true }
 
@@ -107,44 +109,61 @@ local function cachedRouteMesh(slot, coords, guides, planFn, origin)
   for _, entry in ipairs(planFn(coords, guides)) do
     local run = entry.coords
     local level = run[1].level
-
-    -- Sample height only at route waypoints (splitting around unloaded tiles), then round corners.
-    local waypoints, strip = {}, {}
-    for i = 1, #run do
-      local x, z = run[i].x * FINE + HALF, run[i].z * FINE + HALF
-      local y = sampleGround(level, x, z)
-      if y then
-        local pt = { x = x, y = y, z = z }
-        waypoints[i] = pt
-        strip[#strip + 1] = pt
-      else
-        incomplete = true
-        if #strip >= 2 then strips[#strips + 1] = roundWorldCorners(strip) end
-        strip = {}
-      end
+    local strip = {}
+    local prevX, prevZ = run[1].x * FINE + HALF, run[1].z * FINE + HALF
+    local prevY = sampleGround(level, prevX, prevZ)
+    if prevY then
+      strip[1] = { x = prevX, y = prevY, z = prevZ }
+    else
+      incomplete = true
     end
-    if #strip >= 2 then strips[#strips + 1] = roundWorldCorners(strip) end
 
-    -- Place flat horizontal directional chevrons along each loaded leg.
-    for leg, ts in pairs(entry.spots) do
-      local a, b = waypoints[leg], waypoints[leg + 1]
-      if a and b then
-        local dx, dy, dz = b.x - a.x, b.y - a.y, b.z - a.z
-        local len = math.sqrt(dx * dx + dz * dz)
-        if len > 1e-4 then
-          local fwdX, fwdZ = dx / len, dz / len
-          for _, t in ipairs(ts) do
+    -- Subdivide long legs so routes crossing unloaded chunks still render up to the loaded edge.
+    for leg = 1, #run - 1 do
+      local a, b = run[leg], run[leg + 1]
+      local nextX, nextZ = b.x * FINE + HALF, b.z * FINE + HALF
+      local dx, dz = nextX - prevX, nextZ - prevZ
+      local steps = math.max(1, math.ceil(math.max(math.abs(b.x - a.x), math.abs(b.z - a.z)) / SAMPLE_STEP_TILES))
+      local legY = { [0] = prevY }
+
+      for s = 1, steps do
+        local frac = s / steps
+        local x, z = prevX + dx * frac, prevZ + dz * frac
+        local y = sampleGround(level, x, z)
+        legY[s] = y
+        if y then
+          strip[#strip + 1] = { x = x, y = y, z = z }
+        else
+          incomplete = true
+          if #strip >= 2 then strips[#strips + 1] = roundWorldCorners(strip) end
+          strip = {}
+        end
+      end
+
+      -- Place flat horizontal directional chevrons on each loaded sub-segment of this leg.
+      local ts = entry.spots[leg]
+      local len = ts and math.sqrt(dx * dx + dz * dz) or 0
+      if ts and len > 1e-4 then
+        local fwdX, fwdZ = dx / len, dz / len
+        for _, t in ipairs(ts) do
+          local u = t * steps
+          local idx = math.min(steps - 1, math.floor(u))
+          local y0, y1 = legY[idx], legY[idx + 1]
+          if y0 and y1 then
             chevrons[#chevrons + 1] = {
-              x = a.x + dx * t,
-              y = a.y + dy * t,
-              z = a.z + dz * t,
+              x = prevX + dx * t,
+              y = y0 + (y1 - y0) * (u - idx),
+              z = prevZ + dz * t,
               fwdX = fwdX,
               fwdZ = fwdZ,
             }
           end
         end
       end
+
+      prevX, prevZ, prevY = nextX, nextZ, legY[steps]
     end
+    if #strip >= 2 then strips[#strips + 1] = roundWorldCorners(strip) end
   end
 
   local anchor = strips[1] and strips[1][1]
