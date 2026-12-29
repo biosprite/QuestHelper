@@ -1,5 +1,6 @@
 -- test("name", function(t) ... end) registers a test, test:run() runs them.
 package.path = "./?.lua;" .. package.path
+local Changed = require("tests/harness/changed")
 local Context = require("tests/harness/context")
 local files = require("tests/harness/files")
 local loadVocab = require("tests/fake/vocab")
@@ -22,21 +23,44 @@ local sandbox = require("tests/fake/sandbox")
 ---@field private _tests RegisteredTest[]
 ---@field private _collecting boolean under runAll, files only register their tests
 ---@field private _prefix string?
+---@field private _changed ChangedTests? what --changed picked
 ---@overload fun(name: string, fn: fun(t: TestContext))
 local Harness = {}
 Harness.__index = Harness
 
 local function parseArgs()
-  local filters, showLogs = {}, false
+  local filters, showLogs, changed = {}, false, nil
   if type(arg) ~= "table" then arg = { arg } end
-  for _, a in ipairs(arg) do
-    if a == "--logs" then
+  local i = 1
+  while arg[i] do
+    if arg[i] == "--logs" then
       showLogs = true
+    elseif arg[i] == "--changed" then
+      i = i + 1
+      changed = arg[i]
     else
-      filters[#filters + 1] = a
+      filters[#filters + 1] = arg[i]
     end
+    i = i + 1
   end
-  return filters, showLogs
+  return filters, showLogs, changed
+end
+
+---@param list string a file with one changed path a line
+---@return ChangedTests?
+local function readChanged(list)
+  local paths = {}
+  for path in io.lines(list) do
+    paths[#paths + 1] = path
+  end
+  local changed = Changed.pick(paths)
+  local names = {}
+  for folder in pairs(changed and changed.quests or {}) do
+    names[#names + 1] = folder
+  end
+  table.sort(names)
+  print("testing " .. (changed and "only " .. table.concat(names, ", ") or "everything") .. "\n")
+  return changed
 end
 
 local function selected(name, filters)
@@ -113,7 +137,10 @@ function Harness:run()
   end
 
   if sandbox.profile then printProfile() end
-  if ran == 0 then
+  if ran == 0 and self._changed then
+    print("no test covers these changes")
+    os.exit(0)
+  elseif ran == 0 then
     print("no test matches " .. table.concat(filters, ", "))
     os.exit(2)
   end
@@ -124,8 +151,10 @@ end
 ---Runs all quests
 function Harness:runAll()
   self._collecting = true
+  local _, _, list = parseArgs()
+  self._changed = list and readChanged(list)
   for _, name in ipairs(files.list("tests")) do
-    if name:match("_test%.lua$") then
+    if name:match("_test%.lua$") and (not self._changed or self._changed.tests[name]) then
       self._prefix = name:gsub("_test%.lua$", "")
       dofile("tests/" .. name)
     end
@@ -134,14 +163,14 @@ function Harness:runAll()
   self:run()
 end
 
----Every quests/<folder>/<name>.lua.
+---Every quests/<folder>/<name>.lua to test.
 ---@return QuestFile[]
 function Harness:quests()
   local found = {}
   for _, folder in ipairs(files.list("quests")) do
     for _, file in ipairs(files.list("quests/" .. folder)) do
       local base = file:match("^(.+)%.lua$")
-      if base then
+      if base and self:_covers(folder) then
         found[#found + 1] = {
           name = base == folder and folder or (folder .. "/" .. base),
           path = ("quests/%s/%s"):format(folder, base),
@@ -152,13 +181,19 @@ function Harness:quests()
   return found
 end
 
----The complete entries of src/data/questroster.lua.
+---@private
+---@param folder string?
+function Harness:_covers(folder) return not self._changed or self._changed.quests[folder] == true end
+
+---The complete entries of src/data/questroster.lua to test.
 ---@return RosterEntry[]
 function Harness:roster()
   local env = sandbox.new()
   local entries = {}
   for _, e in ipairs(sandbox.run(env.require, "src/data/questroster")) do
-    if e.complete and e.path then entries[#entries + 1] = { name = e.name, path = e.path, configName = e.configName } end
+    if e.complete and e.path and self:_covers(e.path:match("^quests/([^/]+)/")) then
+      entries[#entries + 1] = { name = e.name, path = e.path, configName = e.configName }
+    end
   end
   return entries
 end
