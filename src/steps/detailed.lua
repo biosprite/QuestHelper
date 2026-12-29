@@ -262,7 +262,7 @@ end
 ---@field cross boolean? Draw a cross on the canvas, which stays visible through terrain
 ---@field blocksRoute boolean? Routes drawn by this step break across these tiles
 ---@field lineWidth integer?
----@field fill boolean?
+---@field fill integer? Fill colour as RRGGBB; defaults to black
 
 ---Tiles marked with a colour, and optionally an icon, a cross, or a break in the step's route.
 ---@param coords CoordGrid[]

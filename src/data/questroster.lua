@@ -870,6 +870,12 @@ return {
     complete = true,
   },
   {
+    name = "The Lost Tribe",
+    path = "quests/the-lost-tribe/the-lost-tribe",
+    configName = "LOST_TRIBE",
+    complete = true,
+  },
+  {
     name = "The Needle Skips",
     path = "quests/the-needle-skips/the-needle-skips",
     configName = "TNS",
