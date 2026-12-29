@@ -72,7 +72,10 @@ function FreeSlotsRequirement:isDirty()
   return dirty
 end
 
-function FreeSlotsRequirement:getDisplayText() return tostring(self:slotsNeeded()) .. " free inventory slots" end
+function FreeSlotsRequirement:getDisplayText()
+  local n = self:slotsNeeded()
+  return tostring(n) .. " free inventory slot" .. (n == 1 and "" or "s")
+end
 
 function FreeSlotsRequirement:shouldDisplay() return self:slotsNeeded() > 0 and FreeInventorySlotRequirement.shouldDisplay(self) end
 

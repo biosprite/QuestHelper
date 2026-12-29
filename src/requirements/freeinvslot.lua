@@ -15,7 +15,7 @@ function FreeInventorySlotRequirement.setProvider(fn) provider = fn end
 ---@param n integer
 ---@return T
 function FreeInventorySlotRequirement:new(n)
-  local f = Requirement.new(self, tostring(n or 0) .. " free inventory slots")
+  local f = Requirement.new(self, tostring(n or 0) .. " free inventory slot" .. (n == 1 and "" or "s"))
   f.needed = n or 0
 
   return f

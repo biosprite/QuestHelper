@@ -972,6 +972,12 @@ return {
     complete = true,
   },
   {
+    name = "While Guthix Sleeps",
+    path = "quests/while-guthix-sleeps/while-guthix-sleeps",
+    configName = "WHILE_GUTHIX_SLEEPS",
+    complete = true,
+  },
+  {
     name = "Witch's Potion",
     path = "quests/witchs-potion/witchs-potion",
     configName = "WITCHS_POTION",
