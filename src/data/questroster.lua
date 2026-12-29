@@ -876,6 +876,12 @@ return {
     complete = true,
   },
   {
+    name = "Tower of Life",
+    path = "quests/tower-of-life/tower-of-life",
+    configName = "TOWER_OF_LIFE",
+    complete = true,
+  },
+  {
     name = "Tree Gnome Village",
     path = "quests/tree-gnome-village/tree-gnome-village",
     configName = "TREE_GNOME_VILLAGE",
