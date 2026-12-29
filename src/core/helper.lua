@@ -49,6 +49,9 @@ function Helper.getHelperInfo(_)
     name = "Unknown",
     alphabeticName = "Unknown",
     state = Types.HelperState.UNKNOWN,
+    members = false,
+    miniquest = false,
+    canStart = true,
   }
 end
 

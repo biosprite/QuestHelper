@@ -136,6 +136,7 @@ local function clampWindow(win, parent)
   if cx ~= x or cy ~= y then
     win.root:SetPos(cx, cy)
     if win.titleDrag then win.titleDrag:SetPos(cx, cy) end
+    if win == UI.mainWindow then List:closeFilterMenu() end
   end
 end
 
@@ -144,6 +145,7 @@ local function setHidden(win, hidden)
   if not win or not win.root then return end
   hidden = hidden or UI._cutsceneHidden
   if hidden then
+    if win == UI.mainWindow then List:closeFilterMenu() end
     win.root.hidden = true
     if win.titleDrag then win.titleDrag.hidden = true end
     win:_SyncOverlays(true)
@@ -503,6 +505,7 @@ end
 
 function UI:showSettings()
   if not self.mounted then return end
+  List:closeFilterMenu()
   if not self.settingsPage then
     self.settingsPage = SettingsUI.new(
       self.settingsRoot,
@@ -589,6 +592,7 @@ function UI:onWindowClosed(which)
     self.detailVisible = false
   else
     self.mainVisible = false
+    List:closeFilterMenu()
     if self.settingsPage then self.settingsPage:closePopups() end
   end
   PersistentDB:SetStructuredData(VIS_KEY, { main = self.mainVisible, detail = self.detailVisible })

@@ -681,11 +681,16 @@ function Manager:_refreshQuestStates()
   for name, info in pairs(self._questInfos) do
     local q = self._questConfigs[name]
     local state = q and QuestHelper.stateOf(q) or Types.HelperState.UNKNOWN
+    local canStart = not q or q.canStartQuest ~= false
     if state ~= info.state then
       if self._questStatesReady and info.state == Types.HelperState.NOT_STARTED and state == Types.HelperState.IN_PROGRESS then
         newlyStarted[#newlyStarted + 1] = info.name
       end
       info.state = state
+      changed = true
+    end
+    if canStart ~= info.canStart then
+      info.canStart = canStart
       changed = true
     end
   end

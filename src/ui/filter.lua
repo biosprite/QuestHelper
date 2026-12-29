@@ -1,23 +1,7 @@
 local HelperState = require("src/types").HelperState
 
----@enum FilterOption
-local FilterOption = {
-  ALL = "ALL",
-  IN_PROGRESS = HelperState.IN_PROGRESS,
-  NOT_STARTED = HelperState.NOT_STARTED,
-  COMPLETED = HelperState.COMPLETED,
-  MEMBERS = "MEMBERS",
-  FREE = "FREE",
-  CANSTART = "CANSTART",
-}
-
----@alias FilterFunc fun(helpers: HelperInfo[], data: any): HelperInfo[]
-
 ---@class Filter
----@field [string] FilterFunc
-local Filter = {
-  FilterOption = FilterOption,
-}
+local Filter = {}
 
 ---@param helpers HelperInfo[]
 ---@param query string
@@ -25,54 +9,58 @@ local Filter = {
 function Filter.byName(helpers, query)
   if query == "" then return helpers end
 
+  local needle = query:lower()
   local res = {}
   for _, h in ipairs(helpers) do
-    if h.name:lower():find(query:lower(), 1, true) then res[#res + 1] = h end
+    if h.name:lower():find(needle, 1, true) then res[#res + 1] = h end
   end
 
   return res
 end
 
 ---@param helpers HelperInfo[]
----@param opt FilterOption
-function Filter.byOption(helpers, opt)
-  if opt == FilterOption.ALL then return helpers end
-
+---@param filters table<string, boolean>
+---@return HelperInfo[]
+function Filter.byFilters(helpers, filters)
   local res = {}
-
-  -- filtered by state
-  if opt == HelperState.COMPLETED or opt == HelperState.IN_PROGRESS or opt == HelperState.NOT_STARTED or opt == HelperState.UNKNOWN then
-    for _, h in ipairs(helpers) do
-      if h.state == opt then res[#res + 1] = h end
-    end
-    -- other filters
-  elseif opt == FilterOption.MEMBERS then
-    for _, h in ipairs(helpers) do
-      if h.members then res[#res + 1] = h end
-    end
-  elseif opt == FilterOption.FREE then
-    for _, h in ipairs(helpers) do
-      if h.members == false then res[#res + 1] = h end
-    end
-  elseif opt == FilterOption.CANSTART then
-    for _, h in ipairs(helpers) do
-      if h.canStart then res[#res + 1] = h end
-    end
-  end
-
-  return res
-end
-
----@param helpers HelperInfo[]
----@param hideMiniquest boolean
-function Filter.byMiniquest(helpers, hideMiniquest)
-  if not hideMiniquest then return helpers end
-
-  local res = {}
+  local anyState = filters.completed or filters.inProgress or filters.notStarted
   for _, h in ipairs(helpers) do
-    if not h.name:lower():match("miniquest") then res[#res + 1] = h end
-  end
+    if not h.hidden then
+      local keep = true
+      if h.state == HelperState.COMPLETED then
+        keep = filters.completed == true
+      elseif h.state == HelperState.IN_PROGRESS then
+        keep = filters.inProgress == true
+      elseif h.state == HelperState.NOT_STARTED then
+        keep = filters.notStarted == true
+      elseif h.state == HelperState.UNKNOWN then
+        keep = anyState == true
+      end
 
+      if keep and not filters.locked and h.state == HelperState.NOT_STARTED and h.canStart == false then keep = false end
+
+      if keep then
+        if h.seasonal then
+          if not filters.seasonal then keep = false end
+        elseif h.miniquest then
+          if not filters.miniquests then keep = false end
+        elseif not filters.quests then
+          keep = false
+        end
+      end
+
+      if keep then
+        local members = h.members == true
+        if members and not filters.members then
+          keep = false
+        elseif not members and not filters.free then
+          keep = false
+        end
+      end
+
+      if keep then res[#res + 1] = h end
+    end
+  end
   return res
 end
 

@@ -147,26 +147,97 @@ function QuestHelper:subscribeProgress()
   end)
 end
 
----@param configName string
+---Reads a quest config parameter, returning nil if the client or param does not support it.
+---@param q QuestTypeConfig
+---@param param ParamType?
+---@return any
+local function readQuestParam(q, param)
+  if not param then return nil end
+  local ok, val = pcall(function()
+    return (q --[[@as table]]):GetParamValue(param)
+  end)
+  if ok then return val end
+  return nil
+end
+
+---Matches the native quest journal's sublist grouping (0 = quest, 1 = miniquest, >= 2 = seasonal).
+---@param q QuestTypeConfig
+---@return integer
+local function questSublist(q)
+  local val = readQuestParam(q, config.Param and config.Param.QUEST_SUBLIST)
+  return type(val) == "number" and val or 0
+end
+
+---Seasonal/holiday quests use sublist >= 2 or carry holiday hub signposting text.
+---@param q QuestTypeConfig
+---@param sublist integer
+---@return boolean
+local function isSeasonalConfig(q, sublist)
+  if sublist >= 2 then return true end
+  local val = readQuestParam(q, config.Param and config.Param.QUEST_HOLIDAY_HUB_SIGNPOSTING)
+  return type(val) == "string" and val ~= ""
+end
+
+local activeQuestList
+
+---Cached set of quest config names currently listed in the native quest journal enum (QL4_QUESTS),
+---used below to hide off-season holiday quests from Quest Helper's own list.
+---@return table<string, boolean>?
+local function getActiveQuestList()
+  if activeQuestList ~= nil then return activeQuestList or nil end
+  local enum = config.Enum and config.Enum.QL4_QUESTS
+  if not (enum and enum.values) then return nil end
+  local set = {}
+  for _, vs in ipairs(enum.values) do
+    local quest = vs[2]
+    if quest and quest.configName then set[quest.configName] = true end
+  end
+  activeQuestList = next(set) ~= nil and set or false
+  return activeQuestList or nil
+end
+
+---Hides inactive seasonal/holiday quests (already registered in questroster.lua) when the game
+---hides them via QUEST_HIDDEN or omits them from QL4_QUESTS, matching the native quest journal.
+---@param q QuestTypeConfig
+---@param configName string?
+---@return boolean
+local function isHiddenSeasonal(q, configName)
+  local hidden = readQuestParam(q, config.Param and config.Param.QUEST_HIDDEN)
+  if hidden and hidden ~= 0 then return true end
+  local active = getActiveQuestList()
+  local key = q.configName or configName
+  if active and key and not active[key] then return true end
+  return false
+end
+
+---@param configName string?
 ---@param fallbackName string? Shown when the quest has no config entry (e.g. miniquests/activities)
 ---@return HelperInfo
 function QuestHelper.getHelperInfo(configName, fallbackName)
+  local fallbackMini = (fallbackName or ""):lower():find("miniquest", 1, true) ~= nil
   ---@type HelperInfo
   local info = {
     name = fallbackName or "Unknown",
     alphabeticName = fallbackName or "Unknown",
     state = Types.HelperState.UNKNOWN,
     members = false,
+    miniquest = fallbackMini,
+    seasonal = false,
+    hidden = false,
     canStart = true,
   }
 
   local q = config.Quest[configName or ""] --[[@as QuestTypeConfig?]]
   if not q then return info end
 
+  local sublist = questSublist(q)
   info.alphabeticName = q.sortName or "alphabeticName error"
   info.name = q.name or "name error"
-  info.canStart = q.canStartQuest
-  info.members = q.isMembers
+  info.canStart = q.canStartQuest ~= false
+  info.members = q.isMembers == true
+  info.seasonal = isSeasonalConfig(q, sublist)
+  info.hidden = info.seasonal and isHiddenSeasonal(q, configName)
+  info.miniquest = not info.seasonal and (sublist == 1 or fallbackMini or info.name:lower():find("miniquest", 1, true) ~= nil)
 
   info.state = QuestHelper.stateOf(q)
   return info

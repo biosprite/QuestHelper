@@ -16,6 +16,7 @@ local function questConfig(row)
     isMembers = false,
     preReqQuests = {},
     masterQuestVars = { progress },
+    GetParamValue = function(_, param) return param.defaultValue end,
   })
 end
 

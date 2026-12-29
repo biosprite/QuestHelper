@@ -89,11 +89,20 @@ local function group(series, parts, slot, shown)
       break
     end
   end
+  local members, miniquest, seasonal = false, true, true
+  for _, p in ipairs(shown) do
+    if p.members then members = true end
+    if not p.miniquest then miniquest = false end
+    if not p.seasonal then seasonal = false end
+  end
   local at = slot[nextPart or parts[#parts]]
   return {
     name = series.name,
     alphabeticName = series.alphabeticName,
     state = state,
+    members = members,
+    miniquest = miniquest,
+    seasonal = seasonal,
     parts = shown,
     next = nextPart,
     done = done,
@@ -115,6 +124,9 @@ local function flatten(series, kept, slot)
       name = p.name,
       alphabeticName = p.alphabeticName,
       state = p.state,
+      members = p.members,
+      miniquest = p.miniquest,
+      seasonal = p.seasonal,
       label = p.name:find(series.name, 1, true) == 1 and p.name or series.name .. ": " .. p.name,
       -- the fraction keeps tied parts in order
       rank = at ~= math.huge and at + (i - 1) / #kept or nil,
