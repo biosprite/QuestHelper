@@ -64,7 +64,7 @@ function FishingContest:setupSteps()
   self.catchCarp = NpcStep:new(
     self,
     "Catch the winning fish at the fishing spot beside the pipe.",
-    id.NPC._0_41_53_SINISTERFISHSPOT,
+    id.NPC.FISHING_CONTEST_SINISTERFISHSPOT,
     wp(2637, 3444, 0),
     self.fishingRod,
     self.redVineWorm
