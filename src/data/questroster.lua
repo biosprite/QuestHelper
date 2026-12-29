@@ -816,6 +816,12 @@ return {
     complete = true,
   },
   {
+    name = "Tai Bwo Wannai Trio",
+    path = "quests/tai-bwo-wannai-trio/tai-bwo-wannai-trio",
+    configName = "TAI_BWO_WANNAI_TRIO",
+    complete = true,
+  },
+  {
     name = "Tears Of Guthix",
     path = "quests/tears-of-guthix/tears-of-guthix",
     configName = "TEARS_OF_GUTHIX",
