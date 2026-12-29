@@ -2,7 +2,7 @@
 # Fails when lua-language-server warns about a line this branch added.
 LUALS="${LUALS:-./luals/bin/lua-language-server}"
 
-"$LUALS" --check . --checklevel=Warning --configpath=./luarc-ci.json --logpath=luals-log > luals.txt 2>&1
+"$LUALS" --check . --checklevel=Warning --configpath=.luarc.json --logpath=luals-log > luals.txt 2>&1
 tr -d '\033' < luals.txt | tr '\r' '\n' | sed 's/\[[0-9;]*m//g' > luals-clean.txt
 
 # a crash would otherwise read as no warnings at all

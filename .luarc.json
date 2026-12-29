@@ -7,6 +7,7 @@
         "../runescape-api-stubs/types.lua",
         "../runescape-api-stubs/generated"
     ],
+    "workspace.ignoreDir": [ "luals" ],
     "diagnostics": {
       "unusedLocalExclude": [
         "_*"
