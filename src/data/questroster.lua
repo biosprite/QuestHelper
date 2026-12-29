@@ -54,6 +54,12 @@ return {
     complete = true,
   },
   {
+    name = "Battle of the Monolith",
+    path = "quests/battle-of-the-monolith/battle-of-the-monolith",
+    configName = "EGWD_PRERELEASE",
+    complete = true,
+  },
+  {
     name = "Between a Rock...",
     path = "quests/between-a-rock/between-a-rock",
     configName = "BETWEEN_A_ROCK",
