@@ -90,6 +90,12 @@ return {
     complete = true,
   },
   {
+    name = "Catapult Construction",
+    path = "quests/catapult-construction/catapult-construction",
+    configName = "CATAPULT_CONSTRUCTION",
+    complete = true,
+  },
+  {
     name = "Chef's Assistant",
     path = "quests/chefs-assistant/chefs-assistant",
     configName = "CHEESECAKE",
