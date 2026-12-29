@@ -673,7 +673,7 @@ end
 ---@param n integer the mark's place on the step
 ---@param coord StepCoord
 ---@param opts TileMarkOpts
----@private
+---@protected
 function DetailedStep:_drawMark(overlay, n, coord, opts)
   local res = Coords.resolve(coord)
   if not res or not self:_inRenderDistance(res) then return end

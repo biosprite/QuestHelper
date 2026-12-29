@@ -22,6 +22,7 @@ local MODULES = {
   "clock",
   "inventory",
   "shapes",
+  "hints",
 }
 
 ---One fake game: the globals the plugin sees, plus state and drivers for tests.

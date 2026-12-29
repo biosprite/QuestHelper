@@ -12,6 +12,7 @@ local FIELDS = {
   visible = true,
   visibleGlobal = true,
   hidden = true,
+  alpha = true,
   content = true,
   label = true,
   associatedObjectID = true,
@@ -45,6 +46,7 @@ local function newComponent(fields, calls)
   local c = setmetatable(fields, mt)
   c.categoryID, c.dynamicID = fields.categoryID or -1, fields.dynamicID or -1
   c.visible = fields.visible ~= false
+  c.alpha = fields.alpha or 255
   c.visibleGlobal = c.visible
   c._statics, c._dynamics, c._calls = {}, {}, calls
   return c
@@ -211,6 +213,7 @@ function Interfaces:open(ifaceId, statics)
     local fields = { interfaceID = ifaceId, staticID = s.staticID, x = 0, y = 0, width = s.width or 500, height = s.height or 300 }
     fields.x, fields.y, fields.xyGlobal = s.x or 0, s.y or 0, s.xyGlobal
     fields.content = s.content
+    fields.hidden, fields.visible, fields.alpha = s.hidden, s.visible, s.alpha
     fields.associatedObjectID = s.objectID
     byStatic[s.staticID] = newComponent(fields, self.calls)
   end

@@ -774,6 +774,12 @@ return {
     complete = true,
   },
   {
+    name = "Sliske's Endgame",
+    path = "quests/sliskes-endgame/sliskes-endgame",
+    configName = "SLISKES_ENDGAME",
+    complete = true,
+  },
+  {
     name = "Song from the Depths",
     path = "quests/song-from-the-depths/song-from-the-depths",
     configName = "QBD1",

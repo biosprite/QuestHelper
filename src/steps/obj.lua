@@ -22,6 +22,7 @@ local LIVE = {} ---@type ObjStackEntity[]
 
 -- ObjStep: highlight an object on the ground
 ---@class ObjStep: DetailedStep
+---@field private _objectProvider (fun(): ObjStackEntity[])?
 ---@field private _objIds integer[]
 ---@field private _maxDistance integer
 ---@field private _allowMultiple boolean
@@ -30,7 +31,7 @@ local LIVE = {} ---@type ObjStackEntity[]
 local ObjStep = setmetatable({}, DetailedStep)
 ObjStep.__index = ObjStep
 
----@generic T
+---@generic T: ObjStep
 ---@param self T
 ---@param helper Helper
 ---@param text string
@@ -49,6 +50,22 @@ function ObjStep:new(helper, text, objIds, coord, ...)
   s._tiles = {}
 
   return s
+end
+
+---Supply room-scoped live piles; entities are consumed only during the current lookup.
+---@param provider fun(): ObjStackEntity[]
+---@return ObjStep self
+function ObjStep:setObjectProvider(provider)
+  self._objectProvider = provider
+  self._seen = nil
+  return self
+end
+
+---Live piles for this step. Do not retain entities between frames.
+---@return ObjStackEntity[]
+function ObjStep:findObjects()
+  if self._objectProvider then return self._objectProvider() end
+  return Nearby.livePiles(self._objIds, LIVE)
 end
 
 ---@param d integer
@@ -104,7 +121,7 @@ end
 function ObjStep:_look()
   local here = Player.IsAvailable() and Player.GetEntity().coordGrid or nil
   local seen, onTile = {}, {}
-  for _, o in ipairs(Nearby.livePiles(self._objIds, LIVE)) do
+  for _, o in ipairs(self:findObjects()) do
     local grid = o.coordGrid
     local key = objKey(grid)
     local near = not here or (grid.level == here.level and Distance.chebyshev(grid, here) <= self._maxDistance)
