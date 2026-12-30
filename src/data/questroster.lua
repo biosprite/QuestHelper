@@ -714,6 +714,12 @@ return {
     complete = true,
   },
   {
+    name = "Regicide",
+    path = "quests/regicide/regicide",
+    configName = "REGICIDE",
+    complete = true,
+  },
+  {
     name = "Requiem for a Dragon",
     path = "quests/requiem-for-a-dragon/requiem-for-a-dragon",
     configName = "QUEST_VORKATH",
