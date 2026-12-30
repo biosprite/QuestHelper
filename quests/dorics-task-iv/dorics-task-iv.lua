@@ -207,6 +207,7 @@ end
 function DoricsTaskIV:getRequiredItems() return self.itemReqs end
 function DoricsTaskIV:getSkillRequirements() return self.skillReqs end
 function DoricsTaskIV:getGeneralRequirements() return self.generalReqs end
+function DoricsTaskIV:getWatchedRequirements() return { self.heated } end
 
 function DoricsTaskIV:getSections()
   return {

@@ -173,6 +173,7 @@ end
 function DoricsTaskIII:getRequiredItems() return self.itemReqs end
 function DoricsTaskIII:getSkillRequirements() return self.skillReqs end
 function DoricsTaskIII:getGeneralRequirements() return self.generalReqs end
+function DoricsTaskIII:getWatchedRequirements() return { self.heated } end
 
 function DoricsTaskIII:getSections()
   return {

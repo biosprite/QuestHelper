@@ -46,6 +46,7 @@ function Golem:setupRequirements()
 
   self.strangeImplement = ItemRequirement:new("Strange implement", id.Obj.GOLEM_GOLEMKEY):setHighlightInInventory(true):alsoCheckBank()
   self.phoenixFeather = ItemRequirement:new("Phoenix feather", id.Obj.GOLEM_PHOENIXFEATHER):setHighlightInInventory(true)
+  self.featherAlreadyOwned = ChatMessageRequirement:new("You already have a phoenix tail-feather.")
   self.blackMushroomInk = ItemRequirement:new("Black mushroom ink", id.Obj.GOLEM_INK, 1):setHighlightInInventory(true)
   self.phoenixQuillPen = ItemRequirement:new("Phoenix quill pen", id.Obj.GOLEM_PEN, 1):setHighlightInInventory(true)
   self.golemProgram = ItemRequirement:new("Golem program", id.Obj.GOLEM_PROGRAM, 1)
@@ -281,7 +282,6 @@ function Golem:_setupStatuetteSteps()
 end
 
 function Golem:_setupThePortalSteps()
-  local featherAlreadyOwned = ChatMessageRequirement:new("You already have a phoenix tail-feather.")
   local checkFeatherBank = DetailedStep:new(
     self,
     "Check your bank for the Phoenix feather and withdraw it.",
@@ -297,7 +297,7 @@ function Golem:_setupThePortalSteps()
     wp(3343, 3109, 0)
   )
   self.portalTravel = ConditionalStep:new(self, self.desertPhoenixNpcStep)
-    :addStep(Logic.AND(featherAlreadyOwned, Logic.NOT(self.phoenixFeather)), checkFeatherBank)
+    :addStep(Logic.AND(self.featherAlreadyOwned, Logic.NOT(self.phoenixFeather)), checkFeatherBank)
 
   self.phoenixFeatherSidebar = DetailedStep:new(self, "Grab a feather from the Desert Phoenix."):addSubSteps(self.portalTravel)
   self.phoenixFeatherAvailable = self.phoenixFeather:copy():alsoCheckBank()
@@ -611,6 +611,8 @@ function Golem:getRequiredItems() return self.itemReqs end
 function Golem:getRecommendedItems() return self.recommendedItems end
 
 function Golem:getSkillRequirements() return self.skillReqs end
+
+function Golem:getWatchedRequirements() return { self.featherAlreadyOwned } end
 
 function Golem:getRewards()
   return {
