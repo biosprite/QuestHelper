@@ -20,6 +20,7 @@ local icons = {
   [id.Category.WEAPON_AXE] = id.Obj.IRON_AXE,
   [id.Category.WEAPON_BOW] = id.Obj.LONGBOW,
   [id.Category.WEAPON_MATTOCK] = id.Obj.ARCH_TUTORIAL_MATTOCK,
+  [id.Category.WEAPON_PICK] = id.Obj.BRONZE_PICKAXE,
   [id.Category.WEAPON_SHORTSWORD] = id.Obj.BRONZE_SWORD,
 }
 local wanted = {} ---@type table<integer, true>
