@@ -14,6 +14,7 @@ local BankReq = require("src/requirements/bank")
 ---@field selected integer
 ---@field wanted table<integer, boolean>
 ---@field status string
+---@field filter NativeFilter?
 local BankFilter = {}
 BankFilter.__index = BankFilter
 
@@ -134,16 +135,30 @@ function BankFilter:_release()
   self.filter = nil
 end
 
+---@param active boolean
+---@return nil
+function BankFilter:_setDrawSubscribed(active)
+  if active == (self._drawSubscribed == true) then return end
+  self._drawSubscribed = active
+  if active then
+    -- Subscribe to Event.Draw only while the filter is active so bank redraws are caught before the next frame paints.
+    Event.Draw.Subscribe(EVENT_ID, function() self:_step() end)
+  else
+    Event.Draw.Unsubscribe(EVENT_ID)
+  end
+end
+
 ---@param message string?
 ---@return nil
 function BankFilter:Restore(message)
   self.enabled, self.pending = false, nil
+  self:_setDrawSubscribed(false)
   self.pendingEditor = nil
   if self.gearEditor then
     self.gearEditor:Destroy()
     self.gearEditor = nil
   end
-  self.settleTicks, self.slotTicks, self.checkSlots = 0, 0, false
+  self.settleTicks, self.slotTicks, self.checkSlots, self._modelDirty = 0, 0, false, false
   self:_release()
   if self.toggle then
     self.toggle:SetActive(false)
@@ -199,6 +214,7 @@ function BankFilter:Toggle()
   end
   self.enabled, self.view = true, nativeView()
   self.settleTicks = 5
+  self:_setDrawSubscribed(true)
   self.toggle:SetActive(true)
   self.toggle.content.content = "Restore bank"
   self:_apply()
@@ -212,7 +228,7 @@ end
 
 ---@return nil
 function BankFilter:_updateModel()
-  self.modelTicks = 0
+  self._modelDirty = false
   local helper = self.getHelper()
   if helper ~= self.helper then self.selected = 0 end
   self.helper = helper
@@ -340,19 +356,24 @@ function BankFilter:_tick()
     self:_detach()
     self:_attach(interface, bank, slots)
   end
-  self.slotTicks = (self.slotTicks or 0) + 1
-  if self.slotTicks >= 5 then
-    self.checkSlots, self.slotTicks = true, 0
+  if (self.settleTicks or 0) > 0 then
+    -- Run full bank slot checks at most once per 100 ms tick while slots settle.
+    self.checkSlots = true
+    self.settleTicks = self.settleTicks - 1
+    self.slotTicks = 0
+  else
+    self.slotTicks = (self.slotTicks or 0) + 1
+    if self.slotTicks >= 5 then
+      self.checkSlots, self.slotTicks = true, 0
+    end
   end
-  if (self.settleTicks or 0) > 0 then self.settleTicks = self.settleTicks - 1 end
-  self.modelTicks = (self.modelTicks or 0) + 1
-  if self.modelTicks >= 10 or self.getHelper() ~= self.helper then self:_updateModel() end
+  if self.getHelper() ~= self.helper or (self.enabled and self._modelDirty) then self:_updateModel() end
   if self.enabled and self.view ~= nativeView() then self:Restore("Bank tab or search changed. Show quest items to return.") end
   self:_updateAvailability()
 end
 
 ---@return nil
-function BankFilter:_draw()
+function BankFilter:_step()
   if not self:_live() then return end
   if
     not self.bank.visibleGlobal
@@ -376,11 +397,14 @@ function BankFilter:_draw()
     self.pendingEditor = nil
   end
   if self.gearEditor then self.gearEditor:refresh(self.window) end
-  local full = self.checkSlots == true or (self.settleTicks or 0) > 0
-  if not self.pending and self.filter and self.filter:HasChanged(full) then self:_queueRefresh() end
+  local full = self.checkSlots == true
+  if not self.pending and self.filter and self.filter:HasChanged(full) then
+    self._modelDirty = true
+    self:_queueRefresh()
+  end
   self.checkSlots = false
   if self.pending then
-    self:_updateModel()
+    if self._modelDirty or not self.model then self:_updateModel() end
     if self.enabled then self:_apply() end
   end
 end
@@ -399,6 +423,7 @@ function BankFilter:_onInventory(event)
   then
     return
   end
+  self._modelDirty = true
   self:_queueRefresh()
 end
 
@@ -419,9 +444,17 @@ function BankFilter:_run()
   self.started = true
 
   Gear.subscribe("bank-filter", function()
-    if self.enabled then self:_queueRefresh() end
+    if self.enabled then
+      self._modelDirty = true
+      self:_queueRefresh()
+    end
     if self.gearEditor then self.gearEditor.page.rebuild = true end
   end)
+
+  Settings.subscribe("bank-filter-display", function(changed)
+    if changed.ironmanForAll then self._modelDirty = true end
+    if self.enabled then self:_queueRefresh() end
+  end, { "ironmanForAll", "bankMetColour", "bankReadyColour", "bankUnmetColour" })
 
   Event.Logic.Subscribe(EVENT_ID, function(event)
     local helper = self.getHelper()
@@ -437,17 +470,17 @@ function BankFilter:_run()
 
   Event.InventoryUpdated.Subscribe(EVENT_ID, function(event) self:_onInventory(event) end)
   Event.MiniMenuEntrySelected.Subscribe(EVENT_ID, function(event) self:_onMenu(event) end)
-  Event.Draw.Subscribe(EVENT_ID, function() self:_draw() end)
 end
 
 ---@return nil
 function BankFilter:_stop()
   Gear.subscribe("bank-filter", nil)
+  Settings.subscribe("bank-filter-display", nil)
+  self:_setDrawSubscribed(false)
   if self.started then
     Event.Logic.Unsubscribe(EVENT_ID)
     Event.InventoryUpdated.Unsubscribe(EVENT_ID)
     Event.MiniMenuEntrySelected.Unsubscribe(EVENT_ID)
-    Event.Draw.Unsubscribe(EVENT_ID)
   end
   self.started, self._observedHelper = false, nil
   self:_detach()
