@@ -163,4 +163,86 @@ test("a zone's shape is used again for the next zone, and goes with the plugin",
   t:expectNothingSubscribed()
 end)
 
+test("an unchanged zone does not rewrite its shape entity every frame", function(t)
+  t:boot()
+  t:login()
+  local EntitySet = t.env.require("src/render/entity_set")
+  local Shapes = t.env.require("src/render/shapes")
+
+  local writes = {} ---@type table<string, integer>
+  local lastReal ---@type table?
+  local origCreate = t.env.ShapeList.CreateEntity
+  rawset(t.env.ShapeList, "CreateEntity", function(name)
+    local real = origCreate(name)
+    if not real then return nil end
+    lastReal = real
+    return setmetatable({}, {
+      __index = function(_, k)
+        local v = real[k]
+        if type(v) == "function" then
+          return function(_, ...)
+            if k == "SetDrawDistance" then writes.drawDistance = (writes.drawDistance or 0) + 1 end
+            return v(real, ...)
+          end
+        end
+        return v
+      end,
+      __newindex = function(_, k, v)
+        writes[k] = (writes[k] or 0) + 1
+        real[k] = v
+      end,
+    })
+  end)
+
+  local zones = EntitySet.new()
+  local function draw(key, x, colour, opts)
+    zones:beginFrame()
+    if key then zones:update(key, Shapes.buildTileEntityShape(2, 3), t.env.CoordFine.new(0, x, 0, 512), colour, opts) end
+    zones:endFrame()
+  end
+
+  -- First frame writes every property once
+  draw("a", 512, 0xFFFFFFFF)
+  for _, prop in ipairs({ "drawDistance", "coordFine", "colour", "lineWidth", "ignoreDepth", "heightOffset", "alignType", "visible" }) do
+    t:expect(writes[prop] == 1, ("initial frame wrote %s %s times"):format(prop, tostring(writes[prop])))
+  end
+
+  -- Repeated frames with freshly constructed CoordFine and identical values write nothing
+  for _ = 1, 20 do
+    draw("a", 512, 0xFFFFFFFF)
+  end
+  for _, prop in ipairs({ "drawDistance", "coordFine", "colour", "lineWidth", "ignoreDepth", "heightOffset", "alignType", "visible" }) do
+    t:expect(writes[prop] == 1, ("unchanged frames rewrote %s (%d times)"):format(prop, writes[prop]))
+  end
+
+  -- Pulsing colour only updates colour
+  draw("a", 512, 0xFFFFFF80)
+  t:expect(writes.colour == 2, "colour change was not written")
+  t:expect(writes.coordFine == 1 and writes.drawDistance == 1, "colour change rewrote position or draw distance")
+
+  -- Moving coord only updates coordFine
+  draw("a", 1024, 0xFFFFFF80)
+  t:expect(writes.coordFine == 2, "coord change was not written")
+  t:expect(writes.colour == 2 and writes.drawDistance == 1, "coord change rewrote colour or draw distance")
+
+  -- Changing opts updates only changed opts
+  draw("a", 1024, 0xFFFFFF80, { lineWidth = 2, ignoreDepth = true, drawDistFar = 20 })
+  t:expect(writes.lineWidth == 2 and writes.ignoreDepth == 2 and writes.drawDistance == 2, "opt changes were not written")
+  t:expect(writes.coordFine == 2 and writes.colour == 2, "opt changes rewrote coord or colour")
+
+  -- Recycled pooled entity re-initialises defaults cleanly
+  draw(nil)
+  draw("b", 1024, 0xFFFFFFFF)
+  local entity = assert(lastReal)
+  t:expect(entity.ignoreDepth == false, "recycled entity kept old ignoreDepth")
+  t:expect(entity.lineWidth == 1, "recycled entity kept old lineWidth")
+  t:expect(entity.drawDistances[2] == 40 * Shapes.TILE_SIZE, "recycled entity kept old drawDistFar")
+  t:expect(writes.coordFine == 3 and writes.heightOffset == 2 and writes.alignType == 2, "recycled entity was not re-initialised")
+
+  draw(nil)
+  t:shutdown()
+  t:expectNoShapesLeft()
+  t:expectNothingSubscribed()
+end)
+
 test:run()
