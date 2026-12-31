@@ -4,6 +4,7 @@ local Layout = require("src/ui/layout")
 local NativeFilter = require("src/game/bankfilter/native_filter")
 local Requirements = require("src/game/bankfilter/requirements")
 local Settings = require("src/core/settings")
+local TextLayout = require("src/ui/text_layout")
 
 local BankReq = require("src/requirements/bank")
 
@@ -72,6 +73,16 @@ local function counts(inventoryName, wanted)
   return result
 end
 
+---@param choices table[]?
+---@return table[]
+local function orderedChoices(choices)
+  local entries = {}
+  for index, choice in ipairs(choices or {}) do
+    entries[index] = { id = choice.id, label = choice.label, order = index }
+  end
+  return entries
+end
+
 ---@return nil
 function BankFilter:start()
   Settings.subscribe("bank-filter-enable", function() self:_sync() end, { "bankFilterEnabled" })
@@ -98,9 +109,18 @@ end
 function BankFilter:_status(message)
   if self.status ~= message and message ~= "" then log("[bank-filter] " .. message) end
   self.status = message
-  if self.label then
+  if self.label and self.window then
+    local font = Layout.detailCfg.font
+    local controlH = math.max(26, Layout.txtHeight + 9)
+    local toggleBottom = 10 + controlH * 2
+    self.label.font = font
     self.label.content, self.label.hidden = message, message == ""
-    self.window:SetSize(360, message == "" and 108 or 188)
+    -- Reserve at least one status line so normal toggling never expands or collapses the window.
+    local lines = 1
+    if message ~= "" then lines = TextLayout.measureWrapped(font, message, 328) end
+    local labelH = lines * Layout.txtHeight
+    self.label:SetSize(328, labelH)
+    self.window:SetSize(360, toggleBottom + 6 + labelH + 44)
   end
 end
 
@@ -145,10 +165,7 @@ function BankFilter:Restore(message)
   end
   self.settleTicks, self.slotTicks, self.checkSlots = 0, 0, false
   self:_release()
-  if self.toggle then
-    self.toggle:SetActive(false)
-    self.toggle.content.content = "Show quest items"
-  end
+  if self.toggle and self.toggle.content then self.toggle.content.content = "Show quest items" end
   if message then self:_status(message) end
   if self.toggle then self:_updateAvailability() end
 end
@@ -199,8 +216,8 @@ function BankFilter:Toggle()
   end
   self.enabled, self.view = true, nativeView()
   self.settleTicks = 5
-  self.toggle:SetActive(true)
-  self.toggle.content.content = "Restore bank"
+  -- Leave SimpleButton inactive so "Restore bank" keeps its hover highlight; the label conveys active state.
+  if self.toggle and self.toggle.content then self.toggle.content.content = "Restore bank" end
   self:_apply()
 end
 
@@ -236,7 +253,7 @@ function BankFilter:_updateModel()
     if self.choicesSignature ~= choicesSignature then
       self.window:SetTitle(model.title)
       self.updatingChoices = true
-      self.sections:SetEntries(model.choices, self.selected + 1)
+      self.sections:SetEntries(orderedChoices(model.choices), self.selected + 1)
       self.updatingChoices = false
       self.choicesSignature = choicesSignature
     end
@@ -262,6 +279,49 @@ function BankFilter:_detach()
   self.choicesSignature = nil
 end
 
+---@return nil
+function BankFilter:_buildControls()
+  if not self.window then return end
+  if self.toggle then self.toggle:Destroy() end
+  if self.sections then self.sections:Destroy() end
+  if self.label then self.label:Destroy() end
+
+  local font = Layout.detailCfg.font
+  local controlH = math.max(26, Layout.txtHeight + 9)
+  -- Supply ordered entries at construction so PrettyUI keeps "All quest sections" above numbered sections.
+  self.updatingChoices = true
+  self.sections = prettyui.ComboBox.new(self.window.content, {
+    x = 8,
+    y = 4,
+    width = 328,
+    height = controlH,
+    font = font,
+    entries = orderedChoices(self.model and self.model.choices),
+    selectedID = self.selected + 1,
+    onChange = function(_, sectionID)
+      if self.updatingChoices then return end
+      self.selected = sectionID - 1
+      self:_updateModel()
+    end,
+  })
+  self.updatingChoices = false
+  self.toggle = prettyui.SimpleButton.new(
+    self.window.content,
+    self.enabled and "Restore bank" or "Show quest items",
+    function() self:Toggle() end,
+    { x = 8, y = 10 + controlH, width = 328, height = controlH }
+  )
+  if self.toggle.content then self.toggle.content.font = font end
+  self.label = ui.Text.new(self.window.content)
+  self.label:SetPos(8, 16 + controlH * 2)
+  self.label:SetSize(328, Layout.txtHeight)
+  self.label.font = font
+  self.label.content, self.label.clickthrough = "", true
+
+  self:_status(self.status or "")
+  self:_updateAvailability()
+end
+
 ---@param interface ui.Interface
 ---@param bank ui.Component
 ---@param slots ui.ComponentCollection
@@ -270,41 +330,19 @@ function BankFilter:_attach(interface, bank, slots)
   local host = component("TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP")
   if not host then return end
   self.interface, self.slots, self.bank = interface, slots, bank
+  self:_updateModel()
   local point = bank.xyGlobal
   self.window = prettyui.Window.new(host, {
-    title = "Quest Helper",
+    title = self.model and self.model.title or "Quest Helper",
     width = 360,
     height = 188,
-    minHeight = 108,
+    minHeight = 96,
     x = math.max(0, math.min(point.x + bank.width + 8, host.width - 360)),
     y = math.max(0, math.min(point.y, host.height - 188)),
     onClose = function() self:Restore("Normal bank layout restored.") end,
   })
-  self.sections = prettyui.ComboBox.new(self.window.content, {
-    x = 8,
-    y = 4,
-    width = 328,
-    entries = {},
-    onChange = function(_, sectionID)
-      if self.updatingChoices then return end
-      self.selected = sectionID - 1
-      self:_updateModel()
-    end,
-  })
-  self.toggle = prettyui.SimpleButton.new(
-    self.window.content,
-    "Show quest items",
-    function() self:Toggle() end,
-    { x = 8, y = 40, width = 328 }
-  )
-  self.label = ui.Text.new(self.window.content)
-  self.label:SetPos(8, 76)
-  self.label:SetSize(328, 58)
-  self.label.font = Layout.txtCfg.font
-  self.label.content, self.label.clickthrough = "", true
-  self:_status("")
-  self:_updateModel()
-  self:_updateAvailability()
+  self.status = ""
+  self:_buildControls()
 
   -- when we see the bank; we likely saw the bank contents so also update the bankreq
   -- otherwise we have to assume an ItemRequirement is checking the bank to fill the cache
@@ -423,6 +461,10 @@ function BankFilter:_run()
     if self.gearEditor then self.gearEditor.page.rebuild = true end
   end)
 
+  Layout:onChange("bank-filter", function()
+    if self.window then self:_buildControls() end
+  end)
+
   Event.Logic.Subscribe(EVENT_ID, function(event)
     local helper = self.getHelper()
     if helper ~= self._observedHelper then
@@ -443,6 +485,7 @@ end
 ---@return nil
 function BankFilter:_stop()
   Gear.subscribe("bank-filter", nil)
+  Layout:onChange("bank-filter", nil)
   if self.started then
     Event.Logic.Unsubscribe(EVENT_ID)
     Event.InventoryUpdated.Unsubscribe(EVENT_ID)
