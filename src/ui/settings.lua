@@ -505,7 +505,6 @@ function SettingsUI:addComboBox(entry, x, y, width, height, font)
     entries = choices,
     font = font,
     selectedID = selected,
-    searchable = false,
     onChange = function(_, index, _, isSelected)
       if isSelected ~= nil and isSelected ~= ui.SelectionChangeEvent.SELECTED then return end
       local choice = entry.choices[index]
